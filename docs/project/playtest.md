@@ -92,3 +92,7 @@ For people to check: marked `CHECK`.
   `pnpm e2e ui-gallery --all` green (6): every card shows its change line in one line, also in `?lang=qps`; on 360 × 640 the
   title steps aside and the cards and Evolve fit as before. The synergy hint and the HUD's synergy line were seen only in the
   gallery and unit tests: no spec reaches a second offer.
+- 2026-12-23 M2.C3: `pnpm e2e creature` green (4, the new film among them: `creatures-feel-left`, `-right`, the bare body beside
+  each part alone over one round) and `pnpm e2e run` green (8). In the film the tail's burst stretches the body clearly; the
+  plates' stiffer stretch and the breath's depth read only faintly at 50 px a creature; lean and turn lag are not in the film (the
+  sheet does not turn): unit tests hold them.
