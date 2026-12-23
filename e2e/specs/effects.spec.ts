@@ -1,5 +1,6 @@
 // The feedback effects (docs/game/compendium/effects.md): a run among the pool's organisms that meets each of
 // them, filmed and replayed in Node, and more than ten at once within the draw-call budget.
+import type { GameDriver, RunState } from '../fixtures/driver';
 import { filmEffects } from '../fixtures/film';
 import { replay } from '../fixtures/replay';
 import { expect, test } from '../fixtures/test';
@@ -113,15 +114,37 @@ const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
 const NEAR_DEN = { x: 24, y: 5 };
 /** In the gap between the rocks west of the den, where the grown creature (a radius of 0.95 u) still fits. */
 const AWAY = { x: 18, y: 7 };
-/** Legs between the two before it gives up. */
-const LEGS = 16;
+/** A few cells west of the den, still inside the predator's territory. */
+const DODGE = { x: 21, y: 6 };
+/** Legs between the two, then bites on purpose, before it gives up. */
+const LEGS = 8;
+const BITES = 3;
+
+/**
+ * Waits until `holds` for the run, an offer meanwhile taking the preferred card; null once the run ends or after
+ * `ms` (a busy machine's time).
+ */
+async function until(
+  game: GameDriver,
+  holds: (state: RunState) => boolean,
+  ms = 60_000,
+): Promise<RunState | null> {
+  for (const end = Date.now() + ms; Date.now() < end; ) {
+    const state = await game.state().catch(() => null);
+    if (!state || state.ended !== null) return null;
+    if (holds(state)) return state;
+    if (state.offer) await game.choose(game.cardOf(state.offer));
+    else await new Promise((done) => setTimeout(done, 200));
+  }
+  return null;
+}
 
 test("a run that grows the tail, the membrane and the cells shows the mutations' effects", async ({
   game,
   page,
   shot,
 }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(600_000);
   await game.play('first_pool', GROWN_SEED, 'unlock=all');
   game.prefer(GROWN);
   const cut = await filmEffects(page, MUTATIONS);
@@ -140,6 +163,21 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
       },
     );
     if (ended) break;
+  }
+  // The cells heal only what a bite took, 3 s after it, and a charge goes off only on what hunts the creature: so a
+  // bite on purpose, resting by the den until the predator lands one, a dodge with the predator on its heels (the
+  // turn that stops it there bursts), and away out of its territory until the cells close the wound.
+  const full = (await game.state()).creature.health;
+  const wanted = () => missing().then((ids) => ids.some((id) => id === 'fx_heal' || id === 'fx_discharge'));
+  for (let bite = 0; bite < BITES && (await wanted()); bite++) {
+    // Never into the den with less than two bites' worth.
+    if (!(await until(game, (s) => s.creature.health >= full * 0.7))) break;
+    const before = await game.swimTo(NEAR_DEN).catch(() => null);
+    const bitten = before && (await until(game, (s) => s.creature.health < before.creature.health));
+    if (!bitten) break;
+    if (!(await game.swimTo(DODGE).catch(() => null))) break;
+    if (!(await game.swimTo(AWAY).catch(() => null))) break;
+    await until(game, (s) => (s.events.healed ?? 0) > (bitten.events.healed ?? 0));
   }
   expect(await missing()).toEqual([]);
   const strip = await cut();

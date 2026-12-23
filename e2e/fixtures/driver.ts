@@ -156,8 +156,8 @@ export class GameDriver {
     this.wanted = ids;
   }
 
-  /** The card of an offer the driver takes on the way. */
-  private cardOf(offer: RunState['offer']): number {
+  /** The card of an offer the driver takes on the way (`prefer`). */
+  cardOf(offer: RunState['offer']): number {
     const cards = offer ?? [];
     for (const fresh of [true, false])
       for (const id of this.wanted) {
@@ -242,7 +242,19 @@ export class GameDriver {
         continue;
       }
       const there = (s: RunState) => !s.food.some((f) => same(f, food));
-      state = await this.swim(food, false, { stopAtOffer, until: (s) => enough(s) || there(s) });
+      // The creature may have grown or drifted since that look, out of the way's reach: then it passes that food.
+      const swum = await this.swim(food, false, { stopAtOffer, until: (s) => enough(s) || there(s) }).catch(
+        (e: Error) => {
+          if (!e.message.startsWith('wayTo:')) throw e;
+          return null;
+        },
+      );
+      if (!swum) {
+        passed.push(food);
+        state = await this.state();
+        continue;
+      }
+      state = swum;
       if (!there(state) && !enough(state) && state.offer === null) passed.push(food);
     }
   }
