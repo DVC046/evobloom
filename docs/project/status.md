@@ -23,7 +23,9 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M1 plays from the title to a result, with the dev panel and recorded runs (D1): the gate (M1.G1, is it fun); then M2.
+M1 plays from the title to a result, with the dev panel and recorded runs (D1); its gate (M1.G1, is it fun) waits on the
+director and holds nothing back. M2 is re-read (M2.G0) and open in all four lanes: A1–A3 (the other three effects, ranks, the
+controlled offer), B1–B2 (parts, icons), C3 (feel), D2–D3 (the run from the profile with `?unlock=all`, e2e under load).
 
 ## Waits on the director
 

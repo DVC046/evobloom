@@ -151,10 +151,19 @@ runs (docs/systems/simulation.md#the-rules-version).
   (title, play again, restart, the dev routes) all start through it.
 - done when: A run with `?unlock=all` has Camouflage Skin and Electric Membrane in its pool; a fresh profile's never does.
 
+### M2.D3 · e2e that holds under load
+- lane: D · size: S · needs: M2.G0
+- touches: e2e/fixtures/driver.ts, e2e/fixtures/way.ts, e2e/specs/effects.spec.ts, e2e/specs/run.spec.ts
+- read: docs/systems/testing.md#the-gamedriver · docs/project/debt.md
+- do: The two failures of M2.G0's `pnpm e2e --all` on the small project, both passing alone (debt.md): `feedUntil` swims for
+  the nearest food even where no way fits the creature's radius (`wayTo` throws); `effects` reads the log after the death's
+  result screen (1.6 s, M1.C4) has taken the run away. Skip food without a way; read the log while the run is on screen.
+- done when: `pnpm e2e --all` passes twice in a row on this machine.
+
 ## Gate
 
 ### M2.G1 · Gate: does evolving feel like discovering?
-- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2
+- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2, M2.D3
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Ten runs each by three people (`?unlock=all` until research, M4); do they feel each mutation in the hand; does the offer

@@ -79,3 +79,6 @@ For people to check: marked `CHECK`.
   food first wakes the Node at 1:09 game time, class 3, Reinforced Membrane rank III (the driver always takes the first card); left
   at the den the Blob dies to the predator; both replay in Node to the page's hash on every project. Shots `run-grown`, `run-won`,
   `run-died`.
+- 2026-12-23 M2.G0: the machine half of M1.G1: `pnpm check` green (154 s, slow tests included); `pnpm e2e --all` 226 passed, 6 skipped,
+  2 failed on the small project (`run` evolves twice: the driver's food had no way for its radius; `effects`: the log read after the
+  result took the run), both green alone twice (debt.md, M2.D3). No director's verdict yet on M1.G1 or M0.G1.
