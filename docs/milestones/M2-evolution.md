@@ -171,7 +171,7 @@ runs (docs/systems/simulation.md#the-rules-version).
 - lane: D · size: S · needs: M2.D3
 - touches: e2e/specs/effects.spec.ts, e2e/specs/choice.spec.ts, e2e/fixtures/driver.ts, e2e/specs/hud.spec.ts,
   e2e/specs/input.spec.ts
-- read: docs/systems/testing.md#the-gamedriver · docs/game/compendium/effects.md#mutations · docs/project/debt.md
+- read: docs/systems/testing.md#the-gamedriver · docs/game/compendium/effects.md#mutations-fx_pulse-fx_spore_cloud-camouflage · docs/project/debt.md
 - do: Split from M2.D3. The two flakes of its last `pnpm e2e --all` under load (`hud`, `input` on the tablet; debt.md). With `?unlock=all` (M2.D2): the effects spec films a run with all six, the mutations' effects (M2.B3)
   in it (until then the field films them). The choice spec reaches a second offer whose card opens a synergy (M2.C2: its
   hint and the HUD's synergy line are seen only in the gallery and unit tests) and shoots both.
