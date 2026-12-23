@@ -19,7 +19,12 @@ swap any of them for a particle or shader effect behind the same id.
 | `fx_warn` | `warning_started` | 6 |
 | `fx_discovery` | `discovered` (rare) | 7 |
 | `fx_event` | `event_warned`, `event_started` | 8 |
+| `fx_pulse_charge` | `pulse_charging` until it fires | with its mutation |
 | `fx_pulse` | `pulse_fired` | with its mutation |
+| `fx_heal` | `healed` | with its mutation |
+| `fx_synergy` | `synergy_on` | 3, with the mutation |
+| `fx_burst` | a burst begins (no event: its end step) | with its mutation |
+| `fx_charge`, `fx_discharge` | `charge_left`, `charge_fired` | with its synergy |
 | `fx_spore_cloud` | `spore_burst` | with its organism |
 | `fx_dissolve` | `died` (the creature or an organism) | — |
 | `fx_wake` | swimming fast (no event: speed) | ambient |
@@ -96,9 +101,14 @@ swap any of them for a particle or shader effect behind the same id.
 
 ## Mutations: `fx_pulse`, `fx_spore_cloud`, camouflage
 
-- **Now:** `fx_pulse`: a `glow_energy` ring to the pulse's radius in 6 steps with three short zig-zag lines; organisms hit
-  flash. `fx_spore_cloud`: a sphere of 12 `spore` discs expanding to the cloud's radius, lingering as long as the cloud.
-  Camouflage: the membrane's opacity falls to 35 % while still, with a slow shimmer (a material uniform, no effect object).
+- **Now:** `fx_pulse_charge`: over the charge the core's `glow_energy` grows, four sparks circle the membrane and the pulse's reach
+  shows faintly on the floor. `fx_pulse`: a `glow_energy` ring to the pulse's radius in 6 steps with three short zig-zag lines;
+  organisms hit flash (their `fx_hurt`; the stunned alone: M3.C1). `fx_heal`: a soft `glow_bio` glow over the body and three
+  motes rising. `fx_synergy`: two rings in its two mutations' family colours and eight rays between them. `fx_burst`: discs in
+  the mobility colour from where the burst began to the body, the tail catching up as it fades. `fx_charge`: a breathing spark
+  and the ring of its reach where the burst left it; `fx_discharge`: a ring past that reach and three zig-zag lines. `fx_spore_cloud`: a sphere of 12 `spore` discs expanding to the cloud's radius, lingering as long as the cloud.
+  Camouflage: the membrane's opacity falls toward 35 % as `detection` falls (deepest while still), with slow bands of light
+  sliding over it (two material uniforms, no effect object; reduced motion keeps the bands still).
 - **Redesign:** the pulse as forked lightning along the membrane before it leaps out; spores as a soft ochre fog with drifting
   specks; camouflage as a refraction that bends the silt behind the body.
 - **Image prompt:** A tiny glowing creature releasing a ring of blue-white electric light that stuns small predators around

@@ -79,3 +79,7 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M2.B2: `pnpm e2e ui-gallery --all` green on six projects: the six mutation icons read at 24 px beside the rest, the six
   cards show their stills. `pnpm e2e choice --all`: the pictured cards fit every project (upright the slide beside the words, three
   cards on 360 × 640 as before); the spec failed on phone and WebGL 2 at its draw-call check (4 > 3), as it does without M2.B2 (debt).
+- 2026-12-23 M2.B3: `pnpm e2e effects` green (5): the field films the seven mutation effects moving and still; close-ups of each
+  round the swimmer read (the pulse's ring is thin at the field's small radius; its charging glow is soft beside the core's lamp). A
+  Node run with all six grown cues the pulse, heals, synergies, bursts and charges. The first-bite run failed once with "no run on
+  screen" and passed again (debt, M2.D3).

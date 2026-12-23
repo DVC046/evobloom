@@ -162,7 +162,8 @@ runs (docs/systems/simulation.md#the-rules-version).
   the nearest food even where no way fits the creature's radius (`wayTo` throws); `effects` reads the log after the death's
   result screen (1.6 s, M1.C4) has taken the run away. Skip food without a way; read the log while the run is on screen.
   A third, of M0.G1: "a hidden tab pauses the run" (`run`) saw no new frame in 5 s, once: find out whether the canvas only stood still
-  under load (then wait as long as the run's start does) or stopped.
+  under load (then wait as long as the run's start does) or stopped. With `?unlock=all` (M2.D2): the effects spec films a run
+  with all six, the mutations' effects (M2.B3) in it (until then the field films them).
 - done when: `pnpm e2e --all` passes twice in a row on this machine.
 
 ## Gate
