@@ -1,0 +1,61 @@
+/* The play area and its floating stick (docs/systems/input.md). */
+
+.eb-play-area {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Centred on the thumb: `translate` (PlayArea.tsx) puts its corner there, the transform its middle. */
+.eb-stick {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--eb-line-strong);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-track);
+  pointer-events: none;
+}
+
+.eb-stick[hidden] {
+  display: none;
+}
+
+.eb-stick-knob {
+  inline-size: var(--eb-target);
+  block-size: var(--eb-target);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-accent);
+  opacity: 0.8;
+}
+
+/* The bench (development, `/?input`): a marker on open water. */
+.eb-bench {
+  position: absolute;
+  inset: 0;
+  background: var(--eb-backdrop);
+}
+
+.eb-bench-marker {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: -20px;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-life);
+  box-shadow: var(--eb-glow);
+}
+
+.eb-bench-hud {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top) + var(--eb-gap-3));
+  inset-inline-start: calc(env(safe-area-inset-left) + var(--eb-gap-3));
+}

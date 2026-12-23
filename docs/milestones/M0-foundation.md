@@ -147,10 +147,11 @@ real simulation, with a recorded log that replays to the same result.
 ### M0.C3 · The session: swim the pool
 - lane: C · size: M · needs: M0.A3, M0.B4, M0.C1, M0.C2
 - touches: apps/client/src/game/**, apps/client/src/rendering/pool/**, apps/client/src/app/flow.ts, apps/client/src/main.tsx
-- read: docs/architecture/technical-design.md#client · docs/systems/client.md
+- read: docs/architecture/technical-design.md#client · docs/systems/client.md · docs/systems/input.md
 - do: The session owns the world, the accumulator and the log; steps at 60 Hz, interpolates, catches up at most five steps,
   pauses in a hidden tab. The map drawn with the pool kit by instances; the Blob as a sphere until C4. Screen `run` with
   `?play=<sample>` in development; `window.__game` gains the world's projection and the log.
+  `PlayArea` under the HUD; the `aim` for mouse and follow-finger from the camera.
 - done when: The sample pool is swum end to end by touch and by keys on a real phone; leaving and re-entering leaks nothing;
   screenshots for phone, sideways and desktop.
 
@@ -199,6 +200,6 @@ real simulation, with a recorded log that replays to the same result.
 - lane: G · size: S · needs: M0.A4, M0.C4, M0.D1, M0.D2, M0.D3
 - touches: docs/project/**
 - read: docs/roadmap.md · docs/project/playable.md
-- do: `pnpm check` and `pnpm e2e --all`; swim the sample pool on a real phone and a desktop; record frame times; look at every
+- do: `pnpm check` and `pnpm e2e --all`; swim the sample pool on a real phone and a desktop, tuning the stick (`CONTROLS`); record frame times; look at every
   screenshot once; rotate the logs; correct the next cards.
 - done when: All green, 60 frames a second on the reference phone (or a card that gets there), the director has swum it.

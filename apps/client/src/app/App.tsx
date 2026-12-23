@@ -10,6 +10,7 @@ import { useScreen, watchScreen } from './screen-class';
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
+const Bench = import.meta.env.DEV ? lazy(() => import('../input/InputBench')) : null;
 
 export function App() {
   const screen = useFlow((s) => s.screen);
@@ -28,6 +29,11 @@ export function App() {
         {screen === 'field' && Field ? (
           <Suspense fallback={null}>
             <Field />
+          </Suspense>
+        ) : null}
+        {screen === 'input' && Bench ? (
+          <Suspense fallback={null}>
+            <Bench />
           </Suspense>
         ) : null}
       </main>

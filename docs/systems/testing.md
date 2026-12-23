@@ -61,7 +61,7 @@ drives Chromium on SwiftShader.
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
-pseudo-locale), `canvas` (the field within the draw-call budget) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
+pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
 
 ## The GameDriver
 

@@ -2,14 +2,14 @@
 
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
 (docs/architecture/technical-design.md#client). Today it is the adaptive shell: the title with its pool, Settings, the
-development gallery, and the game canvas with its materials, light and camera. Input arrives with M0.C2, the session with M0.C3.
+development gallery, and the game canvas with its materials, light and camera. Input: input.md. The session arrives with M0.C3.
 
 ## The shell
 
 `src/app/App.tsx`: `I18nProvider` → `main.eb-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `gallery` and `field` (development: `/?gallery`, `/?field`). One
+`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `gallery`, `field` and `input` (development: `/?gallery`, `/?field`, `/?input`). One
 line per screen.
 
 ## Screen classes

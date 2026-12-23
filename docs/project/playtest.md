@@ -15,3 +15,5 @@ For people to check: marked `CHECK`.
   outline, core and eyes; silt showed between neighbouring rocks, fixed, and a test now holds it.
 - 2026-12-23 M0.C1: `pnpm e2e canvas --all` and `smoke --all`: the field looked at on the phone, the desktop and WebGL 2, the title on
   the phone and the desktop: both backends alike; the glows washed out to pastel at first, now half as strong and in their colours.
+- 2026-12-23 M0.C2: `pnpm e2e input --all`: 28 passed on the six projects (touch specs skip the desktop); the stick looked at on the phone:
+  it stands centred under the touch, the marker clear of it. Not yet under a real thumb (M0.G1).
