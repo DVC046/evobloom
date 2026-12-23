@@ -12,13 +12,13 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   e2e on five screens and WebGL 2.
 - **The design is written:** the GDD, the Compendium with redesigns and prompts for every asset, 23 ADRs,
   all cards up to the MVP, an outline of what follows.
-- **No game yet:** `game-core` has its world and 60 Hz step, its systems still empty; `worldgen` joins a first pool by hand;
-  `host` is empty; Play and Archive are closed.
+- **Nothing to play yet:** the Blob swims only headless: `game-core` moves it against the rock (the other systems are empty),
+  `worldgen` joins a first pool by hand; no canvas shows it, `host` is empty; Play and Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: A2 (the map), B1 (asset kit), C1 (canvas), D1, D2 (host and
-profile, a phone on the desk). Shortest way to the fun: A2 → A3 → C3, then M1.
+M0 is open in all four lanes: A4 (log, runner), B1 (asset kit), C1, C2 (canvas, input), D1, D2 (host and
+profile, a phone on the desk). Shortest way to the fun: B1 to B4, C1, C2 → C3, then M1.
 
 ## Waits on the director
 
