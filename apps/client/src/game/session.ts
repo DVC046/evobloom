@@ -165,6 +165,7 @@ export class Session {
         y,
         health,
         phase: attack.phase,
+        since: attack.since,
       })),
     };
   }

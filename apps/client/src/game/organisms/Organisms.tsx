@@ -11,9 +11,9 @@ import { dissolveShown, dwellerShown, restShown } from './states';
 /** Spreads the instances' loops apart: the golden ratio's share per `who`. */
 export const phaseOf = (index: number): number => (index * 0.618034) % 1;
 
-/** Every herd's meshes, for a scene to mount. */
-export function Meshes({ herds }: { herds: Iterable<{ meshes: readonly THREE.Object3D[] }> }) {
-  return [...herds].flatMap(({ meshes }) => meshes.map((m) => <primitive key={m.uuid} object={m} />));
+/** Every herd's meshes, for a scene to mount. An array: a render may run twice (strict mode), an iterator once. */
+export function Meshes({ herds }: { herds: readonly { meshes: readonly THREE.Object3D[] }[] }) {
+  return herds.flatMap(({ meshes }) => meshes.map((m) => <primitive key={m.uuid} object={m} />));
 }
 
 export function Organisms({ session, life, still }: { session: Session; life: Life; still: boolean }) {
@@ -52,5 +52,5 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
     }
     for (const herd of life.organisms.values()) herd.finish();
   });
-  return <Meshes herds={life.organisms.values()} />;
+  return <Meshes herds={[...life.organisms.values()]} />;
 }

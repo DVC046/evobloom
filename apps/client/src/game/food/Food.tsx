@@ -46,5 +46,5 @@ export function FoodSpots({ session, life, still }: { session: Session; life: Li
     }
     for (const herd of life.food.values()) herd.finish();
   });
-  return <Meshes herds={life.food.values()} />;
+  return <Meshes herds={[...life.food.values()]} />;
 }
