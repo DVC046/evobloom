@@ -10,12 +10,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { currentSession } from './game/current';
 import { platform } from './platform/platform';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
 
 if (import.meta.env.DEV) {
-  // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle). It grows
-  // with the run's session (card M0.C3).
+  // The development handle e2e and agents read (docs/systems/testing.md#the-dev-handle).
   window.__game = {
     platform,
     flow: useFlow,
@@ -26,6 +26,9 @@ if (import.meta.env.DEV) {
       ...probeStats(),
       budget: DRAW_BUDGET,
     }),
+    /** The run on screen as plain data, or null; and its input log so far. */
+    world: () => currentSession()?.projection() ?? null,
+    log: () => currentSession()?.log() ?? null,
   };
 }
 

@@ -1,0 +1,11 @@
+/* The run: the canvas fills the window, the HUD lies over the play area and lets it through. */
+.eb-run {
+  position: absolute;
+  inset: 0;
+}
+
+.eb-run-hud {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top) + var(--eb-gap-3));
+  inset-inline-start: calc(env(safe-area-inset-left) + var(--eb-gap-3));
+}

@@ -7,6 +7,8 @@ import { Title } from '../ui/screens/Title';
 import { useFlow } from './flow';
 import { useScreen, watchScreen } from './screen-class';
 
+// The game: three.js, the simulation and the content, loaded with the first run.
+const Run = lazy(() => import('../game/RunScreen'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
@@ -21,6 +23,11 @@ export function App() {
       <main className="eb-app" data-screen={screen} data-class={cls} data-layout={layout}>
         {screen === 'title' ? <Title /> : null}
         {screen === 'settings' ? <Settings /> : null}
+        {screen === 'run' ? (
+          <Suspense fallback={null}>
+            <Run />
+          </Suspense>
+        ) : null}
         {screen === 'gallery' && Gallery ? (
           <Suspense fallback={null}>
             <Gallery />

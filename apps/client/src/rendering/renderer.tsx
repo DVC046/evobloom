@@ -18,6 +18,7 @@ export async function createRenderer(props: unknown): Promise<THREE.WebGPURender
   const webgpu = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
   setBackend(webgpu ? 'webgpu' : 'webgl2');
   shareInstancePrograms(renderer);
+  releaseTextures(renderer);
   // R3F drives the frames, not three's own loop: the probe resets the counts itself.
   renderer.info.autoReset = false;
   return renderer;
@@ -37,6 +38,33 @@ function shareInstancePrograms(renderer: THREE.WebGPURenderer): void {
   if (!caps) return;
   if ('maxUniformBlockSize' in caps) caps.maxUniformBlockSize = 0;
   else caps.getUniformBufferLimit = () => 0;
+}
+
+/**
+ * Frees the textures a renderer uploaded when it is disposed. three leaves its listeners on them, and one
+ * texture is the module's own (the lighting's DFG_LUT): it would keep every renderer that ever drew.
+ */
+function releaseTextures(renderer: THREE.WebGPURenderer): void {
+  const info = renderer.info as unknown as Record<
+    'createTexture' | 'destroyTexture',
+    (texture: THREE.Texture) => void
+  >;
+  const held = new Set<THREE.Texture>();
+  const { createTexture, destroyTexture } = info;
+  info.createTexture = (texture) => {
+    held.add(texture);
+    createTexture.call(info, texture);
+  };
+  info.destroyTexture = (texture) => {
+    held.delete(texture);
+    destroyTexture.call(info, texture);
+  };
+  const dispose = renderer.dispose.bind(renderer);
+  renderer.dispose = () => {
+    for (const texture of [...held]) texture.dispose();
+    held.clear();
+    return dispose();
+  };
 }
 
 /** A device with no usable 3D context shows the screen without its scene. */

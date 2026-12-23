@@ -1,0 +1,71 @@
+import { hashWorld, run } from '@eb/game-core';
+import { describe, expect, it } from 'vitest';
+import { InputState } from '../input/state';
+import { SAMPLE_SEED, sampleContent, sampleMap, sampleOf } from './samples';
+import { MAX_CATCH_UP, Session, STEP_SECONDS } from './session';
+
+const nowhere = () => null;
+const options = { map: sampleMap('first_pool'), content: sampleContent(), seed: SAMPLE_SEED };
+const make = () => new Session(options, new InputState('keys'));
+
+describe('the session', () => {
+  it('takes 60 steps a second whatever the display does', () => {
+    for (const hz of [30, 60, 90, 144]) {
+      const session = make();
+      let steps = 0;
+      for (let i = 0; i < hz * 2; i++) steps += session.advance(1 / hz, nowhere);
+      expect(Math.abs(steps - 120), `${hz} Hz`).toBeLessThanOrEqual(1);
+      expect(session.world.step).toBe(steps);
+    }
+  });
+
+  it('catches up at most five steps after a long frame and drops the rest', () => {
+    const session = make();
+    expect(session.advance(3, nowhere)).toBe(MAX_CATCH_UP);
+    expect(session.advance(0, nowhere)).toBe(0);
+  });
+
+  it('draws between the last two steps', () => {
+    const session = make();
+    session.input.press('KeyD');
+    for (let i = 0; i < 30; i++) session.advance(STEP_SECONDS, nowhere);
+    const from = session.view.x;
+    session.advance(STEP_SECONDS / 2, nowhere);
+    const half = session.view.x;
+    session.advance(STEP_SECONDS / 2, nowhere);
+    expect(half).toBeGreaterThan(from);
+    expect(session.view.x).toBeGreaterThan(half);
+    expect(half - from).toBeCloseTo(session.view.x - half, 3);
+    expect(session.view.x).toBeLessThanOrEqual(session.world.creature.x);
+  });
+
+  it('stands still while paused, lets the input go, and owes nothing for the pause', () => {
+    const session = make();
+    session.input.press('KeyD');
+    session.advance(STEP_SECONDS, nowhere);
+    session.pause();
+    expect(session.advance(1, nowhere)).toBe(0);
+    session.resume();
+    expect(session.advance(600, nowhere)).toBe(0);
+    expect(session.advance(STEP_SECONDS, nowhere)).toBe(1);
+    expect(session.world.input.x).toBe(0);
+  });
+
+  it('keeps a log that replays to the same world', () => {
+    const session = make();
+    const keys = ['KeyD', 'KeyS', 'KeyA'];
+    for (let i = 0; i < 400; i++) {
+      if (i % 100 === 0) session.input.press(keys[(i / 100) % 3] as string);
+      if (i % 130 === 0) session.input.release();
+      session.advance(1 / 75, nowhere);
+    }
+    expect(hashWorld(run({ ...options, log: session.log() }))).toBe(hashWorld(session.world));
+    expect(session.projection()).toMatchObject({ step: session.world.step, seed: SAMPLE_SEED, ended: null });
+  });
+
+  it('knows its samples by name', () => {
+    expect(sampleOf('?play')).toBe('first_pool');
+    expect(sampleOf('?play=other')).toBe('other');
+    expect(() => sampleMap('other')).toThrow('no sample "other"');
+  });
+});

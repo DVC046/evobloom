@@ -200,6 +200,6 @@ real simulation, with a recorded log that replays to the same result.
 - lane: G · size: S · needs: M0.A4, M0.C4, M0.D1, M0.D2, M0.D3
 - touches: docs/project/**
 - read: docs/roadmap.md · docs/project/playable.md
-- do: `pnpm check` and `pnpm e2e --all`; swim the sample pool on a real phone and a desktop, tuning the stick (`CONTROLS`); record frame times; look at every
+- do: `pnpm check` and `pnpm e2e --all`; swim the sample pool (`/?play=first_pool&perf`, 208k triangles) on a real phone and a desktop, tuning the stick (`CONTROLS`); record frame times; look at every
   screenshot once; rotate the logs; correct the next cards.
 - done when: All green, 60 frames a second on the reference phone (or a card that gets there), the director has swum it.

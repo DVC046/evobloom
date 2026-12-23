@@ -61,7 +61,8 @@ drives Chromium on SwiftShader.
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
-pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
+pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
+start to goal by touch and keys, the mouse, a hidden tab, no leak after leaving) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
 
 ## The GameDriver
 
@@ -71,8 +72,8 @@ Wait on steps or states, never on time.
 
 ## The dev handle
 
-`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`. The session adds the
-world's projection and the input log (M0.C3). Reading only: whatever changes the game goes through the interface.
+`window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, and of the run on
+screen `world()` (step, paused, ended, creature, the map's size, start and goal) and `log()`, both null without one. Reading only: whatever changes the game goes through the interface.
 
 ## CI
 

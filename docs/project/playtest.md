@@ -17,3 +17,7 @@ For people to check: marked `CHECK`.
   the phone and the desktop: both backends alike; the glows washed out to pastel at first, now half as strong and in their colours.
 - 2026-12-23 M0.C2: `pnpm e2e input --all`: 28 passed on the six projects (touch specs skip the desktop); the stick looked at on the phone:
   it stands centred under the touch, the marker clear of it. Not yet under a real thumb (M0.G1).
+- 2026-12-23 M0.C3: `pnpm e2e run --all`: the first pool swum from start to goal by touch and keys on the six projects; start, stick
+  and goal looked at on the phone, sideways and the desktop. Found and fixed: every canvas left stayed in memory (three's shared
+  lighting texture). 1.3 ms a frame on a desktop.
+- CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.

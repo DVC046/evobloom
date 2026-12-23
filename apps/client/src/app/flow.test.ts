@@ -10,6 +10,8 @@ describe('the flow', () => {
     expect(initialScreen('?field', false)).toBe('title');
     expect(initialScreen('?input=follow', true)).toBe('input');
     expect(initialScreen('?input', false)).toBe('title');
+    expect(initialScreen('?play=first_pool', true)).toBe('run');
+    expect(initialScreen('?play', false)).toBe('title');
     expect(initialScreen('?lang=qps&gl=webgl2', true)).toBe('title');
   });
 });

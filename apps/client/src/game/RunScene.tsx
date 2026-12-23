@@ -1,0 +1,74 @@
+// A run's scene: the session driven by the canvas's frames, the pool, the creature, the camera on it.
+import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo } from 'react';
+import { CameraRig } from '../rendering/camera/CameraRig';
+import type { Focus, Followed } from '../rendering/camera/view';
+import { SCENE } from '../rendering/palette';
+import { usePoolKit } from '../rendering/pool/kit';
+import type { PoolLayout } from '../rendering/pool/layout';
+import { Pool } from '../rendering/pool/Pool';
+import { type Lamp, Lights } from '../rendering/scene/Lights';
+import { poolPoint } from './aim';
+import { Creature } from './creature/Creature';
+import type { Session } from './session';
+
+/** Before everything that reads the view: frame callbacks run in the order they are mounted. */
+function Drive({ session, followed, focus }: { session: Session; followed: Followed; focus: Focus }) {
+  const get = useThree((s) => s.get);
+  const aim = useMemo(
+    () => (clientX: number, clientY: number) => {
+      // The camera stands nowhere yet before its first frame.
+      if (focus.reach === 0) return null;
+      const { camera, size } = get();
+      const { x, y, radius } = session.world.creature;
+      const at = poolPoint(camera, size, clientX, clientY, radius);
+      return at && { x: at.x - x, y: at.y - y };
+    },
+    [get, session, focus],
+  );
+  useFrame((_, dt) => {
+    session.advance(dt, aim);
+    const { x, y, vx, vy } = session.view;
+    followed.x = x;
+    followed.z = y;
+    followed.vx = vx;
+    followed.vz = vy;
+  });
+  return null;
+}
+
+export function RunScene({ session, layout }: { session: Session; layout: PoolLayout }) {
+  const kit = usePoolKit();
+  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const focus = useMemo<Focus>(() => ({ x: 0, z: 0, reach: 0 }), []);
+  const followed = useMemo<Followed>(() => ({ x: 0, z: 0, vx: 0, vz: 0 }), []);
+  const lamps = useMemo<[Lamp, Lamp]>(() => {
+    const { goal } = session.world.map;
+    return [
+      { x: 0, y: 0, z: 0, color: SCENE.energy, intensity: 4, distance: 3.5 },
+      // Where the Genesis Node will stand: its light is there first.
+      { x: goal.x + 0.5, y: 1, z: goal.y + 0.5, color: SCENE.glowBio, intensity: 8, distance: 5 },
+    ];
+  }, [session]);
+  return (
+    <>
+      <color attach="background" args={[SCENE.water]} />
+      <fog attach="fog" args={[SCENE.water, 1, 200]} />
+      {/* The run starts when its pool can be seen. */}
+      {kit ? (
+        <>
+          <Drive session={session} followed={followed} focus={focus} />
+          <Creature session={session} lamp={lamps[0]} />
+          <CameraRig
+            target={() => followed}
+            sizeClass={() => session.world.creature.sizeClass}
+            focus={focus}
+            still={still}
+          />
+          <Lights focus={focus} lamps={lamps} />
+          <Pool kit={kit} layout={layout} still={still} />
+        </>
+      ) : null}
+    </>
+  );
+}

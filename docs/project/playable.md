@@ -10,4 +10,8 @@ icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback rende
 `?perf` shows what a frame costs. `/?field` (development) shows every material under the game's light, followed by its camera. `/?input` (development) is a
 marker to swim by thumb, mouse or keys (`/?input=follow`: it follows the finger).
 
+**`/?play=first_pool`** (development) is the first pool to swim, from the start (north-west) to the green light where the Genesis
+Node will stand (south-east), by thumb, held mouse or WASD and arrows. The creature is a plain sphere; nothing to eat, nothing
+hunts, the run does not end; the arrow at the top left goes back to the title.
+
 The reference phone for budgets is not chosen yet (M0.G1 names it).
