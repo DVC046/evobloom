@@ -6,7 +6,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Where we are
 
-- **M0 to M2 are built** but for their gates: a run plays from the title to its result on the first pool, a fixed map of
+- **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the first pool, a fixed map of
   2 × 2 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md).
 - **The pool is not alive yet:** four of seven organisms, the events and maps by seed come with M3.

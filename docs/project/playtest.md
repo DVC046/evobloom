@@ -105,3 +105,8 @@ For people to check: marked `CHECK`.
   passed; the thumb's swim met an offer on the way under load (now taken) and the swims ran late (now led by the look's lag).
 - 2026-12-23 M2.D1: `pnpm balance --seeds 334`: 1,002 runs in 25 and 49 s on a busy six-core desktop, every band holds; 1,001 won, one random player
   died (the predator). Both slow balance tests green in 4 min 47 s with the numbers of M2.A5, which took 13 min before the last change to the search.
+- 2026-12-23 M3.G0, the machine half of M2.G1: `pnpm check` green (slow tests included). `pnpm e2e --all` with other work on the machine: 271 passed, 6 skipped,
+  5 failed (`effects` on three projects, `input` and `life` on small), 41 min; all five pass alone (debt.md, M2.D4). Its pictures were not looked at.
+- 2026-12-23 M3.G0, a throwaway script on 400 random 4 × 3 pools of today's modules: the smallest Blob reaches the goal in 34 %, the largest in 4 %; every
+  pool has a place where a grown creature is shut in. Run lengths by objective and by growth that waits: the cards M3.A7, M3.A8.
+- CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.

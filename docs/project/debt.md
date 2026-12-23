@@ -19,3 +19,7 @@ ship with it).
   failure came after its first leg by the den and was not read. The discharge needs the predator to follow into a charge.
 - [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Not reproduced by hand; look before M2.G1.
+- [M2.D4] `pnpm e2e --all` (M3.G0, a busy machine): `input` "the marker follows a held finger" failed again (small). Why: the marker steers in
+  full (`-127,0`) only while far from the finger, then slows to `0,0` as it arrives; a page slow to be read sees only that. The finger was held.
+- [M2.D4] The same run: `effects` "every feedback effect" had no result within its 60 s on phone, tablet and desktop; `life` "a hurt organism
+  flashes" filmed 23 frames of 24 (small). All pass alone on those projects.
