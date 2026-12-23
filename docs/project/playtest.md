@@ -22,4 +22,6 @@ For people to check: marked `CHECK`.
   lighting texture). 1.3 ms a frame on a desktop.
 - 2026-12-23 M0.C4: `pnpm e2e run`: the Blob filmed as 40 moments (`screenshots/e2e-run-alive.png`): long at speed, round through a
   turn, short after a stop. Found and fixed: the core's lamp burned a hard patch on the flattened skin.
+- 2026-12-23 M0.D1: `pnpm e2e smoke --all`: 36 passed; the language survives a reload, a profile broken in both stores is set
+  aside. The notice on the title looked at in the pseudo-locale on the small phone and sideways: it fits.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.

@@ -117,14 +117,15 @@ docs/game/05-ecosystem.md.
 | Op | Carries | Answer |
 | -- | ------- | ------ |
 | `load` | — | the profile (archive, research, Insight, species, settings), migrated to the current version |
+| `saveSettings` | the settings | the new profile, and whether it was saved |
 | `finishRun` | the run summary: seed, rules version, outcome, discoveries, the species | the new profile, the Insight gained |
 | `research` | a node id | the new profile, or why not |
 | `renameSpecies`, `favourite` | an id, a name | the new profile |
 | `exportProfile`, `importProfile` | — / a file | a file / the new profile or problems |
 
 - Insight is computed by a shared rule from the summary; the host stores, it does not invent.
-- `MemoryHost` for tests and `?fresh`; `BrowserHost` keeps the profile in IndexedDB with a localStorage fallback and a
-  version number; every version has a migration and a test (M0.D1, M4.D1).
+- `MemoryHost` for tests and `?fresh`; `BrowserHost` keeps the profile in IndexedDB and localStorage, with a
+  version number; every version has a migration and a test (docs/systems/host.md).
 - Later hosts behind the same interface: a Capacitor host (Android files and backup), an Electron host (a file in the user
   folder), a remote host for cloud saves and the daily ecosystem (M9).
 

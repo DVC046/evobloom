@@ -61,8 +61,8 @@ drives Chromium on SwiftShader.
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone).
 `fixtures/film.ts`: `shot(name, await film(page, count, every, act))` writes many moments of the canvas as one strip, to judge motion. Specs
-today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, settings in the
-pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
+today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, the settings after a
+reload, a corrupt profile, settings in the pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
 start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
 
 ## The GameDriver

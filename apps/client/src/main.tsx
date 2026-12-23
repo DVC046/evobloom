@@ -11,8 +11,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { currentSession } from './game/current';
+import { openProfile } from './platform/host';
 import { platform } from './platform/platform';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
+import { adoptSettings } from './settings/settings';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents read (docs/systems/testing.md#the-dev-handle).
@@ -34,6 +36,8 @@ if (import.meta.env.DEV) {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');
+// The profile first: the first render already speaks the player's language.
+adoptSettings((await openProfile()).settings);
 createRoot(root).render(
   <StrictMode>
     <App />

@@ -62,6 +62,55 @@ test('with reduced motion the pool is drawn and then holds still', async ({ page
   expect((await game.renderer()).frames - settled).toBeLessThanOrEqual(1);
 });
 
+test('the settings survive a reload, and `?fresh` neither reads nor changes them', async ({ page, game }) => {
+  const chosen = page.getByRole('radio', { checked: true });
+  const openSettings = async (query?: string) => {
+    await game.open({ query });
+    await page.getByTestId('open-settings').click();
+  };
+  await openSettings();
+  await expect(chosen).toHaveText('Follow this device');
+  await page.getByRole('radio', { name: 'English' }).click();
+  await openSettings();
+  await expect(chosen).toHaveText('English');
+
+  await openSettings('fresh');
+  await expect(chosen).toHaveText('Follow this device');
+  await page.getByTestId('back').click();
+  await expect(page.locator('[data-saves]')).toHaveAttribute('data-saves', 'none');
+  await openSettings();
+  await expect(chosen).toHaveText('English');
+});
+
+test('a profile that cannot be read is kept aside, and the title says so', async ({ page, game, shot }) => {
+  await game.open();
+  await expect(page.locator('[data-saves]')).toHaveAttribute('data-saves', 'device');
+  // Both copies break: the one in the database and the one in localStorage.
+  await page.evaluate(async () => {
+    localStorage.setItem('eb.profile', 'broken');
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('evobloom');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const change = open.result.transaction('texts', 'readwrite');
+        change.objectStore('texts').put('broken', 'eb.profile');
+        change.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+    });
+  });
+  await game.open({ query: 'lang=qps' });
+  const notice = page.locator('[data-save-problem="set_aside"]');
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await game.renderer();
+  await shot('smoke-set-aside-qps');
+  expect(await page.evaluate(() => localStorage.getItem('eb.profile.aside.1'))).toBe('broken');
+  await game.open();
+  await expect(notice).toHaveCount(0);
+});
+
 test('settings open and close, and the pseudo-locale shows long text', async ({ page, game, shot }) => {
   await game.open({ query: 'lang=qps' });
   await page.getByTestId('open-settings').click();

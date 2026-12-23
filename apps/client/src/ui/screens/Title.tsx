@@ -4,6 +4,7 @@
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
+import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
 import { Button } from '../kit/kit';
 
@@ -13,6 +14,7 @@ export function Title() {
   const t = useT();
   const go = useFlow((s) => s.go);
   const backend = useProbe((s) => s.backend);
+  const { saved, problem } = useSaves();
 
   return (
     <section className="eb-title">
@@ -38,7 +40,9 @@ export function Title() {
             {t('ui.title.archive')}
           </Button>
         </div>
-        <p className="eb-note">{t('ui.title.soon')}</p>
+        <p className="eb-note" role="status" data-save-problem={problem ?? undefined}>
+          {problem ? t(`ui.saves.${problem}`) : t('ui.title.soon')}
+        </p>
         <div className="eb-row">
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
             {t('ui.title.settings')}
@@ -52,7 +56,9 @@ export function Title() {
         <p className="eb-status">
           <span>{t('ui.status.version', { version: __APP_VERSION__ })}</span>
           <span data-renderer={backend}>{t(`ui.status.renderer.${backend}`)}</span>
-          <span data-saves="device">{t('ui.status.saves')}</span>
+          <span data-saves={saved ? 'device' : 'none'}>
+            {saved ? t('ui.status.saves') : t('ui.status.unsaved')}
+          </span>
         </p>
       </footer>
     </section>

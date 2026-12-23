@@ -106,6 +106,8 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
 - do: Profile v2 (archive, research, Insight, species, favourite) with the migration from v1; `finishRun`, `research`,
   `renameSpecies`, `favourite`; export to a file and import with checks; a run's result is applied once (by its seed and step).
+  Two tabs must not undo each other: today the last one to write wins (reread before a change, or a lock). Ask the browser
+  for persistent storage once there is something to lose.
 - done when: Tests for each op, a migrated v1, a doubled `finishRun`, a tampered import (refused with a reason).
 
 ### M4.D2 · e2e: the returning player

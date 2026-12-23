@@ -38,14 +38,13 @@ the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that
 
 ## Settings
 
-`src/settings/settings.ts`: one versioned document per device (`eb.settings` in localStorage through the guarded
-`platform/storage.ts`), a zustand store, `updateSettings(patch)`, `sanitize` for anything read back. Today: `language`.
-Progress never lives here: it goes through the host seam (M0.D1), which takes the settings over too.
+`src/settings/settings.ts`: a zustand store over the profile's settings, `updateSettings(patch)`. The host keeps them (host.md);
+the schema is `Settings` in `packages/shared/src/schemas/profile.ts`. Today: `language`.
 
 ## Platform
 
 `src/platform/`: `platform.ts` (web, android, ios, desktop: Capacitor and `window.evobloomDesktop` are detected by their
-globals), `storage.ts`. No other code asks where it runs (ADR 0009).
+globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs (ADR 0009).
 
 ## Rendering
 

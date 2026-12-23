@@ -13,13 +13,14 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The design is written:** the GDD, the Compendium with redesigns and prompts for every asset, 23 ADRs,
   all cards up to the MVP, an outline of what follows.
 - **The first assets stand** (M0.B1–B4): the kit, the pipeline and its sheets; the Blob, silt, rocks and fronds as models.
-- **A pool to swim, no game yet:** `/?play=first_pool` (development) swims a sphere from start to goal by thumb, mouse or keys on
-  phone and desktop screens; nothing to eat or flee yet. `host` is empty; Play and Archive are closed.
+- **A pool to swim, no game yet:** `/?play=first_pool` (development) swims the Blob from start to goal by thumb, mouse or keys on
+  phone and desktop screens; nothing to eat or flee yet. Play and Archive are closed.
+- **A profile on the device** (M0.D1): versioned, never silently reset; it holds the settings so far.
 
 ## Next
 
-M0 is left in two lanes: C4 (the Blob on screen), D1, D2, D3 (host and profile, a phone on the desk, the GameDriver); lanes A and B go on in M1.
-Shortest way to the fun: C4, then M1.
+M0 is left in lane D: D2, D3 (a phone on the desk, the GameDriver), then its gate; lanes A and B go on in M1.
+Shortest way to the fun: M1.
 
 ## Waits on the director
 
