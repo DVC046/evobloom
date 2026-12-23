@@ -36,6 +36,7 @@ function feedOnFood(world: World): void {
     const biomass = eaten * c.growth;
     c.biomass += biomass;
     c.energy += energy;
+    if (kind.bias) world.bias = kind.bias;
     const left = food.left[i] as number;
     emit(world, { type: 'fed', x, y, food: i, id: kind.id, tag: kind.food, biomass, left });
     if (energy > 0) emit(world, { type: 'energy_collected', x, y, amount: energy, total: c.energy });
@@ -53,11 +54,12 @@ function feedOnOrganisms(world: World): void {
     const touch = c.radius + c.feedRadius + o.radius;
     if (dx * dx + dy * dy > touch * touch) continue;
 
-    const { energy } = o.kind.yields;
+    const { energy, bias } = o.kind.yields;
     const biomass = o.kind.yields.biomass * c.growth;
     o.health = 0;
     c.biomass += biomass;
     c.energy += energy;
+    if (bias) world.bias = bias;
     emit(world, { type: 'eaten', x, y, who, by: PLAYER, id, tag, biomass });
     if (energy > 0) emit(world, { type: 'energy_collected', x, y, amount: energy, total: c.energy });
   }

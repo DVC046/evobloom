@@ -27,18 +27,27 @@ const FIN = mutation('fin', [
     { kind: 'burst_on_turn', angle: 90, boost: 1.6, steps: 18, cooldown: 60 },
   ],
 ]);
-const SHELL = mutation('shell', [
+const SHELL = mutation(
+  'shell',
   [
-    { kind: 'stat', stat: 'max_health', add: 25 },
-    { kind: 'stat', stat: 'armor', add: 4 },
+    [
+      { kind: 'stat', stat: 'max_health', add: 25 },
+      { kind: 'stat', stat: 'armor', add: 4 },
+    ],
+    [
+      { kind: 'stat', stat: 'max_health', add: 45 },
+      { kind: 'stat', stat: 'armor', add: 7 },
+    ],
   ],
-  [
-    { kind: 'stat', stat: 'max_health', add: 45 },
-    { kind: 'stat', stat: 'armor', add: 7 },
-  ],
-]);
-const PORE = mutation('pore', [[{ kind: 'magnet', radius: 2, pull: 3 }]]);
-const ODD = mutation('odd', [[{ kind: 'stat', stat: 'growth', mul: 2 }]], { rarity: 'uncommon' });
+  { family: 'defense', part: { asset: 'shell', socket: 'skin' } },
+);
+const PORE = mutation('pore', [[{ kind: 'magnet', radius: 2, pull: 3 }]], {
+  family: 'absorption',
+  part: { asset: 'pore', socket: 'front' },
+});
+const ODD = mutation('odd', [[{ kind: 'stat', stat: 'growth', mul: 2 }]], {
+  ...{ rarity: 'uncommon', family: 'energy', part: { asset: 'odd', socket: 'top' } },
+});
 const LATER = mutation('later', [[{ kind: 'diet', add: ['crystal'] }]]);
 
 const [BODY] = CONTENT.bodies;

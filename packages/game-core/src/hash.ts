@@ -80,7 +80,9 @@ export function hashWorld(world: World): string {
   h.u32(c.safeUntil).num(c.heading).u32(c.burstUntil).u32(c.burstReady);
   h.u32(c.pulseAt).u32(c.revealUntil).num(c.detection);
   hashGrown(h, c.mutations);
-  h.u32(world.evolutions);
+  h.u32(world.evolutions)
+    .u32(world.pity)
+    .str(world.bias ?? '');
   hashGrown(h, world.offer ?? []);
   const { x, y, left, ready } = world.food;
   h.nums(x).nums(y).nums(left).nums(ready);

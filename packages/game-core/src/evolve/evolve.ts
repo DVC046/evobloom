@@ -2,7 +2,7 @@
 import { derive, type Grown } from '../effects/stats';
 import { emit } from '../events';
 import type { World } from '../world';
-import { drawOffer } from './offer';
+import { drawOffer, noteOffer } from './offer';
 
 /** Evolution's line in the step: at the body's next threshold it opens an offer. One at a time. */
 export function evolve(world: World): void {
@@ -13,6 +13,7 @@ export function evolve(world: World): void {
   world.evolutions += 1;
   // Nothing left to grow: the threshold passes.
   if (offer.length === 0) return;
+  noteOffer(world, offer);
   world.offer = offer;
   const cards = offer.map(({ mutation, rank }) => ({ id: mutation.id, rank }));
   emit(world, { type: 'evolution_ready', x: c.x, y: c.y, evolution: world.evolutions, cards });

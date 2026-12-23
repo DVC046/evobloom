@@ -180,10 +180,11 @@ export const CONTENT: Content = {
   objective: Objective.parse({ ...named('endless'), steps: [{ kind: 'collect_energy', amount: 1_000_000 }] }),
 };
 
-const part = (id: string, effect: object) =>
+/** Each of its own family and socket, so that the offer shows all three (docs/systems/creature.md#the-offer). */
+const part = (id: string, family: string, socket: string, effect: object) =>
   Mutation.parse({
-    ...{ ...named(id), blurb: `test.${id}.blurb`, family: 'mobility', rarity: 'common', tags: ['test'] },
-    ...{ part: { asset: id, socket: 'rear' }, nameRoot: 'test', unlock: 'start', ranks: [[effect]] },
+    ...{ ...named(id), blurb: `test.${id}.blurb`, family, rarity: 'common', tags: ['test'] },
+    ...{ part: { asset: id, socket }, nameRoot: 'test', unlock: 'start', ranks: [[effect]] },
   });
 
 /** The same content with mutations to choose and an objective of all three kinds of step. */
@@ -191,9 +192,9 @@ export const WHOLE: Content = {
   ...CONTENT,
   bodies: CONTENT.bodies.map((body) => ({ ...body, evolveAt: [2, 8] })),
   mutations: [
-    part('fin', { kind: 'stat', stat: 'speed', mul: 1.12 }),
-    part('shell', { kind: 'stat', stat: 'max_health', add: 25 }),
-    part('pore', { kind: 'magnet', radius: 2, pull: 3 }),
+    part('fin', 'mobility', 'rear', { kind: 'stat', stat: 'speed', mul: 1.12 }),
+    part('shell', 'defense', 'skin', { kind: 'stat', stat: 'max_health', add: 25 }),
+    part('pore', 'absorption', 'front', { kind: 'magnet', radius: 2, pull: 3 }),
   ],
   objective: Objective.parse({
     ...named('arrive'),

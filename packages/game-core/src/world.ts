@@ -6,6 +6,7 @@ import {
   type Biome,
   type Body,
   type EcoEvent,
+  type Family,
   MODULE_SIZE,
   type ModuleRole,
   type Mutation,
@@ -27,7 +28,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 9;
+export const RULES_VERSION = 10;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -50,6 +51,14 @@ export interface WorldMap extends GridSize {
   readonly modules: readonly ({ readonly id: string; readonly role: ModuleRole } | null)[];
 }
 
+/**
+ * What the offer reads of a synergy (docs/game/04-mutations.md#synergies): each need is met by a mutation of that id
+ * or with that tag. The kind itself, with what a synergy adds, comes with M2.A4.
+ */
+export interface SynergyNeeds {
+  readonly needs: readonly string[];
+}
+
 /** The definitions the simulation needs, as `@eb/game-data` lists them; passed in, never imported. */
 export interface Content {
   readonly bodies: readonly Body[];
@@ -60,6 +69,8 @@ export interface Content {
   /** The biome of the map. */
   readonly biome: Biome;
   readonly objective: Objective;
+  /** None when left out. */
+  readonly synergies?: readonly SynergyNeeds[];
 }
 
 /** The same definitions by id. Looked up, never iterated (a Map's order is its filling order). */
@@ -71,6 +82,8 @@ export interface ContentIndex {
   readonly events: ReadonlyMap<string, EcoEvent>;
   readonly biome: Biome;
   readonly objective: Objective;
+  /** In the content's order. */
+  readonly synergies: readonly SynergyNeeds[];
 }
 
 /** What the profile brings into a run. */
@@ -98,6 +111,10 @@ export interface World {
   readonly creature: Creature;
   /** Thresholds of evolution energy passed so far. */
   evolutions: number;
+  /** Offers in a row without an uncommon or rare (the pity counter, ADR 0022). */
+  pity: number;
+  /** The family the last food with a `bias` leaned towards; spent by the next offer. */
+  bias: Family | null;
   /** The cards to choose from; while there are any, only a frame that takes one is a step. */
   offer: readonly Grown[] | null;
   readonly food: Food;
@@ -171,6 +188,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     events: indexById('event', content.events),
     biome: content.biome,
     objective: content.objective,
+    synergies: content.synergies ?? [],
   };
   const body = start.body === undefined ? content.bodies[0] : index.bodies.get(start.body);
   if (!body) throw new RangeError(`createWorld: no body "${start.body ?? ''}" in the content`);
@@ -211,6 +229,8 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     adaptation,
     creature: createCreature(body, map, adaptation),
     evolutions: 0,
+    pity: 0,
+    bias: null,
     offer: null,
     food: createFood(map, content.biome, index.resources),
     organisms: populate(map, content.biome, index.organisms, rng.fork('populations')),
