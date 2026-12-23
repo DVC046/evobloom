@@ -48,8 +48,9 @@ function numbers(data: SheetData, looks: SheetLooks): { text: string; color: Rgb
   ];
   for (const [name, at] of Object.entries(info.nodes))
     lines.push({ text: `node ${name} ${point(at)}`, color: ui.pivot });
-  for (const [name, at] of Object.entries(info.sockets))
+  for (const [name, { at }] of Object.entries(info.sockets))
     lines.push({ text: `socket ${name} ${point(at)}`, color: ui.socket });
+  if (info.socket) lines.push({ text: `grows on ${info.socket}`, color: ui.socket });
   if (data.glb)
     lines.push({ text: `glb ${(data.glb.bytes / 1024).toFixed(1)} kb #${data.glb.hash}`, color: ui.label });
   if (problems.length === 0) lines.push({ text: 'contract and budget: ok', color: ui.ok });

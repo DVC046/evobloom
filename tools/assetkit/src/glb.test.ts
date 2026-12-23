@@ -15,8 +15,8 @@ describe('the glb', () => {
     for (const byte of a) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
     expect([a.byteLength, hash]).toMatchInlineSnapshot(`
       [
-        50864,
-        478886301,
+        50928,
+        4274184043,
       ]
     `);
   });
@@ -30,7 +30,9 @@ describe('the glb', () => {
     expect(read.nodes.map((n) => [n.name, n.pivot, n.slots])).toEqual(
       built.nodes.map((n) => [n.name, n.pivot, n.meshes.map((x) => x.slot)]),
     );
-    expect(read.sockets).toEqual(sample.sockets);
+    expect(Object.entries(read.sockets).map(([name, { at }]) => [name, at])).toEqual(
+      Object.entries(sample.sockets).map(([name, { at }]) => [name, at]),
+    );
     for (const k of [0, 1, 2]) {
       expect(read.bounds.min[k]).toBeCloseTo(built.info.stats.bounds.min[k] as number, 4);
       expect(read.bounds.max[k]).toBeCloseTo(built.info.stats.bounds.max[k] as number, 4);

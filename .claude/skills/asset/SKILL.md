@@ -37,5 +37,5 @@ front, origin, nodes, clip names and slots, `REWORK_BUDGET`. No game code change
 - Slots, never colours; `glow_*` slots only where the game drives them.
 - Deterministic: named `Rng` forks, no `Math.random`; other assets keep their bytes.
 - Props never look like food or danger, never block a way, never hide one.
-- A part fits its socket; an organism is modelled at its data's radius.
+- A part names its `socket` and fits it (docs/systems/assets.md#sockets); an organism is modelled at its data's radius.
 - The entry is in the same commit as the asset.

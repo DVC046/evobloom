@@ -1,6 +1,7 @@
 // Every asset (docs/systems/assets.md#the-tests): its folder is in order, each of its variants builds within
 // its contract and its category's budget, to the same bytes twice, and its glb reads back as it was built.
-import { readGlb, toGlb } from '@eb/assetkit';
+// Every part fits its socket on every body.
+import { fitProblems, readGlb, toGlb } from '@eb/assetkit';
 import { buildVariants, discoverAssets, loadAsset, pipelinePaths } from '@eb/pipeline';
 import { describe, expect, it } from 'vitest';
 
@@ -24,4 +25,12 @@ describe.each(sources)('$category/$id', (source) => {
       expect(read.animations).toEqual(built.animations);
     }
   });
+});
+
+it('every part fits every body', async () => {
+  const built = (await Promise.all(sources.map(loadAsset))).flatMap((asset) => buildVariants(asset));
+  const infos = built.map(({ info }) => info);
+  const parts = infos.filter(({ category }) => category === 'part');
+  for (const body of infos.filter(({ category }) => category === 'body'))
+    for (const part of parts) expect(fitProblems(body, [part])).toEqual([]);
 });

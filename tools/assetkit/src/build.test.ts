@@ -95,6 +95,7 @@ describe('buildAsset refuses what breaks the contract or the budget', () => {
       slab({
         id: 'test_tail',
         category: 'part',
+        socket: 'rear',
         size: [0.2, 0.2, 0.7],
         slots: ['flesh'],
         build: ({ m }) => m.part(box([0.2, 0.2, depth]).translate([0, 0, z]), { slot: 'flesh' }),

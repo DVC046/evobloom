@@ -84,7 +84,7 @@ export function ease(kind: Easing, u: number): number {
   }
 }
 
-type Quat = [number, number, number, number];
+export type Quat = [number, number, number, number];
 
 /** The kernel's rotate(yaw, pitch, roll) as a quaternion [x, y, z, w]: qYaw · qPitch · qRoll. */
 export function eulerToQuat([yaw, pitch, roll]: Vec3): Quat {

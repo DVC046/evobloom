@@ -80,7 +80,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - read: docs/game/compendium/creature.md#propulsion-tail · docs/game/compendium/creature.md#reinforced-membrane ·
   docs/game/compendium/creature.md#absorption-pores
 - do: The three parts on their sockets with their clips, as the "Now" of their entries; a sheet of the Blob with each and with all.
-- done when: Each part changes the outline seen from above at 64 px; the asset tests pass.
+- done when: Each part changes the outline seen from above at 64 px; the asset tests pass, and one holds every part's
+  `socket` against its mutation's data (`part.socket`).
 
 ### M1.B3 · Feedback effects
 - lane: B · size: M · needs: M0.C3

@@ -5,7 +5,7 @@ detailed rework keeps (ADR 0005). Headless and isomorphic: no three.js, no `fs`;
 contract's numbers live in `packages/shared/src/rules/assets.ts`; what a model must respect, in
 [the Compendium](../game/compendium/README.md#the-contract-of-every-model).
 
-Not here yet: parts checked against a body's sockets (M0.B3); a sheet of several assets together (M0.B4); a rework's source glb
+Not here yet: a sheet of several assets together (M0.B4); a rework's source glb
 (`import:`, with the first rework).
 
 ## The kernel
@@ -46,8 +46,20 @@ export const cell = defineAsset({
 - `rng` is the asset's own stream, `asset/<id>`; every random choice comes from a named fork of it.
 - `variants: ['a', 'b']`: looks of one asset on one contract, each built on its own (`buildAsset(asset, { variant })`, the
   first by default) with its own stream `asset/<id>/<variant>`.
-- `sockets` are for a `body` only, named from `BODY_SOCKETS`.
+- `sockets` are for a `body` only, `socket` for a `part` only (below).
 - `detailed: true` marks a rework: `REWORK_BUDGET`'s triangles, the same count of slots.
+
+## Sockets
+
+A body's `sockets: { top: [0, 0.8, 0], rear: { at: [0, 0.4, -0.45], dir: [0, 0.3, -1] } }`: points with a direction, named from
+`BODY_SOCKETS`; a bare point has its usual one (`SOCKET_DIRECTION`: `rear` -Z, `left` +X; `skin` and `core` up), and none turns
+a quarter or more from it. A part names its one `socket: 'rear'` and is **modelled in the creature's space for the usual
+direction** (a tail reaches to -Z). The node `socket_<name>` has the point and the turn from the usual direction: the
+client parents the part to it and is done.
+
+`buildAsset` refuses a part that grows into the body: under a quarter of its length out of its origin (`MIN_OUTWARD`; not
+for `skin` and `core`). `fitProblems(body, parts)` (their `info`s) names what keeps parts off a body: a socket it lacks, a
+part over 1.1 × the body's size on an axis (`PART_ROOM`), a second part on a socket other than `skin`.
 
 ## Clips and motion
 
@@ -88,7 +100,7 @@ sentence per problem:
 
 `toGlb(built)` gives deterministic bytes (`@gltf-transform/core`): one scene named by the id; its top node `root` with what
 does not move on its own; each declared node a child at its pivot, all flat under `root`; each socket an empty child
-**`socket_<name>`** (the Blob has both a node and a socket `core`). One primitive per slot per node, the material named by
+**`socket_<name>`** with its turn (the Blob has both a node and a socket `core`). One primitive per slot per node, the material named by
 the slot; positions, flat normals, indices; no textures, no extensions; one animation per clip and motion. The root's extras
 carry `eb`: id, category, variant, size, slots, nodes, sockets, clips, motion, stats. `readGlb(bytes)` reads it back and measures it.
 

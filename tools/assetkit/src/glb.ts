@@ -1,6 +1,7 @@
 // Export to glTF binary on the asset contract (docs/systems/assets.md#the-glb): world units, +Y up, +Z
 // front. One scene, named by the id; its top node `root` carries what does not move on its own; each
-// declared node is a child at its pivot with its own mesh; each socket an empty child `socket_<name>`.
+// declared node is a child at its pivot with its own mesh; each socket an empty child `socket_<name>`,
+// turned to its direction (sockets.ts).
 // One primitive per material slot, the material named by the slot and nothing else (the client owns the
 // look). Positions, flat normals and indices; no compression, no textures. What the asset is rides in
 // the root's extras under `eb`. Each clip and each motion is an animation of LINEAR keys on the nodes
@@ -9,9 +10,10 @@
 import { MATERIAL_SLOTS, type MaterialSlot } from '@eb/shared/rules/assets';
 import { type Buffer, Document, Logger, type Material, type Node, WebIO } from '@gltf-transform/core';
 import type { AssetInfo, BuiltAsset, BuiltNode } from './build';
-import type { BakedAnimation, Channel, ChannelPath } from './clips';
+import type { BakedAnimation, Channel, ChannelPath, Quat } from './clips';
 import type { Vec3 } from './kernel/vec';
-import { ROOT_NODE, SOCKET_PREFIX } from './spec';
+import { type BodySocket, SOCKET_PREFIX, socketRotation } from './sockets';
+import { ROOT_NODE } from './spec';
 
 const GENERATOR = 'evobloom assetkit';
 
@@ -86,8 +88,13 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
       root.addChild(child);
     }
   }
-  for (const [name, at] of Object.entries(info.sockets))
-    root.addChild(doc.createNode(`${SOCKET_PREFIX}${name}`).setTranslation(at));
+  for (const [name, { at, dir }] of Object.entries(info.sockets))
+    root.addChild(
+      doc
+        .createNode(`${SOCKET_PREFIX}${name}`)
+        .setTranslation(at)
+        .setRotation(socketRotation(name as BodySocket, dir)),
+    );
   for (const animation of built.animations) addAnimation(doc, buffer, animation, nodes);
   return new WebIO().writeBinary(doc);
 }
@@ -105,8 +112,8 @@ export interface ReadAsset {
   info: AssetInfo;
   /** What its nodes and meshes hold, measured. */
   nodes: ReadNode[];
-  /** Socket name (without the prefix) → its point. */
-  sockets: Record<string, Vec3>;
+  /** Socket name (without the prefix) → its node's transform. */
+  sockets: Record<string, { at: Vec3; rotation: Quat }>;
   slots: MaterialSlot[];
   triangles: number;
   bounds: { min: Vec3; max: Vec3 };
@@ -168,13 +175,16 @@ export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   const nodes: ReadNode[] = [];
-  const sockets: Record<string, Vec3> = {};
+  const sockets: ReadAsset['sockets'] = {};
   if (root.getMesh()) nodes.push({ name: null, pivot: [0, 0, 0], ...measure(root, min, max) });
   for (const child of root.listChildren()) {
     const name = child.getName();
     if (child.getMesh()) nodes.push({ name, pivot: child.getTranslation(), ...measure(child, min, max) });
     else if (name.startsWith(SOCKET_PREFIX))
-      sockets[name.slice(SOCKET_PREFIX.length)] = child.getTranslation();
+      sockets[name.slice(SOCKET_PREFIX.length)] = {
+        at: child.getTranslation(),
+        rotation: child.getRotation(),
+      };
   }
   const used = new Set(nodes.flatMap((node) => node.slots));
   return {

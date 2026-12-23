@@ -118,13 +118,14 @@ async function buildOne(
     files.set(file, bytes);
     models.push({ variant, file, hash, bytes: bytes.length, triangles: built.info.stats.triangles });
   }
-  const { category, size, slots, nodes, sockets, clips, motion } = asset;
+  const { category, size, slots, nodes, sockets, socket, clips, motion } = asset;
   const entry = {
     category,
     size,
     slots: [...slots],
     nodes,
-    sockets: sockets as Record<string, [number, number, number]>,
+    sockets,
+    ...(socket && { socket }),
     clips: Object.keys(clips),
     motion,
     models,

@@ -34,20 +34,29 @@ export {
   EASINGS,
   type Easing,
   type Key,
+  type Quat,
 } from './clips';
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
 export * from './kernel';
 export type { Motion, MotionSpec } from './motion';
 export {
+  type BodySocket,
+  fitProblems,
+  MIN_OUTWARD,
+  PART_ROOM,
+  SOCKET_DIRECTION,
+  SOCKET_PREFIX,
+  type SocketPoint,
+  type Sockets,
+  type SocketsSpec,
+} from './sockets';
+export {
   type Asset,
   type AssetSpec,
   AssetSpecError,
-  type BodySocket,
   type BuildContext,
   defineAsset,
   type PartOptions,
   type Parts,
   ROOT_NODE,
-  SOCKET_PREFIX,
-  type Sockets,
 } from './spec';

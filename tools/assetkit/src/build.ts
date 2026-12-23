@@ -16,7 +16,8 @@ import { type Mesh, toMesh } from './kernel/mesh';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
 import { bakeMotion, type Motion } from './motion';
-import { type Asset, type PartOptions, type Parts, ROOT_NODE, type Sockets } from './spec';
+import { type BodySocket, outwardProblems, type Sockets } from './sockets';
+import { type Asset, type PartOptions, type Parts, ROOT_NODE } from './spec';
 
 interface Part {
   mesh: Mesh;
@@ -59,6 +60,8 @@ export interface AssetInfo {
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
   sockets: Sockets;
+  /** Only on a part: the socket it grows on. */
+  socket?: BodySocket;
   /** The clips' names, in the spec's order. */
   clips: string[];
   /** Node (or `root`) → its motion. */
@@ -194,7 +197,8 @@ function sizeProblems(asset: Asset, { min, max }: AssetStats['bounds']): string[
   if (!onSocket && min[1] > TOLERANCE)
     problems.push(`its lowest point is at y = ${u(min[1])}: it floats; the origin is on the floor`);
 
-  for (const [name, at] of Object.entries(asset.sockets))
+  if (asset.socket) problems.push(...outwardProblems(asset.socket, { min, max }));
+  for (const [name, { at }] of Object.entries(asset.sockets))
     if (at.some((v, k) => v < (lo[k] as number) - TOLERANCE || v > (hi[k] as number) + TOLERANCE))
       problems.push(`the socket '${name}' at [${at.join(', ')}] is outside the declared size`);
   return problems;
@@ -281,6 +285,7 @@ export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     nodes: asset.nodes,
     sockets: asset.sockets,
+    ...(asset.socket && { socket: asset.socket }),
     clips: Object.keys(asset.clips),
     motion: asset.motion,
     ...(asset.detailed && { detailed: true as const }),

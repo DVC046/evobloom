@@ -6,22 +6,24 @@ import type { Rng } from '@eb/shared';
 import {
   ASSET_CATEGORIES,
   type AssetCategory,
-  BODY_SOCKETS,
   MATERIAL_SLOTS,
   type MaterialSlot,
 } from '@eb/shared/rules/assets';
 import { type ClipSpec, checkClips, clipChannels } from './clips';
 import type { PolyMesh } from './kernel/poly';
-import type { Vec3 } from './kernel/vec';
+import { finite3, type Vec3 } from './kernel/vec';
 import { checkMotion, type Motion, type MotionSpec, motionPath } from './motion';
+import {
+  type BodySocket,
+  checkSockets,
+  partSocketProblems,
+  SOCKET_PREFIX,
+  type Sockets,
+  type SocketsSpec,
+} from './sockets';
 
 /** Every model's top node: what has no node of its own sits on it, and moves only with the whole. */
 export const ROOT_NODE = 'root';
-/** A socket's node in the glb is `socket_<name>`: a body has both a node and a socket called `core`. */
-export const SOCKET_PREFIX = 'socket_';
-
-export type BodySocket = (typeof BODY_SOCKETS)[number];
-export type Sockets = Partial<Record<BodySocket, Vec3>>;
 
 export interface PartOptions {
   /** The material slot from the library: never a colour, never a shader. */
@@ -56,8 +58,10 @@ export interface AssetSpec {
   slots: readonly MaterialSlot[];
   /** Moving parts: node name → its pivot (the joint it turns from), in the asset's space. `root` is implied. */
   nodes?: Record<string, Vec3>;
-  /** Only on a body: where parts grow (`BODY_SOCKETS`), in the asset's space. */
-  sockets?: Sockets;
+  /** Only on a body: where parts grow (`BODY_SOCKETS`): a point in the asset's space, or `{ at, dir }`. */
+  sockets?: SocketsSpec;
+  /** Only on a part, and always there: the socket it grows on; its origin sits on it. */
+  socket?: BodySocket;
   /**
    * Named clips, keyframes on the nodes (`root`: the whole), of normalized length: the names are the
    * contract's (the asset's Compendium entry).
@@ -74,7 +78,12 @@ export interface AssetSpec {
 }
 
 /** A spec that passed its checks, its defaults filled in. */
-export type Asset = Omit<Required<AssetSpec>, 'motion'> & { motion: Record<string, Motion> };
+export type Asset = Omit<Required<AssetSpec>, 'motion' | 'sockets' | 'socket'> & {
+  motion: Record<string, Motion>;
+  sockets: Sockets;
+  /** null: not a part. */
+  socket: BodySocket | null;
+};
 
 /** A spec the contract refuses. */
 export class AssetSpecError extends Error {
@@ -85,8 +94,6 @@ export class AssetSpecError extends Error {
 }
 
 const SNAKE_CASE = /^[a-z][a-z0-9_]*$/;
-const finite3 = (v: unknown): v is Vec3 =>
-  Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
 const copy3 = (v: Vec3): Vec3 => [v[0], v[1], v[2]];
 const firstRepeated = <T>(list: readonly T[]): T | undefined => list.find((v, i) => list.indexOf(v) !== i);
 
@@ -98,19 +105,6 @@ function nodeProblems(nodes: Record<string, Vec3>): string[] {
     else if (name.startsWith(SOCKET_PREFIX))
       problems.push(`the node '${name}' is named like a socket ('${SOCKET_PREFIX}…')`);
     if (!finite3(at)) problems.push(`the node '${name}' is not at a point [x, y, z]`);
-  }
-  return problems;
-}
-
-function socketProblems(category: AssetCategory, sockets: Sockets): string[] {
-  const problems: string[] = [];
-  const entries = Object.entries(sockets);
-  if (entries.length && category !== 'body')
-    problems.push(`a ${category} has no sockets: only a body does, for parts to grow on`);
-  for (const [name, at] of entries) {
-    if (!BODY_SOCKETS.includes(name as BodySocket))
-      problems.push(`'${name}' is not a socket of a body (${BODY_SOCKETS.join(', ')})`);
-    if (!finite3(at)) problems.push(`the socket '${name}' is not at a point [x, y, z]`);
   }
   return problems;
 }
@@ -157,9 +151,9 @@ export function defineAsset(spec: AssetSpec): Asset {
   if (slotTwice !== undefined) problems.push(`it declares the slot '${slotTwice}' twice`);
 
   const nodes = spec.nodes ?? {};
-  const sockets = spec.sockets ?? {};
+  const { problems: socketProblems, sockets } = checkSockets(spec.category, spec.sockets ?? {});
   problems.push(...nodeProblems(nodes));
-  if (known) problems.push(...socketProblems(spec.category, sockets));
+  if (known) problems.push(...socketProblems, ...partSocketProblems(spec.category, spec.socket));
 
   const clips = spec.clips ?? {};
   const everyNode: Record<string, Vec3> = { [ROOT_NODE]: [0, 0, 0], ...nodes };
@@ -185,13 +179,8 @@ export function defineAsset(spec: AssetSpec): Asset {
     size: copy3(spec.size),
     slots: MATERIAL_SLOTS.filter((slot) => slots.includes(slot)),
     nodes: Object.fromEntries(Object.entries(nodes).map(([name, at]) => [name, copy3(at)])),
-    // In the library's order, so the bytes do not hang on how the spec was typed.
-    sockets: Object.fromEntries(
-      BODY_SOCKETS.flatMap((name) => {
-        const at = sockets[name];
-        return at ? [[name, copy3(at)]] : [];
-      }),
-    ),
+    sockets,
+    socket: spec.socket ?? null,
     clips,
     motion: moving.motion,
     variants: [...variants],

@@ -30,7 +30,7 @@ An asset's spec repeats none of this: it links its entry.
   floor (swimmers: at the centre of the body's lowest point).
 - **The body and its parts are modelled at size class 1** (the Blob's radius 0.5 u); the client scales the whole
   creature to its size class. Parts fit their **socket** (ADR 0015): a socket is a named point and direction on the
-  body; a part's origin sits on it.
+  body; a part's origin sits on it, modelled as it lies on the creature (docs/systems/assets.md#sockets).
 - Organisms are modelled at the radius their data gives; resources at theirs.
 - Parts that move are separate **named nodes** with their pivot at the joint. Clips carry the names in the facts line; the
   simulation decides when they play, their length follows the data (ADR 0016).

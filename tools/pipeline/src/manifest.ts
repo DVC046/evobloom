@@ -1,8 +1,9 @@
 // The manifest the client loads models by (docs/systems/assets.md#the-manifest): one entry per asset id with
 // its contract and its hashed files, one per variant. Pure and browser-safe: the client may import it.
-import type { AssetCategory, MaterialSlot, MotionKind } from '@eb/shared/rules/assets';
+import type { AssetCategory, BODY_SOCKETS, MaterialSlot, MotionKind } from '@eb/shared/rules/assets';
 
 type Vec3 = [number, number, number];
+type BodySocket = (typeof BODY_SOCKETS)[number];
 
 /** Where the client finds the models: Vite serves `.build/assets` here and copies it into the build. */
 export const MODELS_URL = '/models/';
@@ -27,7 +28,10 @@ export interface ManifestEntry {
   size: Vec3;
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
-  sockets: Record<string, Vec3>;
+  /** Only on a body: where parts grow and which way. The glb's node `socket_<name>` has the transform. */
+  sockets: Partial<Record<BodySocket, { at: Vec3; dir: Vec3 }>>;
+  /** Only on a part: the socket it grows on. */
+  socket?: BodySocket;
   /** Clip names: glTF animations of length 1, stretched by the client. */
   clips: string[];
   /** Node (or `root`) → how it moves for ever: the glTF animation `motion/<node>`. */
