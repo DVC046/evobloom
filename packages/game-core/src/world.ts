@@ -23,7 +23,7 @@ import { type InputFrame, NEUTRAL_FRAME } from './input';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the

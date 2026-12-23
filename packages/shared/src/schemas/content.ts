@@ -128,6 +128,10 @@ export const Body = z
     message: 'radius and speedBySize name every size class; growAt one fewer',
     path: ['growAt'],
   })
+  .refine((b) => b.sizeClass + b.growAt.length <= MAX_SIZE_CLASS, {
+    message: `no body grows beyond size class ${MAX_SIZE_CLASS}`,
+    path: ['growAt'],
+  })
   .refine((b) => ascending(b.evolveAt) && ascending(b.growAt) && ascending(b.radius), {
     message: 'evolveAt, growAt and radius rise',
     path: ['evolveAt'],

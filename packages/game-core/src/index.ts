@@ -1,6 +1,7 @@
 // The simulation (docs/systems/simulation.md): headless, deterministic, a fixed 60 Hz step (ADR 0002). A run
 // is a map, the content, a seed, a start and an input log.
 export * from './creature/creature';
+export * from './creature/grow';
 export * from './events';
 export * from './feed';
 export * from './food/food';

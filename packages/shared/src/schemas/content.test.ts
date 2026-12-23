@@ -59,6 +59,7 @@ describe('the body schema', () => {
     expect(Body.safeParse(blob).success).toBe(true);
     expect(Body.safeParse({ ...blob, growAt: [12] }).success).toBe(false);
     expect(Body.safeParse({ ...blob, evolveAt: [10, 10] }).success).toBe(false);
+    expect(Body.safeParse({ ...blob, sizeClass: 4 }).success).toBe(false);
   });
 });
 

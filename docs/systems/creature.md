@@ -1,7 +1,7 @@
 # The creature
 
 `packages/game-core/src/creature` and `move`. The design: docs/game/03-creature.md. Why a circle: ADR 0014. Still to come:
-growth, evolution and the offer, stats from mutations (docs/architecture/technical-design.md#the-creature).
+evolution and the offer, stats from mutations (docs/architecture/technical-design.md#the-creature).
 
 ## State
 
@@ -11,8 +11,7 @@ growth, evolution and the offer, stats from mutations (docs/architecture/technic
 - `x`, `y` (u), `vx`, `vy` (u per second), `facing` (radians: 0 east, π/2 south), `health`, `sizeClass`.
 - `biomass` and `energy`: what it ate so far. `diet` and `feedRadius` (u beyond its radius) come from the body.
 - `radius`, `speed` (top speed) and `accel` (the most the velocity changes in one step) follow from the size class: change it
-  only through `setSizeClass`, which throws on a class the body has not. It does not look at rock: a caller that grows the
-  creature checks `fitsAt` first.
+  only through `setSizeClass`, which throws on a class the body has not. It does not look at rock: `grow` does.
 
 ## Swimming
 
@@ -51,6 +50,15 @@ feedRadius`, the edge included), that is ready (simulation.md#food) and that it 
 - A bite adds its share to `biomass` and `energy` and sends `fed { food, id, tag, biomass, left }`, then
   `energy_collected { amount, total }` when it gave energy, both at the food's place.
 
+## Growth
+
+`creature/grow.ts`, after the effects. With `biomass` at the body's next `growAt` the creature takes the next size class and
+sends `grew { sizeClass }` at its place: one class a step, so a great meal grows it over several.
+
+- **Never into rock:** where the larger circle would overlap rock (`fitsAt`) it stays as it is and tries again every step. It
+  is not pushed aside, so in a narrow tunnel, or pressed to a wall, it grows once it has swum clear.
+- The last class of the body is the ceiling; the schema refuses a body that would pass class 5. Biomass still counts up.
+
 ## Modules
 
 `module_entered { place, id, role }` when the centre comes into another module, the start's on the first step included;
@@ -60,3 +68,4 @@ feedRadius`, the edge included), that is ready (simulation.md#food) and that it 
 
 `creature.test.ts`: 20 random maps × 5,000 steps never inside rock (all sizes, every other run at the schema's top speed),
 the slide's speed, the table above, top speed and rest, facing, modules.
+`grow.test.ts`: the thresholds, the ceiling, waiting in a tunnel, 30 random tunnel maps × 2,000 steps never inside rock.

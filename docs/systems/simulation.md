@@ -34,7 +34,7 @@ run({ map, content, seed, start, log }); // the same world again
 → `world.step + 1`. During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → effects → growth → director → spawns →
-objective. So far there are the creature's (creature.md), `feed` in the contacts and `regrow` in the spawns; the others are
+objective. So far there are the creature's (creature.md), `feed` in the contacts, `grow` in the growth and `regrow` in the spawns; the others are
 empty (`none`) until their cards come, which replace the `none` in their line. A world with `ended` set no
 longer changes; a further step only empties the events.
 
@@ -84,7 +84,7 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding). A new kind is one entry in `SimEvent`, added by the system that emits it.
+once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
@@ -97,7 +97,7 @@ hash of every frame (the trail), the creature, the food's bites and returns, and
 
 ## The rules version
 
-`RULES_VERSION` (now 3: the creature feeds) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 4: the creature grows) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

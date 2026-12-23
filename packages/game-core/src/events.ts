@@ -35,6 +35,8 @@ export type SimEvent = At &
       }
     /** Evolution energy from a meal, at the food's place; `total` is the run's so far. */
     | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
+    /** The creature reached a size class, at its own place. */
+    | { readonly type: 'grew'; readonly sizeClass: number }
   );
 
 /** A SimEvent without its step: `emit` stamps the current one. */
