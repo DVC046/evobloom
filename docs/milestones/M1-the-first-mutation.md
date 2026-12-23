@@ -134,6 +134,15 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   although the session is paused (docs/systems/simulation.md#the-summary).
 - done when: Title → run → result → run again works by touch and by keys; e2e covers it.
 
+### M1.C5 · What the first pool still hides
+- lane: C · size: S · needs: M1.C1
+- touches: apps/client/src/game/organisms/**, assets/structure/genesis_node/**
+- read: docs/systems/client.md#organisms-and-food · docs/game/compendium/pool.md#genesis-node
+- do: The Genesis Node, 3 u wide and closed, hides the creature that holds in its light (2 u from its middle): let it be seen
+  (the node opens part way as it comes near, or another answer in the Compendium entry, kept in the contract). A hurt organism
+  flashes as the creature does (`fx_hurt` shows on it, its body does not): a level per instance, like the glow.
+- done when: A screenshot with the creature in the node's light shows it; a hurt organism flashes in a film.
+
 ## Lane D
 
 ### M1.D1 · The run recorder and the dev panel
@@ -158,6 +167,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - lane: G · size: S · needs: M1.B2, M1.B3, M1.C1, M1.C4, M1.D1, M1.D2
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
-- do: The director and two other people play ten runs each on phones and desktops; write what they felt in playtest.md; decide:
+- do: The director and two other people play ten runs each on phones and desktops; a run with 60 things holds 60 fps on the
+  reference phone (M1.C1); write what they felt in playtest.md; decide:
   go, change and retest, or stop. Correct M2's cards.
 - done when: The director says "fun", or the cards that get there are written and the open cards of M2 need them.
