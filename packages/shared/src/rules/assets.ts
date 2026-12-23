@@ -80,3 +80,13 @@ export const BODY_SOCKETS = ['top', 'rear', 'front', 'left', 'right', 'under', '
 /** How a named node moves on its own; declared in the spec, played by the client. */
 export const MOTION_KINDS = ['spin', 'pulse', 'bob', 'slide', 'sway'] as const;
 export type MotionKind = (typeof MOTION_KINDS)[number];
+
+/**
+ * A part shows its mutation's rank by count (docs/systems/assets.md#ranks): a node named `rank_<n>` or
+ * `rank_<n>_<anything>` holds what grows at rank n and is drawn only from that rank. Every other node is
+ * rank I. The highest rank is the content's (three).
+ */
+export function nodeRank(node: string): number {
+  const match = /^rank_(\d+)(?:_|$)/.exec(node);
+  return match ? Number(match[1]) : 1;
+}

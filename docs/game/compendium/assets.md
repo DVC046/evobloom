@@ -7,18 +7,21 @@ entry in this folder.
 
 | Asset | Category | Triangles | Slots | Nodes | Clips | Motion | Variants |
 | ----- | -------- | --------- | ----- | ----- | ----- | ------ | -------- |
-| `absorption_pores` | part | 188 / 240 | `flesh`, `glow_bio` | `ring`, `pore_1`, `pore_2`, `pore_3`, `pore_4`, `pore_5`, `pore_6` | `drink` | — | — |
+| `absorption_pores` | part | 231 / 240 | `flesh`, `glow_bio` | `ring`, `pore_1`, `pore_2`, `pore_3`, `pore_4`, `pore_5`, `pore_6`, `rank_2`, `rank_3` | `drink` | — | — |
 | `algae_cluster` | resource | 104 / 120 | `algae`, `glow_bio` | `frond_1`, `frond_2`, `frond_3`, `frond_4`, `frond_5`, `frond_6` | `sway`, `bitten` | — | — |
 | `algae_frond` | prop | 8 / 200 | `algae` | `stem` | — | `stem` sway 3.4 s | — |
 | `basic_predator` | organism | 494 / 700 | `shell`, `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
+| `camouflage_skin` | part | 80 / 240 | `membrane`, `rock_dark` | `patches`, `rank_2`, `rank_3` | `fade` | — | — |
+| `electric_membrane` | part | 164 / 240 | `biomech`, `glow_energy` | `node_1`, `node_2`, `node_3`, `arc`, `rank_2`, `rank_3` | `charge`, `discharge` | — | — |
 | `energy_crystal` | resource | 42 / 120 | `crystal`, `glow_energy` | — | — | `root` pulse 1.8 s | — |
 | `genesis_node` | structure | 1016 / 1500 | `shell`, `rock_dark`, `biomech`, `glow_energy` | `base`, `petal_n`, `petal_e`, `petal_s`, `petal_w`, `core` | `dormant`, `waking`, `awake` | — | — |
 | `nutrient_cell` | organism | 320 / 700 | `membrane`, `glow_bio` | `body`, `nucleus`, `bud` | `drift`, `divide` | — | — |
 | `nutrient_particle` | resource | 20 / 120 | `glow_bio` | — | — | `root` bob 2.4 s | — |
 | `primitive_blob` | body | 480 / 800 | `membrane`, `core`, `eye`, `eye_dark` | `body`, `core`, `eye_l`, `eye_r` | `idle`, `swim`, `feed`, `hurt`, `evolve`, `dissolve` | — | — |
-| `propulsion_tail` | part | 84 / 240 | `membrane`, `flesh` | `segment_1`, `segment_2`, `fin` | `beat`, `burst` | — | — |
+| `propulsion_tail` | part | 156 / 240 | `membrane`, `flesh`, `glow_bio` | `segment_1`, `segment_2`, `fin`, `rank_2`, `rank_3` | `beat`, `burst` | — | — |
 | `rare_matter` | resource | 112 / 120 | `shell`, `glow_rare` | — | — | `root` spin 8 s | — |
-| `reinforced_membrane` | part | 180 / 240 | `membrane`, `shell` | `plates` | `brace` | — | — |
+| `regenerative_cells` | part | 208 / 240 | `flesh`, `glow_bio` | `cell_1`, `cell_2`, `cell_3`, `cell_4`, `cell_5`, `rank_2`, `rank_3` | `mend` | — | — |
+| `reinforced_membrane` | part | 154 / 240 | `membrane`, `shell` | `plates`, `rank_2`, `rank_3` | `brace` | — | — |
 | `rock_block` | terrain | 124 / 200 | `rock`, `rock_dark` | — | — | — | `a`, `b`, `c` |
 | `silt_floor` | terrain | 32 / 200 | `silt` | — | — | — | `a`, `b`, `c` |
 | `small_hunter` | organism | 408 / 700 | `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |

@@ -16,6 +16,16 @@ import { MATERIAL_SLOTS } from '@eb/shared/rules/assets';
 import { describe, expect, it } from 'vitest';
 import { placeCreature } from './scenes/place';
 
+/** The share of what a part shows alone that it must still show with all the others. */
+const KEPT = 0.8;
+/**
+ * Hidden: another part changes the pixel by more than this in a channel (of 255). Less is the edge of a
+ * neighbour sharing the pixel, or a part seen through the translucent membrane behind another.
+ */
+const HIDDEN = 40;
+const apart = (a: number, b: number) =>
+  [16, 8, 0].some((k) => Math.abs(((a >> k) & 255) - ((b >> k) & 255)) > HIDDEN);
+
 const { sources, problems } = discoverAssets(pipelinePaths().assets);
 
 it('every folder is assets/<category>/<id>/asset.ts', () => {
@@ -61,31 +71,64 @@ it('every part names the socket that its mutation does', async () => {
   for (const { id, socket } of parts) expect([id, socket]).toEqual([id, wanted.get(id)]);
 });
 
-it('every part changes the outline of every body, seen from above at 64 px', async () => {
+/** Parts that stand out at the sides: they change the outline from above; the others only the look. */
+const AROUND = new Set(['rear', 'front', 'left', 'right']);
+const PX = 64;
+
+/** A creature seen from `view` at 64 px, each pixel's colour; every one is framed alike, for its size is declared the same. */
+async function picture() {
   const looks = await loadSheetLooks();
-  const px = 64;
-  /** The pixels a creature covers; every one is framed alike, for its size is declared the same. */
-  const outline = (body: Asset, parts: Asset[]): boolean[] => {
+  return (view: keyof typeof VIEWS, body: Asset, parts: readonly Asset[], rank?: number): number[] => {
     const creature = defineAsset({
       id: 'creature',
       category: 'terrain',
       size: [1.5, 1, 1.5],
       slots: MATERIAL_SLOTS,
-      build: ({ m }) => placeCreature(m, body, parts),
+      build: ({ m }) => placeCreature(m, body, parts, [0, 0, 0], rank === undefined ? {} : { rank }),
     });
-    const image = renderView(buildAsset(creature, { strict: false }), VIEWS.top, px, looks, 'solid', false);
-    return Array.from(
-      { length: px * px },
-      (_, i) => image.get(i % px, Math.floor(i / px)) !== looks.ui.panel,
-    );
+    const image = renderView(buildAsset(creature, { strict: false }), VIEWS[view], PX, looks, 'solid', false);
+    return Array.from({ length: PX * PX }, (_, i) => image.get(i % PX, Math.floor(i / PX)));
   };
+}
+
+it('every part shows on every body, seen from above at 64 px', async () => {
+  const draw = await picture();
+  const panel = (await loadSheetLooks()).ui.panel;
   for (const body of await loadCategory('body')) {
-    const bare = outline(body, []);
+    const bare = draw('top', body, []);
+    const covered = bare.filter((c) => c !== panel).length;
     for (const part of await loadCategory('part')) {
-      const changed = outline(body, [part]).filter((on, i) => on !== bare[i]).length;
+      const seen = draw('top', body, [part]);
+      const changed = AROUND.has(part.socket ?? '')
+        ? seen.filter((c, i) => (c !== panel) !== (bare[i] !== panel)).length
+        : seen.filter((c, i) => c !== bare[i]).length;
       // A share of the bare creature's pixels: with less, it looks like the bare one.
-      const share = changed / bare.filter(Boolean).length;
-      expect(share, part.id).toBeGreaterThan(0.04);
+      expect(changed / covered, part.id).toBeGreaterThan(0.04);
     }
   }
+});
+
+it('every combination of the parts keeps each in sight at 64 px, at every rank', async () => {
+  const draw = await picture();
+  const parts = await loadCategory('part');
+  const shares: string[] = [];
+  const hidden: string[] = [];
+  for (const body of await loadCategory('body'))
+    for (const view of ['top', 'game'] as const)
+      for (const rank of [1, 2, 3]) {
+        const bare = draw(view, body, [], rank);
+        const all = draw(view, body, parts, rank);
+        for (const part of parts) {
+          // What the part shows alone, and how much of it all the others leave as it was. Adding parts only
+          // hides more, so all six together are the worst of every combination.
+          const alone = draw(view, body, [part], rank);
+          const own = alone.flatMap((c, i) => (c !== bare[i] ? [i] : []));
+          const kept = own.filter((i) => !apart(all[i] as number, alone[i] as number)).length / own.length;
+          const line = `${part.id} on ${body.id} at rank ${rank} from ${view}: ${kept.toFixed(2)} in sight`;
+          shares.push(line);
+          if (!(kept > KEPT)) hidden.push(line);
+        }
+      }
+  if (process.env.EB_SHARES) console.log(shares.join('\n'));
+  expect(hidden).toEqual([]);
 });

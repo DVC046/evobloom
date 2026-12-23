@@ -1,63 +1,61 @@
-// The Reinforced Membrane (docs/game/compendium/creature.md#reinforced-membrane): six flat hexagonal plates on
-// the upper body, clear of the eyes, each with a translucent bevelled edge sunk into the skin. They have no
+// The Reinforced Membrane (docs/game/compendium/creature.md#reinforced-membrane): flat hexagonal plates in a
+// ring low round the body, clear of the eyes, the top and the tail, each a `shell` face on a translucent bevelled skirt sunk
+// into the skin. Rank II adds a plate on the upper back, rank III a stud on every plate. They have no
 // underside: it would lie inside the body.
-import { defineAsset, lathe, merge, type PolyMesh, type Vec3 } from '@eb/assetkit';
-import { dcos, dsin, TAU } from '@eb/shared';
+import { cone, defineAsset, type Key, lathe, type PolyMesh } from '@eb/assetkit';
+import { TAU } from '@eb/shared';
+import { flat, onSkin, ring } from '../../lib/skin';
 
-/** The Blob's half axes: the plates lie on its skin. */
-const SKIN: Vec3 = [0.5, 0.42, 0.5];
-const DEGREE = TAU / 360;
+type At = [yaw: number, up: number];
+/** Where each rank's plates face, in degrees: three a side, from behind the eyes to beside the tail. */
+const RANK_1: At[] = [
+  [62, 10],
+  [-62, 10],
+  [100, 22],
+  [-100, 22],
+  [140, 22],
+  [-140, 22],
+];
+const RANK_2: At[] = [[180, 50]];
 
-/** Lays a plate made around +Y on the skin, facing `yaw` from the front and `up` degrees above level. */
-function onSkin(plate: PolyMesh, yaw: number, up: number): PolyMesh {
-  const [a, e] = [yaw * DEGREE, up * DEGREE];
-  const normal: Vec3 = [dsin(a) * dcos(e), dsin(e), dcos(a) * dcos(e)];
-  const k = normal.map((n, i) => n * (SKIN[i] as number)) as Vec3;
-  const l = Math.sqrt(k[0] * k[0] + k[1] * k[1] + k[2] * k[2]);
-  const at = k.map((n, i) => (n * (SKIN[i] as number)) / l) as Vec3;
-  return plate.rotate(a, TAU / 4 - e).translate(at);
-}
+const TOP = 0.013;
+const SHELL = 0.13;
 
-/** Yaw and height in degrees: two at the sides, three behind, one on top. */
-const PLATES: [number, number][] = [
-  [80, 30],
-  [-80, 30],
-  [131, 30],
-  [-131, 30],
-  [180, 30],
-  [180, 88],
+/** The plates press in and bounce out: the same keys for every node, which all turn about the centre. */
+const brace: Key[] = [
+  { t: 0.2, scale: 0.93 },
+  { t: 0.6, scale: 1.07, ease: 'out-back' },
+  { t: 1, scale: 1 },
 ];
 
 export const reinforcedMembrane = defineAsset({
   id: 'reinforced_membrane',
   category: 'part',
   socket: 'skin',
-  size: [1.04, 0.52, 1.04],
+  size: [1.07, 0.52, 1.07],
   slots: ['shell', 'membrane'],
-  nodes: { plates: [0, 0, 0] },
-  clips: {
-    // The plates press in and bounce out.
-    brace: {
-      plates: [
-        { t: 0.2, scale: 0.93 },
-        { t: 0.6, scale: 1.07, ease: 'out-back' },
-        { t: 1, scale: 1 },
-      ],
-    },
-  },
+  nodes: { plates: [0, 0, 0], rank_2: [0, 0, 0], rank_3: [0, 0, 0] },
+  clips: { brace: { plates: brace, rank_2: brace, rank_3: brace } },
   build({ m }) {
-    const hexagon = (profile: [number, number][]) =>
-      merge(...PLATES.map(([yaw, up]) => onSkin(lathe(profile, { segments: 6, caps: false }), yaw, up)));
-    const shell = hexagon([
-      [0.15, -0.02],
-      [0.133, 0.013],
-      [0, 0.013],
-    ]);
-    const edge = hexagon([
-      [0.185, -0.05],
-      [0.15, -0.01],
-    ]);
-    m.part(shell, { slot: 'shell', node: 'plates' });
-    m.part(edge, { slot: 'membrane', node: 'plates' });
+    const plate = (at: At[], node: string) => {
+      for (const [yaw, up] of at) {
+        const top = flat(ring(6, SHELL, TAU / 12), TOP);
+        const skirt = lathe(
+          [
+            [0.17, -0.05],
+            [SHELL, TOP],
+          ],
+          { segments: 6, caps: false },
+        ).rotate(TAU / 12);
+        m.part(onSkin(top, yaw, up), { slot: 'shell', node });
+        m.part(onSkin(skirt, yaw, up), { slot: 'membrane', node });
+      }
+    };
+    plate(RANK_1, 'plates');
+    plate(RANK_2, 'rank_2');
+    for (const [yaw, up] of [...RANK_1, ...RANK_2]) {
+      const stud: PolyMesh = cone(0.035, 0.045, 4).translate([0, TOP, 0]);
+      m.part(onSkin(stud, yaw, up), { slot: 'shell', node: 'rank_3' });
+    }
   },
 });

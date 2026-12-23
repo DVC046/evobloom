@@ -23,7 +23,7 @@ export const poolModule = defineAsset({
     const pick = rng.fork('pieces');
     const any = (asset: Asset, at: Vec3) => {
       const variant = asset.variants.length ? pick.pick(asset.variants) : null;
-      place(m, asset, variant, at, (pick.int(0, 3) * Math.PI) / 2);
+      place(m, asset, variant, at, { yaw: (pick.int(0, 3) * Math.PI) / 2 });
     };
     const middle = (i: number, step: number) => (i + 0.5) * step - SIZE / 2;
     for (let z = 0; z < SIZE / TILE; z++)

@@ -1,5 +1,6 @@
 // The Absorption Pores (docs/game/compendium/creature.md#absorption-pores): a piece of a ring that hugs the
-// front of the body below the eyes, and six pores fanned out from it, wider at their glowing mouths.
+// front of the body below the eyes, and six pores fanned out from it, wider at their glowing mouths. Rank II
+// adds three shorter pores under the ring between them, rank III two more; they do not ripple.
 import { defineAsset, type Key, lathe, PolyMesh, type Vec3 } from '@eb/assetkit';
 import { dcos, dsin, TAU } from '@eb/shared';
 
@@ -32,10 +33,14 @@ function arc(tube: number, steps: number, sides: number): PolyMesh {
 }
 
 /** The pores from the creature's right to its left: where each stands on the ring, and where it looks. */
+const SPREAD = 21;
 const pores = Array.from({ length: PORES }, (_, i) => {
   const side = (2 * i) / (PORES - 1) - 1;
-  return { node: `pore_${i + 1}`, at: onRing(side * 21 * DEGREE), yaw: side * 32 * DEGREE, i };
+  return { node: `pore_${i + 1}`, at: onRing(side * SPREAD * DEGREE), yaw: side * 32 * DEGREE, i };
 });
+/** Under the ring, in the gaps between the pores above: where, in degrees, by rank. */
+const GAP = SPREAD / (PORES - 1);
+const LOWER = { rank_2: [0, -4 * GAP, 4 * GAP], rank_3: [-2 * GAP, 2 * GAP] };
 
 const BEATS = 8;
 /** Open and closed once a loop, each pore a little after its neighbour. */
@@ -49,30 +54,42 @@ export const absorptionPores = defineAsset({
   id: 'absorption_pores',
   category: 'part',
   socket: 'front',
-  size: [0.6, 0.14, 0.26],
+  size: [0.62, 0.2, 0.28],
   slots: ['flesh', 'glow_bio'],
-  nodes: { ring: [0, 0, 0], ...Object.fromEntries(pores.map(({ node, at }) => [node, at])) },
+  nodes: {
+    ring: [0, 0, 0],
+    ...Object.fromEntries(pores.map(({ node, at }) => [node, at])),
+    rank_2: [0, 0, 0],
+    rank_3: [0, 0, 0],
+  },
   clips: { drink: Object.fromEntries(pores.map(({ node, i }) => [node, ripple(i)])) },
   build({ m }) {
-    m.part(arc(0.05, 6, 6), { slot: 'flesh', node: 'ring' });
-    for (const { node, at, yaw } of pores) {
-      const place = (mesh: PolyMesh) => mesh.rotate(yaw, TAU / 4 - 0.2).translate(at);
+    m.part(arc(0.05, 6, 5), { slot: 'flesh', node: 'ring' });
+    /** A pore from its foot at `at`, looking out `yaw` and `tilt` above level. */
+    const pore = (node: string, at: Vec3, yaw: number, tilt: number, length: number, mouth: number) => {
+      const place = (mesh: PolyMesh) => mesh.rotate(yaw, TAU / 4 - tilt).translate(at);
       const wall = lathe(
         [
           [0.028, 0.02],
-          [0.052, 0.15],
+          [mouth, length],
         ],
-        { segments: 6, caps: false },
+        { segments: 5, caps: false },
       );
-      const mouth = lathe(
+      const lip = lathe(
         [
-          [0.052, 0.15],
-          [0, 0.165],
+          [mouth, length],
+          [0, length + 0.015],
         ],
-        { segments: 6, caps: false },
+        { segments: 5, caps: false },
       );
       m.part(place(wall), { slot: 'flesh', node });
-      m.part(place(mouth), { slot: 'glow_bio', node });
-    }
+      m.part(place(lip), { slot: 'glow_bio', node });
+    };
+    for (const { node, at, yaw } of pores) pore(node, at, yaw, 0.2, 0.15, 0.052);
+    for (const [node, gaps] of Object.entries(LOWER))
+      for (const gap of gaps) {
+        const [x, , z] = onRing(gap * DEGREE);
+        pore(node, [x, -0.035, z], gap * 1.5 * DEGREE, -0.3, 0.13, 0.044);
+      }
   },
 });

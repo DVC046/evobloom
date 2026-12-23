@@ -1,7 +1,18 @@
 // The Propulsion Tail (docs/game/compendium/creature.md#propulsion-tail): a stub on the socket, two tapering
 // segments and a flat fin, wide seen from above. The nodes are not nested, so `chain` moves each joint
-// with the piece before it.
-import { add, type ClipSpec, defineAsset, type Key, lathe, prism, rotate, type Vec3 } from '@eb/assetkit';
+// with the piece before it. Rank II adds a smaller fan across the second segment, rank III a ridge of glowing
+// dots along the first; each rank node moves with its segment.
+import {
+  add,
+  type ClipSpec,
+  defineAsset,
+  icosphere,
+  type Key,
+  lathe,
+  prism,
+  rotate,
+  type Vec3,
+} from '@eb/assetkit';
 import { dsin, TAU } from '@eb/shared';
 
 const NAMES = ['segment_1', 'segment_2', 'fin'] as const;
@@ -35,6 +46,9 @@ interface Moment {
   ease?: Key['ease'];
 }
 
+/** Rank nodes ride on a segment: the same pivot, the same keys. */
+const RIDES = { rank_2: 'segment_2', rank_3: 'segment_1' } as const;
+
 /** The keys that keep the pieces joined end to end. */
 function chain(moments: Moment[]): ClipSpec {
   const clip: Record<(typeof NAMES)[number], Key[]> = { segment_1: [], segment_2: [], fin: [] };
@@ -49,7 +63,7 @@ function chain(moments: Moment[]): ClipSpec {
       if (next) at = add(at, rotate([0, 0, (JOINTS[next][2] - rest[2]) * stretch], angle));
     });
   }
-  return clip;
+  return { ...clip, rank_2: clip[RIDES.rank_2], rank_3: clip[RIDES.rank_3] };
 }
 
 const BEATS = 12;
@@ -59,8 +73,8 @@ export const propulsionTail = defineAsset({
   category: 'part',
   socket: 'rear',
   size: [0.42, 0.26, 0.7],
-  slots: ['flesh', 'membrane'],
-  nodes: JOINTS,
+  slots: ['flesh', 'membrane', 'glow_bio'],
+  nodes: { ...JOINTS, rank_2: JOINTS[RIDES.rank_2], rank_3: JOINTS[RIDES.rank_3] },
   clips: {
     // A wave that runs down the tail and grows; it loops.
     beat: chain(
@@ -94,5 +108,20 @@ export const propulsionTail = defineAsset({
       0.04,
     ).translate([0, -0.02, 0]);
     m.part(fin, { slot: 'membrane', node: 'fin' });
+    const fan = prism(
+      [
+        [0, -0.25],
+        [0.17, -0.33],
+        [0, -0.37],
+        [-0.17, -0.33],
+      ],
+      0.03,
+    ).translate([0, -0.015, 0]);
+    m.part(fan, { slot: 'membrane', node: 'rank_2' });
+    for (const z of [-0.15, -0.2, -0.25])
+      m.part(icosphere(0.024, 0).translate([0, 0.095 + (z + 0.15) * 0.24, z]), {
+        slot: 'glow_bio',
+        node: 'rank_3',
+      });
   },
 });
