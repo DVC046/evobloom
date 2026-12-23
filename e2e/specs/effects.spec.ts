@@ -42,6 +42,8 @@ const DEN = { x: 8, y: 24 };
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
   test.setTimeout(240_000);
   await game.play('first_pool', SEED);
+  // The cells heal between the predator's hunts and the membrane softens its bites: either may outlast the wait.
+  game.prefer(['absorption_pores', 'propulsion_tail']);
   const cut = await filmEffects(page, FEEDBACK);
   for (const meal of MEALS) await game.swimTo(meal);
   await expect
@@ -59,7 +61,7 @@ test('a run from the first bite to its end shows every feedback effect', async (
       async () => {
         if ((await game.screen()) === 'result') return 'result';
         const state = await game.state().catch(() => null);
-        if (state?.offer) await game.choose(0);
+        if (state?.offer) await game.choose(game.cardOf(state.offer));
         return state?.ended ?? null;
       },
       // The predator comes in its own time, slower on a busy machine.
