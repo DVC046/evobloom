@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "electric_membrane",
+  "name": "mutation.electric_membrane.name",
+  "hint": "mutation.electric_membrane.hint",
+  "blurb": "mutation.electric_membrane.blurb",
+  "family": "energy",
+  "rarity": "rare",
+  "ranks": [
+    [
+      {
+        "kind": "pulse",
+        "radius": 2.2,
+        "damage": 12,
+        "stun": 45,
+        "every": 300,
+        "charge": 45
+      }
+    ],
+    [
+      {
+        "kind": "pulse",
+        "radius": 2.6,
+        "damage": 18,
+        "stun": 60,
+        "every": 260,
+        "charge": 40
+      }
+    ],
+    [
+      {
+        "kind": "pulse",
+        "radius": 3,
+        "damage": 25,
+        "stun": 75,
+        "every": 220,
+        "charge": 36
+      }
+    ]
+  ],
+  "part": {
+    "asset": "electric_membrane",
+    "socket": "top"
+  },
+  "tags": ["charge"],
+  "nameRoot": "volta",
+  "unlock": "research"
+}

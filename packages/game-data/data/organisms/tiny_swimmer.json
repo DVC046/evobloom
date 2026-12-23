@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "tiny_swimmer",
+  "name": "organism.tiny_swimmer.name",
+  "hint": "organism.tiny_swimmer.hint",
+  "rarity": "common",
+  "role": "passive",
+  "sizeClass": 1,
+  "radius": 0.3,
+  "health": 5,
+  "speed": 4.2,
+  "behaviours": [
+    {
+      "kind": "flee",
+      "radius": 4
+    },
+    {
+      "kind": "school",
+      "radius": 3
+    },
+    {
+      "kind": "wander",
+      "turn": 60
+    }
+  ],
+  "diet": ["nutrient"],
+  "yields": {
+    "energy": 5,
+    "biomass": 4
+  },
+  "asset": "tiny_swimmer"
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "absorption_pores",
+  "name": "mutation.absorption_pores.name",
+  "hint": "mutation.absorption_pores.hint",
+  "blurb": "mutation.absorption_pores.blurb",
+  "family": "absorption",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "magnet",
+        "radius": 1.5,
+        "pull": 3
+      },
+      {
+        "kind": "stat",
+        "stat": "feed_radius",
+        "add": 0.25
+      }
+    ],
+    [
+      {
+        "kind": "magnet",
+        "radius": 2.2,
+        "pull": 3.5
+      },
+      {
+        "kind": "stat",
+        "stat": "feed_radius",
+        "add": 0.4
+      }
+    ],
+    [
+      {
+        "kind": "magnet",
+        "radius": 3,
+        "pull": 4
+      },
+      {
+        "kind": "stat",
+        "stat": "feed_radius",
+        "add": 0.55
+      }
+    ]
+  ],
+  "part": {
+    "asset": "absorption_pores",
+    "socket": "front"
+  },
+  "tags": ["intake"],
+  "nameRoot": "pora",
+  "unlock": "start"
+}

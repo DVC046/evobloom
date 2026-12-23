@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/event.json",
+  "id": "energy_surge",
+  "name": "event.energy_surge.name",
+  "hint": "event.energy_surge.hint",
+  "warn": 180,
+  "duration": 1500,
+  "cooldown": 2400,
+  "earliest": 1800,
+  "weight": 2,
+  "effect": {
+    "kind": "surge",
+    "resource": "energy_crystal",
+    "perSpot": 3
+  }
+}

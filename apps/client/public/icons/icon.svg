@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>EvoBloom</title>
+  <rect width="64" height="64" rx="14" fill="#0a1822"/>
+  <circle cx="32" cy="34" r="19" fill="#7ff0d0" fill-opacity="0.78"/>
+  <circle cx="32" cy="36" r="7" fill="#ffe066"/>
+  <circle cx="25" cy="28" r="3" fill="#0b1a22"/>
+  <circle cx="39" cy="28" r="3" fill="#0b1a22"/>
+  <path d="M32 15c4-6 10-7 14-6-2 5-7 8-14 6z" fill="#36e0a8"/>
+</svg>

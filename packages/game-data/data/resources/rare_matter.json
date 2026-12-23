@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "rare_matter",
+  "name": "resource.rare_matter.name",
+  "hint": "resource.rare_matter.hint",
+  "food": "rare",
+  "energy": 8,
+  "biomass": 4,
+  "radius": 0.3,
+  "bites": 1,
+  "discovery": true,
+  "asset": "rare_matter"
+}

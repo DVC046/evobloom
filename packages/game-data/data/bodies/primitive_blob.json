@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/body.json",
+  "id": "primitive_blob",
+  "name": "body.primitive_blob.name",
+  "hint": "body.primitive_blob.hint",
+  "health": 100,
+  "speed": 3.6,
+  "accel": 12,
+  "radius": [0.5, 0.7, 0.95, 1.25, 1.6],
+  "speedBySize": [1, 0.96, 0.92, 0.86, 0.8],
+  "growAt": [12, 32, 64, 110],
+  "sizeClass": 1,
+  "evolveAt": [8, 22, 42, 68, 100, 140],
+  "feedRadius": 0.25,
+  "detection": 6,
+  "invulnerable": 45,
+  "diet": ["nutrient", "algae", "organism", "crystal", "rare"],
+  "asset": "primitive_blob"
+}

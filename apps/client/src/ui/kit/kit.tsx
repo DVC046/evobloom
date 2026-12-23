@@ -1,0 +1,186 @@
+// The kit's pieces (docs/adr/0011-ui-membrane-and-abyss.md). Presentational only: no text
+// of their own (callers pass translated strings), no state beyond what a control needs. Every piece
+// is shown in the gallery (`/?gallery`).
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { amount, cx, percent } from './format';
+import { Icon, type IconName } from './icons';
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'secondary' | 'quiet';
+  /** Fills its row: the one primary action of a screen. */
+  wide?: boolean;
+  icon?: IconName;
+};
+
+export function Button({ variant = 'secondary', wide, icon, className, children, ...rest }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      className={cx('eb-button', `eb-button--${variant}`, wide && 'eb-button--wide', className)}
+      {...rest}
+    >
+      {icon ? <Icon name={icon} size={20} /> : null}
+      {children}
+    </button>
+  );
+}
+
+type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconName; label: string };
+
+/** A square, icon-only button; `label` is its accessible name. */
+export function IconButton({ icon, label, className, ...rest }: IconButtonProps) {
+  return (
+    <button type="button" className={cx('eb-icon-button', className)} aria-label={label} {...rest}>
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+export function Panel({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cx('eb-panel', className)}>{children}</div>;
+}
+
+interface ChipProps {
+  icon: IconName;
+  value: number;
+  /** With a target the chip shows progress and lights up when met. */
+  target?: number;
+  tone?: 'warn';
+  label: string;
+}
+
+/** An icon and a number: a currency, a count, a goal and its progress. */
+export function Chip({ icon, value, target, tone, label }: ChipProps) {
+  const met = target !== undefined && value >= target;
+  return (
+    <span
+      className={cx('eb-chip', met && 'eb-chip--met', tone === 'warn' && 'eb-chip--warn')}
+      role="img"
+      aria-label={label}
+    >
+      <Icon name={icon} size={18} />
+      <span>{amount(value)}</span>
+      {target !== undefined ? <span className="eb-chip-target">{`/ ${target}`}</span> : null}
+      {target !== undefined ? (
+        <span
+          className="eb-chip-bar"
+          style={{ transform: `scaleX(${Math.min(1, value / Math.max(1, target))})` }}
+        />
+      ) : null}
+    </span>
+  );
+}
+
+interface MeterProps {
+  label: string;
+  value: number;
+  max: number;
+  tone?: 'health' | 'evolution' | 'danger';
+}
+
+export function Meter({ label, value, max, tone }: MeterProps) {
+  return (
+    <div className={cx('eb-meter', tone && `eb-meter--${tone}`)}>
+      <div className="eb-meter-head">
+        <span>{label}</span>
+        <span>{`${value} / ${max}`}</span>
+      </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: a native meter cannot carry the kit's track and fill */}
+      <div
+        className="eb-meter-track"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+      >
+        <div className="eb-meter-fill" style={{ inlineSize: percent(value, max) }} />
+      </div>
+    </div>
+  );
+}
+
+interface ToggleProps {
+  label: string;
+  checked: boolean;
+  onChange(checked: boolean): void;
+}
+
+export function Toggle({ label, checked, onChange }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      className="eb-toggle"
+      onClick={() => onChange(!checked)}
+    >
+      <span>{label}</span>
+      <span className="eb-toggle-track">
+        <span className="eb-toggle-thumb" />
+      </span>
+    </button>
+  );
+}
+
+interface OptionProps {
+  label: string;
+  checked: boolean;
+  onSelect(): void;
+}
+
+/** One choice of a single-choice list (wrap them in `role="radiogroup"`). */
+export function Option({ label, checked, onSelect }: OptionProps) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a 48 px row with its own mark; a native radio cannot be styled into one
+    <button type="button" role="radio" aria-checked={checked} className="eb-option" onClick={onSelect}>
+      <span>{label}</span>
+      <span className="eb-option-mark" />
+    </button>
+  );
+}
+
+export type FamilyName = 'mobility' | 'defense' | 'absorption' | 'sensory' | 'energy' | 'symbiosis';
+
+interface MutationCardProps {
+  family: FamilyName;
+  rarity: 'common' | 'uncommon' | 'rare';
+  /** The rarity in words. */
+  rarityLabel: string;
+  name: string;
+  /** The one line of its primary effect. */
+  blurb: string;
+  /** The rank it would reach (I, II, III); absent for a new mutation. */
+  rank?: string;
+  selected: boolean;
+  onSelect(): void;
+}
+
+/** One mutation of the offer: its family's colour and icon, its rarity, name and one-line effect. */
+export function MutationCard({
+  family,
+  rarity,
+  rarityLabel,
+  name,
+  blurb,
+  rank,
+  selected,
+  onSelect,
+}: MutationCardProps) {
+  return (
+    <button
+      type="button"
+      className={cx('eb-card', `eb-card--${family}`, `eb-card--${rarity}`)}
+      aria-pressed={selected}
+      onClick={onSelect}
+    >
+      <span className="eb-card-head">
+        <Icon name={family} />
+        <span className="eb-card-rarity">{rarityLabel}</span>
+        {rank ? <span className="eb-card-rank">{rank}</span> : null}
+      </span>
+      <span className="eb-card-name">{name}</span>
+      <span className="eb-card-hint">{blurb}</span>
+    </button>
+  );
+}

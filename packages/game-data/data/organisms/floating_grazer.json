@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "floating_grazer",
+  "name": "organism.floating_grazer.name",
+  "hint": "organism.floating_grazer.hint",
+  "rarity": "common",
+  "role": "grazer",
+  "sizeClass": 3,
+  "radius": 1,
+  "health": 80,
+  "speed": 1.4,
+  "behaviours": [
+    {
+      "kind": "seek_food",
+      "radius": 8
+    },
+    {
+      "kind": "wander",
+      "turn": 180
+    }
+  ],
+  "diet": ["algae", "nutrient"],
+  "yields": {
+    "energy": 12,
+    "biomass": 14
+  },
+  "asset": "floating_grazer"
+}

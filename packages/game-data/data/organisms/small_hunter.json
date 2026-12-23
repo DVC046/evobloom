@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "small_hunter",
+  "name": "organism.small_hunter.name",
+  "hint": "organism.small_hunter.hint",
+  "rarity": "common",
+  "role": "hunter",
+  "sizeClass": 2,
+  "radius": 0.6,
+  "health": 30,
+  "speed": 3.2,
+  "behaviours": [
+    {
+      "kind": "hunt",
+      "radius": 6,
+      "giveUp": 240
+    },
+    {
+      "kind": "wander",
+      "turn": 90
+    }
+  ],
+  "diet": ["organism"],
+  "yields": {
+    "energy": 8,
+    "biomass": 6
+  },
+  "attack": {
+    "damage": 15,
+    "warn": 36,
+    "reach": 1.2,
+    "lunge": 7,
+    "cooldown": 90
+  },
+  "asset": "small_hunter"
+}

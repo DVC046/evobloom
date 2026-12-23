@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "basic_predator",
+  "name": "organism.basic_predator.name",
+  "hint": "organism.basic_predator.hint",
+  "rarity": "uncommon",
+  "role": "predator",
+  "sizeClass": 4,
+  "radius": 1.4,
+  "health": 160,
+  "speed": 2.6,
+  "behaviours": [
+    {
+      "kind": "hunt",
+      "radius": 8,
+      "giveUp": 300
+    },
+    {
+      "kind": "territory",
+      "radius": 10
+    },
+    {
+      "kind": "wander",
+      "turn": 240
+    }
+  ],
+  "diet": ["organism"],
+  "yields": {
+    "energy": 30,
+    "biomass": 30
+  },
+  "attack": {
+    "damage": 35,
+    "warn": 48,
+    "reach": 2,
+    "lunge": 8,
+    "cooldown": 150
+  },
+  "asset": "basic_predator"
+}

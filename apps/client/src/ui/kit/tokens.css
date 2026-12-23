@@ -1,0 +1,102 @@
+/* EvoBloom · design tokens (docs/adr/0011-ui-membrane-and-abyss.md). "Membrane and abyss": soft, rounded
+   panels like a cell wall over the deep water of the pool; the creature is always the picture; colour
+   means something (docs/game/11-art-direction.md#the-colour-language). One home for every colour, size and
+   motion value; the scene's copy of the palette is rendering/palette.ts. */
+
+:root {
+  /* Palette */
+  --eb-abyss-950: #050d14;
+  --eb-abyss-900: #0a1822;
+  --eb-abyss-800: #102532;
+  --eb-abyss-700: #173445;
+  --eb-abyss-600: #22495e;
+  --eb-foam-50: #eefbf7;
+  --eb-foam-300: #a9d6cf;
+  --eb-foam-500: #6f9c98;
+  --eb-bio-300: #8ff7d2;
+  --eb-bio-500: #36e0a8;
+  --eb-bio-700: #1c8a6c;
+  --eb-energy-400: #ffe066;
+  --eb-amber-400: #ffb347;
+  --eb-danger-400: #ff4f7b;
+  --eb-rare-400: #b48cff;
+  --eb-azure-400: #52b6ff;
+  --eb-sage-400: #8bc78a;
+  --eb-lime-400: #c4e86b;
+  --eb-orchid-400: #f08fd0;
+  --eb-coral-400: #ff9f80;
+
+  /* Roles: the colour language, the same on every screen */
+  --eb-life: var(--eb-bio-500);
+  --eb-evolution: var(--eb-energy-400);
+  --eb-warning: var(--eb-amber-400);
+  --eb-danger: var(--eb-danger-400);
+  --eb-rare: var(--eb-rare-400);
+  --eb-valid: var(--eb-bio-300);
+  --eb-invalid: var(--eb-danger-400);
+
+  /* The mutation families (docs/game/04-mutations.md#families) */
+  --eb-family-mobility: var(--eb-azure-400);
+  --eb-family-defense: var(--eb-sage-400);
+  --eb-family-absorption: var(--eb-lime-400);
+  --eb-family-sensory: var(--eb-orchid-400);
+  --eb-family-energy: var(--eb-energy-400);
+  --eb-family-symbiosis: var(--eb-coral-400);
+
+  --eb-text: var(--eb-foam-50);
+  --eb-text-dim: var(--eb-foam-300);
+  --eb-text-on-accent: #04211a;
+  --eb-accent: var(--eb-bio-500);
+  --eb-panel: rgb(16 37 50 / 0.9);
+  --eb-panel-strong: rgb(10 24 34 / 0.96);
+  --eb-line: rgb(143 247 210 / 0.22);
+  --eb-line-strong: rgb(143 247 210 / 0.65);
+  --eb-track: rgb(238 251 247 / 0.14);
+  --eb-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
+  --eb-glow: 0 0 22px rgb(54 224 168 / 0.32);
+  --eb-backdrop: radial-gradient(120% 90% at 50% 30%, #12384a 0%, #0a1822 55%, #050d14 100%);
+
+  /* Type: Baloo 2 for titles and numbers, Nunito Sans for text (self-hosted, main.tsx) */
+  --eb-font-display: "Baloo 2", sans-serif;
+  --eb-font-body: "Nunito Sans", sans-serif;
+  --eb-text-xs: 0.8125rem;
+  --eb-text-sm: 0.875rem;
+  --eb-text-md: 1rem;
+  --eb-text-lg: 1.1875rem;
+  --eb-text-xl: 1.5rem;
+  --eb-text-2xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+
+  /* Space: a 4 px base */
+  --eb-gap-1: 4px;
+  --eb-gap-2: 8px;
+  --eb-gap-3: 12px;
+  --eb-gap-4: 16px;
+  --eb-gap-5: 24px;
+  --eb-gap-6: 32px;
+  --eb-gap-7: 56px;
+
+  /* Shape and touch: membranes are round */
+  --eb-radius-sm: 10px;
+  --eb-radius-md: 16px;
+  --eb-radius-lg: 24px;
+  --eb-radius-pill: 999px;
+  --eb-target: 44px;
+  --eb-button: 50px;
+  /* A reading width for text screens; a dock's width beside the world. */
+  --eb-measure: 720px;
+  --eb-dock: 340px;
+
+  /* Motion */
+  --eb-fast: 120ms;
+  --eb-medium: 240ms;
+  --eb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --eb-ease-squish: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Reduced motion: the kit's transitions are instant (scene motion has its own switch). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --eb-fast: 0ms;
+    --eb-medium: 0ms;
+  }
+}

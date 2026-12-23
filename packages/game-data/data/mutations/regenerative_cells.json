@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "regenerative_cells",
+  "name": "mutation.regenerative_cells.name",
+  "hint": "mutation.regenerative_cells.hint",
+  "blurb": "mutation.regenerative_cells.blurb",
+  "family": "defense",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "regen",
+        "amount": 2,
+        "every": 30,
+        "after": 180
+      }
+    ],
+    [
+      {
+        "kind": "regen",
+        "amount": 3,
+        "every": 30,
+        "after": 150
+      }
+    ],
+    [
+      {
+        "kind": "regen",
+        "amount": 4,
+        "every": 30,
+        "after": 120
+      }
+    ]
+  ],
+  "part": {
+    "asset": "regenerative_cells",
+    "socket": "core"
+  },
+  "tags": ["growth", "guard"],
+  "nameRoot": "vivi",
+  "unlock": "start"
+}

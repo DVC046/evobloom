@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "algae_cluster",
+  "name": "resource.algae_cluster.name",
+  "hint": "resource.algae_cluster.hint",
+  "food": "algae",
+  "energy": 6,
+  "biomass": 6,
+  "radius": 0.6,
+  "bites": 6,
+  "regrow": 1800,
+  "asset": "algae_cluster"
+}

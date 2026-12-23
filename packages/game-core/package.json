@@ -1,0 +1,21 @@
+{
+  "name": "@eb/game-core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The simulation: the 60 Hz step, the creature, feeding, mutations, the ecosystem, events, the run, replay and the scripted players.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@eb/shared": "workspace:*",
+    "@eb/worldgen": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "camouflage_skin",
+  "name": "mutation.camouflage_skin.name",
+  "hint": "mutation.camouflage_skin.hint",
+  "blurb": "mutation.camouflage_skin.blurb",
+  "family": "defense",
+  "rarity": "uncommon",
+  "ranks": [
+    [
+      {
+        "kind": "camouflage",
+        "detection": 0.6,
+        "still": 0.35,
+        "revealOnFeed": 60
+      }
+    ],
+    [
+      {
+        "kind": "camouflage",
+        "detection": 0.5,
+        "still": 0.25,
+        "revealOnFeed": 45
+      }
+    ],
+    [
+      {
+        "kind": "camouflage",
+        "detection": 0.4,
+        "still": 0.15,
+        "revealOnFeed": 30
+      }
+    ]
+  ],
+  "part": {
+    "asset": "camouflage_skin",
+    "socket": "skin"
+  },
+  "tags": ["stealth"],
+  "nameRoot": "umbra",
+  "unlock": "research"
+}

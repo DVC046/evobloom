@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "nutrient_cell",
+  "name": "organism.nutrient_cell.name",
+  "hint": "organism.nutrient_cell.hint",
+  "rarity": "common",
+  "role": "nutrient",
+  "sizeClass": 0,
+  "radius": 0.35,
+  "health": 1,
+  "speed": 0.3,
+  "behaviours": [
+    {
+      "kind": "divide",
+      "every": 600,
+      "cap": 30
+    },
+    {
+      "kind": "drift",
+      "speed": 0.3
+    }
+  ],
+  "diet": [],
+  "yields": {
+    "energy": 2,
+    "biomass": 2
+  },
+  "asset": "nutrient_cell"
+}

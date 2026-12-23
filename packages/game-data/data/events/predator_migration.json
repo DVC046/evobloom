@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/event.json",
+  "id": "predator_migration",
+  "name": "event.predator_migration.name",
+  "hint": "event.predator_migration.hint",
+  "warn": 240,
+  "duration": 1800,
+  "cooldown": 2400,
+  "earliest": 2400,
+  "weight": 2,
+  "effect": {
+    "kind": "migration",
+    "organism": "basic_predator",
+    "count": 2
+  }
+}

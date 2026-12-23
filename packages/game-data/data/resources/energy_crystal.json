@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "energy_crystal",
+  "name": "resource.energy_crystal.name",
+  "hint": "resource.energy_crystal.hint",
+  "food": "crystal",
+  "energy": 5,
+  "biomass": 1,
+  "bias": "energy",
+  "radius": 0.3,
+  "bites": 1,
+  "asset": "energy_crystal"
+}

@@ -1,0 +1,611 @@
+/* The kit's pieces and the shell's layout. Colours, sizes and durations only from tokens.css;
+   logical properties throughout, so right-to-left needs no rewrite. Layouts hang on the shell's
+   `data-class` and `data-layout` (app/screen-class.ts), never on media queries of their own. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--eb-abyss-950);
+  color: var(--eb-text);
+  font-family: var(--eb-font-body);
+  font-size: var(--eb-text-md);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* ── The shell: the whole window ──────────────────────────────────────────────────────────── */
+
+.eb-app {
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--eb-backdrop);
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.eb-screen {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.eb-scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--eb-gap-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-5);
+}
+
+/* Text screens beyond the phone keep a reading width. */
+[data-class="tablet"] .eb-scroll > *,
+[data-class="desktop"] .eb-scroll > * {
+  inline-size: min(100%, var(--eb-measure));
+  margin-inline: auto;
+}
+
+[data-class="desktop"][data-screen="gallery"] .eb-scroll > * {
+  inline-size: min(100%, 1120px);
+}
+
+.eb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-gap-2);
+}
+
+.eb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+}
+
+.eb-header {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-3);
+  padding: var(--eb-gap-2) var(--eb-gap-3);
+  border-block-end: 1px solid var(--eb-line);
+}
+
+.eb-header h2 {
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-lg);
+  font-weight: 700;
+}
+
+.eb-label {
+  font-size: var(--eb-text-sm);
+  font-weight: 600;
+  color: var(--eb-accent);
+}
+
+.eb-note {
+  font-size: var(--eb-text-sm);
+  color: var(--eb-text-dim);
+}
+
+.eb-icon {
+  flex: none;
+  display: block;
+}
+
+/* ── Button ───────────────────────────────────────────────────────────────────────────────── */
+
+.eb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-gap-2);
+  min-block-size: var(--eb-button);
+  min-inline-size: var(--eb-target);
+  padding-inline: var(--eb-gap-5);
+  border: 1px solid transparent;
+  border-radius: var(--eb-radius-md);
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-md);
+  font-weight: 700;
+  color: var(--eb-text);
+  background: none;
+  cursor: pointer;
+  transition:
+    transform var(--eb-fast) var(--eb-ease),
+    background-color var(--eb-fast) var(--eb-ease),
+    border-color var(--eb-fast) var(--eb-ease);
+}
+
+.eb-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(.eb-button, .eb-icon-button, .eb-toggle, .eb-option, .eb-card):focus-visible {
+  outline: 3px solid var(--eb-bio-300);
+  outline-offset: 2px;
+}
+
+.eb-button:disabled {
+  opacity: 0.55;
+  filter: saturate(0.25);
+  cursor: default;
+}
+
+.eb-button--primary {
+  background: var(--eb-accent);
+  color: var(--eb-text-on-accent);
+  box-shadow: var(--eb-glow);
+}
+
+.eb-button--secondary {
+  background: var(--eb-panel);
+  border-color: var(--eb-line-strong);
+}
+
+.eb-button--quiet {
+  color: var(--eb-text-dim);
+  padding-inline: var(--eb-gap-3);
+}
+
+.eb-button--wide {
+  inline-size: 100%;
+}
+
+.eb-icon-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--eb-target);
+  block-size: var(--eb-target);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel);
+  color: var(--eb-text);
+  cursor: pointer;
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────────────────────────── */
+
+.eb-panel {
+  padding: var(--eb-gap-4);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-lg);
+  background: var(--eb-panel);
+}
+
+/* ── Chip ─────────────────────────────────────────────────────────────────────────────────── */
+
+.eb-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  min-block-size: 32px;
+  padding-inline: var(--eb-gap-2) var(--eb-gap-3);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-panel-strong);
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.eb-chip .eb-icon {
+  color: var(--eb-life);
+}
+
+.eb-chip-target {
+  color: var(--eb-text-dim);
+  font-weight: 500;
+}
+
+.eb-chip-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--eb-accent);
+  transform-origin: left center;
+}
+
+.eb-chip--met {
+  border-color: var(--eb-valid);
+}
+
+.eb-chip--met .eb-chip-bar {
+  background: var(--eb-valid);
+}
+
+.eb-chip--warn {
+  border-color: var(--eb-warning);
+}
+
+/* ── Meter ────────────────────────────────────────────────────────────────────────────────── */
+
+.eb-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-1);
+}
+
+.eb-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--eb-text-sm);
+  color: var(--eb-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-meter-track {
+  block-size: 10px;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-track);
+  overflow: hidden;
+}
+
+.eb-meter-fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--eb-life);
+  transition: inline-size var(--eb-medium) var(--eb-ease);
+}
+
+.eb-meter--health .eb-meter-fill {
+  background: var(--eb-valid);
+}
+
+.eb-meter--evolution .eb-meter-fill {
+  background: var(--eb-evolution);
+}
+
+.eb-meter--danger .eb-meter-fill {
+  background: var(--eb-danger);
+}
+
+/* ── Toggle ───────────────────────────────────────────────────────────────────────────────── */
+
+.eb-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-gap-3);
+  inline-size: 100%;
+  min-block-size: var(--eb-button);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eb-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.eb-toggle-track {
+  flex: none;
+  inline-size: 52px;
+  block-size: 30px;
+  padding: 3px;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-track);
+  transition: background-color var(--eb-fast) var(--eb-ease);
+}
+
+.eb-toggle-thumb {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--eb-foam-50);
+  transition: transform var(--eb-fast) var(--eb-ease);
+}
+
+.eb-toggle[aria-checked="true"] .eb-toggle-track {
+  background: var(--eb-bio-700);
+}
+
+.eb-toggle[aria-checked="true"] .eb-toggle-thumb {
+  transform: translateX(22px);
+}
+
+[dir="rtl"] .eb-toggle[aria-checked="true"] .eb-toggle-thumb {
+  transform: translateX(-22px);
+}
+
+/* ── Option list (a single choice: the language) ──────────────────────────────────────────── */
+
+.eb-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-2);
+}
+
+.eb-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--eb-button);
+  padding-inline: var(--eb-gap-4);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel);
+  color: var(--eb-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.eb-option[aria-checked="true"] {
+  border-color: var(--eb-line-strong);
+  background: var(--eb-abyss-600);
+}
+
+.eb-option-mark {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+}
+
+.eb-option[aria-checked="true"] .eb-option-mark {
+  background: var(--eb-accent);
+}
+
+/* ── Mutation card: one of the offer (docs/game/13-ui-ux.md#the-mutation-choice) ──────────────── */
+
+.eb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--eb-gap-3);
+}
+
+.eb-card {
+  --eb-family: var(--eb-accent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-2);
+  padding: var(--eb-gap-3);
+  border: 2px solid var(--eb-line);
+  border-block-start: 6px solid var(--eb-family);
+  border-radius: var(--eb-radius-lg);
+  background: var(--eb-panel);
+  color: var(--eb-text);
+  font: inherit;
+  text-align: start;
+  box-shadow: var(--eb-shadow);
+  cursor: pointer;
+  transition: transform var(--eb-medium) var(--eb-ease-squish);
+}
+
+.eb-card[aria-pressed="true"] {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--eb-family);
+  box-shadow: var(--eb-glow);
+}
+
+.eb-card--mobility {
+  --eb-family: var(--eb-family-mobility);
+}
+.eb-card--defense {
+  --eb-family: var(--eb-family-defense);
+}
+.eb-card--absorption {
+  --eb-family: var(--eb-family-absorption);
+}
+.eb-card--sensory {
+  --eb-family: var(--eb-family-sensory);
+}
+.eb-card--energy {
+  --eb-family: var(--eb-family-energy);
+}
+.eb-card--symbiosis {
+  --eb-family: var(--eb-family-symbiosis);
+}
+
+.eb-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-gap-2);
+  color: var(--eb-family);
+}
+
+.eb-card-rarity {
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--eb-text-dim);
+}
+
+.eb-card--rare .eb-card-rarity {
+  color: var(--eb-rare);
+}
+
+.eb-card-rank {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding-inline: var(--eb-gap-1);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-abyss-950);
+  color: var(--eb-evolution);
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+}
+
+.eb-card-name {
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.eb-card-hint {
+  font-size: var(--eb-text-sm);
+  line-height: 1.3;
+  color: var(--eb-text-dim);
+}
+
+/* ── The title: the scene behind, the words and the two doors placed by the layout ─────────── */
+
+.eb-title {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.eb-title-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.eb-title-stage canvas {
+  display: block;
+}
+
+.eb-title-brand,
+.eb-title-actions {
+  position: relative;
+  padding-inline: var(--eb-gap-5);
+  text-align: center;
+}
+
+.eb-title-brand {
+  padding-block-start: var(--eb-gap-6);
+}
+
+.eb-title-brand h1 {
+  margin-block: var(--eb-gap-1) var(--eb-gap-2);
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.eb-title-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+  padding-block-end: var(--eb-gap-4);
+}
+
+.eb-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--eb-gap-3);
+}
+
+.eb-title-actions .eb-row {
+  justify-content: center;
+}
+
+.eb-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--eb-gap-1) var(--eb-gap-3);
+  font-size: var(--eb-text-xs);
+  color: var(--eb-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-status [data-saves],
+.eb-status [data-renderer="webgpu"],
+.eb-status [data-renderer="webgl2"] {
+  color: var(--eb-life);
+}
+
+.eb-status [data-renderer="none"] {
+  color: var(--eb-warning);
+}
+
+[data-layout="wide"] .eb-title-brand {
+  padding-block-start: var(--eb-gap-7);
+}
+
+[data-layout="wide"] .eb-title-actions {
+  inline-size: min(100%, 560px);
+  align-self: center;
+  padding-block-end: var(--eb-gap-6);
+}
+
+/* Docked and sideways: the words and the doors at the start side, the pool in the rest. */
+:is([data-layout="docked"], [data-layout="sideways"]) .eb-title {
+  justify-content: center;
+}
+
+:is([data-layout="docked"], [data-layout="sideways"]) :is(.eb-title-brand, .eb-title-actions) {
+  padding: 0;
+  text-align: start;
+}
+
+:is([data-layout="docked"], [data-layout="sideways"]) :is(.eb-title-actions .eb-row, .eb-status) {
+  justify-content: flex-start;
+}
+
+[data-layout="docked"] .eb-title {
+  gap: var(--eb-gap-6);
+}
+
+[data-layout="docked"] :is(.eb-title-brand, .eb-title-actions) {
+  inline-size: 440px;
+  margin-inline-start: clamp(var(--eb-gap-6), 7vw, 128px);
+}
+
+[data-layout="sideways"] .eb-title {
+  gap: var(--eb-gap-3);
+}
+
+[data-layout="sideways"] :is(.eb-title-brand, .eb-title-actions) {
+  inline-size: min(46%, 380px);
+  margin-inline-start: var(--eb-gap-5);
+}
+
+[data-layout="sideways"] .eb-title-actions {
+  gap: var(--eb-gap-2);
+}
+
+/* ── The gallery (development) ────────────────────────────────────────────────────────────── */
+
+.eb-gallery-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--eb-gap-2);
+}
+
+.eb-gallery-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-panel);
+}

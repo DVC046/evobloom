@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schemas/organism.json",
+  "id": "prism_swimmer",
+  "name": "organism.prism_swimmer.name",
+  "hint": "organism.prism_swimmer.hint",
+  "rarity": "rare",
+  "role": "passive",
+  "sizeClass": 1,
+  "radius": 0.35,
+  "health": 8,
+  "speed": 4.8,
+  "behaviours": [
+    {
+      "kind": "flee",
+      "radius": 5
+    },
+    {
+      "kind": "wander",
+      "turn": 45
+    }
+  ],
+  "diet": ["crystal"],
+  "yields": {
+    "energy": 12,
+    "biomass": 4,
+    "bias": "energy"
+  },
+  "appearsWhen": {
+    "event": "energy_surge"
+  },
+  "asset": "prism_swimmer"
+}

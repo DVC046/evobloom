@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/event.json",
+  "id": "nutrient_bloom",
+  "name": "event.nutrient_bloom.name",
+  "hint": "event.nutrient_bloom.hint",
+  "warn": 180,
+  "duration": 1200,
+  "cooldown": 1800,
+  "earliest": 1200,
+  "weight": 3,
+  "effect": {
+    "kind": "bloom",
+    "resource": "nutrient_particle",
+    "count": 40
+  }
+}

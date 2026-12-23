@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/objective.json",
+  "id": "bloom_the_node",
+  "name": "objective.bloom_the_node.name",
+  "hint": "objective.bloom_the_node.hint",
+  "steps": [
+    {
+      "kind": "collect_energy",
+      "amount": 40
+    },
+    {
+      "kind": "evolve",
+      "count": 2
+    },
+    {
+      "kind": "reach_goal",
+      "hold": 180
+    }
+  ]
+}

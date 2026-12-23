@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/resource.json",
+  "id": "nutrient_particle",
+  "name": "resource.nutrient_particle.name",
+  "hint": "resource.nutrient_particle.hint",
+  "food": "nutrient",
+  "energy": 1,
+  "biomass": 1,
+  "radius": 0.15,
+  "bites": 1,
+  "regrow": 600,
+  "asset": "nutrient_particle"
+}

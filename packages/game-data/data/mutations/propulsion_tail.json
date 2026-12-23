@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "propulsion_tail",
+  "name": "mutation.propulsion_tail.name",
+  "hint": "mutation.propulsion_tail.hint",
+  "blurb": "mutation.propulsion_tail.blurb",
+  "family": "mobility",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "stat",
+        "stat": "speed",
+        "mul": 1.12
+      },
+      {
+        "kind": "burst_on_turn",
+        "angle": 90,
+        "boost": 1.6,
+        "steps": 18,
+        "cooldown": 60
+      }
+    ],
+    [
+      {
+        "kind": "stat",
+        "stat": "speed",
+        "mul": 1.2
+      },
+      {
+        "kind": "burst_on_turn",
+        "angle": 75,
+        "boost": 1.75,
+        "steps": 22,
+        "cooldown": 50
+      }
+    ],
+    [
+      {
+        "kind": "stat",
+        "stat": "speed",
+        "mul": 1.28
+      },
+      {
+        "kind": "burst_on_turn",
+        "angle": 60,
+        "boost": 1.9,
+        "steps": 26,
+        "cooldown": 40
+      }
+    ]
+  ],
+  "part": {
+    "asset": "propulsion_tail",
+    "socket": "rear"
+  },
+  "tags": ["motion", "tail"],
+  "nameRoot": "velo",
+  "unlock": "start"
+}

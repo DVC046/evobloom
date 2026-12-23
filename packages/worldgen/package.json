@@ -1,0 +1,21 @@
+{
+  "name": "@eb/worldgen",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The seeded map: biome modules joined into a pool, its spots and fairness checks.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@eb/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@eb/game-data": "workspace:*",
+    "vitest": "^5.0.5"
+  }
+}

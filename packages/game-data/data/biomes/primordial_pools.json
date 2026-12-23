@@ -1,0 +1,61 @@
+{
+  "$schema": "../../schemas/biome.json",
+  "id": "primordial_pools",
+  "name": "biome.primordial_pools.name",
+  "hint": "biome.primordial_pools.hint",
+  "challenge": "biome.primordial_pools.challenge",
+  "cols": 4,
+  "rows": 3,
+  "populations": [
+    {
+      "organism": "nutrient_cell",
+      "min": 10,
+      "max": 14
+    },
+    {
+      "organism": "floating_grazer",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "organism": "tiny_swimmer",
+      "min": 8,
+      "max": 12
+    },
+    {
+      "organism": "spore_drifter",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "organism": "small_hunter",
+      "min": 2,
+      "max": 3
+    },
+    {
+      "organism": "basic_predator",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "organism": "prism_swimmer",
+      "min": 0,
+      "max": 2
+    }
+  ],
+  "spots": {
+    "nutrient": "nutrient_particle",
+    "algae": "algae_cluster",
+    "crystal": "energy_crystal",
+    "rare": "rare_matter"
+  },
+  "events": ["nutrient_bloom", "predator_migration", "energy_surge"],
+  "familyWeights": {
+    "mobility": 1.2,
+    "defense": 1,
+    "absorption": 1,
+    "energy": 0.8
+  },
+  "calm": 1200,
+  "available": true
+}

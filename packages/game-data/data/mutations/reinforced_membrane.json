@@ -1,0 +1,64 @@
+{
+  "$schema": "../../schemas/mutation.json",
+  "id": "reinforced_membrane",
+  "name": "mutation.reinforced_membrane.name",
+  "hint": "mutation.reinforced_membrane.hint",
+  "blurb": "mutation.reinforced_membrane.blurb",
+  "family": "defense",
+  "rarity": "common",
+  "ranks": [
+    [
+      {
+        "kind": "stat",
+        "stat": "max_health",
+        "add": 25
+      },
+      {
+        "kind": "stat",
+        "stat": "armor",
+        "add": 4
+      }
+    ],
+    [
+      {
+        "kind": "stat",
+        "stat": "max_health",
+        "add": 45
+      },
+      {
+        "kind": "stat",
+        "stat": "armor",
+        "add": 7
+      },
+      {
+        "kind": "stat",
+        "stat": "speed",
+        "mul": 0.97
+      }
+    ],
+    [
+      {
+        "kind": "stat",
+        "stat": "max_health",
+        "add": 70
+      },
+      {
+        "kind": "stat",
+        "stat": "armor",
+        "add": 10
+      },
+      {
+        "kind": "stat",
+        "stat": "speed",
+        "mul": 0.94
+      }
+    ]
+  ],
+  "part": {
+    "asset": "reinforced_membrane",
+    "socket": "skin"
+  },
+  "tags": ["shell", "guard"],
+  "nameRoot": "testa",
+  "unlock": "start"
+}
