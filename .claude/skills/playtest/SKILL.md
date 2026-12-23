@@ -26,7 +26,7 @@ needs a real phone (docs/project/setup.md#a-phone).
 
 ## Driving the game
 
-The dev handle `window.__game` (development builds) and the `GameDriver` fixture (it plays from M0.D3): open a
+The dev handle `window.__game` (development builds) and the `GameDriver` fixture (`game.play`, `swimTo`, `state`, `log`): open a
 sample pool, swim to a cell, read the state. Prefer a focused spec over clicking around.
 
 ## The scripted players

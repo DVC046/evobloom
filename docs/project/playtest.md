@@ -26,4 +26,6 @@ For people to check: marked `CHECK`.
   aside. The notice on the title looked at in the pseudo-locale on the small phone and sideways: it fits.
 - 2026-12-23 M0.D2: `pnpm dev:phone` on Windows: the printed code decodes to the address; the title and the first pool opened from it in
   Chrome at 390 × 844 on the same machine (plain http, WebGL 2). No real phone yet, nor macOS (M0.G1); this machine's firewall blocks Node.
+- 2026-12-23 M0.D3: `pnpm e2e swim --all`: the GameDriver crossed the first pool on the six projects, by thumb on five and by keys on the
+  desktop; Node replayed each log to the browser's hash.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.

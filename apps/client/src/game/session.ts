@@ -1,7 +1,15 @@
 // The session (docs/systems/client.md#the-session): owns one run's world, its clock and its input log.
 // The simulation steps at 60 Hz whatever the display does; the picture lies between the last two steps.
 // No React and no three here: a scene calls `advance` once a frame and reads `view`.
-import { createWorld, encodeLog, type InputFrame, step, type World, type WorldOptions } from '@eb/game-core';
+import {
+  createWorld,
+  encodeLog,
+  hashWorld,
+  type InputFrame,
+  step,
+  type World,
+  type WorldOptions,
+} from '@eb/game-core';
 import { TAU } from '@eb/shared';
 import type { Aim, InputState } from '../input/state';
 
@@ -111,6 +119,7 @@ export class Session {
     return {
       seed: world.seed,
       step: world.step,
+      hash: hashWorld(world),
       paused: this.stopped,
       ended: world.ended,
       device: this.input.device,

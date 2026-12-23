@@ -13,6 +13,6 @@ marker to swim by thumb, mouse or keys (`/?input=follow`: it follows the finger)
 **`/?play=first_pool`** (development) is the first pool to swim, from the start (north-west) to the green light where the Genesis
 Node will stand (south-east), by thumb, held mouse or WASD and arrows. The creature is the Primitive Blob: it stretches as
 it swims, wobbles after a turn, squashes when it stops and breathes at rest; nothing to eat, nothing
-hunts, the run does not end; the arrow at the top left goes back to the title.
+hunts, the run does not end; `&seed=7` gives it another seed (1 without; nothing in the pool depends on it yet); the arrow at the top left goes back to the title.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

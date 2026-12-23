@@ -34,7 +34,7 @@ function registry(): string {
     const files = jsonFiles(join(GAME_DATA, 'data', kind.dir));
     const names = files.map((f) => `${ident(kind.dir)}_${ident(f.replace(/\.json$/, ''))}`);
     for (const [i, f] of files.entries())
-      imports.push(`import ${names[i]} from '../../data/${kind.dir}/${f}';`);
+      imports.push(`import ${names[i]} from '../../data/${kind.dir}/${f}' with { type: 'json' };`);
     body.push(
       `export const ${kind.exportName}: readonly ${kind.schemaName}[] = [${names.map((n) => `${kind.schemaName}.parse(${n})`).join(', ')}];`,
       `export const ${kind.byIdName}: Readonly<Record<string, ${kind.schemaName}>> = Object.fromEntries(${kind.exportName}.map((e) => [e.id, e]));`,
@@ -59,11 +59,12 @@ function locales(): string {
   for (const code of codes) {
     const files = jsonFiles(join(dir, code)).filter((f) => f !== 'meta.json');
     const metaName = `${ident(code)}_meta`;
-    imports.push(`import ${metaName} from '../../locales/${code}/meta.json';`);
+    imports.push(`import ${metaName} from '../../locales/${code}/meta.json' with { type: 'json' };`);
     metas.push(`  '${code}': LocaleMeta.parse(${metaName}),`);
     if (code === 'en') {
       const names = files.map((f) => `en_${ident(f.replace(/\.json$/, ''))}`);
-      for (const [i, f] of files.entries()) imports.push(`import ${names[i]} from '../../locales/en/${f}';`);
+      for (const [i, f] of files.entries())
+        imports.push(`import ${names[i]} from '../../locales/en/${f}' with { type: 'json' };`);
       source = `{ ${names.map((n) => `...${n}`).join(', ')} }`;
     } else {
       const parts = files.map((f) => `...(await import('../../locales/${code}/${f}')).default`);

@@ -1,11 +1,11 @@
 import { hashWorld, run } from '@eb/game-core';
 import { describe, expect, it } from 'vitest';
 import { InputState } from '../input/state';
-import { SAMPLE_SEED, sampleContent, sampleMap, sampleOf } from './samples';
+import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
 import { MAX_CATCH_UP, Session, STEP_SECONDS } from './session';
 
 const nowhere = () => null;
-const options = { map: sampleMap('first_pool'), content: sampleContent(), seed: SAMPLE_SEED };
+const options = { map: sampleMap('first_pool'), content: sampleContent(), seed: 1 };
 const make = () => new Session(options, new InputState('keys'));
 
 describe('the session', () => {
@@ -59,13 +59,22 @@ describe('the session', () => {
       if (i % 130 === 0) session.input.release();
       session.advance(1 / 75, nowhere);
     }
-    expect(hashWorld(run({ ...options, log: session.log() }))).toBe(hashWorld(session.world));
-    expect(session.projection()).toMatchObject({ step: session.world.step, seed: SAMPLE_SEED, ended: null });
+    const hash = hashWorld(run({ ...options, log: session.log() }));
+    expect(hash).toBe(hashWorld(session.world));
+    expect(session.projection()).toMatchObject({ step: session.world.step, seed: 1, hash, ended: null });
   });
 
   it('knows its samples by name', () => {
     expect(sampleOf('?play')).toBe('first_pool');
     expect(sampleOf('?play=other')).toBe('other');
     expect(() => sampleMap('other')).toThrow('no sample "other"');
+  });
+
+  it('takes its seed from the address, and refuses what is none', () => {
+    expect(seedOf('?play')).toBe(1);
+    expect(seedOf('?play&seed=7')).toBe(7);
+    expect(() => new Session({ ...options, seed: seedOf('?seed=x') }, new InputState('keys'))).toThrow(
+      'seed',
+    );
   });
 });

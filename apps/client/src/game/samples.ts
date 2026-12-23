@@ -7,11 +7,16 @@ const SAMPLES: Readonly<Record<string, () => Assembly>> = {
   first_pool: () => firstPool(MODULES),
 };
 const FIRST = 'first_pool';
-export const SAMPLE_SEED = 1;
+const SAMPLE_SEED = 1;
 
 /** The sample a page asks for; `?play` alone, or no `play`, is the first. */
 export function sampleOf(search: string): string {
   return new URLSearchParams(search).get('play') || FIRST;
+}
+
+/** The seed a page asks for with `?seed=`; what is no seed is refused by `createWorld`. */
+export function seedOf(search: string): number {
+  return Number(new URLSearchParams(search).get('seed') || SAMPLE_SEED);
 }
 
 /** Throws on a name that is no sample, and on a map that does not assemble. */
