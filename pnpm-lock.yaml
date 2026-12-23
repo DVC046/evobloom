@@ -199,6 +199,9 @@ importers:
       '@eb/game-data':
         specifier: workspace:*
         version: link:../../packages/game-data
+      '@eb/host':
+        specifier: workspace:*
+        version: link:../../packages/host
       '@eb/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

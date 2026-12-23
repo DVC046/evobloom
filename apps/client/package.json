@@ -13,6 +13,7 @@
   "dependencies": {
     "@eb/game-core": "workspace:*",
     "@eb/game-data": "workspace:*",
+    "@eb/host": "workspace:*",
     "@eb/i18n": "workspace:*",
     "@eb/pipeline": "workspace:*",
     "@eb/worldgen": "workspace:*",

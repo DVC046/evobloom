@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schemas": "./src/schemas/index.ts",
+    "./schemas/profile": "./src/schemas/profile.ts",
     "./rules/*": "./src/rules/*.ts"
   },
   "scripts": {

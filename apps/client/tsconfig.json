@@ -23,6 +23,9 @@
       "path": "../../packages/game-core"
     },
     {
+      "path": "../../packages/host"
+    },
+    {
       "path": "../../packages/worldgen"
     },
     {
