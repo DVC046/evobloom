@@ -1,4 +1,4 @@
-// A glow per instance (docs/systems/client.md#organisms-and-food): the library's glow slots share one level, so
+// A glow per instance (docs/systems/pool-scene.md#organisms-and-food): the library's glow slots share one level, so
 // one hunter's warning would light them all. These materials look like the library's and take their level
 // from the instance's own `instanceGlow`, an attribute each instanced geometry carries.
 import { attribute, color } from 'three/tsl';

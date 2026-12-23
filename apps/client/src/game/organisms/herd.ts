@@ -1,5 +1,5 @@
 // A herd: every instance of one model in a run, drawn as one instanced mesh per node and slot
-// (docs/systems/client.md#organisms-and-food). The glb stays a template: posed for each instance in turn by
+// (docs/systems/pool-scene.md#organisms-and-food). The glb stays a template: posed for each instance in turn by
 // its clips and motions, and each mesh's place written into that instance's matrix. Draw calls grow with
 // the kinds, never with the numbers.
 import type { ManifestEntry } from '@eb/pipeline/manifest';

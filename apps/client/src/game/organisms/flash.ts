@@ -1,4 +1,4 @@
-// A flash per instance (docs/systems/client.md#organisms-and-food): a hurt organism's body turns to the danger
+// A flash per instance (docs/systems/pool-scene.md#organisms-and-food): a hurt organism's body turns to the danger
 // colour for a moment, as the creature's does, by its own `instanceFlash`, an attribute like the glow's.
 import type { MaterialSlot } from '@eb/shared/rules/assets';
 import { attribute, color, materialColor, mix } from 'three/tsl';

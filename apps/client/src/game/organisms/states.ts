@@ -1,4 +1,4 @@
-// What each thing in the pool plays (docs/systems/client.md#organisms-and-food): a clip by the state the world
+// What each thing in the pool plays (docs/systems/pool-scene.md#organisms-and-food): a clip by the state the world
 // holds, stretched to the data's steps, and how brightly its danger glows. Plain functions of the world, no
 // three: the scene asks once a frame for each instance. Clips are matched by the asset contract's names
 // (an organism's `swim`, `warn`, …), never by content id.

@@ -1,4 +1,4 @@
-// A window through a model that would hide the creature (docs/systems/client.md#organisms-and-food): what stands
+// A window through a model that would hide the creature (docs/systems/pool-scene.md#organisms-and-food): what stands
 // between the camera and the creature is not drawn, in a circle a little wider than its body. It asks nothing of
 // the model, so a rework keeps it.
 import type { MaterialSlot } from '@eb/shared/rules/assets';

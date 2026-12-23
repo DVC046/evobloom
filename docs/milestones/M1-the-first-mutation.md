@@ -137,7 +137,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 ### M1.C5 · What the first pool still hides
 - lane: C · size: S · needs: M1.C1
 - touches: apps/client/src/game/organisms/**, assets/structure/genesis_node/**
-- read: docs/systems/client.md#organisms-and-food · docs/game/compendium/pool.md#genesis-node
+- read: docs/systems/pool-scene.md#organisms-and-food · docs/game/compendium/pool.md#genesis-node
 - do: The Genesis Node, 3 u wide and closed, hides the creature that holds in its light (2 u from its middle): let it be seen
   (the node opens part way as it comes near, or another answer in the Compendium entry, kept in the contract). A hurt organism
   flashes as the creature does (`fx_hurt` shows on it, its body does not): a level per instance, like the glow.
