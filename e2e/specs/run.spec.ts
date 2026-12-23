@@ -12,6 +12,8 @@ interface WorldView {
   paused: boolean;
   creature: { x: number; y: number; vx: number; vy: number };
   map: { start: { x: number; y: number }; goal: { x: number; y: number } };
+  /** The mutation ids the offer draws from. */
+  pool: string[];
 }
 
 const world = (page: Page) =>
@@ -111,6 +113,18 @@ test('the held mouse steers to a place in the pool', async ({ page, game }) => {
   await page.mouse.up();
   const to = await world(page);
   expect(Math.abs((to?.creature.x ?? 0) - (from?.creature.x ?? 0))).toBeLessThan(0.1);
+});
+
+test('only ?unlock=all puts the research mutations in the pool', async ({ page, game }) => {
+  const research = ['camouflage_skin', 'electric_membrane'];
+  await game.open({ query: 'play&fresh' });
+  await started(page);
+  const fresh = (await world(page))?.pool ?? [];
+  expect(fresh).toContain('propulsion_tail');
+  for (const id of research) expect(fresh).not.toContain(id);
+  await game.open({ query: 'play&fresh&unlock=all' });
+  await started(page);
+  expect((await world(page))?.pool).toEqual(expect.arrayContaining(research));
 });
 
 test('a hidden tab pauses the run', async ({ page, game }) => {

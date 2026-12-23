@@ -1,7 +1,7 @@
 // The host of this visit (docs/systems/host.md) and what the interface shows of it: whether the profile
 // is saved, and what went wrong with it.
 import { BrowserHost, type Host, MemoryHost, type SaveProblem } from '@eb/host';
-import type { Profile, Settings } from '@eb/shared/schemas/profile';
+import { newProfile, type Profile, type Settings } from '@eb/shared/schemas/profile';
 import { create } from 'zustand';
 import { databaseStore, localStore } from './storage';
 
@@ -27,9 +27,17 @@ interface Saves {
 
 export const useSaves = create<Saves>(() => ({ saved: false, problem: null }));
 
+/** The profile as it stands this visit: what a run starts from (`runOptions`). */
+let current: Profile = newProfile();
+
+export function currentProfile(): Profile {
+  return current;
+}
+
 /** The profile, before the first render. */
 export async function openProfile(): Promise<Profile> {
   const { profile, saved, problems } = await host.load();
+  current = profile;
   if (problems.length > 0) console.warn(`[host] the saved profile: ${problems.join(', ')}`);
   useSaves.setState({ saved, problem: problems.find((p) => p !== 'recovered') ?? null });
   return profile;
@@ -38,6 +46,7 @@ export async function openProfile(): Promise<Profile> {
 export async function saveSettings(settings: Settings): Promise<void> {
   const answer = await host.saveSettings(settings);
   if (!answer.ok) return;
+  current = { ...current, settings };
   const { saved, problem } = answer;
   // A profile set aside stays on show for the visit; a failure to save shows while it lasts.
   useSaves.setState((s) => ({

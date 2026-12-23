@@ -47,6 +47,8 @@ export interface RunState {
     mutations: { id: string; rank: number }[];
   };
   map: { start: Cell; goal: Cell };
+  /** The mutation ids the offer draws from (the profile's start, `?unlock=all`). */
+  pool: string[];
   /** The open offer's cards: the run waits until one is chosen. */
   offer: { id: string; rank: number }[] | null;
   /** The objective's current step (its index and kind) and how far it is; null once all are done. */

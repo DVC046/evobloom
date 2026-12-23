@@ -1,5 +1,5 @@
 // The fixed maps to play on until maps come from a seed (M3.A4): `/?play=<sample>` in development.
-import type { Content } from '@eb/game-core';
+import type { Content, WorldOptions } from '@eb/game-core';
 import {
   BIOMES,
   BODIES,
@@ -11,6 +11,8 @@ import {
   RESOURCES,
   SYNERGIES,
 } from '@eb/game-data';
+import { runStartOf } from '@eb/host';
+import type { Profile } from '@eb/shared/schemas/profile';
 import { type Assembly, firstPool, type PoolMap } from '@eb/worldgen';
 
 const SAMPLES: Readonly<Record<string, () => Assembly>> = {
@@ -54,5 +56,29 @@ export function sampleContent(): Content {
     events: EVENTS,
     biome,
     objective,
+  };
+}
+
+/** `?unlock=all` in a development build: every mutation kept for research is in the pool. */
+export function unlocksAll(search: string, dev: boolean): boolean {
+  return dev && new URLSearchParams(search).get('unlock') === 'all';
+}
+
+/**
+ * Every run of the client starts here (title, play again, restart, the dev routes): the page's sample and seed,
+ * and the profile's start (packages/host/src/start.ts). `dev` is `import.meta.env.DEV`, which Node has not.
+ */
+export function runOptions(
+  search: string,
+  run: number,
+  profile: Profile,
+  dev: boolean,
+): WorldOptions & { readonly map: PoolMap } {
+  const content = sampleContent();
+  return {
+    map: sampleMap(sampleOf(search)),
+    content,
+    seed: seedOf(search, run),
+    start: runStartOf(profile, content.mutations, { unlockAll: unlocksAll(search, dev) }),
   };
 }

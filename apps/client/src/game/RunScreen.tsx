@@ -17,6 +17,7 @@ import { keepRun, wantsDev } from '../dev/recorder';
 import { likelyDevice } from '../input/devices';
 import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
+import { currentProfile } from '../platform/host';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
 import { HudFeed } from '../ui/hud/feed';
@@ -28,7 +29,7 @@ import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
 import { END_SHOWN_MS, resultOf } from './result';
 import './run.css';
-import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
+import { runOptions, sampleOf } from './samples';
 import { Session } from './session';
 
 // Development only: Vite drops the imports from production builds.
@@ -42,11 +43,9 @@ export default function RunScreen() {
   const [runs] = useState(() => useFlow.getState().runs);
   const { session, sample, layout, hud } = useMemo(() => {
     const sample = sampleOf(location.search);
-    const map = sampleMap(sample);
-    const content = sampleContent();
-    const options = { map, content, seed: seedOf(location.search, runs) };
+    const options = runOptions(location.search, runs, currentProfile(), import.meta.env.DEV);
     const session = new Session(options, new InputState(likelyDevice()));
-    return { session, sample, layout: poolLayout(map), hud: new HudFeed(hudOf(session.world, null)) };
+    return { session, sample, layout: poolLayout(options.map), hud: new HudFeed(hudOf(session.world, null)) };
   }, [runs]);
 
   const offer = useSyncExternalStore(session.subscribe, () => session.world.offer);

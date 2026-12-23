@@ -4,3 +4,4 @@ export { ASIDE_KEY, BrowserHost, type KeyStore, OLD_SETTINGS_KEY, PROFILE_KEY } 
 export type { Changed, Host, Loaded, RunSummary, SaveProblem } from './host';
 export { MemoryHost } from './memory-host';
 export { type Migrated, migrate } from './migrate';
+export { type ProfileStart, runStartOf, type StartOptions } from './start';

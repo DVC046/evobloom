@@ -276,6 +276,8 @@ export class Session {
       events: { ...this.seen },
       /** The food that can be bitten now, in u. */
       food: bitable,
+      /** The ids the offer draws from: the first mutations and those the run's start unlocked. */
+      pool: world.pool.map((m) => m.id),
       /** The open offer's cards, or null. */
       offer: world.offer && grownOf(world.offer),
       map: { width, height, start: { ...start }, goal: { ...goal } },
