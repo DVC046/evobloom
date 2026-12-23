@@ -12,6 +12,9 @@
     },
     {
       "path": "../worldgen"
+    },
+    {
+      "path": "../game-data"
     }
   ]
 }
