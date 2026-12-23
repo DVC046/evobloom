@@ -73,3 +73,6 @@ For people to check: marked `CHECK`.
   old one failed 4 of 4) and failed every time with a step twice as dear. Rules 7 and 8 cost the living pool the same (simulation.md#the-cost).
 - 2026-12-23 M2.A4: game-core 188 tests green (synergy.test.ts new: the four synergies of the data, each with it and without), rules 11;
   not played in the browser: nothing draws a synergy yet (M2.B3).
+- 2026-12-23 M2.B1: `pnpm asset` on the six parts and `blob_parts` (top and game view, 384 px renders of all six at ranks I–III): every
+  part builds clean; with all six on, each keeps 81–100 % of what it shows alone (lowest: the cells and the patches from the game's
+  view at rank III). The first layout hid the cells under high flank plates (55 %): the plates now ring the body low.

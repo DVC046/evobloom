@@ -60,6 +60,14 @@ client parents the part to it and is done.
 for `skin` and `core`). `fitProblems(body, parts)` (their `info`s) names what keeps parts off a body: a socket it lacks, a
 part over 1.1 × the body's size on an axis (`PART_ROOM`), a second part on a socket other than `skin`.
 
+## Ranks
+
+A part shows its mutation's rank by **count**: its nodes `rank_2` and `rank_3` (or `rank_<n>_<anything>`, `nodeRank` in
+`@eb/shared/rules/assets`) hold what grows at that rank; every other node is rank I. The model is built whole, at rank III; the client
+shrinks a node above the mutation's rank to a point (pool-scene.md#the-creature-and-the-pool), and `placeCreature(…, { rank })` leaves it
+out of a scene. A rank node that rides a moving piece has that piece's pivot and keys (the tail's fan on `segment_2`). What each rank adds:
+the part's Compendium entry.
+
 ## Clips and motion
 
 A **clip** is what the simulation's states play (ADR 0016): `clips: { warn: { jaw: [{ t: 0.6, rotate: [0, 0.4, 0], ease:
@@ -129,8 +137,8 @@ client's material table (client.md#rendering); `glow_danger` is lit only in `war
 
 **A scene**, `assets/scenes/<id>.ts`, is one `defineAsset` that places several assets together by calling their `build`:
 `pnpm asset pool_module` draws a 16 × 16 module of the pool kit from the game's angle and the top, with nothing drawn over
-it, so the panel's colour inside it is a gap; `blob_parts`, the Blob bare, with each part and with all. `assets/scenes/place.ts`
-puts an asset, or a body with its parts, into a scene. A scene has no budget and is never built or served.
+it, so the panel's colour inside it is a gap; `blob_parts`, the Blob bare and with each part, all six at ranks I, II and III, and all six at every size class (its
+radii from the body's data). `assets/scenes/place.ts` puts an asset, or a body with its parts at a rank and a scale, into a scene. A scene has no budget and is never built or served.
 
 ## The table
 
@@ -139,7 +147,11 @@ puts an asset, or a body with its parts, into a scene. A scene has no budget and
 ## The tests
 
 `assets/assets.test.ts` builds every asset and variant: contract, budget, equal bytes twice, reads back as built.
-It holds each part's `socket` against its mutation's data, and each part must change the Blob's outline from above at 64 px.
+It holds each part's `socket` against its mutation's data; from above at 64 px each part must change the Blob's outline (on
+`rear`, `front`, `left`, `right`) or its look (on the skin, the core or the top) by 4 % of its pixels; and with all six on, at
+each rank, from above and the game's view, each part keeps 80 % of the pixels it shows alone (a pixel is hidden when another part
+changes a channel by more than 40: less is a neighbour's edge or a tint through the membrane). Adding parts only hides more, so all six
+are the worst of every combination. `assets/lib/skin.ts` lays pieces on the Blob's skin.
 `pnpm -F @eb/pipeline exec vitest run`: the build, the manifest, serving, the sheet. `pnpm -F @eb/assetkit exec vitest run`: the primitives (closed, outward, volume, byte-stable), the transforms, flat normals,
 every refusal's sentence, the variants; the sample builds twice to equal bytes (size and hash pinned: a changed pin means
 every asset's bytes change) and reads back as built.

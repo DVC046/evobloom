@@ -15,7 +15,8 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
   makes one mesh per material of the glb: the glb stays a template posed by its clips and motions, and its few hundred vertices are
   written where the nodes put them once a frame. So the pores cost 2 draw calls, not 13. Membrane meshes wear the creature's `skin`
   (they flash with it) and alone cast a shadow. `PART_LOOPS` loop for ever (`beat`, `drink`); `brace` plays when the creature is
-  hurt. `shown.ts` gives the dev handle `creature()`: the draw calls of the body and of each part.
+  hurt. A part's `rank_<n>` nodes (assets.md#ranks) are shrunk to a point until its mutation reaches rank n (`Part.rank`, from
+  `Grown.rank`). `shown.ts` gives the dev handle `creature()`: the draw calls of the body and of each part.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models

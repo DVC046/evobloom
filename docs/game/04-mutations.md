@@ -25,7 +25,8 @@ The first offer of a run is always among the start pool's commons, so a first-ti
 ## Ranks
 
 A mutation can be chosen again, up to rank III. Each rank replaces the effects of the one before (its data lists
-each rank), and the part grows larger or gains a feature. A card shows the rank it would reach.
+each rank), and the part gains a feature: more plates, spines, cells, pores or patches, a second fan (the Compendium says which). A card
+shows the rank it would reach.
 
 ## Families
 
