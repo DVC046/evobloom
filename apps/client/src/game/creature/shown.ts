@@ -4,6 +4,9 @@
 export interface CreatureStats {
   calls: number;
   body: number;
+  /** The most it may cost with all six parts, and one part (parts.ts). */
+  budget: number;
+  partBudget: number;
   parts: { asset: string; calls: number; placeholder: boolean }[];
 }
 

@@ -4,6 +4,7 @@
 // motions, and once a frame its few hundred vertices are written where its nodes put them. Membrane meshes
 // wear the creature's own `skin`, so they flash with it. A part whose model is not made yet is a placeholder.
 // Its `rank_<n>` nodes (docs/systems/assets.md#ranks) are shrunk to nothing until the mutation reaches rank n.
+// Its clips follow the creature by their contract names (drive.ts): loops at the pace it sets, one-offs on its cues.
 import type { Grown } from '@eb/game-core';
 import type { AssetManifest, ManifestEntry } from '@eb/pipeline/manifest';
 import { MODELS_URL } from '@eb/pipeline/manifest';
@@ -12,12 +13,37 @@ import type { Socket } from '@eb/shared/schemas';
 import * as THREE from 'three/webgpu';
 import type { MaterialLibrary } from '../../rendering/materials/library';
 import { loadGlb, loadManifest } from '../../rendering/models';
+import type { Drive } from './drive';
 import type { CreatureStats } from './shown';
 
-/** Clips a part loops for as long as it is grown, by the contract's names, and one loop's seconds. */
-export const PART_LOOPS: Readonly<Record<string, number>> = { beat: 0.9, drink: 1.8 };
-/** The clip a part plays once when the creature is hurt, and its seconds. */
-export const PART_HURT = { clip: 'brace', seconds: 0.45 } as const;
+/** A clip a part loops while it is grown: one loop's seconds at pace 1, and the pace the creature sets. */
+interface Loop {
+  readonly seconds: number;
+  readonly rate: (drive: Drive) => number;
+}
+
+/** The loops, by the contract's clip names. */
+export const PART_LOOPS: Readonly<Record<string, Loop>> = {
+  // The tail beats slowly at rest and fast at top speed.
+  beat: { seconds: 0.9, rate: (d) => 0.35 + 1.15 * d.pace },
+  // The pores ripple softly, and drink fast after a meal.
+  drink: { seconds: 1.8, rate: (d) => 0.5 + 2.5 * d.fed },
+  // The patches drift only as the veil rises.
+  fade: { seconds: 5, rate: (d) => d.veil },
+};
+/** Clips a part plays once on the creature's cues (drive.ts), by name, and their seconds when a cue gives none. */
+export const PART_ONCE: Readonly<Record<string, number>> = {
+  brace: 0.45,
+  mend: 0.8,
+  charge: 1,
+  discharge: 0.5,
+  burst: 0.5,
+};
+/** One-offs held at their end until the next plays: the pulse's charge waits for its discharge. */
+const HELD: ReadonlySet<string> = new Set(['charge']);
+/** The most draw calls one part may cost (three slots and the skin's shadow), and a creature with all six. */
+export const PART_CALLS = 4;
+export const CREATURE_CALLS = 24;
 /** How long a new part takes to grow in. */
 export const GROW_SECONDS = 0.6;
 /** How small a node grown above the part's rank is drawn. */
@@ -144,10 +170,10 @@ export interface Part {
   readonly placeholder: boolean;
   /** Draw calls it costs, its shadow included. */
   readonly calls: number;
-  /** Moves it on by `seconds` (0 holds it); `still` is reduced motion: grown at once, its loops held. */
-  pose(seconds: number, still: boolean): void;
-  /** Plays a one-off clip it may have (`PART_HURT`). */
-  play(clip: string): void;
+  /** Moves it on by `seconds` (0 holds it) as `drive` says; `still` is reduced motion: grown at once, loops held. */
+  pose(seconds: number, still: boolean, drive: Drive): void;
+  /** Plays a one-off clip it may have (`PART_ONCE`), over `seconds` or the clip's own. */
+  play(clip: string, seconds?: number): void;
   /** Shows what grows up to its mutation's `rank`, and hides what grows above it. */
   rank(rank: number): void;
   dispose(): void;
@@ -198,21 +224,26 @@ export function createPart(
 
   const mixer = new THREE.AnimationMixer(template);
   const clip = (name: string) => THREE.AnimationClip.findByName(animations, name);
-  const loops = Object.entries(PART_LOOPS).flatMap(([name, period]) => {
+  const loops = Object.entries(PART_LOOPS).flatMap(([name, { seconds, rate }]) => {
     const found = clip(name);
-    return found ? [{ action: mixer.clipAction(found).play(), period, turn: 0 }] : [];
+    return found ? [{ action: mixer.clipAction(found).play(), seconds, rate, turn: 0 }] : [];
   });
+  const steady = () => 1;
   const motions = Object.entries(gltf?.entry.motion ?? {}).flatMap(([node, { period }]) => {
     const found = clip(`motion/${node}`);
-    return found ? [{ action: mixer.clipAction(found).play(), period, turn: 0 }] : [];
+    return found ? [{ action: mixer.clipAction(found).play(), seconds: period, rate: steady, turn: 0 }] : [];
   });
-  const hurt = clip(PART_HURT.clip);
-  const once = hurt ? mixer.clipAction(hurt).play() : null;
-  once?.setEffectiveWeight(0);
-  /** How far the one-off clip has played, 0 to 1; 1 when it is not playing. */
+  const onces = new Map(
+    Object.keys(PART_ONCE).flatMap((name) => {
+      const found = clip(name);
+      return found ? [[name, mixer.clipAction(found).play().setEffectiveWeight(0)] as const] : [];
+    }),
+  );
+  /** The one-off playing or last played; how far it has played, 0 to 1 (1 when done). */
+  let once: { action: THREE.AnimationAction; seconds: number; held: boolean } | null = null;
   let played = 1;
   let age = 0;
-  const moves = loops.length > 0 || motions.length > 0 || once !== null;
+  const moves = loops.length > 0 || motions.length > 0 || onces.size > 0;
 
   const at = (action: THREE.AnimationAction, share: number) => {
     action.time = (share - Math.floor(share)) * action.getClip().duration;
@@ -224,22 +255,22 @@ export function createPart(
     root,
     placeholder: gltf === null,
     calls: merged.meshes.length + merged.meshes.filter((m) => m.castShadow).length,
-    pose(seconds, still) {
+    pose(seconds, still, drive) {
       age += seconds;
       const grown = still ? 1 : Math.min(1, age / GROW_SECONDS);
       root.scale.setScalar(Math.max(1e-3, still ? 1 : outBack(grown)));
       if (!moves || (still && played >= 1)) return;
       const step = still ? 0 : seconds;
-      played = Math.min(1, played + seconds / PART_HURT.seconds);
-      const acting = played < 1;
+      if (once) played = Math.min(1, played + seconds / once.seconds);
+      const acting = once !== null && (played < 1 || once.held);
       for (const loop of [...loops, ...motions]) {
-        loop.turn += step / loop.period;
+        loop.turn += (step * Math.max(0, loop.rate(drive))) / loop.seconds;
         at(loop.action, loop.turn);
       }
       for (const { action } of loops) action.setEffectiveWeight(acting ? 0 : 1);
       if (once) {
-        once.setEffectiveWeight(acting ? 1 : 0);
-        at(once, Math.min(played, 0.999));
+        once.action.setEffectiveWeight(acting ? 1 : 0);
+        at(once.action, Math.min(played, 0.999));
       }
       mixer.update(0);
       hideAbove();
@@ -253,8 +284,13 @@ export function createPart(
       hideAbove();
       merged.write();
     },
-    play(name) {
-      if (once && name === PART_HURT.clip) played = 0;
+    play(name, seconds) {
+      const action = onces.get(name);
+      if (!action) return;
+      if (once && once.action !== action) once.action.setEffectiveWeight(0);
+      const own = PART_ONCE[name] ?? 1;
+      once = { action, seconds: Math.max(1e-3, seconds ?? own), held: HELD.has(name) };
+      played = 0;
     },
     dispose() {
       mixer.stopAllAction();
@@ -273,9 +309,9 @@ export function createPart(
 export interface Parts {
   /** Grown so far, in the order they came. */
   readonly grown: readonly Part[];
-  /** Loads what is new in `mutations`, and moves every part on by `seconds`. */
-  update(mutations: readonly Grown[], seconds: number, still: boolean): void;
-  play(clip: string): void;
+  /** Loads what is new in `mutations`, and moves every part on by `seconds` as `drive` says. */
+  update(mutations: readonly Grown[], seconds: number, still: boolean, drive: Drive): void;
+  play(clip: string, seconds?: number): void;
   dispose(): void;
 }
 
@@ -307,7 +343,7 @@ export function createParts(root: THREE.Object3D, dress: Dress): Parts {
 
   return {
     grown,
-    update(mutations, seconds, still) {
+    update(mutations, seconds, still, drive) {
       for (const { mutation, rank } of mutations) {
         const { asset, socket } = mutation.part;
         const part = grown.find((p) => p.asset === asset);
@@ -316,10 +352,10 @@ export function createParts(root: THREE.Object3D, dress: Dress): Parts {
         asked.add(asset);
         void load(asset, socket);
       }
-      for (const part of grown) part.pose(seconds, still);
+      for (const part of grown) part.pose(seconds, still, drive);
     },
-    play(clip) {
-      for (const part of grown) part.play(clip);
+    play(clip, seconds) {
+      for (const part of grown) part.play(clip, seconds);
     },
     dispose() {
       abort.abort();
@@ -345,5 +381,6 @@ export function callsOf(root: THREE.Object3D): number {
 export function statsOf(root: THREE.Object3D, parts: Parts): CreatureStats {
   const grown = parts.grown.map(({ asset, calls, placeholder }) => ({ asset, calls, placeholder }));
   const calls = callsOf(root);
-  return { calls, body: calls - grown.reduce((sum, p) => sum + p.calls, 0), parts: grown };
+  const body = calls - grown.reduce((sum, p) => sum + p.calls, 0);
+  return { calls, body, budget: CREATURE_CALLS, partBudget: PART_CALLS, parts: grown };
 }

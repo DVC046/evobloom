@@ -62,12 +62,12 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   state = await game.choose(card, hasTouch ? 'tap' : 'click');
   expect(state.offer).toBeNull();
   expect(state.creature.mutations.map((m) => m.id)).toContain(offer[card]?.id);
-  // The part grows in, merged: a draw call a material, and a shadow only where it wears the skin.
+  // The part grows in, merged: a draw call a material, and a shadow only where it wears the skin; within its budget.
   await expect.poll(async () => (await game.creature()).parts.length).toBe(1);
   const creature = await game.creature();
   testInfo.annotations.push({ type: 'creature draw calls', description: JSON.stringify(creature) });
   expect(creature.parts[0]?.placeholder).toBe(false);
-  expect(creature.parts[0]?.calls).toBeLessThanOrEqual(3);
+  expect(creature.parts[0]?.calls).toBeLessThanOrEqual(creature.partBudget);
   await page.waitForTimeout(800);
   await shot('choice-grown');
   const { calls, budget } = await game.renderer();

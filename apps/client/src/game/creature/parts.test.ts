@@ -2,7 +2,8 @@ import type { ManifestEntry } from '@eb/pipeline/manifest';
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import type { MaterialLibrary } from '../../rendering/materials/library';
-import { createPart, GROW_SECONDS, mergeByMaterial, PART_LOOPS } from './parts';
+import { createDrive, type Drive } from './drive';
+import { createPart, GROW_SECONDS, mergeByMaterial, PART_LOOPS, PART_ONCE } from './parts';
 
 const named = (slot: string) => Object.assign(new THREE.MeshStandardMaterial(), { name: slot });
 
@@ -32,6 +33,7 @@ const slots = Object.fromEntries(
 ) as unknown as MaterialLibrary['slots'];
 const skin = named('membrane');
 const entry = { motion: {} } as unknown as ManifestEntry;
+const calm: Drive = createDrive();
 
 describe('the parts', () => {
   it('merges thirteen meshes into one per material, and writes where the nodes move', () => {
@@ -64,13 +66,17 @@ describe('the parts', () => {
       new THREE.Box3()
         .setFromBufferAttribute(flesh.geometry.getAttribute('position') as THREE.BufferAttribute)
         .getSize(new THREE.Vector3()).y;
-    part.pose(0, false);
+    part.pose(0, false, calm);
     expect(part.root.scale.x).toBeLessThan(0.01);
     const rest = size();
     // Half a loop: the pores open wide; the part has grown by then.
-    part.pose((PART_LOOPS.drink as number) / 2, false);
+    part.pose(
+      (PART_LOOPS.drink?.seconds as number) / 2 / (PART_LOOPS.drink?.rate(calm) as number),
+      false,
+      calm,
+    );
     expect(size()).toBeGreaterThan(rest * 1.1);
-    part.pose(GROW_SECONDS, false);
+    part.pose(GROW_SECONDS, false, calm);
     expect(part.root.scale.x).toBeCloseTo(1);
     part.dispose();
   });
@@ -88,13 +94,13 @@ describe('the parts', () => {
       new THREE.Box3()
         .setFromBufferAttribute(mesh.geometry.getAttribute('position') as THREE.BufferAttribute)
         .getSize(new THREE.Vector3()).y;
-    part.pose(0.3, false);
+    part.pose(0.3, false, calm);
     expect(height()).toBeLessThan(0.001);
     part.rank(2);
     expect(height()).toBeLessThan(0.001);
     part.rank(3);
     expect(height()).toBeCloseTo(0.4);
-    part.pose(0.3, false);
+    part.pose(0.3, false, calm);
     expect(height()).toBeCloseTo(0.4);
     part.dispose();
   });
@@ -103,8 +109,46 @@ describe('the parts', () => {
     const part = createPart('camouflage_skin', 'skin', null, { slots, skin });
     expect(part.placeholder).toBe(true);
     expect(part.calls).toBe(1);
-    part.pose(0, true);
+    part.pose(0, true, calm);
     expect(part.root.scale.x).toBe(1);
+    part.dispose();
+  });
+
+  it('turns its loops at the pace the creature sets: the pores drink fast after a meal', () => {
+    const turned = (drive: Drive) => {
+      const { scene, animations } = pores();
+      const part = createPart('absorption_pores', 'front', { scene, animations, entry }, { slots, skin });
+      part.pose(0.2, false, drive);
+      const node = scene.getObjectByName('pore_1') as THREE.Object3D;
+      const scale = node.scale.y;
+      part.dispose();
+      return scale;
+    };
+    // A fifth of a second in: at rest the pores have barely opened, just fed they are well on their way.
+    expect(turned({ ...calm, fed: 1 })).toBeGreaterThan(turned(calm) + 0.05);
+  });
+
+  it('plays a one-off clip on its cue, over the cue’s seconds, and holds the charge until the next', () => {
+    const { scene, animations } = pores();
+    const swell = (name: string, to: number) =>
+      new THREE.AnimationClip(name, 1, [
+        new THREE.VectorKeyframeTrack('pore_1.scale', [0, 1], [1, 1, 1, to, to, to]),
+      ]);
+    animations.push(swell('charge', 2), swell('brace', 0.5));
+    const part = createPart('absorption_pores', 'front', { scene, animations, entry }, { slots, skin });
+    const pore = () => (scene.getObjectByName('pore_1') as THREE.Object3D).scale.y;
+    part.pose(GROW_SECONDS, false, calm);
+    part.play('charge', 2);
+    part.pose(1, false, calm);
+    expect(pore()).toBeCloseTo(1.5, 1);
+    part.pose(5, false, calm);
+    expect(pore()).toBeCloseTo(2, 1);
+    part.play('brace');
+    part.pose((PART_ONCE.brace as number) / 2, false, calm);
+    expect(pore()).toBeCloseTo(0.75, 1);
+    // Done, and not held: the loop is back.
+    part.pose(PART_ONCE.brace as number, false, calm);
+    expect(pore()).toBeGreaterThan(0.9);
     part.dispose();
   });
 });

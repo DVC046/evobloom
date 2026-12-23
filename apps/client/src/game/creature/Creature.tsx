@@ -9,9 +9,10 @@ import { veilSkin } from '../../rendering/effects/veil';
 import { useMaterials } from '../../rendering/materials/library';
 import type { Lamp } from '../../rendering/scene/Lights';
 import type { Session } from '../session';
+import { burstWatch, createDrive, driveHears, driveStep } from './drive';
 import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, yawOf } from './feel';
 import type { CreatureModel } from './model';
-import { createParts, PART_HURT, type Parts, statsOf } from './parts';
+import { createParts, type Parts, statsOf } from './parts';
 import { showCreature } from './shown';
 
 /** The core's lamp above the silt, in radii. */
@@ -30,11 +31,20 @@ export function Creature({ session, model, lamp, still }: Props) {
   const hit = useRef<THREE.Group>(null);
   const turned = useRef<THREE.Group>(null);
   const soft = useRef<THREE.Group>(null);
-  const { feel, seen, shape, body } = useMemo(() => {
+  const { feel, seen, shape, body, drive, burst } = useMemo(() => {
     const { facing } = session.view;
     const seen: Seen = { vx: 0, vy: 0, facing, topSpeed: 1, died: false };
     const shape: Shape = { across: 1, up: 1, along: 1 };
-    return { feel: createFeel(facing), seen, shape, body: createBody(session.world.creature.radius) };
+    const { creature } = session.world;
+    const drive = createDrive();
+    return {
+      feel: createFeel(facing),
+      seen,
+      shape,
+      body: createBody(creature.radius),
+      drive,
+      burst: burstWatch(creature.burstUntil),
+    };
   }, [session]);
   const { slots } = useMaterials();
   const parts = useRef<Parts | null>(null);
@@ -56,15 +66,18 @@ export function Creature({ session, model, lamp, still }: Props) {
   useFrame((_, dt) => {
     if (!place.current || !hit.current || !turned.current || !soft.current) return;
     const { x, y, vx, vy, facing } = session.view;
-    const { radius, speed } = session.world.creature;
+    const { creature } = session.world;
+    const { radius, speed } = creature;
     for (const e of session.heard) {
       bodyHears(body, e, session.world);
+      const cue = driveHears(drive, e);
+      if (cue) parts.current?.play(cue.clip, cue.seconds);
       if (e.type === 'fed' || (e.type === 'eaten' && e.by === PLAYER)) startAct(feel, 'feed');
-      else if (e.type === 'damaged' && e.who === PLAYER) {
-        startAct(feel, 'hurt');
-        parts.current?.play(PART_HURT.clip);
-      } else if (e.type === 'mutated') startAct(feel, 'evolve');
+      else if (e.type === 'damaged' && e.who === PLAYER) startAct(feel, 'hurt');
+      else if (e.type === 'mutated') startAct(feel, 'evolve');
     }
+    const bursting = burst(creature.burstUntil, session.world.step);
+    if (bursting) parts.current?.play(bursting.clip, bursting.seconds);
     seen.vx = vx;
     seen.vy = vy;
     seen.facing = facing;
@@ -73,11 +86,12 @@ export function Creature({ session, model, lamp, still }: Props) {
     const { pace } = session;
     if (pace > 0) {
       feelStep(feel, seen, dt * pace, still);
-      bodyStep(body, radius, dt * pace, still, hiddenOf(session.world.creature));
+      bodyStep(body, radius, dt * pace, still, hiddenOf(creature));
+      driveStep(drive, Math.hypot(vx, vy), speed, body.veil, dt * pace);
     }
     veil.level.value = body.veil;
     veil.phase.value = body.shimmer;
-    parts.current?.update(session.world.creature.mutations, dt * pace, still);
+    parts.current?.update(creature.mutations, dt * pace, still, drive);
     model.pose(feel);
     shapeOf(feel, shape);
 
