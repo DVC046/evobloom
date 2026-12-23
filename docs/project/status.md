@@ -16,8 +16,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The Blob swims the first pool** in the browser (M0's work is done, `/?play=first_pool`); the rules of M1 run headless:
   feeding, growth, attacks with warnings, organisms, the offer, the objective and the endings (A1–A6).
 - **The first pool lives on screen** (M1.B1, B3, C1): food, nutrient cells, hunters and the predator that warn with their own
-  light, the Genesis Node that wakes with the objective, the feedback effects; the three parts exist as models (B2). Play and
-  Archive are closed.
+  light, the Genesis Node that wakes with the objective, the feedback effects, the HUD and the pause (C2). At each evolution the
+  player picks one of three cards by touch, mouse or keys, and the part grows on the Blob (C3). Play and Archive are closed.
 - **A profile on the device** (M0.D1): versioned, never silently reset; it holds the settings so far.
 
 ## Next

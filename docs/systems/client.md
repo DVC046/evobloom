@@ -92,12 +92,21 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   `view` holds the creature between the last two steps: read it by reference, never `world.creature`'s place, for a picture.
 - `pause()` and `resume()` let the input go; the pause is no time of the run. `RunScreen` calls them for a hidden tab, the pause
   button and Escape; a tab that comes back does not end the player's own pause.
+- An open offer stops the steps: `choosing` is true until `choose(card)` picks one, which the next step takes as its frame's
+  `choose`; the log holds no frame of the wait, and the input is let go when it opens. `subscribe` tells when an offer opens or
+  closes. `pace` (1 to 0) is how fast all that keeps its own time is drawn: 0 while paused, slowing to 0 over `SLOW_SECONDS`
+  (0.3 s, `--eb-slow`) while an offer waits.
 - `organismAt(who, out)` is an organism between the last two steps, like `view` (`share`: how far, 0 to 1).
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
 `RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
 middle. `samples.ts` names the fixed maps (`first_pool`), with the biome's organisms.
+
+**The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
+the HUD, gone while paused: the pool dims (`--eb-scrim`), the cards rise; a tap or click selects, a second one on the same card or
+the Evolve button takes it; 1, 2, 3 select and Enter takes. A hint by the device used last. Upright phone: one card a row in the lower
+half; the other layouts side by side. It only calls `session.choose`. Not yet: the preview of the part on the card (M4.C5).
 
 ## The HUD
 
@@ -121,12 +130,13 @@ middle. `samples.ts` names the fixed maps (`first_pool`), with the biome's organ
 | Desktop (Radeon RX 580), 390 × 844 at ×2 and 1440 × 900 | 73 | 1.2–1.4 ms, WebGPU and WebGL 2 alike |
 | The first pool, the same windows: 208k triangles | 26 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
 | The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | holds the display's 75 Hz, as without it; WebGL 2 the same |
+| The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
 | The reference phone | | not measured yet (M0.G1, M1.G1) |
 
 ## The dev handle
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the
-run's `world()` and its `log()`, `effects()` (testing.md#the-dev-handle).
+run's `world()` and its `log()`, `effects()`, `creature()` (testing.md#the-dev-handle).
 
 ## Ports
 

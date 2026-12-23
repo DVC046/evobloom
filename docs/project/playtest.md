@@ -62,3 +62,8 @@ For people to check: marked `CHECK`.
 - CHECK on a phone: is the HUD read at a glance, and does the arrow (`/?play=first_pool&seed=4`) come early enough?
 - 2026-12-23 M1.C5: `pnpm e2e life --all`: the creature seen through the closed node, a bitten hunter's flash on film. Two whole runs by
   the GameDriver (seeds 29 and 4, upright phone) won in some 3,000 steps; at size class 3 the creature shows through the opening node too.
+- 2026-12-23 M1.C3: `pnpm e2e choice --all`: on each project an offer stopped the run on the first pool (seed 29), the three cards and
+  Evolve fit the window (360 × 640 just: the sheet hides the creature there), a card taken by tap (touch) or click (desktop), each project
+  another part, the log replayed in Node. The creature: Blob 7 draw calls, pores +2, tail +3, plates +3. `effects` on desktop takes its
+  cards by keys; it met a second offer while waiting for the predator. Once, `hud` read the dev handle before it was there (fixed).
+- CHECK on a phone: is "tap, then tap again" found without the hint, and does the pool's dim and stop read as a moment of evolution?

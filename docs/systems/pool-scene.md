@@ -10,6 +10,12 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
   frame, the same at any frame rate; `shapeOf` keeps the volume. Reduced motion only turns and fades between clips.
 - `model.ts` loads the body's `asset`, dresses its nodes in the material slots and poses the clips. `stateOf` picks the clip:
   `idle`, `swim`, `dissolve` when the run ended `died`. `startAct` plays `feed`, `hurt` or `evolve` once.
+- `parts.ts` (ADR 0015): each grown mutation's `part.asset` by the manifest, hung on the body's `socket_<name>` and grown in over
+  `GROW_SECONDS`; a model not made yet (or one that fails to load) is a placeholder, a small ball in `flesh`. `mergeByMaterial`
+  makes one mesh per material of the glb: the glb stays a template posed by its clips and motions, and its few hundred vertices are
+  written where the nodes put them once a frame. So the pores cost 2 draw calls, not 13. Membrane meshes wear the creature's `skin`
+  (they flash with it) and alone cast a shadow. `PART_LOOPS` loop for ever (`beat`, `drink`); `brace` plays when the creature is
+  hurt. `shown.ts` gives the dev handle `creature()`: the draw calls of the body and of each part.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
