@@ -73,7 +73,7 @@ function batch(sprites: Sprites) {
 
 interface Props {
   show: EffectShow;
-  /** Starts what is new, and tells how many seconds have passed: 0 while paused. */
+  /** Starts what is new, and tells how many seconds have passed: fewer as an offer stops the pool, 0 while paused. */
   hear: (seconds: number) => number;
   target: Target;
   warning: WarningOf;
@@ -118,7 +118,7 @@ export function RunEffects({ session, still }: { session: Session; still: boolea
         const found = cueOf(e, world);
         if (found && show.start(...found)) noteEffect(found[0]);
       }
-      return session.paused ? 0 : seconds;
+      return seconds * session.pace;
     };
     return { show, target, warning: warningIn(world), hear };
   }, [session]);

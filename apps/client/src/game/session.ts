@@ -1,9 +1,11 @@
 // The session (docs/systems/client.md#the-session): owns one run's world, its clock and its input log.
 // The simulation steps at 60 Hz whatever the display does; the picture lies between the last two steps.
-// No React and no three here: a scene calls `advance` once a frame and reads `view`.
+// No React and no three here: a scene calls `advance` once a frame and reads `view`. An open offer stops the
+// steps until `choose` names a card: the next step takes it, and the log holds no frame of the wait.
 import {
   createWorld,
   encodeLog,
+  type Grown,
   hashWorld,
   type InputFrame,
   type SimEvent,
@@ -19,6 +21,8 @@ export const STEP_SECONDS = 1 / 60;
 export const MAX_CATCH_UP = 5;
 /** A sixtieth of a second measured a hair short still is one step. */
 const HAIR = 1e-6;
+/** How long the picture takes to come to a stop when an offer opens (docs/game/13-ui-ux.md#the-mutation-choice). */
+export const SLOW_SECONDS = 0.3;
 
 /** The creature as this frame draws it, between the last two steps. Places in u, speeds in u per second. */
 export interface CreatureView {
@@ -29,6 +33,8 @@ export interface CreatureView {
   /** Radians: 0 is east, a quarter turn is south. */
   facing: number;
 }
+
+const grownOf = (grown: readonly Grown[]) => grown.map(({ mutation, rank }) => ({ id: mutation.id, rank }));
 
 const between = (from: number, to: number, share: number) => from + (to - from) * share;
 
@@ -56,6 +62,13 @@ export class Session {
   private stopped = false;
   /** The next frame's length counts the pause: it is no time of the run. */
   private resumed = false;
+  /** The card of the open offer the next step takes. */
+  private picked: number | null = null;
+  /** Seconds the open offer has stood. */
+  private waited = 0;
+  private readonly listeners = new Set<() => void>();
+  /** The offer the listeners were last told of. */
+  private told: World['offer'] = null;
 
   constructor(options: WorldOptions, input: InputState) {
     this.world = createWorld(options);
@@ -70,6 +83,35 @@ export class Session {
   get paused(): boolean {
     return this.stopped;
   }
+
+  /** True while an offer is open and no card is picked: the steps wait. */
+  get choosing(): boolean {
+    return this.world.offer !== null && this.picked === null && this.world.ended === null;
+  }
+
+  /**
+   * How fast the picture moves, 1 to 0, for all that is drawn with its own time: 0 while paused, and slowing
+   * to 0 over `SLOW_SECONDS` while an offer waits.
+   */
+  get pace(): number {
+    if (this.stopped) return 0;
+    if (!this.choosing) return 1;
+    const left = Math.max(0, 1 - this.waited / SLOW_SECONDS);
+    return left * left;
+  }
+
+  /** Picks a card of the open offer: the next step takes it. False when there is no such card, or one is picked. */
+  choose(card: number): boolean {
+    if (!this.choosing || !this.world.offer?.[card]) return false;
+    this.picked = card;
+    return true;
+  }
+
+  /** `listener` is called when an offer opens or closes; returns how to stop. */
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
 
   pause(): void {
     this.stopped = true;
@@ -87,25 +129,41 @@ export class Session {
   advance(seconds: number, aim: Aim): number {
     this.heard.length = 0;
     if (this.stopped || this.world.ended !== null) return 0;
+    if (this.choosing) {
+      // The picture rests where the offer opened, and the wait is no time of the run.
+      this.waited += seconds;
+      return 0;
+    }
     if (this.resumed) this.resumed = false;
     else this.owed = Math.min(this.owed + seconds, MAX_CATCH_UP * STEP_SECONDS);
 
     let steps = 0;
-    while (this.owed >= STEP_SECONDS - HAIR && this.world.ended === null) {
+    while (this.owed >= STEP_SECONDS - HAIR && this.world.ended === null && !this.choosing) {
       this.owed = Math.max(0, this.owed - STEP_SECONDS);
       const { x, y, vx, vy, facing } = this.world.creature;
       Object.assign(this.before, { x, y, vx, vy, facing });
       this.remember();
       const taken = this.input.takeFrame(aim);
-      // Until there are cards to choose from (M1.C3) an open offer takes its first: the run would wait for ever.
-      const frame = this.world.offer ? { ...taken, choose: 0 } : taken;
+      const frame = this.picked === null ? taken : { ...taken, choose: this.picked };
+      this.picked = null;
       this.frames.push(frame);
       step(this.world, frame);
       this.heard.push(...this.world.events);
       steps++;
     }
     this.look();
+    this.tell();
     return steps;
+  }
+
+  private tell(): void {
+    const { offer } = this.world;
+    if (offer === this.told) return;
+    this.told = offer;
+    this.waited = 0;
+    // A thumb or a key held when the pool stops is let go: the cards take the next touch.
+    if (offer) this.input.release();
+    for (const listener of this.listeners) listener();
   }
 
   private remember(): void {
@@ -148,7 +206,7 @@ export class Session {
   /** The world as a little plain data, for the dev handle. */
   projection() {
     const { world } = this;
-    const { x, y, vx, vy, facing, health, sizeClass, radius, module } = world.creature;
+    const { x, y, vx, vy, facing, health, sizeClass, radius, module, mutations } = world.creature;
     const { width, height, start, goal } = world.map;
     return {
       seed: world.seed,
@@ -157,7 +215,9 @@ export class Session {
       paused: this.stopped,
       ended: world.ended,
       device: this.input.device,
-      creature: { x, y, vx, vy, facing, health, sizeClass, radius, module },
+      creature: { x, y, vx, vy, facing, health, sizeClass, radius, module, mutations: grownOf(mutations) },
+      /** The open offer's cards, or null. */
+      offer: world.offer && grownOf(world.offer),
       map: { width, height, start: { ...start }, goal: { ...goal } },
       organisms: world.organisms.map(({ id, x, y, health, attack }) => ({
         id,

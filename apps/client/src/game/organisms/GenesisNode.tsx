@@ -20,8 +20,8 @@ export function GenesisNode({ session, life, still }: { session: Session; life: 
     return { seconds: 0, waking: 0, shown: restShown(), place };
   }, [session]);
   useFrame(({ camera }, dt) => {
-    const { world, paused, view } = session;
-    if (!paused) frame.seconds += dt;
+    const { world, view } = session;
+    frame.seconds += dt * session.pace;
     const target = wakingOf(world);
     frame.waking = still ? target : frame.waking + (target - frame.waking) * (1 - Math.exp(-EASE * dt));
     const won = world.ended === 'goal';

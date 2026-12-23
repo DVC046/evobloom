@@ -2,7 +2,7 @@ import { hashWorld, run } from '@eb/game-core';
 import { describe, expect, it } from 'vitest';
 import { InputState } from '../input/state';
 import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
-import { MAX_CATCH_UP, Session, STEP_SECONDS } from './session';
+import { MAX_CATCH_UP, Session, SLOW_SECONDS, STEP_SECONDS } from './session';
 
 const nowhere = () => null;
 const options = { map: sampleMap('first_pool'), content: sampleContent(), seed: 1 };
@@ -64,20 +64,43 @@ describe('the session', () => {
     expect(session.projection()).toMatchObject({ step: session.world.step, seed: 1, hash, ended: null });
   });
 
-  it('takes the first card of an offer by itself, and the log replays it', () => {
+  it('waits on an offer until a card is chosen, slows the picture, and the log replays the choice', () => {
     const { bodies, ...content } = sampleContent();
     const eager = bodies.map((body) => ({ ...body, evolveAt: [1] }));
     const quick = { ...options, content: { ...content, bodies: eager } };
     const session = new Session(quick, new InputState('keys'));
+    let told = 0;
+    session.subscribe(() => told++);
     const keys = ['KeyD', 'KeyS', 'KeyA', 'KeyW'];
-    for (let i = 0; i < 1200; i++) {
+    for (let i = 0; i < 1200 && !session.choosing; i++) {
       if (i % 90 === 0) {
         session.input.release();
         session.input.press(keys[(i / 90) % 4] as string);
       }
       session.advance(STEP_SECONDS, nowhere);
     }
-    expect(session.world.creature.mutations).toHaveLength(1);
+    expect(session.choosing).toBe(true);
+    expect(told).toBe(1);
+    const offer = session.world.offer ?? [];
+    const { step } = session.world;
+    const frames = session.log();
+    expect(session.pace).toBe(1);
+    expect(session.advance(SLOW_SECONDS / 2, nowhere)).toBe(0);
+    expect(session.pace).toBeGreaterThan(0);
+    expect(session.pace).toBeLessThan(1);
+    expect(session.advance(5, nowhere)).toBe(0);
+    expect(session.pace).toBe(0);
+    expect(session.world.step).toBe(step);
+    expect(session.log()).toBe(frames);
+
+    expect(session.choose(3)).toBe(false);
+    expect(session.choose(offer.length - 1)).toBe(true);
+    expect(session.choose(0)).toBe(false);
+    expect(session.advance(STEP_SECONDS, nowhere)).toBe(1);
+    expect(told).toBe(2);
+    expect(session.choosing).toBe(false);
+    expect(session.world.creature.mutations.map((g) => g.mutation)).toEqual([offer.at(-1)?.mutation]);
+    expect(session.projection().creature.mutations).toEqual([{ id: offer.at(-1)?.mutation.id, rank: 1 }]);
     expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
   });
 

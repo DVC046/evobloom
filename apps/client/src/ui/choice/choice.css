@@ -1,0 +1,89 @@
+/* The mutation choice (docs/game/13-ui-ux.md#the-mutation-choice): the pool dims, the cards rise. Upright phone:
+   stacked in the lower half, large; sideways and wider: side by side. */
+.eb-choice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + var(--eb-gap-4)) calc(env(safe-area-inset-right) + var(--eb-gap-4))
+    calc(env(safe-area-inset-bottom) + var(--eb-gap-4)) calc(env(safe-area-inset-left) + var(--eb-gap-4));
+  background: var(--eb-scrim);
+  animation: eb-choice-dim var(--eb-slow) var(--eb-ease) both;
+  outline: none;
+  overflow-y: auto;
+}
+
+.eb-choice-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+  inline-size: 100%;
+  max-inline-size: var(--eb-measure);
+}
+
+.eb-choice-title {
+  margin: 0;
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-xl);
+  color: var(--eb-evolution);
+  text-align: center;
+}
+
+.eb-choice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--eb-gap-3);
+}
+
+.eb-choice-card {
+  display: grid;
+  animation: eb-choice-rise var(--eb-medium) var(--eb-ease-squish) both;
+  animation-delay: calc(var(--eb-slow) + var(--eb-i, 0) * var(--eb-fast) / 2);
+}
+
+.eb-choice-card .eb-card {
+  min-block-size: 100%;
+}
+
+.eb-choice-hint {
+  margin: 0;
+  font-size: var(--eb-text-sm);
+  color: var(--eb-text-dim);
+  text-align: center;
+}
+
+/* The upright phone: one card a row, the sheet in the lower half. */
+[data-layout="column"] .eb-choice-cards {
+  grid-template-columns: 1fr;
+}
+
+[data-layout="column"] .eb-choice-card .eb-card {
+  min-block-size: 92px;
+  justify-content: center;
+}
+
+/* A phone on its side has little height: the hint goes, the cards stay. */
+[data-layout="sideways"] .eb-choice-hint {
+  display: none;
+}
+
+[data-layout="sideways"] .eb-choice {
+  justify-content: center;
+  padding-block: calc(env(safe-area-inset-top) + var(--eb-gap-2))
+    calc(env(safe-area-inset-bottom) + var(--eb-gap-2));
+}
+
+@keyframes eb-choice-dim {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes eb-choice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}

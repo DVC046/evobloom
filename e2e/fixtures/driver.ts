@@ -34,9 +34,21 @@ export interface RunState {
   ended: string | null;
   device: 'touch' | 'mouse' | 'keys';
   /** Places in u, speeds in u per second. */
-  creature: { x: number; y: number; vx: number; vy: number; radius: number };
+  creature: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    mutations: { id: string; rank: number }[];
+  };
   map: { start: Cell; goal: Cell };
+  /** The open offer's cards: the run waits until one is chosen. */
+  offer: { id: string; rank: number }[] | null;
 }
+
+/** How a card of the mutation choice is taken: tapped twice, clicked twice, or its number and Enter. */
+export type ChooseBy = 'tap' | 'click' | 'keys';
 
 /** What `window.__game.effects()` tells: how often each effect started, how many play, the most at once. */
 export interface EffectStats {
@@ -111,13 +123,13 @@ export class GameDriver {
     return { sample: this.sample, ...now };
   }
 
-  /** The state once the run has passed `step`, or has ended. */
+  /** The state once the run has passed `step`, has ended, or waits on an offer. */
   private async past(step: number): Promise<RunState> {
     // Loading and the first frames' shaders take seconds; a run that stands still for longer is stuck.
     const handle = await this.page.waitForFunction(
       (step) => {
         const state = (window as unknown as { __game?: Handle }).__game?.world();
-        return state && (state.step > step || state.ended !== null) ? state : null;
+        return state && (state.step > step || state.ended !== null || state.offer !== null) ? state : null;
       },
       step,
       { timeout: 30_000 },
@@ -127,16 +139,25 @@ export class GameDriver {
 
   /**
    * Swims to a cell of the sample and comes to rest there, by thumb or keys as the project has them. It
-   * finds the way on the map and steers by looking at the creature every few steps. Needs `play` first.
+   * finds the way on the map and steers by looking at the creature every few steps. An offer on the way
+   * takes its first card, the project's way, or with `stopAtOffer` ends the swim there. Needs `play` first.
    */
-  async swimTo(cell: Cell): Promise<RunState> {
+  async swimTo(cell: Cell, { stopAtOffer = false } = {}): Promise<RunState> {
     let state = await this.state();
     const way = wayTo(sampleMap(this.sample), state.creature, cell);
     const { length } = way;
     const last = state.step + length * SWIM.perCell + SWIM.settle;
-    const hands: Hands = this.touch ? await thumbHands(this.page) : keyHands(this.page);
+    const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
+    let hands = await grab();
     try {
       for (;;) {
+        if (state.offer !== null) {
+          if (stopAtOffer) return state;
+          await hands.letGo();
+          state = await this.choose(0);
+          hands = await grab();
+          continue;
+        }
         const { x, y, vx, vy } = state.creature;
         if (state.ended !== null) throw new Error(`swimTo: the run ended (${state.ended})`);
         if (state.step > last)
@@ -161,6 +182,25 @@ export class GameDriver {
     } finally {
       await hands.letGo();
     }
+  }
+
+  /**
+   * Takes a card of the open offer through the choice on screen, by default the project's way, and waits
+   * until the run steps on with it.
+   */
+  async choose(card: number, by: ChooseBy = this.touch ? 'tap' : 'keys'): Promise<RunState> {
+    const { step } = await this.state();
+    const target = this.page.getByTestId(`card-${card}`).getByRole('button');
+    await expect(target).toBeVisible();
+    if (by === 'keys') {
+      await this.page.keyboard.press(`Digit${card + 1}`);
+      await expect(target).toHaveAttribute('aria-pressed', 'true');
+      await this.page.keyboard.press('Enter');
+    } else {
+      for (let i = 0; i < 2; i++) await (by === 'tap' ? target.tap() : target.click());
+    }
+    await expect(this.page.getByTestId('choice')).toHaveCount(0);
+    return this.past(step);
   }
 
   /** Opens the client and waits for the shell to be on screen. */

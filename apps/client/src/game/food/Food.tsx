@@ -25,7 +25,7 @@ export function FoodSpots({ session, life, still }: { session: Session; life: Li
     };
   }, [session]);
   useFrame((_, dt) => {
-    if (!session.paused) frame.seconds += dt;
+    frame.seconds += dt * session.pace;
     const { food } = session.world;
     const { seconds, left, bitten, shown, place } = frame;
     for (let i = 0; i < food.count; i++) {

@@ -33,7 +33,7 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
     [session],
   );
   useFrame((_, dt) => {
-    if (!session.paused) frame.seconds += dt;
+    frame.seconds += dt * session.pace;
     const { world } = session;
     const { seconds, died, hurt, shown, at, place } = frame;
     for (const e of session.heard) if (e.type === 'damaged' && e.who !== PLAYER) hurt[e.who] = seconds;

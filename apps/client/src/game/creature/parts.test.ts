@@ -1,0 +1,86 @@
+import type { ManifestEntry } from '@eb/pipeline/manifest';
+import * as THREE from 'three/webgpu';
+import { describe, expect, it } from 'vitest';
+import type { MaterialLibrary } from '../../rendering/materials/library';
+import { createPart, GROW_SECONDS, mergeByMaterial, PART_LOOPS } from './parts';
+
+const named = (slot: string) => Object.assign(new THREE.MeshStandardMaterial(), { name: slot });
+
+/** Shaped like the Absorption Pores: a ring, and six nodes of two meshes each, wall and mouth. */
+function pores() {
+  const scene = new THREE.Group();
+  const root = new THREE.Group();
+  root.name = 'root';
+  scene.add(root);
+  root.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.1), named('flesh')));
+  for (let i = 1; i <= 6; i++) {
+    const pore = new THREE.Group();
+    pore.name = `pore_${i}`;
+    pore.position.set(i / 10 - 0.35, 0, 0.1);
+    pore.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.03, 0.15, 6), named('flesh')));
+    pore.add(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.02, 6), named('glow_bio')));
+    root.add(pore);
+  }
+  const keys = (i: number) =>
+    new THREE.VectorKeyframeTrack(`pore_${i}.scale`, [0, 0.5, 1], [1, 1, 1, 1.35, 1.35, 1.35, 1, 1, 1]);
+  const drink = new THREE.AnimationClip('drink', 1, [1, 2, 3, 4, 5, 6].map(keys));
+  return { scene, animations: [drink] };
+}
+
+const slots = Object.fromEntries(
+  ['flesh', 'glow_bio', 'shell', 'membrane'].map((s) => [s, named(s)]),
+) as unknown as MaterialLibrary['slots'];
+const skin = named('membrane');
+const entry = { motion: {} } as unknown as ManifestEntry;
+
+describe('the parts', () => {
+  it('merges thirteen meshes into one per material, and writes where the nodes move', () => {
+    const { scene } = pores();
+    const merged = mergeByMaterial(scene, (mesh) => slots[(mesh.material as THREE.Material).name as 'flesh']);
+    expect(merged.meshes).toHaveLength(2);
+    const [flesh] = merged.meshes as [THREE.Mesh];
+    const before = new THREE.Box3().setFromBufferAttribute(
+      (flesh.geometry.getAttribute('position') as THREE.BufferAttribute).clone(),
+    );
+    scene.getObjectByName('pore_6')?.scale.setScalar(3);
+    merged.write();
+    const after = new THREE.Box3().setFromBufferAttribute(
+      flesh.geometry.getAttribute('position') as THREE.BufferAttribute,
+    );
+    expect(after.max.y).toBeGreaterThan(before.max.y);
+    merged.dispose();
+  });
+
+  it('wears the creature’s skin on its membrane, casts a shadow only there, and ripples as it loops', () => {
+    const { scene, animations } = pores();
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 6, 4), named('membrane')));
+    const part = createPart('absorption_pores', 'front', { scene, animations, entry }, { slots, skin });
+    const materials = part.root.children.map((m) => (m as THREE.Mesh).material);
+    expect(materials).toEqual(expect.arrayContaining([slots.flesh, slots.glow_bio, skin]));
+    expect(part.calls).toBe(3 + 1);
+
+    const flesh = part.root.children.find((m) => (m as THREE.Mesh).material === slots.flesh) as THREE.Mesh;
+    const size = () =>
+      new THREE.Box3()
+        .setFromBufferAttribute(flesh.geometry.getAttribute('position') as THREE.BufferAttribute)
+        .getSize(new THREE.Vector3()).y;
+    part.pose(0, false);
+    expect(part.root.scale.x).toBeLessThan(0.01);
+    const rest = size();
+    // Half a loop: the pores open wide; the part has grown by then.
+    part.pose((PART_LOOPS.drink as number) / 2, false);
+    expect(size()).toBeGreaterThan(rest * 1.1);
+    part.pose(GROW_SECONDS, false);
+    expect(part.root.scale.x).toBeCloseTo(1);
+    part.dispose();
+  });
+
+  it('stands in a placeholder for a model not made yet, grown at once with reduced motion', () => {
+    const part = createPart('camouflage_skin', 'skin', null, { slots, skin });
+    expect(part.placeholder).toBe(true);
+    expect(part.calls).toBe(1);
+    part.pose(0, true);
+    expect(part.root.scale.x).toBe(1);
+    part.dispose();
+  });
+});

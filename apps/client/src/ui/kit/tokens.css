@@ -48,6 +48,8 @@
   --eb-text-on-accent: #04211a;
   --eb-accent: var(--eb-bio-500);
   --eb-panel: rgb(16 37 50 / 0.9);
+  /* Over the pool while it waits on a choice: dimmed, still seen. */
+  --eb-scrim: rgb(5 13 20 / 0.6);
   --eb-panel-strong: rgb(10 24 34 / 0.96);
   --eb-line: rgb(143 247 210 / 0.22);
   --eb-line-strong: rgb(143 247 210 / 0.65);
@@ -91,6 +93,8 @@
   --eb-medium: 240ms;
   /* From one write of the HUD to the next: it follows a place, so reduced motion keeps it. */
   --eb-follow: 100ms;
+  /* The pool coming to a stop for a choice (SLOW_SECONDS in game/session.ts). */
+  --eb-slow: 300ms;
   --eb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --eb-ease-squish: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -100,5 +104,6 @@
   :root {
     --eb-fast: 0ms;
     --eb-medium: 0ms;
+    --eb-slow: 0ms;
   }
 }

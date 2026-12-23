@@ -1,14 +1,16 @@
 // The player's creature on screen: its body's model, posed by the feel. It reads the session's view by
-// reference and carries the core's lamp with it.
+// reference and carries the core's lamp with it; its parts grow on the body's sockets as it mutates.
 import { PLAYER } from '@eb/game-core';
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { bodyHears, bodyStep, createBody } from '../../rendering/effects/body';
+import { useMaterials } from '../../rendering/materials/library';
 import type { Lamp } from '../../rendering/scene/Lights';
 import type { Session } from '../session';
 import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, yawOf } from './feel';
 import type { CreatureModel } from './model';
+import { createParts, PART_HURT, type Parts } from './parts';
 
 /** The core's lamp above the silt, in radii. */
 const LAMP_HEIGHT = 1.2;
@@ -32,6 +34,16 @@ export function Creature({ session, model, lamp, still }: Props) {
     const shape: Shape = { across: 1, up: 1, along: 1 };
     return { feel: createFeel(facing), seen, shape, body: createBody(session.world.creature.radius) };
   }, [session]);
+  const { slots } = useMaterials();
+  const parts = useRef<Parts | null>(null);
+  useEffect(() => {
+    const grown = createParts(model.root, { slots, skin: model.skin });
+    parts.current = grown;
+    return () => {
+      grown.dispose();
+      parts.current = null;
+    };
+  }, [model, slots]);
   const { own, flash } = useMemo(
     () => ({ own: model.skin.color.clone(), flash: new THREE.Color() }),
     [model],
@@ -44,18 +56,22 @@ export function Creature({ session, model, lamp, still }: Props) {
     for (const e of session.heard) {
       bodyHears(body, e, session.world);
       if (e.type === 'fed' || (e.type === 'eaten' && e.by === PLAYER)) startAct(feel, 'feed');
-      else if (e.type === 'damaged' && e.who === PLAYER) startAct(feel, 'hurt');
-      else if (e.type === 'mutated') startAct(feel, 'evolve');
+      else if (e.type === 'damaged' && e.who === PLAYER) {
+        startAct(feel, 'hurt');
+        parts.current?.play(PART_HURT.clip);
+      } else if (e.type === 'mutated') startAct(feel, 'evolve');
     }
     seen.vx = vx;
     seen.vy = vy;
     seen.facing = facing;
     seen.topSpeed = speed;
     seen.died = session.world.ended === 'died';
-    if (!session.paused) {
-      feelStep(feel, seen, dt, still);
-      bodyStep(body, radius, dt, still);
+    const { pace } = session;
+    if (pace > 0) {
+      feelStep(feel, seen, dt * pace, still);
+      bodyStep(body, radius, dt * pace, still);
     }
+    parts.current?.update(session.world.creature.mutations, dt * pace, still);
     model.pose(feel);
     shapeOf(feel, shape);
 
