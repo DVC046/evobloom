@@ -30,11 +30,13 @@ export function poolProblems(map: PoolMap, radii: readonly number[]): string[] {
     problems.push(`a body of radius ${widest} does not reach the goal`);
 
   const newborn = reachFrom(map, start, Math.min(...radii));
+  const isNear = (s: { x: number; y: number }): boolean => {
+    const dx = s.x - start.x;
+    const dy = s.y - start.y;
+    return dx * dx + dy * dy <= FOOD_AT_HAND.within * FOOD_AT_HAND.within;
+  };
   const near = map.spots.filter(
-    (s) =>
-      (s.kind === 'nutrient' || s.kind === 'algae') &&
-      (s.x - start.x) ** 2 + (s.y - start.y) ** 2 <= FOOD_AT_HAND.within ** 2 &&
-      newborn.covers(s),
+    (s) => (s.kind === 'nutrient' || s.kind === 'algae') && isNear(s) && newborn.covers(s),
   );
   if (near.length < FOOD_AT_HAND.spots)
     problems.push(`${near.length} food spots near the start, not ${FOOD_AT_HAND.spots}`);
