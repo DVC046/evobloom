@@ -86,10 +86,11 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 
 ### M1.B3 · Feedback effects
 - lane: B · size: M · needs: M0.C3
-- touches: apps/client/src/rendering/effects/**
+- touches: apps/client/src/rendering/effects/**, apps/client/src/game/creature/Creature.tsx
 - read: docs/game/compendium/effects.md · docs/game/11-art-direction.md#effects
 - do: `fx_feed`, `fx_absorb`, `fx_grow`, `fx_mutation`, `fx_energy`, `fx_hurt`, `fx_warn`, `fx_dissolve` as the "Now" of their
-  entries: pooled, instanced, read from events; reduced motion respected.
+  entries: pooled, instanced, read from events; reduced motion respected. On `grew` the Blob swells to its
+  new radius (`Creature.tsx` takes `radius` at once today, so it jumps a size).
 - done when: A recorded run shows each one on the phone project; draw calls stay within the budget with ten at once.
 
 ## Lane C
