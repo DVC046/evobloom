@@ -50,3 +50,5 @@ first module of each role.
 - Centres lie a quarter of a cell apart. The answer is never too generous; it can refuse a bent gap that is less than about a
   quarter of a cell wider than the body. Half a cell was too coarse: it refused a 3.6 u gap to the 3.2 u wide Blob.
 - A body that does not fit at `from` gets nowhere.
+- The test joins every two doors of each module of the data, the others sealed, at every body radius. For the 3.2 u wide Blob, two
+  rock corners need more than 3.2 u between them: 2 cells across and 3 along (3.6 u) pass, 1 and 3 (3.16 u) do not.

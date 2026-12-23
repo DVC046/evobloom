@@ -26,7 +26,7 @@ A module is a hand-made 16 × 16 square (`modules/*.json`) with a **role** and i
 | `chamber` | A hidden dead end through a narrow way, with rare matter | `pools_chamber_a` |
 | `goal` | The Genesis Node | `pools_goal_a` |
 
-The largest body a run can reach gets from any door of a module to any other (M3.B4 mends the first set). Only a chamber's
+The largest body a run can reach gets from any door of a module to any other, its other doors sealed. Only a chamber's
 mouth is narrower. The MVP's first set has one or two of each; M3.B1 brings two to three variants of each role.
 
 ## The legend

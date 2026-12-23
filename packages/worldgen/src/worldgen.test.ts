@@ -10,6 +10,7 @@ import {
   moduleAt,
   ORIENTATIONS,
   orientModule,
+  type Place,
   type PoolMap,
   printMap,
   reachFrom,
@@ -206,6 +207,34 @@ describe('reachability by radius', () => {
     return mapOf(assembleMap([[{ module: START }, { module: goal }]]));
   };
   const passes = (map: PoolMap, radius: number) => reachFrom(map, map.start, radius).stands(map.goal);
+
+  // Every other door is sealed, as beside rock or a wall: the hardest case a map can make.
+  it.each(MODULES.filter((m) => m.doors.length > 1).map((m) => [m.id, m] as const))(
+    '%s joins all its doors for every size of every body',
+    (_, module) => {
+      const plain: MapModule = {
+        ...module,
+        role: 'basin',
+        cells: module.cells.map((row) => row.replace(/[sg]/g, '.')),
+      };
+      const SIDES = { n: [0, 1], e: [1, 2], s: [2, 1], w: [1, 0] } as const;
+      /** The quarters that turn START (door east) and GOAL (door west) to face the module from each side. */
+      const TURNS = { n: [1, 3], e: [2, 0], s: [3, 1], w: [0, 2] } as const;
+      for (const [i, from] of module.doors.entries())
+        for (const to of module.doors.slice(i + 1)) {
+          const at = (row: number, col: number): Place | null => {
+            if (row === 1 && col === 1) return { module: plain };
+            if (row === SIDES[from][0] && col === SIDES[from][1])
+              return { module: START, turn: TURNS[from][0] };
+            if (row === SIDES[to][0] && col === SIDES[to][1]) return { module: GOAL, turn: TURNS[to][1] };
+            return null;
+          };
+          const map = mapOf(assembleMap([0, 1, 2].map((row) => [0, 1, 2].map((col) => at(row, col)))));
+          for (const radius of BODIES.flatMap((b) => b.radius))
+            expect.soft(passes(map, radius), `${from} to ${to}, radius ${radius}`).toBe(true);
+        }
+    },
+  );
 
   it('a gap lets through what is no wider than it', () => {
     expect([0.5, 0.51].map((r) => passes(walled([7]), r))).toEqual([true, false]);
