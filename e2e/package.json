@@ -8,6 +8,10 @@
     "report": "playwright show-report"
   },
   "devDependencies": {
+    "@eb/client": "workspace:*",
+    "@eb/game-core": "workspace:*",
+    "@eb/shared": "workspace:*",
+    "@eb/worldgen": "workspace:*",
     "@playwright/test": "^1.64.1",
     "@types/node": "^22.18.0"
   }
