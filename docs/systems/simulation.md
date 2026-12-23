@@ -157,10 +157,13 @@ times, rules 8 once. The new measure, 8 runs each: 12.0 and 12.1 µs; the first 
 
 A full pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
 
+## Scripted players
+
+`players/`: play whole runs. 599 of 600 won, medians 24, 33 and 51 s: balance.md.
+
 ## Tests
 
 `input.test.ts`, `step.test.ts` (10,000 steps, a changed frame, the golden hash, on a hand-written map and content, so data
-changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay, its summary too; the endings), `objective.test.ts`, `food/food.test.ts` (diet, bites,
-regrowth, the edge of the reach, never in rock, the grid against a look at everything). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
+changes do not move it), `log.test.ts`, `run.test.ts` (a run equals its replay; the endings), `objective.test.ts`, `food/food.test.ts`. `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
 math (`Math.sin`, `**` …) in the rules.
 

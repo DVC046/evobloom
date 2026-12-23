@@ -53,7 +53,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/worldgen/src/fair.slow.test.ts, packages/game-core/src/fair.slow.test.ts
 - read: docs/game/07-fairness.md · docs/game/06-generation.md#fairness
 - do: Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
-  survives the first minute on 99 % of seeds.
+  survives the first minute on 99 % of seeds; from wherever a body can grow to its largest radius it still reaches the goal
+  (M2.A5 found a place where not); 95 % of seeds give no damage in the first 20 s (M2.A5: cautious 96.5 %, greedy 87 %, random 70 %).
 - done when: The slow tier is green and a failing seed is printed as a reproducible case.
 
 ### M3.A6 · Pressure over a run
@@ -61,6 +62,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-core/src/pressure.ts, packages/game-data/data/biomes/**
 - read: docs/game/05-ecosystem.md#pressure · docs/game/10-design-guidance.md
 - do: Pressure rises with time and size class: more hunters at their max, shorter event cooldowns, from numbers in the biome.
+  Bring the scripted players' runs to 1–3 minutes: on the first pool their medians are 24–51 s, whatever the mutations
+  (docs/systems/balance.md); the objective's numbers may change too. Measure Overcharge, once a pool has crystals.
 - done when: `pnpm balance` shows run lengths and deaths in the bands of docs/game/10-design-guidance.md.
 
 ## Lane B
@@ -70,7 +73,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-data/data/modules/**, assets/terrain/**, assets/prop/**
 - read: docs/game/06-generation.md#modules · docs/game/compendium/pool.md
 - do: Two or three modules per role (about 20), drawn as text grids; `bubble_vent` and terrain variants; shallow cells drawn.
-  Mend the first set: at the Blob's largest radius (1.6 u) `reachFrom` finds no way between some doors of `pools_basin_a` (its
+  On the first pool 23 cells in the east of `pools_basin_a`'s place hold a body of 1.6 u but have no way to the goal: who grows
+  there is shut in (M2.A5). Mend the first set: at the Blob's largest radius (1.6 u) `reachFrom` finds no way between some doors of `pools_basin_a` (its
   south door), `pools_basin_b` (all three), `pools_garden_a` (south) and `pools_tunnels_a` (the way round is 3 u wide).
 - done when: Every module validates; a test joins all doors of each module (but `chamber`) at every body radius; a
   sheet of each assembled map role was looked at.

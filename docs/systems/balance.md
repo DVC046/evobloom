@@ -1,0 +1,50 @@
+# Balance
+
+What scripted players find on the real data (`packages/game-core/src/players`). Tune the data, run the two slow tests, write the new numbers here.
+
+## The players
+
+`players/`: `createPlayer(PROFILES[name], seed)` is a source of frames like a device; it reads the world and never writes it. `playRun(world,
+{ player, most })` plays to the end and counts. They find their way over points a quarter of a cell apart, as worldgen's reach does.
+
+| Player | Swims | Danger | Takes |
+| ------ | ----- | ------ | ----- |
+| cautious | for the nearest food away from hunters, then straight to the goal | keeps 3 u off, dodges 12 steps into a warning | defence first |
+| greedy | for the nearest food, also when the goal is open | dodges 24 steps into a warning | absorption first |
+| random | anywhere, then to the goal | none | any card |
+
+## Whole runs
+
+`balance.slow.test.ts` holds the bands; 200 seeds each on the first pool, all six unlocked, 2026-12-23:
+
+| Player | Seconds at 5 / 50 / 95 % | Won · died | Mutations, median | Size, median | Unhurt for 20 s |
+| ------ | ------------------------ | ---------- | ----------------- | ------------ | --------------- |
+| cautious | 22 / 24 / 40 | 200 · 0 | 3 | 3 | 96.5 % |
+| greedy | 26 / 33 / 38 | 200 · 0 | 5 | 4 | 87 % |
+| random | 25 / 51 / 86 | 199 · 1 (the predator) | 3 | 3 | 70 % |
+
+**The runs are shorter than the design's 1–3 minutes.** The choice of mutations does not set their length: with the
+start pool's four alone the medians are 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and
+125 s, but shut some of the largest creatures in (M3.B1). M3.A6 owns it.
+
+## What a mutation is worth
+
+`players/hunted.slow.test.ts`: two minutes as small prey that never grows, greedy, 80 seeds. Hits are a minute, missing is the mean health lost.
+
+| With | Died | Hits | Missing |
+| ---- | ---- | ---- | ------- |
+| nothing | 12.5 % | 1.18 | 20.8 |
+| Regenerative Cells I / II / III | 0 % | 1.19 | 4.6 / 2.4 / 1.6 |
+| Living Fortress, off → on | 0 % | 1.19 | 3.2 → 2.5 |
+| Arc Wake, off → on | 8.8 → 5 % | 0.91 → 0.65 | 19.3 → 16.6 |
+| Silent Grazer, off → on | 13.8 → 7.5 % | 1.11 → 0.80 | 21.9 → 17.6 |
+
+Overcharge does nothing here: the first pool has no crystal.
+
+What was tuned (M2.A5, 200 seeds): Regenerative Cells healed 2 / 3 / 4 a time, now 1 / 2 / 3. Rank I alone left a hunted greedy player 2.9
+health short on average, against 22.5 with nothing, so ranks II and III (2.0, 1.5) had little to add; now it is 5.0 / 2.6 / 1.7. It still saves
+nearly every creature. Arc Wake stays as first guessed: a run's 66 charges hit 6.5 followers and hits fall by 23 %. At 10 damage they fell by
+36 %, at 15 by 46 %, but then two charges kill a small hunter, and it is meant to hurt a follower, not to kill it. Who never turns from a
+hunter (random) gains nothing from it at any of these numbers.
+
+Both tests take 8–12 minutes on a busy machine: `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.

@@ -46,7 +46,7 @@ shows the rank it would reach.
 | **Propulsion Tail** | mobility · common | Speed ×1.12 → ×1.28; a burst (×1.6 → ×1.9 for 18–26 steps) after a turn of 90° → 60°, every 60 → 40 steps | a tail at the rear | start |
 | **Reinforced Membrane** | defense · common | Health +25 → +70; bites −4 → −10; speed ×0.97 / ×0.94 at II / III | plates in the skin | start |
 | **Absorption Pores** | absorption · common | Food within 1.5 → 3 u drifts in at 3 → 4 u/s; feed radius +0.25 → +0.55 | a ring of pores at the front | start |
-| **Regenerative Cells** | defense · uncommon | After 180 → 120 steps unharmed, +2 → +4 health every 30 steps | a cluster in the core | start |
+| **Regenerative Cells** | defense · uncommon | After 180 → 120 steps unharmed, +1 → +3 health every 30 steps | a cluster in the core | start |
 | **Electric Membrane** | energy · rare | Every 300 → 220 steps a pulse charges for 45 → 36 steps, then stuns (45 → 75 steps) all within 2.2 → 3 u of its edge and hurts (12 → 25) the smaller | nodes along the top | research |
 | **Camouflage Skin** | defense · uncommon | Hunters notice it at 60 % → 40 % of the distance, 35 % → 15 % when still (under a tenth of its top speed); feeding reveals it for 60 → 30 steps | a mottled pattern | research |
 

@@ -98,3 +98,5 @@ For people to check: marked `CHECK`.
   sheet does not turn): unit tests hold them.
 - 2026-12-23 M2.D2: `pnpm e2e run -g "unlock=all|the creature swims"` green (2): `/?play&fresh` has no Camouflage Skin or Electric
   Membrane in `world().pool`, `&unlock=all` has both; the new `samples.test.ts` and `start.test.ts` hold the same in Node.
+- 2026-12-23 M2.A5: scripted players, 200 seeds each on the first pool: 599 of 600 runs won, medians 24, 33 and 51 s, under the 1–3 minutes
+  aimed at (M3.A6); a creature that reaches the largest size in the north-east basin is shut in (M3.B1). Not played by hand.

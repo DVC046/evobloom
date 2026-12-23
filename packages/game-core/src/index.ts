@@ -24,6 +24,8 @@ export * from './organisms/move';
 export * from './organisms/organism';
 export * from './organisms/populate';
 export * from './organisms/sight';
+export * from './players/play';
+export * from './players/player';
 export * from './run';
 export * from './step';
 export * from './summary';

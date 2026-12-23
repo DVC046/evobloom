@@ -10,7 +10,7 @@
     [
       {
         "kind": "regen",
-        "amount": 2,
+        "amount": 1,
         "every": 30,
         "after": 180
       }
@@ -18,7 +18,7 @@
     [
       {
         "kind": "regen",
-        "amount": 3,
+        "amount": 2,
         "every": 30,
         "after": 150
       }
@@ -26,7 +26,7 @@
     [
       {
         "kind": "regen",
-        "amount": 4,
+        "amount": 3,
         "every": 30,
         "after": 120
       }

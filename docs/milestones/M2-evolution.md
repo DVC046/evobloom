@@ -139,7 +139,7 @@ runs (docs/systems/simulation.md#the-rules-version).
 ### M2.D1 · The balance runner
 - lane: D · size: S · needs: M2.A5
 - touches: tools/scripts/balance.mjs, package.json
-- read: docs/systems/testing.md · docs/lanes/D-platform.md
+- read: docs/systems/testing.md · docs/lanes/D-platform.md · docs/systems/balance.md
 - do: `pnpm balance [--player x] [--seeds n]`: runs scripted players in worker threads, prints the bands and a table of mutation
   pick rates and win rates, writes a CSV in `.logs/`.
 - done when: 1,000 runs finish in under a minute on a laptop.
