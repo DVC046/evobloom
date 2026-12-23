@@ -84,7 +84,8 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth). A new kind is one entry in `SimEvent`, added by the system that emits it.
+once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `damaged` and `died`
+(creature.md#health), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
@@ -97,7 +98,7 @@ hash of every frame (the trail), the creature, the food's bites and returns, and
 
 ## The rules version
 
-`RULES_VERSION` (now 4: the creature grows) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 5: the creature's mercy steps are hashed) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

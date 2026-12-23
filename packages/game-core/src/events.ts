@@ -37,6 +37,31 @@ export type SimEvent = At &
     | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
     /** The creature reached a size class, at its own place. */
     | { readonly type: 'grew'; readonly sizeClass: number }
+    /**
+     * An attack warns, at the biter's place: its circle (`radius`) will lunge `reach` u along `angle` after
+     * `steps`. `who` is an organism's index; in the next two it may be `PLAYER`.
+     */
+    | {
+        readonly type: 'warning_started';
+        readonly who: number;
+        readonly id: string;
+        readonly angle: number;
+        readonly radius: number;
+        readonly reach: number;
+        readonly steps: number;
+      }
+    /** `who` lost health to `by` (its content id is `id`), at its own place; `angle` points away from the hit. */
+    | {
+        readonly type: 'damaged';
+        readonly who: number;
+        readonly by: number;
+        readonly id: string;
+        readonly amount: number;
+        readonly left: number;
+        readonly angle: number;
+      }
+    /** `who` has no health left; `by` and `id` as in `damaged`. */
+    | { readonly type: 'died'; readonly who: number; readonly by: number; readonly id: string }
   );
 
 /** A SimEvent without its step: `emit` stamps the current one. */

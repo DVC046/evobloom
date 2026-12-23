@@ -1,15 +1,15 @@
 // The player's creature (docs/systems/creature.md): made from its body's data, moved by the input.
 import { datan2 } from '@eb/shared';
 import { type Body, type FoodTag, MODULE_SIZE } from '@eb/shared/schemas';
+import { type Living, PLAYER } from '../damage';
 import { emit } from '../events';
 import { moveVector } from '../input';
 import { fitsAt, type Mover, moveCircle } from '../move/circle';
 import type { World, WorldMap } from '../world';
 
-export interface Creature extends Mover {
+export interface Creature extends Mover, Living {
   /** Where it looks, in radians: 0 is east, π/2 is south. */
   facing: number;
-  health: number;
   sizeClass: number;
   /** From the body at this size class (`setSizeClass`): top speed in u per second. */
   speed: number;
@@ -44,12 +44,15 @@ export function setSizeClass(creature: Creature, body: Body, sizeClass: number):
 /** The creature at rest in the centre of the start cell; throws where it does not fit. */
 export function createCreature(body: Body, map: WorldMap): Creature {
   const creature: Creature = {
+    who: PLAYER,
     x: map.start.x + 0.5,
     y: map.start.y + 0.5,
     vx: 0,
     vy: 0,
     facing: 0,
     health: body.health,
+    mercy: body.invulnerable,
+    safeUntil: 0,
     sizeClass: body.sizeClass,
     radius: 0,
     speed: 0,

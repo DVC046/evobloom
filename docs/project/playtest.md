@@ -33,3 +33,5 @@ For people to check: marked `CHECK`.
   browser's hash. `test:slow`: 1.1 µs a step on a desktop. Food is not drawn yet (M1.C1).
 - 2026-12-23 M1.A2: `pnpm e2e swim` (upright phone): the first pool crossed with growth in the rules; Node replayed the log to the
   browser's hash. `test:slow` passes. Growing itself was not looked at on screen.
+- 2026-12-23 M1.A3: `pnpm e2e swim` (upright phone): the first pool crossed under rules 5; Node replayed the log to the browser's hash.
+  `test:slow` passes, 1.15 µs a step. Nothing attacks in the running game until M1.A4, so no warning or bite was seen on screen.

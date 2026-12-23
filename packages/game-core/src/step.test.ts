@@ -94,7 +94,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 4, hash: '0a521f252b543671' };
+const GOLDEN = { rules: 5, hash: 'a180c207decfbd7b' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {

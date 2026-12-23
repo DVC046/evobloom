@@ -8,7 +8,7 @@ evolution and the offer, stats from mutations (docs/architecture/technical-desig
 `world.creature` (`Creature`), made by `createCreature` from the body's data, at rest in the centre of the start cell;
 `createWorld` throws if the body does not fit there.
 
-- `x`, `y` (u), `vx`, `vy` (u per second), `facing` (radians: 0 east, π/2 south), `health`, `sizeClass`.
+- `x`, `y` (u), `vx`, `vy` (u per second), `facing` (radians: 0 east, π/2 south), `health`, `mercy`, `safeUntil`, `sizeClass`.
 - `biomass` and `energy`: what it ate so far. `diet` and `feedRadius` (u beyond its radius) come from the body.
 - `radius`, `speed` (top speed) and `accel` (the most the velocity changes in one step) follow from the size class: change it
   only through `setSizeClass`, which throws on a class the body has not. It does not look at rock: `grow` does.
@@ -58,6 +58,19 @@ sends `grew { sizeClass }` at its place: one class a step, so a great meal grows
 - **Never into rock:** where the larger circle would overlap rock (`fitsAt`) it stays as it is and tries again every step. It
   is not pushed aside, so in a narrow tunnel, or pressed to a wall, it grows once it has swum clear.
 - The last class of the body is the ceiling; the schema refuses a body that would pass class 5. Biomass still counts up.
+
+## Health
+
+`damage.ts`. `hurt(world, victim, hit)` is the only way anything (`Living`: the creature, an organism) loses health; it returns
+what it took.
+
+- One hit takes at most `MAX_HIT_DAMAGE`, whoever the victim is. After it the victim is safe for its `mercy` steps (the body's
+  `invulnerable`): `safeUntil` is the first step it can be hurt again. A hit of 0 does nothing and gives no mercy.
+- A hit names the step its warning started (`warned`); one on the player with less than `MIN_WARNING_STEPS` since then throws.
+- It sends `damaged { who, by, id, amount, left, angle }` at the victim's place, then `died { who, by, id }` at no health; the
+  player's death also ends the run. `who` and `by` are organism indices, the player is `PLAYER` (−1); `id` is the attacker's content id.
+- `stun` and `isStunned` work on whatever has a `stunnedUntil`; a shorter stun never cuts a longer one. The creature has none:
+  nothing stuns it.
 
 ## Modules
 

@@ -38,7 +38,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 ### M1.A4 · Organisms I: the hunter and the predator
 - lane: A · size: M · needs: M1.A1, M1.A3
 - touches: packages/game-core/src/organisms/**, packages/game-core/src/behaviours/**
-- read: docs/game/05-ecosystem.md#behaviours · docs/game/05-ecosystem.md#the-organisms · docs/adr/0013-effects-and-behaviours-by-primitive.md
+- read: docs/systems/ecosystem.md#attacks · docs/game/05-ecosystem.md#behaviours · docs/game/05-ecosystem.md#the-organisms ·
+  docs/adr/0013-effects-and-behaviours-by-primitive.md
 - do: The behaviour runner (the first that applies) with `wander`, `seek_food`, `hunt`, `territory`; organisms move by the same
   circle rule; a hunter attacks only what it may eat by size. Small Hunter and Basic Predator from data; the Nutrient Cell
   with `drift` as food that moves.
