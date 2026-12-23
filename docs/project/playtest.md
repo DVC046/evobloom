@@ -65,3 +65,5 @@ For people to check: marked `CHECK`.
   Not done: any real phone, a Mac, the director's swim.
 - 2026-12-23 M2.A1: game-core 161 tests green (effects.test.ts new: regen, pulse, camouflage at their edges), the slow tests 3 passed
   (living pool 17.1 µs median, rules 9); `pnpm e2e run` 8 passed on the upright phone with Regenerative Cells in the offer.
+- 2026-12-23 M2.A2: game-core ranks.test.ts 8 passed on the real data (six mutations, every rank, six seeds to rank III): nothing found;
+  the derived numbers equal the data, no card past a mutation's last rank.

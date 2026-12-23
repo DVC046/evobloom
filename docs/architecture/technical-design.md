@@ -33,7 +33,8 @@ device behind the host seam, so one can be added without touching the game.
 
 - Packages are headless: no React, DOM, three or `node:fs` (Biome refuses it).
 - `worldgen` and `game-core` do not import `game-data`: content reaches them as an argument (`Content`), so tests use
-  small content of their own and an old run can be replayed with its own content.
+  small content of their own and an old run can be replayed with its own content. Tests that check the real data import it as
+  a dev dependency (`worldgen.test.ts`, `evolve/ranks.test.ts`).
 - **No code in the simulation or the generator names a content id** (ADR 0013; a test checks): rules match kinds, tags,
   roles and families, so a new organism or mutation is data only.
 - Each package exports its source; nothing is built in development.

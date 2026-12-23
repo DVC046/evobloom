@@ -151,3 +151,5 @@ the slide's speed, the table above, top speed and rest, facing, modules.
 `effects/effects.test.ts`: regeneration's first step, rhythm, reset and ceiling; the pulse's charge, rhythm, reach on either
 side, rock, stun for all and damage for the smaller; camouflage's three distances, the reveal's steps, a hunter that notices and
 loses a still creature at its share.
+`evolve/ranks.test.ts`, on the real data: every rank of every mutation derives the stats and effects its data lists and replaces
+the one before; runs on six seeds take all of them through the offer to their last rank, no card past it, then thresholds pass.
