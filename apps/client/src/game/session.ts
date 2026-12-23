@@ -6,6 +6,7 @@ import {
   encodeLog,
   hashWorld,
   type InputFrame,
+  type SimEvent,
   step,
   type World,
   type WorldOptions,
@@ -42,6 +43,8 @@ export class Session {
   readonly input: InputState;
   /** Written by `advance`; read it by reference. */
   readonly view: CreatureView;
+  /** What happened in the steps of the last `advance`, in order: for effects and sound. */
+  readonly heard: SimEvent[] = [];
   private readonly frames: InputFrame[] = [];
   private readonly before: CreatureView;
   /** Time not yet stepped, in seconds. */
@@ -76,6 +79,7 @@ export class Session {
 
   /** One drawn frame of `seconds`: takes the steps it owes, then sets `view`. Returns the steps taken. */
   advance(seconds: number, aim: Aim): number {
+    this.heard.length = 0;
     if (this.stopped || this.world.ended !== null) return 0;
     if (this.resumed) this.resumed = false;
     else this.owed = Math.min(this.owed + seconds, MAX_CATCH_UP * STEP_SECONDS);
@@ -90,6 +94,7 @@ export class Session {
       const frame = this.world.offer ? { ...taken, choose: 0 } : taken;
       this.frames.push(frame);
       step(this.world, frame);
+      this.heard.push(...this.world.events);
       steps++;
     }
     this.look();

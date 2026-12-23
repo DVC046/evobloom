@@ -17,13 +17,19 @@ export const FEEL = {
   swim: { from: 0.08, stroke: 0.7, slowest: 0.45 },
   /** The lag of one clip fading into another. */
   blend: 0.09,
-  /** The clip of its end, played once. */
+  /** The clips played once, in seconds: a bite, a hit, the mutation moment, its end. */
+  feed: 0.25,
+  hurt: 0.3,
+  evolve: 0.6,
   dissolve: 1.1,
 } as const;
 
 /** The states a body can be drawn in so far; each is a clip of its model. */
-export const STATES = ['idle', 'swim', 'dissolve'] as const;
+export const STATES = ['idle', 'swim', 'feed', 'hurt', 'evolve', 'dissolve'] as const;
 export type CreatureState = (typeof STATES)[number];
+/** What it does once and then goes on swimming, the least first: a greater one breaks off a lesser. */
+const ACTS = ['feed', 'hurt', 'evolve'] as const;
+export type Act = (typeof ACTS)[number];
 
 export interface Seen {
   vx: number;
@@ -49,6 +55,8 @@ export interface Feel {
   weights: Record<CreatureState, number>;
   /** Where each clip is, 0 to 1. */
   clips: Record<CreatureState, number>;
+  /** What it does now, once. */
+  act: Act | null;
 }
 
 export interface Shape {
@@ -64,14 +72,22 @@ export function createFeel(facing: number): Feel {
     stretch: { at: 0, speed: 0 },
     lean: { at: 0, speed: 0 },
     breath: 0,
-    weights: { idle: 1, swim: 0, dissolve: 0 },
-    clips: { idle: 0, swim: 0, dissolve: 0 },
+    weights: { idle: 1, swim: 0, feed: 0, hurt: 0, evolve: 0, dissolve: 0 },
+    clips: { idle: 0, swim: 0, feed: 0, hurt: 0, evolve: 0, dissolve: 0 },
+    act: null,
   };
 }
 
 export function stateOf(seen: Seen): CreatureState {
   if (seen.died) return 'dissolve';
   return Math.hypot(seen.vx, seen.vy) > FEEL.swim.from * seen.topSpeed ? 'swim' : 'idle';
+}
+
+/** Begins a clip that plays once, unless a greater one plays. The same one again waits for the first to end. */
+export function startAct(feel: Feel, act: Act): void {
+  if (feel.act !== null && ACTS.indexOf(act) <= ACTS.indexOf(feel.act)) return;
+  feel.act = act;
+  feel.clips[act] = 0;
 }
 
 /** The longest slice the springs are stepped by, and the longest frame they follow. */
@@ -100,6 +116,10 @@ function slice(feel: Feel, seen: Seen, state: CreatureState, dt: number, still: 
   // Reduced motion: it turns, swims and ends, and nothing about it swings or pulses.
   if (still) return;
 
+  if (feel.act !== null) {
+    feel.clips[feel.act] = Math.min(1, feel.clips[feel.act] + dt / FEEL[feel.act]);
+    if (feel.clips[feel.act] === 1) feel.act = null;
+  }
   const turning = by / most;
   const alive = seen.died ? 0 : 1;
   const hard = Math.abs(turning);
@@ -114,9 +134,12 @@ function slice(feel: Feel, seen: Seen, state: CreatureState, dt: number, still: 
 export function feelStep(feel: Feel, seen: Seen, seconds: number, still: boolean): void {
   const time = Math.min(seconds, LONGEST);
   if (time <= 0) return;
-  const state = stateOf(seen);
+  if (still) feel.act = null;
   const slices = Math.ceil(time / SLICE - 1e-6);
-  for (let i = 0; i < slices; i++) slice(feel, seen, state, time / slices, still);
+  for (let i = 0; i < slices; i++) {
+    const state = seen.died ? 'dissolve' : (feel.act ?? stateOf(seen));
+    slice(feel, seen, state, time / slices, still);
+  }
 }
 
 /** The body's shape now, written into `out`: whatever it gains one way it loses in the others. */

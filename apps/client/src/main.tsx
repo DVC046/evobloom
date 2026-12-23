@@ -13,6 +13,7 @@ import { useFlow } from './app/flow';
 import { currentSession } from './game/current';
 import { openProfile } from './platform/host';
 import { platform } from './platform/platform';
+import { effectStats } from './rendering/effects/shown';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
 
@@ -31,6 +32,8 @@ if (import.meta.env.DEV) {
     /** The run on screen as plain data, or null; and its input log so far. */
     world: () => currentSession()?.projection() ?? null,
     log: () => currentSession()?.log() ?? null,
+    /** Which effects were shown, how many play now and the most at once. */
+    effects: effectStats,
   };
 }
 

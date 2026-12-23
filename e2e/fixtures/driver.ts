@@ -38,7 +38,15 @@ export interface RunState {
   map: { start: Cell; goal: Cell };
 }
 
+/** What `window.__game.effects()` tells: how often each effect started, how many play, the most at once. */
+export interface EffectStats {
+  shown: Record<string, number>;
+  live: number;
+  most: number;
+}
+
 interface Handle {
+  effects(): EffectStats;
   world(): RunState | null;
   log(): string | null;
 }
@@ -66,6 +74,7 @@ export class GameDriver {
   private readonly gl: 'auto' | 'webgl2';
   private readonly touch: boolean;
   private sample = '';
+  private wild = false;
 
   /** `touch`: the project has a touch screen, so a thumb plays; else the keys do. */
   constructor(page: Page, gl: 'auto' | 'webgl2' = 'auto', touch = false) {
@@ -74,10 +83,11 @@ export class GameDriver {
     this.touch = touch;
   }
 
-  /** Opens a run on a sample map and waits until it steps. */
-  async play(sample = 'first_pool', seed = 1): Promise<RunState> {
+  /** Opens a run on a sample map and waits until it steps; `wild` with the organisms that live there. */
+  async play(sample = 'first_pool', seed = 1, wild = false): Promise<RunState> {
     this.sample = sample;
-    await this.open({ query: `play=${sample}&seed=${seed}` });
+    this.wild = wild;
+    await this.open({ query: `play=${sample}&seed=${seed}${wild ? '&wild' : ''}` });
     return this.past(5);
   }
 
@@ -88,6 +98,10 @@ export class GameDriver {
     return state;
   }
 
+  effects(): Promise<EffectStats> {
+    return this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.effects());
+  }
+
   /** The input log so far with the step and hash it led to, all of one moment: what `replay` takes. */
   async log(): Promise<Recording> {
     const now = await this.page.evaluate(() => {
@@ -96,7 +110,7 @@ export class GameDriver {
       return state && log !== null ? { seed: state.seed, step: state.step, hash: state.hash, log } : null;
     });
     if (!now) throw new Error('GameDriver: no run on screen');
-    return { sample: this.sample, ...now };
+    return { sample: this.sample, wild: this.wild, ...now };
   }
 
   /** The state once the run has passed `step`, or has ended. */

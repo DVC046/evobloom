@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo } from 'react';
 import { CameraRig } from '../rendering/camera/CameraRig';
 import type { Focus, Followed } from '../rendering/camera/view';
+import { RunEffects } from '../rendering/effects/Effects';
 import { SCENE } from '../rendering/palette';
 import { usePoolKit } from '../rendering/pool/kit';
 import type { PoolLayout } from '../rendering/pool/layout';
@@ -61,6 +62,7 @@ export function RunScene({ session, layout }: { session: Session; layout: PoolLa
         <>
           <Drive session={session} followed={followed} focus={focus} />
           <Creature session={session} model={model} lamp={lamps[0]} still={still} />
+          <RunEffects session={session} still={still} />
           <CameraRig
             target={() => followed}
             sizeClass={() => session.world.creature.sizeClass}

@@ -32,3 +32,13 @@ export const SCENE = {
   water: 0x0e3a4a,
   deep: 0x0a1822,
 } as const;
+
+/** The mutation families' colours, as --eb-family-* has them. */
+export const FAMILY = {
+  mobility: 0x52b6ff,
+  defense: 0x8bc78a,
+  absorption: 0xc4e86b,
+  sensory: 0xf08fd0,
+  energy: 0xffe066,
+  symbiosis: 0xff9f80,
+} as const;

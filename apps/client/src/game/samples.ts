@@ -28,7 +28,12 @@ export function sampleMap(name: string): PoolMap {
   return map;
 }
 
-export function sampleContent(): Content {
+/** `&wild` (development): the pool with its organisms, though nothing draws them yet; their warnings show. */
+export function wildOf(search: string): boolean {
+  return new URLSearchParams(search).has('wild');
+}
+
+export function sampleContent(wild = false): Content {
   const [biome] = BIOMES;
   const [objective] = OBJECTIVES;
   if (!biome || !objective) throw new Error('the content has no biome or no objective');
@@ -39,7 +44,7 @@ export function sampleContent(): Content {
     resources: RESOURCES,
     events: EVENTS,
     // Nobody lives in the pool until the organisms are drawn (M1.C1): unseen, they would bite unwarned.
-    biome: { ...biome, populations: [] },
+    biome: wild ? biome : { ...biome, populations: [] },
     objective,
   };
 }

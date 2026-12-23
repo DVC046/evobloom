@@ -9,6 +9,7 @@ import type { Focus, Followed } from '../camera/view';
 import { useMaterials } from '../materials/library';
 import { SCENE } from '../palette';
 import { type Lamp, Lights } from '../scene/Lights';
+import { FieldEffects, wantsEffects } from './FieldEffects';
 import { type Batch, batches, FIELD, fieldSize, swim } from './field';
 
 function Things({ batch }: { batch: Batch }) {
@@ -84,6 +85,7 @@ function Scene() {
       <color attach="background" args={[SCENE.water]} />
       <fog attach="fog" args={[SCENE.water, 1, 200]} />
       <Follower at={at} lamp={lamps[0] as Lamp} still={still} />
+      {wantsEffects(location.search) ? <FieldEffects at={at} still={still} /> : null}
       <CameraRig target={() => at} sizeClass={() => size} focus={focus} still={still} />
       <Lights focus={focus} lamps={lamps} />
       <mesh position={[0, -0.25, 0]} material={slots.silt} receiveShadow>

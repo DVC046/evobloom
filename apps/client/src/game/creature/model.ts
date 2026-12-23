@@ -12,6 +12,8 @@ export interface CreatureModel {
   root: THREE.Object3D;
   /** Half its width at scale 1: the radius it was made for. */
   radius: number;
+  /** Its own membrane, so that a flash is its alone; `skin.color` is the creature's colour. */
+  skin: THREE.MeshStandardNodeMaterial;
   /** Puts the clips where the feel says, blended by its weights. */
   pose(feel: Feel): void;
   dispose(): void;
@@ -33,11 +35,13 @@ async function loadCreature(
   const entry = entryOf(await loadManifest(signal), id);
   const { scene: root, animations } = await loadGlb(`${MODELS_URL}${entry.models[0]?.file}`, signal);
   const meshes = meshesOf(root);
+  const skin = slots.membrane.clone();
   for (const mesh of meshes) {
     const named = mesh.material as THREE.Material;
-    mesh.material = slots[named.name as MaterialSlot];
+    const slot = named.name as MaterialSlot;
+    mesh.material = slot === 'membrane' ? skin : slots[slot];
     // The skin's shadow is the creature's: what lies inside it adds nothing.
-    mesh.castShadow = mesh.material === slots.membrane;
+    mesh.castShadow = mesh.material === skin;
     named.dispose();
   }
   const mixer = new THREE.AnimationMixer(root);
@@ -51,6 +55,7 @@ async function loadCreature(
   return {
     root,
     radius: entry.size[0] / 2,
+    skin,
     pose(feel) {
       for (const state of STATES) {
         const action = actions[state];
@@ -64,6 +69,7 @@ async function loadCreature(
       mixer.stopAllAction();
       mixer.uncacheRoot(root);
       for (const mesh of meshes) mesh.geometry.dispose();
+      skin.dispose();
     },
   };
 }
