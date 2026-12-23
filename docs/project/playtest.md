@@ -88,3 +88,7 @@ For people to check: marked `CHECK`.
   the six-part creature costs 23 calls (body 7, parts 16) within 24. `pnpm e2e choice` green on the phone and WebGL 2 (the debt
   closed: a part's bound is now its budget, 4). The clips' pace (tail with speed, pores after a meal) was checked in unit tests,
   not by eye in a run.
+- 2026-12-23 M2.C2: `pnpm e2e choice --all` green (12, six projects, the new pseudo-locale offer among them) and
+  `pnpm e2e ui-gallery --all` green (6): every card shows its change line in one line, also in `?lang=qps`; on 360 × 640 the
+  title steps aside and the cards and Evolve fit as before. The synergy hint and the HUD's synergy line were seen only in the
+  gallery and unit tests: no spec reaches a second offer.

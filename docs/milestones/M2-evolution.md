@@ -156,14 +156,16 @@ runs (docs/systems/simulation.md#the-rules-version).
 
 ### M2.D3 · e2e that holds under load
 - lane: D · size: S · needs: M2.G0
-- touches: e2e/fixtures/driver.ts, e2e/fixtures/way.ts, e2e/specs/effects.spec.ts, e2e/specs/run.spec.ts
+- touches: e2e/fixtures/driver.ts, e2e/fixtures/way.ts, e2e/specs/effects.spec.ts, e2e/specs/run.spec.ts,
+  e2e/specs/choice.spec.ts
 - read: docs/systems/testing.md#the-gamedriver · docs/project/debt.md
 - do: The two failures of M2.G0's `pnpm e2e --all` on the small project, both passing alone (debt.md): `feedUntil` swims for
   the nearest food even where no way fits the creature's radius (`wayTo` throws); `effects` reads the log after the death's
   result screen (1.6 s, M1.C4) has taken the run away. Skip food without a way; read the log while the run is on screen.
   A third, of M0.G1: "a hidden tab pauses the run" (`run`) saw no new frame in 5 s, once: find out whether the canvas only stood still
   under load (then wait as long as the run's start does) or stopped. With `?unlock=all` (M2.D2): the effects spec films a run
-  with all six, the mutations' effects (M2.B3) in it (until then the field films them).
+  with all six, the mutations' effects (M2.B3) in it (until then the field films them). The choice spec reaches a second offer
+  whose card opens a synergy (M2.C2: its hint and the HUD's synergy line are seen only in the gallery and unit tests) and shoots both.
 - done when: `pnpm e2e --all` passes twice in a row on this machine.
 
 ## Gate

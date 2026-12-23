@@ -5,8 +5,6 @@ when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if th
 ship with it).
 
 
-- [M2.C2] On 360 × 640 the choice's title sits under the energy chip (`screenshots/e2e-choice-offer-small.png`, M2.B2; the cards'
-  height did not change with the picture).
 - [M3.C1] Organisms only stunned by the pulse (not hurt) do not flash (compendium/effects.md#mutations); the hurt ones show `fx_hurt`.
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
