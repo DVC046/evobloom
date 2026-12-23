@@ -132,18 +132,31 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 
 `cost.slow.test.ts` prints it (`pnpm -F @eb/game-core test:slow`). The aim: under 0.5 ms a step, a full pool, a mid phone.
 
-| Date | What a step holds | Machine | Median | 99th percentile |
-| ---- | ----------------- | ------- | ------ | --------------- |
-| 2026-12-23 | the creature alone, rules 2 | desktop, i5-10400, Node | 0.8 µs | 2.4 µs |
-| 2026-12-23 | the creature and the first pool's food, rules 3 | the same | 1.1 µs | 2.8 µs |
-| 2026-12-23 | the same pool with some 16 organisms, rules 6 | the same | 13.7 µs | 28.5 µs |
-| 2026-12-23 | the same with evolution, no mutation grown, rules 7 | the same, busy | 15.5–27.1 µs | 47.9–101 µs |
-| 2026-12-23 | the same with the objective, rules 8 | the same | 15.7–20.0 µs | 36.8–123 µs |
-| 2026-12-23 | the same with the effects' line, no mutation grown, rules 9 | the same | 17.1 µs | 36.2 µs |
+| What a step holds | Median | 99th percentile |
+| ----------------- | ------ | --------------- |
+| the creature and food, rules 3 | 1.1 µs | 2.8 µs |
+| the same pool with some 16 organisms, rules 6 | 13.7 µs | 28.5 µs |
+| the same with the effects' line, no mutation grown, rules 9 | 17.1 µs | 36.2 µs |
 
-Rules 7 beside rules 8, in turn, gave 15.9–16.6 and 37.7–46.4 µs. The row of rules 7 is no slowdown shown either: rules 6 beside it, in turn, gave 14.4–25.7 and 42.9–173 µs.
-The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). A full
-pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
+These (2026-12-23, a desktop i5-10400, Node) are over all batches of 100 steps, other programs included. Since M1.D3 the test plays one
+run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
+
+- **the dearest 100 steps** pass 62.5 µs a step, the aim for a phone taken as 8 times slower (a guess until M0.G1);
+- **the cost** passes 1.5 times its `usual`. The cost is the mean step in thousandths of a yardstick (fixed work timed beside it), so a slower
+  or busier machine moves both. A step dearer on purpose gets a new `usual` and a row here.
+
+| Pool, rules 8, i5-10400 | Step | Dearest 100 | Cost | Usual, limit | Cost, steps doubled |
+| ----------------------- | ---- | ----------- | ---- | ------------ | ------------------- |
+| first pool | 1.3–1.5 µs | 1.6–1.9 µs | 9.8–12.3 | 11, 16.5 | 20.8–23.7 |
+| living pool | 11.0–13.3 µs | 14.2–16.5 µs | 83–101 | 91, 136.5 | 168–196 |
+
+The times are of a processor 40–70 % busy; at 100 % they nearly double, the costs stay in the range given. It does not see a
+slowdown under about 1.5 times (read the printed line), nor pauses that move from round to round (garbage collection).
+
+**Rules 8 did not slow the living pool** (M1.A6 suspected it). The old test on both commits, in turn, 15 runs each: rules 7 failed 4
+times, rules 8 once. The new measure, 8 runs each: 12.0 and 12.1 µs; the first pool 1.32 and 1.40. Rules 9, 5 runs: costs 11.3–12.4 and 91–98.
+
+A full pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
 
 ## Tests
 
