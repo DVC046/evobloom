@@ -19,6 +19,15 @@ describe('source rules', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('no clock and no engine-rounded math in the rules (use dsin, dcos, datan2, ipow; ADR 0002)', () => {
+    const rules = ['packages/game-core/src', 'packages/worldgen/src', 'packages/shared/src'].flatMap((dir) =>
+      walk(dir, (n) => n.endsWith('.ts') && !n.endsWith('.test.ts')),
+    );
+    const banned =
+      /\bMath\.(a?(sin|cos|tan)h?|atan2|pow|exp|expm1|log|log2|log10|log1p|hypot|cbrt)\b|\bDate\b|\bperformance\s*\.|\*\*/;
+    expect(rules.filter((f) => banned.test(stripComments(read(f))))).toEqual([]);
+  });
+
   it('no DOM globals in packages (they run in workers and Node)', () => {
     const offenders = HEADLESS.filter((f) =>
       /\b(window|document|localStorage|navigator)\s*\./.test(stripComments(read(f))),

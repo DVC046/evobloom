@@ -1,0 +1,30 @@
+// Events out (docs/systems/simulation.md#events): what happened in one step, for rendering, sound, the HUD
+// and the results. They read events and state and never write back. The buffer is emptied at the start of
+// every step. A system that emits a new kind adds it to `SimEvent` here (one entry each).
+import type { World } from './world';
+
+/** Why a run ended: the objective is done, or the creature dissolved. */
+export type EndReason = 'goal' | 'died';
+
+/** Every event carries its step and its place (u). */
+interface At {
+  readonly step: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+export type SimEvent = At & { readonly type: 'run_ended'; readonly reason: EndReason };
+
+/** A SimEvent without its step: `emit` stamps the current one. */
+export type EventInput = SimEvent extends infer E ? (E extends SimEvent ? Omit<E, 'step'> : never) : never;
+
+export function emit(world: World, event: EventInput): void {
+  world.events.push({ ...event, step: world.step });
+}
+
+/** Ends the run at a place: the step that calls it finishes, and later steps change nothing. */
+export function endRun(world: World, reason: EndReason, x: number, y: number): void {
+  if (world.ended !== null) return;
+  world.ended = reason;
+  emit(world, { type: 'run_ended', reason, x, y });
+}

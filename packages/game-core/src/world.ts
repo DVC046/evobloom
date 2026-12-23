@@ -1,0 +1,186 @@
+// The world (docs/systems/simulation.md#the-world): everything a run is, in plain fields, typed arrays and
+// small objects in a stable order. Made only by `createWorld` from (map, content, seed, start); changed
+// only by `step`. No clock and no Math.random: randomness is a named fork of the seed (`stream`).
+import { type Cell, type GridSize, inBounds, Rng } from '@eb/shared';
+import type { Biome, Body, EcoEvent, Mutation, Objective, Organism, Resource } from '@eb/shared/schemas';
+import type { EndReason, SimEvent } from './events';
+import { Hasher } from './hash';
+import { type InputFrame, NEUTRAL_FRAME } from './input';
+
+/**
+ * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
+ * carries it; a log of another version does not replay.
+ */
+export const RULES_VERSION = 1;
+
+/**
+ * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
+ * world needs, and grows as systems need more.
+ */
+export interface WorldMap extends GridSize {
+  /** Row-major cell codes, `width × height` of them (`y * width + x`). */
+  readonly cells: ArrayLike<number>;
+  /** The cell the creature starts in. */
+  readonly start: Cell;
+  /** The cell of the Genesis Node. */
+  readonly goal: Cell;
+}
+
+/** The definitions the simulation needs, as `@eb/game-data` lists them; passed in, never imported. */
+export interface Content {
+  readonly bodies: readonly Body[];
+  readonly mutations: readonly Mutation[];
+  readonly organisms: readonly Organism[];
+  readonly resources: readonly Resource[];
+  readonly events: readonly EcoEvent[];
+  /** The biome of the map. */
+  readonly biome: Biome;
+  readonly objective: Objective;
+}
+
+/** The same definitions by id. Looked up, never iterated (a Map's order is its filling order). */
+export interface ContentIndex {
+  readonly bodies: ReadonlyMap<string, Body>;
+  readonly mutations: ReadonlyMap<string, Mutation>;
+  readonly organisms: ReadonlyMap<string, Organism>;
+  readonly resources: ReadonlyMap<string, Resource>;
+  readonly events: ReadonlyMap<string, EcoEvent>;
+  readonly biome: Biome;
+  readonly objective: Objective;
+}
+
+/** What the profile brings into a run. */
+export interface RunStart {
+  /** The body's id; the first of `content.bodies` when left out. */
+  readonly body?: string;
+  /** Researched mutation ids, on top of those with `unlock: "start"`; order and repeats do not matter. */
+  readonly unlocked?: readonly string[];
+  /** The mutation the run begins with, at rank I (the Starting Adaptation). */
+  readonly adaptation?: string;
+}
+
+export interface World {
+  readonly map: WorldMap;
+  readonly content: ContentIndex;
+  readonly seed: number;
+  /** The hash of what the run started from: rules version, seed, map and start. */
+  readonly origin: string;
+  /** Who the player started as. */
+  readonly body: Body;
+  /** Every mutation the offer may draw from, in the content's order. */
+  readonly pool: readonly Mutation[];
+  /** The starting adaptation, or null. */
+  readonly adaptation: Mutation | null;
+  /** Steps taken so far; during a step, the index of the one being taken. */
+  step: number;
+  /** The frame of the current step, in range (`clampFrame`). */
+  input: InputFrame;
+  /** Buttons that went down this step (held now, not in the step before). */
+  pressed: number;
+  /** A running hash of every frame taken: a world's hash names the run that made it. */
+  readonly trail: Hasher;
+  /** Null while the run goes on. */
+  ended: EndReason | null;
+  /** What happened in the last step; emptied at the start of each. */
+  readonly events: SimEvent[];
+  readonly rng: Rng;
+  /** The named forks drawn so far, kept so each stream goes on where it stopped. */
+  readonly streams: Map<string, Rng>;
+}
+
+export interface WorldOptions {
+  readonly map: WorldMap;
+  readonly content: Content;
+  /** An unsigned 32-bit integer. */
+  readonly seed: number;
+  readonly start?: RunStart;
+}
+
+function indexById<T extends { id: string }>(kind: string, items: readonly T[]): ReadonlyMap<string, T> {
+  const map = new Map<string, T>();
+  for (const item of items) {
+    if (map.has(item.id)) throw new Error(`createWorld: duplicate ${kind} "${item.id}"`);
+    map.set(item.id, item);
+  }
+  return map;
+}
+
+function checkMap(map: WorldMap): void {
+  const { width, height, cells } = map;
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1)
+    throw new RangeError(`createWorld: the map is ${width}×${height}`);
+  if (cells.length !== width * height)
+    throw new RangeError(`createWorld: ${cells.length} cells for a ${width}×${height} map`);
+  for (const name of ['start', 'goal'] as const) {
+    const { x, y } = map[name];
+    if (!inBounds(map, x, y)) throw new RangeError(`createWorld: the ${name} (${x}, ${y}) is off the map`);
+  }
+}
+
+/** Throws on what no caller may pass: a bad seed or map, a duplicate id, a start that names what is not there. */
+export function createWorld({ map, content, seed, start = {} }: WorldOptions): World {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+    throw new RangeError(`createWorld: seed ${seed} is not an unsigned 32-bit integer`);
+  checkMap(map);
+
+  const index: ContentIndex = {
+    bodies: indexById('body', content.bodies),
+    mutations: indexById('mutation', content.mutations),
+    organisms: indexById('organism', content.organisms),
+    resources: indexById('resource', content.resources),
+    events: indexById('event', content.events),
+    biome: content.biome,
+    objective: content.objective,
+  };
+  const body = start.body === undefined ? content.bodies[0] : index.bodies.get(start.body);
+  if (!body) throw new RangeError(`createWorld: no body "${start.body ?? ''}" in the content`);
+  const mutation = (id: string): Mutation => {
+    const found = index.mutations.get(id);
+    if (!found) throw new RangeError(`createWorld: no mutation "${id}" in the content`);
+    return found;
+  };
+  const researched = new Set((start.unlocked ?? []).map(mutation));
+  const pool = content.mutations.filter((m) => m.unlock === 'start' || researched.has(m));
+  const adaptation = start.adaptation === undefined ? null : mutation(start.adaptation);
+
+  const origin = new Hasher()
+    .str('origin')
+    .u32(RULES_VERSION)
+    .u32(seed)
+    .u32(map.width)
+    .u32(map.height)
+    .nums(map.cells)
+    .nums([map.start.x, map.start.y, map.goal.x, map.goal.y])
+    .str(body.id)
+    .u32(pool.length);
+  for (const m of pool) origin.str(m.id);
+  origin.str(adaptation?.id ?? '');
+
+  return {
+    map,
+    content: index,
+    seed,
+    origin: origin.digest(),
+    body,
+    pool,
+    adaptation,
+    step: 0,
+    input: NEUTRAL_FRAME,
+    pressed: 0,
+    trail: new Hasher(),
+    ended: null,
+    events: [],
+    rng: new Rng(seed),
+    streams: new Map(),
+  };
+}
+
+/** The named random stream, e.g. `stream(world, 'organism:17')`. Adding one never shifts another. */
+export function stream(world: World, name: string): Rng {
+  let rng = world.streams.get(name);
+  if (!rng) {
+    rng = world.rng.fork(name);
+    world.streams.set(name, rng);
+  }
+  return rng;
+}

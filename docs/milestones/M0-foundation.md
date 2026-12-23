@@ -48,7 +48,7 @@ real simulation, with a recorded log that replays to the same result.
 - lane: A · size: M · needs: M0.D0c
 - touches: packages/worldgen/src/**
 - read: docs/lanes/A-rules-and-simulation.md · docs/architecture/technical-design.md#the-map ·
-  docs/game/06-generation.md · docs/adr/0012-a-map-from-hand-made-modules.md
+  docs/game/06-generation.md · docs/adr/0012-a-map-from-hand-made-modules.md · docs/systems/simulation.md#the-world
 - do: The `PoolMap` (cells, spots, homes, start, goal, module per cell); `assembleMap` for a **fixed** layout of modules with
   rotation and mirroring, doors that meet and sealed ones; reachability by radius; problems instead of throws. The sample
   "first pool" (start, basin, garden, goal) in `samples.ts`. Write `docs/systems/worldgen.md`.
