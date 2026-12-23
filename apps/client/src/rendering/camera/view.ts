@@ -29,8 +29,12 @@ export const FRAMING: Record<Layout, { span: number; x: number; y: number }> = {
 /** How much further the camera stands at each size class, 1 to 5. */
 export const ZOOM_BY_SIZE = [1, 1.15, 1.32, 1.52, 1.75] as const;
 
-/** The follow's feel, in seconds: its lag, how far ahead of the creature it aims, the ease to a new size. */
-export const FOLLOW = { lag: 0.18, lead: 0.35, zoom: 0.6 } as const;
+/**
+ * The follow's feel, in seconds: its lag, how far ahead of the creature it aims, the ease to a new size. Past its
+ * own top speed (a burst) the lag grows by `surge` for each share beyond, up to one share: the creature shoots
+ * ahead and the camera catches up, instead of jumping with the lead.
+ */
+export const FOLLOW = { lag: 0.18, lead: 0.35, zoom: 0.6, surge: 1.5 } as const;
 
 /** Where the camera looks on the floor, and how far from there the floor is seen (the shadows cover it). */
 export interface Focus {
@@ -45,6 +49,14 @@ export interface Followed {
   z: number;
   vx: number;
   vz: number;
+  /** Its own top speed (u/s); without it the lag stays plain. */
+  top?: number;
+}
+
+/** The follow's lag at a speed of `speed` for a top speed of `top`, both in u/s. */
+export function lagOf(speed: number, top: number | undefined): number {
+  if (top === undefined || top <= 0) return FOLLOW.lag;
+  return FOLLOW.lag * (1 + FOLLOW.surge * clamp(speed / top - 1, 0, 1));
 }
 
 export function spanOf(layout: Layout, sizeClass: number): number {
@@ -74,6 +86,7 @@ export function ease(from: number, to: number, dt: number, seconds: number): num
 /** One frame of the follow, written into `focus`; `still` (reduced motion) drops the lead. */
 export function followStep(focus: Focus, t: Followed, dt: number, still: boolean): void {
   const lead = still ? 0 : FOLLOW.lead;
-  focus.x = ease(focus.x, t.x + t.vx * lead, dt, FOLLOW.lag);
-  focus.z = ease(focus.z, t.z + t.vz * lead, dt, FOLLOW.lag);
+  const lag = lagOf(Math.hypot(t.vx, t.vz), t.top);
+  focus.x = ease(focus.x, t.x + t.vx * lead, dt, lag);
+  focus.z = ease(focus.z, t.z + t.vz * lead, dt, lag);
 }

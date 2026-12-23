@@ -41,6 +41,7 @@ function Drive({ session, followed, focus }: { session: Session; followed: Follo
     followed.z = y;
     followed.vx = vx;
     followed.vz = vy;
+    followed.top = session.world.creature.speed;
   });
   return null;
 }

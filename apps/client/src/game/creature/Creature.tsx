@@ -10,7 +10,7 @@ import { useMaterials } from '../../rendering/materials/library';
 import type { Lamp } from '../../rendering/scene/Lights';
 import type { Session } from '../session';
 import { burstWatch, createDrive, driveHears, driveStep } from './drive';
-import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, yawOf } from './feel';
+import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, tuneOf, yawOf } from './feel';
 import type { CreatureModel } from './model';
 import { createParts, type Parts, statsOf } from './parts';
 import { showCreature } from './shown';
@@ -83,6 +83,7 @@ export function Creature({ session, model, lamp, still }: Props) {
     seen.facing = facing;
     seen.topSpeed = speed;
     seen.died = session.world.ended === 'died';
+    tuneOf(creature, feel.tune);
     const { pace } = session;
     if (pace > 0) {
       feelStep(feel, seen, dt * pace, still);

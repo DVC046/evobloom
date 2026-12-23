@@ -1,6 +1,8 @@
 // The modular creature (ADR 0015; docs/systems/pool-scene.md#the-creature-and-the-pool): `/?creatures` shows
 // every set of the six parts on the body, eight a page, swimming through a round of their clips. A sheet of
-// screenshots to look at, and what the creature with the most parts costs, within its draw calls.
+// screenshots to look at, what the creature with the most parts costs, within its draw calls, and a film of the
+// first page: the bare body beside each part alone, each moving by its build (docs/systems/pool-scene.md#the-creature-and-the-pool).
+import { film } from '../fixtures/film';
 import { expect, test } from '../fixtures/test';
 
 /** 64 sets of the six parts, eight a page. */
@@ -39,4 +41,23 @@ test('the sheet holds still with reduced motion', async ({ game, page, shot }) =
   await expect(page.getByTestId('creature-sheet')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await page.waitForTimeout(500);
   await shot('creatures-still');
+});
+
+test('the bare body and each part alone move each their own way', async ({ game, page, shot }) => {
+  test.setTimeout(90_000);
+  // Twice as wide as high: four across, two down, a square of the film round each half.
+  await page.setViewportSize({ width: 1000, height: 500 });
+  for (const [half, x] of [
+    ['left', 0.25],
+    ['right', 0.75],
+  ] as const) {
+    await sheet(game, 'creatures=0&rank=3');
+    await expect(page.getByTestId('creature-sheet')).toHaveAttribute('data-ready', 'true', {
+      timeout: 30_000,
+    });
+    // One round of the script (6 s), a moment every 12 frames.
+    const strip = await film(page, 32, 12, async () => {}, { x, y: 0.5, side: 1, from: 0 });
+    expect(strip.drawn).toBe(32);
+    await shot(`creatures-feel-${half}`, strip);
+  }
 });

@@ -1,6 +1,7 @@
 // How the creature moves on screen beyond what the simulation says (ADR 0016): a heading that turns in a
-// moment, squash and stretch, a wobble after a turn, the idle breath, and which clip plays how fast. Plain
-// numbers, drawn only: it reads the session's view and never writes to the world.
+// moment, squash and stretch, a wobble after a turn, the idle breath, and which clip plays how fast. Its build
+// tunes them: armour makes it heavier, a burst stretches it further (docs/systems/pool-scene.md#the-creature-and-the-pool). Plain
+// numbers, drawn only: it reads the session's view and the creature's derived stats, never writes to the world.
 import { clamp, PI, TAU, wrapAngle } from '@eb/shared';
 
 /** Every number of the feel. Times in seconds, angles in radians, stretches as shares of the length. */
@@ -22,7 +23,74 @@ export const FEEL = {
   hurt: 0.3,
   evolve: 0.6,
   dissolve: 1.1,
+  /**
+   * What its derived stats change, each a factor of the plain number above (`Tune`). `heavy` is at `heavyAt`
+   * armour and in proportion below it; `past` stretches it further per share of its top speed it goes beyond.
+   */
+  build: {
+    heavyAt: 10,
+    heavy: { stretch: 0.5, lean: 0.55, hz: 0.75, damping: 1.8, turn: 1.8, breath: 0.6, seconds: 1.4 },
+    burst: { stretch: 1.25, past: 0.3 },
+    magnet: { breath: 1.5 },
+    regen: { seconds: 0.7 },
+    pulse: { hz: 1.45, damping: 0.75 },
+    camouflage: { lean: 0.8, breath: 0.5 },
+  },
 } as const;
+
+/** What of the creature's derived stats its feel follows; a game-core `Creature` is one. */
+export interface Build {
+  /** Taken off every hit: the more, the heavier. */
+  readonly armor: number;
+  readonly burst: object | null;
+  readonly magnet: object | null;
+  readonly regen: object | null;
+  readonly pulse: object | null;
+  readonly camouflage: object | null;
+}
+
+/**
+ * Factors of the plain feel: stretch and squash, lean, the springs' rate and damping, the turn's lag, the
+ * breath's depth and length; `past` is added.
+ */
+export interface Tune {
+  stretch: number;
+  past: number;
+  lean: number;
+  hz: number;
+  damping: number;
+  turn: number;
+  breath: number;
+  seconds: number;
+}
+
+export const plainTune = (): Tune => ({
+  stretch: 1,
+  past: 0,
+  lean: 1,
+  hz: 1,
+  damping: 1,
+  turn: 1,
+  breath: 1,
+  seconds: 1,
+});
+
+/** The feel's factors for a build, written into `out`: it allocates nothing, so it may run every frame. */
+export function tuneOf(build: Build, out: Tune): Tune {
+  const { heavyAt, heavy, burst, magnet, regen, pulse, camouflage } = FEEL.build;
+  const h = clamp(build.armor / heavyAt, 0, 1);
+  const by = (most: number) => 1 + (most - 1) * h;
+  out.stretch = by(heavy.stretch) * (build.burst ? burst.stretch : 1);
+  out.past = build.burst ? burst.past : 0;
+  out.lean = by(heavy.lean) * (build.camouflage ? camouflage.lean : 1);
+  out.hz = by(heavy.hz) * (build.pulse ? pulse.hz : 1);
+  out.damping = by(heavy.damping) * (build.pulse ? pulse.damping : 1);
+  out.turn = by(heavy.turn);
+  out.breath =
+    by(heavy.breath) * (build.magnet ? magnet.breath : 1) * (build.camouflage ? camouflage.breath : 1);
+  out.seconds = by(heavy.seconds) * (build.regen ? regen.seconds : 1);
+  return out;
+}
 
 /** The states a body can be drawn in so far; each is a clip of its model. */
 export const STATES = ['idle', 'swim', 'feed', 'hurt', 'evolve', 'dissolve'] as const;
@@ -57,6 +125,8 @@ export interface Feel {
   clips: Record<CreatureState, number>;
   /** What it does now, once. */
   act: Act | null;
+  /** Its build's factors: `tuneOf` writes them. */
+  tune: Tune;
 }
 
 export interface Shape {
@@ -75,6 +145,7 @@ export function createFeel(facing: number): Feel {
     weights: { idle: 1, swim: 0, feed: 0, hurt: 0, evolve: 0, dissolve: 0 },
     clips: { idle: 0, swim: 0, feed: 0, hurt: 0, evolve: 0, dissolve: 0 },
     act: null,
+    tune: plainTune(),
   };
 }
 
@@ -94,7 +165,7 @@ export function startAct(feel: Feel, act: Act): void {
 const SLICE = 1 / 120;
 const LONGEST = 0.1;
 
-function pull(s: Spring, target: number, { hz, damping }: { hz: number; damping: number }, dt: number): void {
+function pull(s: Spring, target: number, hz: number, damping: number, dt: number): void {
   const w = TAU * hz;
   s.speed += (w * w * (target - s.at) - 2 * damping * w * s.speed) * dt;
   s.at += s.speed * dt;
@@ -102,12 +173,14 @@ function pull(s: Spring, target: number, { hz, damping }: { hz: number; damping:
 
 function slice(feel: Feel, seen: Seen, state: CreatureState, dt: number, still: boolean): void {
   const { turn, stretch, lean, breath, swim, blend, dissolve } = FEEL;
+  const { tune } = feel;
   const off = wrapAngle(seen.facing - feel.heading);
   const most = turn.maxRate * dt;
-  const by = clamp(off * (1 - Math.exp(-dt / turn.lag)), -most, most);
+  const by = clamp(off * (1 - Math.exp(-dt / (turn.lag * tune.turn))), -most, most);
   feel.heading = wrapAngle(feel.heading + by);
 
-  const share = clamp(Math.hypot(seen.vx, seen.vy) / seen.topSpeed, 0, 1);
+  const pace = Math.hypot(seen.vx, seen.vy) / seen.topSpeed;
+  const share = clamp(pace, 0, 1);
   for (const s of STATES) {
     const target = s === state ? 1 : 0;
     feel.weights[s] = target + (feel.weights[s] - target) * Math.exp(-dt / blend);
@@ -123,9 +196,18 @@ function slice(feel: Feel, seen: Seen, state: CreatureState, dt: number, still: 
   const turning = by / most;
   const alive = seen.died ? 0 : 1;
   const hard = Math.abs(turning);
-  pull(feel.stretch, alive * (stretch.speed * share * (1 - hard) - stretch.turning * hard), stretch, dt);
-  pull(feel.lean, alive * -lean.most * turning, lean, dt);
-  feel.breath = (feel.breath + dt / breath.seconds) % 1;
+  // A burst throws it past its top speed: it stretches further while that lasts.
+  const long = tune.stretch * stretch.speed * share + tune.past * clamp(pace - 1, 0, 1);
+  const lengthen = long * (1 - hard) - tune.stretch * stretch.turning * hard;
+  pull(feel.stretch, alive * lengthen, stretch.hz * tune.hz, stretch.damping * tune.damping, dt);
+  pull(
+    feel.lean,
+    alive * -lean.most * tune.lean * turning,
+    lean.hz * tune.hz,
+    lean.damping * tune.damping,
+    dt,
+  );
+  feel.breath = (feel.breath + dt / (breath.seconds * tune.seconds)) % 1;
   feel.clips.idle = feel.breath;
   feel.clips.swim = (feel.clips.swim + (dt / swim.stroke) * Math.max(swim.slowest, share)) % 1;
 }
@@ -145,7 +227,7 @@ export function feelStep(feel: Feel, seen: Seen, seconds: number, still: boolean
 /** The body's shape now, written into `out`: whatever it gains one way it loses in the others. */
 export function shapeOf(feel: Feel, out: Shape): Shape {
   const along = 1 + feel.stretch.at;
-  const breath = 1 + FEEL.breath.amount * Math.sin(TAU * feel.breath) * feel.weights.idle;
+  const breath = 1 + FEEL.breath.amount * feel.tune.breath * Math.sin(TAU * feel.breath) * feel.weights.idle;
   const thin = 1 / Math.sqrt(along);
   const wide = 1 / Math.sqrt(breath);
   out.along = along * wide;

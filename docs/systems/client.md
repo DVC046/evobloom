@@ -56,8 +56,9 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
   the asset sheets), `library.ts` makes one TSL material per slot. In a scene: `useMaterials().slots.<slot>`. The creature wears
   its own copy of the membrane (`CreatureModel.skin`), whose `color` is its colour; a glow is `glow.<slot>.value`, 0 to 1, set from a frame; `glow_danger` rests at 0. A level
   is shared by all that wear the slot; organisms and food light each instance on its own instead (pool-scene.md#organisms-and-food).
-- **Camera**, `rendering/camera/`: `view.ts` holds the numbers (the span shown per layout, the zoom per size class, lag and
-  lead), `CameraRig.tsx` follows a target read by reference and writes `focus`; it also sets the scene's fog by its distance.
+- **Camera**, `rendering/camera/`: `view.ts` holds the numbers (the span per layout, the zoom per size class, lag and
+  lead, longer in a burst: `lagOf`), `CameraRig.tsx` follows a target read by reference and
+  writes `focus`, and the fog by its distance.
 - **Light**, `rendering/scene/Lights.tsx`: the key with shadows over what `focus` sees, the blue fill, four lamps always there.
 - **Pixel ratio**, `rendering/quality/pixel-ratio.ts`: the device's, up to 2; a quarter less whenever 45 frames average under
   45 a second, never back up in the same visit.

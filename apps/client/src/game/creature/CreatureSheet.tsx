@@ -1,8 +1,10 @@
 // `/?creatures=<page>&rank=<1–3>` (development): the creature sheet, every set of the six parts on the body, a
 // page of eight (sheet.ts), each grown to `rank` and swimming in place through a scripted round (`SCRIPT`), so
-// that their clips show as in a run. The creature with the most parts tells the dev handle what it costs.
-import type { Grown } from '@eb/game-core';
+// that their clips show as in a run, and their feel tuned by what they grew (a burst throws it past its top
+// speed). The creature with the most parts tells the dev handle what it costs.
+import { type Creature, derive, type Grown } from '@eb/game-core';
 import { BODIES, MUTATIONS } from '@eb/game-data';
+import { STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three/webgpu';
@@ -13,7 +15,7 @@ import { SCENE } from '../../rendering/palette';
 import { Lights } from '../../rendering/scene/Lights';
 import { GameCanvas } from '../GameCanvas';
 import { createDrive, driveStep } from './drive';
-import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, yawOf } from './feel';
+import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, tuneOf, yawOf } from './feel';
 import { type CreatureModel, useCreatureModel } from './model';
 import { createParts, type Parts, statsOf } from './parts';
 import { cellOf, pageOf, pagesOf, ROUND, SCRIPT, STILL_AT, sheetOf, swellAt } from './sheet';
@@ -27,6 +29,15 @@ const FACING = Math.PI / 6;
 /** The camera's field of view, as GameCanvas sets it, and some room round the grid. */
 const HALF_FOV = (24 / 2) * (Math.PI / 180);
 const MARGIN = 1.15;
+
+/** Its stats as a run derives them at the body's first size class, without synergies: what its feel follows. */
+function buildOf(grown: readonly Grown[]): Creature {
+  const body = BODIES[0];
+  if (!body) throw new Error('no body');
+  const c = { mutations: grown, synergies: [], sizeClass: body.sizeClass } as unknown as Creature;
+  derive(c, body);
+  return c;
+}
 
 const camouflaged = ({ mutation, rank }: Grown) =>
   (mutation.ranks[rank - 1] ?? []).some((e) => e.kind === 'camouflage');
@@ -57,9 +68,15 @@ function Posed({ model, grown, x, z, still, measured, onReady }: SpecimenProps &
       held.current = null;
     };
   }, [model, slots, measured]);
-  const live = useMemo(
-    () => ({
-      feel: createFeel(FACING),
+  const live = useMemo(() => {
+    const build = buildOf(grown);
+    const feel = createFeel(FACING);
+    tuneOf(build, feel.tune);
+    return {
+      feel,
+      build,
+      /** Seconds left of a burst. */
+      bursting: 0,
       seen: { vx: 0, vy: 0, facing: FACING, topSpeed: TOP_SPEED, died: false } as Seen,
       shape: { across: 1, up: 1, along: 1 } as Shape,
       drive: createDrive(),
@@ -67,9 +84,8 @@ function Posed({ model, grown, x, z, still, measured, onReady }: SpecimenProps &
       hides: grown.some(camouflaged),
       time: still ? STILL_AT : 0,
       ready: false,
-    }),
-    [model, grown, still],
-  );
+    };
+  }, [model, grown, still]);
 
   useFrame((_, dt) => {
     const parts = held.current;
@@ -89,11 +105,16 @@ function Posed({ model, grown, x, z, still, measured, onReady }: SpecimenProps &
       } else if (event === 'healed') parts.play('mend');
       else if (event === 'charge') parts.play('charge', 1);
       else if (event === 'fired') parts.play('discharge');
-      else parts.play('burst', 0.5);
+      else {
+        parts.play('burst', 0.5);
+        live.bursting = (live.build.burst?.steps ?? 0) / STEPS_PER_SECOND;
+      }
     }
     const swell = swellAt(now);
-    seen.vx = Math.cos(FACING) * swell * TOP_SPEED;
-    seen.vy = Math.sin(FACING) * swell * TOP_SPEED;
+    live.bursting = Math.max(0, live.bursting - dt);
+    const pace = live.bursting > 0 ? (live.build.burst?.boost ?? 1) : swell;
+    seen.vx = Math.cos(FACING) * pace * TOP_SPEED;
+    seen.vy = Math.sin(FACING) * pace * TOP_SPEED;
     feelStep(feel, seen, dt, still);
     driveStep(drive, swell * TOP_SPEED, TOP_SPEED, live.hides ? swell : 0, dt);
     veil.level.value = drive.veil;

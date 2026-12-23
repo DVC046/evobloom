@@ -1,6 +1,18 @@
 import { PI } from '@eb/shared';
 import { describe, expect, it } from 'vitest';
-import { createFeel, FEEL, type Feel, feelStep, type Seen, type Shape, shapeOf, yawOf } from './feel';
+import {
+  type Build,
+  createFeel,
+  FEEL,
+  type Feel,
+  feelStep,
+  plainTune,
+  type Seen,
+  type Shape,
+  shapeOf,
+  tuneOf,
+  yawOf,
+} from './feel';
 
 const TOP = 3.6;
 const HZ = 60;
@@ -13,6 +25,16 @@ const seen = (speed: number, facing = 0, died = false): Seen =>
     died,
   });
 const shape = (feel: Feel): Shape => shapeOf(feel, { across: 1, up: 1, along: 1 });
+
+const BARE: Build = { armor: 0, burst: null, magnet: null, regen: null, pulse: null, camouflage: null };
+/** A fresh feel tuned by the bare body with `more`. */
+const built = (more: Partial<Build>, facing = 0): Feel => {
+  const feel = createFeel(facing);
+  tuneOf({ ...BARE, ...more }, feel.tune);
+  return feel;
+};
+const range = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+const ON = {};
 
 /** Runs `seconds` and returns what `read` saw after each frame. */
 function watch(feel: Feel, s: Seen, seconds: number, read: (f: Feel) => number, hz = HZ, still = false) {
@@ -109,6 +131,56 @@ describe("the creature's feel", () => {
     expect(feel.heading).toBeCloseTo(1, 2);
     expect(feel.lean.at).toBe(0);
     expect(new Set(up)).toEqual(new Set([1]));
+  });
+
+  describe('by its build', () => {
+    it('is the plain feel for the bare body', () => {
+      expect(tuneOf(BARE, plainTune())).toEqual(plainTune());
+    });
+
+    it('is heavier with armour: stretches, leans and breathes less, sways slower and turns later', () => {
+      const lean = (f: Feel) => watch(f, seen(TOP, PI / 2), 3, (g) => g.lean.at);
+      const plain = built({});
+      const heavy = built({ armor: FEEL.build.heavyAt });
+      expect(Math.min(...lean(heavy))).toBeGreaterThan(Math.min(...lean(plain)) * 0.7);
+      for (const f of [plain, heavy]) watch(f, seen(TOP), 3, () => 0);
+      expect(shape(heavy).along - 1).toBeCloseTo(FEEL.stretch.speed * FEEL.build.heavy.stretch, 2);
+      const breath = (f: Feel) => range(watch(f, seen(0), 4, (g) => shape(g).up));
+      expect(breath(heavy)).toBeLessThan(breath(plain) * 0.7);
+      const half = built({ armor: FEEL.build.heavyAt / 2 }).tune;
+      expect(half.stretch).toBeCloseTo((1 + FEEL.build.heavy.stretch) / 2, 9);
+      expect(built({ armor: 99 }).tune).toEqual(heavy.tune);
+      const turned = (f: Feel) => watch(f, seen(TOP, 1), 0.1, (g) => g.heading).at(-1) as number;
+      expect(turned(built({ armor: 10 }))).toBeLessThan(turned(built({})));
+    });
+
+    it('with a burst stretches more, and more again past its top speed, keeping its volume', () => {
+      const plain = built({});
+      const lithe = built({ burst: ON });
+      for (const f of [plain, lithe]) watch(f, seen(TOP), 3, () => 0);
+      expect(shape(lithe).along).toBeGreaterThan(shape(plain).along);
+      const burst = watch(lithe, seen(TOP * 1.6), 0.3, (f) => shape(f).along);
+      expect(Math.max(...burst)).toBeGreaterThan(shape(plain).along + 0.1);
+      const { across, up, along } = shape(lithe);
+      expect(across * up * along).toBeCloseTo(1, 9);
+      // Without a burst, being faster than its top speed stretches it no further.
+      watch(plain, seen(TOP * 1.6), 3, () => 0);
+      expect(shape(plain).along).toBeCloseTo(1 + FEEL.stretch.speed, 2);
+    });
+
+    it('breathes deeper with pores, quicker with living cells, shallower hidden; quivers charged', () => {
+      const breath = (f: Feel) => range(watch(f, seen(0), 4, (g) => shape(g).up));
+      expect(breath(built({ magnet: ON }))).toBeGreaterThan(breath(built({})) * 1.3);
+      expect(breath(built({ camouflage: ON }))).toBeLessThan(breath(built({})) * 0.7);
+      const cycle = (f: Feel) => watch(f, seen(0), 1, (g) => g.breath).at(-1) as number;
+      expect(cycle(built({ regen: ON }))).toBeGreaterThan(cycle(built({})) * 1.3);
+      // The first swing back of a lean after a turn comes sooner on a charged skin.
+      const swing = (f: Feel) => {
+        const lean = watch(f, seen(TOP, PI / 2), 2, (g) => g.lean.at);
+        return lean.indexOf(Math.max(...lean));
+      };
+      expect(swing(built({ pulse: ON }))).toBeLessThan(swing(built({})));
+    });
   });
 
   it("turns the model's front, +Z, to where it looks", () => {

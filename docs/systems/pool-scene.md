@@ -8,6 +8,18 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
 
 - `feel.ts`: `FEEL` is the one table to tune (turn, stretch, lean, breath, stroke, blend); `feelStep` moves the numbers once a
   frame, the same at any frame rate; `shapeOf` keeps the volume. Reduced motion only turns and fades between clips.
+  **By its build** (`FEEL.build`, `tuneOf`): the creature's derived stats, never a mutation's id, set factors of the plain feel,
+  every frame from `world.creature`; the sheet derives them from its parts. A burst past top speed also stretches it by `past`
+  per share beyond. Filmed beside the bare body: `pnpm e2e creature -g "own way"` (`creatures-feel-left`, `-right`).
+
+  | Stat (part) | stretch, squash | lean | sway rate · damping | turn lag | breath depth · length |
+  | ----------- | --------------- | ---- | ------------------- | -------- | --------------------- |
+  | armour 10, in proportion below (plates) | × 0.5 | × 0.55 | × 0.75 · × 1.8 | × 1.8 | × 0.6 · × 1.4 |
+  | burst (tail) | × 1.25, + 0.3 past top speed | | | | |
+  | magnet (pores) | | | | | × 1.5 · |
+  | regen (cells) | | | | | · × 0.7 |
+  | pulse (electric membrane) | | | × 1.45 · × 0.75 | | |
+  | camouflage (skin) | | × 0.8 | | | × 0.5 · |
 - `model.ts` loads the body's `asset`, dresses its nodes in the material slots and poses the clips. `stateOf` picks the clip:
   `idle`, `swim`, `dissolve` when the run ended `died`. `startAct` plays `feed`, `hurt` or `evolve` once.
 - `parts.ts` (ADR 0015): each grown mutation's `part.asset` by the manifest, hung on the body's `socket_<name>` and grown in over

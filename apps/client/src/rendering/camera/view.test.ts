@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Layout } from '../../app/screen-class';
-import { distanceOf, type Focus, FRAMING, followStep, reachOf, spanOf, ZOOM_BY_SIZE } from './view';
+import {
+  distanceOf,
+  FOLLOW,
+  type Focus,
+  FRAMING,
+  followStep,
+  lagOf,
+  reachOf,
+  spanOf,
+  ZOOM_BY_SIZE,
+} from './view';
 
 const LAYOUTS = Object.keys(FRAMING) as Layout[];
 
@@ -49,5 +59,19 @@ describe('the camera', () => {
 
   it('follows alike at 30 and 120 frames a second', () => {
     expect(Math.abs(swim(30).x - swim(120).x)).toBeLessThan(0.06);
+  });
+
+  it('lags further behind a burst past its top speed, the plain lag up to it', () => {
+    expect(lagOf(3.6, 3.6)).toBe(FOLLOW.lag);
+    expect(lagOf(1, undefined)).toBe(FOLLOW.lag);
+    expect(lagOf(3.6 * 1.6, 3.6)).toBeCloseTo(FOLLOW.lag * (1 + 0.6 * FOLLOW.surge), 9);
+    expect(lagOf(100, 3.6)).toBeCloseTo(FOLLOW.lag * (1 + FOLLOW.surge), 9);
+    // Thrown forward at once, the creature gets ahead of the camera for a moment instead of the camera jumping.
+    const burst = (top?: number) => {
+      const focus = { x: 0, z: 0, reach: 0 };
+      followStep(focus, { x: 0, z: 0, vx: 5.8, vz: 0, top }, 1 / 60, false);
+      return focus.x;
+    };
+    expect(burst(3.6)).toBeLessThan(burst());
   });
 });
