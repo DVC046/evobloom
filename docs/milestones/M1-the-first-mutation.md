@@ -97,7 +97,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - lane: C · size: M · needs: M1.B1, M1.A4
 - touches: apps/client/src/game/organisms/**, apps/client/src/game/food/**
 - read: docs/architecture/technical-design.md#client · docs/game/11-art-direction.md#motion
-- do: Instances by kind from the world's arrays; clips by state stretched to the data's steps; bitten algae lose fronds; the
+- do: Instances by kind from the world's arrays; a glow level per instance, so that one hunter's warning does not light every
+  `glow_danger` (the library's level is one per slot: client.md#rendering); clips by state stretched to the data's steps; bitten algae lose fronds; the
   Genesis Node's clips follow the objective.
 - done when: A run with 60 things holds 60 fps on the reference phone; a warning is visible on screen and in a screenshot.
 
