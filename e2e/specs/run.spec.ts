@@ -14,6 +14,13 @@ interface WorldView {
 const world = (page: Page) =>
   page.evaluate(() => (window as unknown as { __game: { world(): WorldView | null } }).__game.world());
 
+/**
+ * Waits until the run has passed `step`. Loading and the first frames' shaders take 2 to 5 s on an idle
+ * machine, more with specs side by side.
+ */
+const started = (page: Page, step = 5) =>
+  expect.poll(async () => (await world(page))?.step ?? 0, { timeout: 30_000 }).toBeGreaterThan(step);
+
 /** Waits in the page, frame by frame, until the creature's `axis` has passed `value`. */
 const passes = (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number) =>
   page.waitForFunction(
@@ -43,7 +50,7 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
   await game.open({ query: 'play=first_pool' });
   const { calls, budget } = await game.renderer();
   expect(calls).toBeLessThanOrEqual(budget);
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(5);
+  await started(page);
   await shot('run-start');
 
   const cdp = await page.context().newCDPSession(page);
@@ -64,7 +71,7 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
 
 test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) => {
   await game.open({ query: 'play=first_pool' });
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(5);
+  await started(page);
   if (!hasTouch) await shot('run-start');
   for (const leg of WAY) {
     const key = leg.axis === 'y' ? 'KeyS' : leg.sign > 0 ? 'KeyD' : 'ArrowLeft';
@@ -78,7 +85,7 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
 
 test('the creature swims, turns and stops alive', async ({ page, game, shot }) => {
   await game.open({ query: 'play=first_pool' });
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(30);
+  await started(page, 30);
   const strip = await film(page, 40, 3, async () => {
     for (const key of ['KeyD', 'KeyS', 'KeyA']) {
       await page.keyboard.down(key);
@@ -92,7 +99,7 @@ test('the creature swims, turns and stops alive', async ({ page, game, shot }) =
 
 test('the held mouse steers to a place in the pool', async ({ page, game }) => {
   await game.open({ query: 'play' });
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(5);
+  await started(page);
   const { width, height } = page.viewportSize() as { width: number; height: number };
   const from = await world(page);
   await page.mouse.move(width / 2, height * 0.9);
@@ -105,7 +112,7 @@ test('the held mouse steers to a place in the pool', async ({ page, game }) => {
 
 test('a hidden tab pauses the run', async ({ page, game }) => {
   await game.open({ query: 'play' });
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(5);
+  await started(page);
   const hide = (hidden: boolean) =>
     page.evaluate((h) => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
@@ -136,7 +143,7 @@ test('leaving and coming back leaks nothing', async ({ page, game }) => {
         .getState()
         .go('run'),
     );
-    await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(5);
+    await started(page);
     await page.evaluate(() =>
       (window as unknown as { __game: { flow: { getState(): { go(s: string): void } } } }).__game.flow
         .getState()

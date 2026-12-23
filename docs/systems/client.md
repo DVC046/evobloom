@@ -78,7 +78,7 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   only in the frame until the pause menu (M1.C4).
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
-`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit is and the creature's model are loaded, its `Drive` mounted
+`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit and the creature's model are loaded, its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
 middle. `samples.ts` names the fixed maps (`first_pool`).
 
@@ -105,7 +105,7 @@ seven visits, with React's hot reload off: in development that keeps every root 
 | 2026-12-23, the field, no frame cap | Draws | Frame time |
 | ----------------------------------- | ----- | ---------- |
 | Desktop (Radeon RX 580), 390 × 844 at ×2 and 1440 × 900 | 73 | 1.2–1.4 ms, WebGPU and WebGL 2 alike |
-| The first pool, the same windows: 208k triangles | 22 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
+| The first pool, the same windows: 208k triangles | 26 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
 | The reference phone | | not measured yet (M0.G1) |
 
 ## The dev handle
