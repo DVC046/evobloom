@@ -42,8 +42,9 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: M · needs: M3.G0
 - touches: packages/worldgen/src/**
 - read: docs/game/06-generation.md · docs/systems/worldgen.md · docs/adr/0012-a-map-from-hand-made-modules.md
-- do: `assembleMap({ biome, modules, seed })` places `cols × rows` modules by role weights: start and goal far apart, rotations and
-  mirrors, retries with sub-seeds, a fixed safe layout last. Spots and homes from the legend with the biome's populations.
+- do: `generateMap({ biome, modules, seed })` chooses a `Layout` for M0.A2's `assembleMap`: `cols × rows`
+  modules by role weights, start and goal far apart, rotations and mirrors, retries with sub-seeds, a fixed safe layout
+  last. Spots and homes from the legend with the biome's populations.
 - done when: 1,000 seeds give maps that pass every check; equal seeds give equal maps; a printed map per role is in snapshots.
 
 ### M3.A5 · Fairness over thousands of seeds
@@ -68,7 +69,10 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-data/data/modules/**, assets/terrain/**, assets/prop/**
 - read: docs/game/06-generation.md#modules · docs/game/compendium/pool.md
 - do: Two or three modules per role (about 20), drawn as text grids; `bubble_vent` and terrain variants; shallow cells drawn.
-- done when: Every module validates; a sheet of each assembled map role was looked at.
+  Mend the first set: at the Blob's largest radius (1.6 u) `reachFrom` finds no way between some doors of `pools_basin_a` (its
+  south door), `pools_basin_b` (all three), `pools_garden_a` (south) and `pools_tunnels_a` (the way round is 3 u wide).
+- done when: Every module validates; a test joins all doors of each module (but `chamber`) at every body radius; a
+  sheet of each assembled map role was looked at.
 
 ### M3.B2 · The remaining organisms, simple
 - lane: B · size: M · needs: M3.G0
