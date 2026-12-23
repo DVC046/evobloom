@@ -9,7 +9,7 @@ const renders = (page: Page) =>
 /** Steps taken so far, 0 before there is a run. */
 const steps = (page: Page) =>
   page.evaluate(
-    () => (window as unknown as { __game: { world(): { step: number } | null } }).__game.world()?.step ?? 0,
+    () => (window as unknown as { __game?: { world(): { step: number } | null } }).__game?.world()?.step ?? 0,
   );
 
 /** What of the HUD is cut, overlaps its neighbour or stands in the thumb's place. */
