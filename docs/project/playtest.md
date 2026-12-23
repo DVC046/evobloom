@@ -117,4 +117,6 @@ For people to check: marked `CHECK`.
   Arc Wake's charge and its discharge on the predator, and the heal; the choice spec's second offer reads "Opens Arc Wake" on the membrane, and
   the HUD's "Synergy: Arc Wake" line shows once it is taken. Before, the film strips of a busy run showed a corner of the canvas (the pixel
   ratio had dropped). `pnpm e2e --all` once, busy machine: 274 passed, 8 failed (debt.md); the second run was stopped.
+- 2026-12-23 M3.A4, 1,000 pools from seeds (worldgen's slow test, 88 s): all fair; 5.6 % needed a second try, 0.7 % a third; 12.9 % have no crystal
+  module (card M3.A3). No e2e: nothing plays them yet (M3.D3).
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.

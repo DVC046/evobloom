@@ -39,7 +39,8 @@ export interface Assembly {
   readonly sealed: readonly SealedDoor[];
 }
 
-const FACING: Record<Door, { dx: number; dy: number; meets: Door }> = {
+/** Where each door leads, and the door that meets it there. */
+export const FACING: Record<Door, { dx: number; dy: number; meets: Door }> = {
   n: { dx: 0, dy: -1, meets: 's' },
   e: { dx: 1, dy: 0, meets: 'w' },
   s: { dx: 0, dy: 1, meets: 'n' },

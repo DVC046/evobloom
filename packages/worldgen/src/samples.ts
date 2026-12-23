@@ -1,4 +1,4 @@
-// Fixed layouts to play and test on until maps come from a seed (M3.A4). Modules arrive as an argument and
+// Fixed layouts to play and test on that stay the same whatever `generateMap` does. Modules arrive as an argument and
 // are picked by role, never by id.
 import type { MapModule, ModuleRole } from '@eb/shared/schemas';
 import { type Assembly, assembleMap, type Place } from './assemble';

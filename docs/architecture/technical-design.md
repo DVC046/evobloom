@@ -75,8 +75,8 @@ hashWorld(world);                                       // equal runs have equal
 - A **module** is a 16 × 16 cell grid of characters (`MapModule.cells`, the legend in `CELL_LEGEND`): floor, rock, shallow,
   spawn spots for nutrient, algae, crystal and rare matter, the start, the goal, organism homes. Doors sit at cells 6–9 of an
   edge; a module lists its doors and its **role** (start, basin, tunnels, garden, territory, crystal, chamber, goal).
-- `generateMap({ biome, modules, seed })` (M3.A4) chooses a layout for `assembleMap`: `cols × rows` modules (the
-  MVP: 4 × 3, 64 × 48 u), the start and the goal far apart, the rest by role weights, rotated and mirrored; doors that meet open, unmatched doors are sealed with rock.
+- `generateMap({ biome, modules, radii, seed })` chooses a layout for `assembleMap`: `cols × rows` modules (the
+  MVP: 4 × 3, 64 × 48 u), the start and the goal far apart, the rest by the modules' weights, rotated and mirrored; doors that meet open, unmatched doors are sealed with rock.
 - **Checks, not hopes:** every floor cell that matters is reachable by the largest creature radius that must pass
   (reachability by radius on the cell grid); the goal is reachable from the start; the start is safe
   and has food at hand (the numbers: docs/game/06-generation.md#fairness). A failed map is retried with the next sub-seed (up to 32), then a fixed safe layout. Thousands of

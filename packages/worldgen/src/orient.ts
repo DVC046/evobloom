@@ -24,13 +24,17 @@ function turnRows(rows: readonly string[]): string[] {
   return rows.map((_, y) => rows.map((_, x) => rows[last - x]?.[y] ?? '#').join(''));
 }
 
+/** The doors as they lie on the map, in the order of `Door`. */
+export function turnDoors(doors: readonly Door[], { turn, mirror }: Orientation): Door[] {
+  let turned = mirror ? doors.map((d) => MIRRORED[d]) : [...doors];
+  for (let i = 0; i < turn; i++) turned = turned.map((d) => CLOCKWISE[d]);
+  return Door.options.filter((d) => turned.includes(d));
+}
+
 /** The module as it lies on the map. Expects a module without `moduleProblems`; the input is not changed. */
-export function orientModule(module: MapModule, { turn, mirror }: Orientation): MapModule {
+export function orientModule(module: MapModule, orientation: Orientation): MapModule {
+  const { turn, mirror } = orientation;
   let cells = mirror ? module.cells.map((row) => [...row].reverse().join('')) : [...module.cells];
-  let doors = mirror ? module.doors.map((d) => MIRRORED[d]) : [...module.doors];
-  for (let i = 0; i < turn; i++) {
-    cells = turnRows(cells);
-    doors = doors.map((d) => CLOCKWISE[d]);
-  }
-  return { ...module, cells, doors: Door.options.filter((d) => doors.includes(d)) };
+  for (let i = 0; i < turn; i++) cells = turnRows(cells);
+  return { ...module, cells, doors: turnDoors(module.doors, orientation) };
 }

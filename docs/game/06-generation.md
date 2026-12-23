@@ -45,9 +45,9 @@ mouth is narrower. The MVP's first set has one or two of each; M3.B1 brings two 
 
 ## Joining modules
 
-1. Place the start module and the goal module far apart (the goal at least two modules away from the start).
+1. Place the start module and the goal module far apart (the goal at least three modules away on 4 × 3, never less than two).
 2. Fill the other places by role and weight: one territory, at most one chamber, at least one garden, the rest basins,
-   tunnels and crystals by the biome's weights.
+   tunnels and crystals by the weights of the biome's modules. The modules are turned so that their doors meet.
 3. A door that meets a door opens; **a door that meets no door is sealed** with rock.
 4. Check fairness (below). A map that fails is made again from the next sub-seed of the same run seed, at most 32
    times; the data must make that rare (a slow test measures it).
@@ -58,7 +58,7 @@ Then the ecosystem: populations at their den spots, food at its spots, all from 
 
 The generator guarantees, and a slow test proves over thousands of seeds (M3.A5):
 
-- **A safe start:** no predator den or hunter den in the start module or next to it; hunters do not spawn there in
+- **A safe start:** no predator den or hunter den in the start module or next to it, corners included; hunters do not spawn there in
   the first 20 s.
 - **Food at hand:** at least six food spots within 10 u of the start.
 - **The node can be reached** from the start by a creature of every size class the body can reach: there is always a

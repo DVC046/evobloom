@@ -39,7 +39,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - do: The director picks events by weight after `earliest`, never two at once, with cooldowns; each warned ≥ 180 steps
   (`event_warned`), then its effect (bloom, migration, surge) for its duration. Bloom and surge add food beyond
   the spots: `world.food` has one place per spot so far (docs/systems/simulation.md#food). The surge brings the Prism
-  Swimmer. Migrating predators cross the pool: they have no den, and a territory's edge is as hard as rock to its owner.
+  Swimmer. 13 % of the pools from a seed have no crystal module (M3.A4): the surge needs another place there, or the generator a
+  crystal module always. Migrating predators cross the pool: they have no den, and a territory's edge is as hard as rock to its owner.
 - done when: A property test finds no event without its warning; the three events show in golden runs.
 
 ### M3.A4 · Maps from modules by a seed
@@ -57,7 +58,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: S · needs: M3.A4, M3.A2, M3.A8
 - touches: packages/worldgen/src/fair.slow.test.ts, packages/game-core/src/fair.slow.test.ts
 - read: docs/game/07-fairness.md · docs/game/06-generation.md#fairness
-- do: Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
+- do: `poolProblems` and 1,000 seeds are there (M3.A4; a map takes 40 ms, so 10,000 take about 7 minutes: speed `reachFrom` up first). Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
   survives the first minute on 99 % of seeds; from wherever the creature may grow it still reaches the goal (M3.A8); 95 % of seeds give no damage in the first 20 s (on the first pool: cautious 96.5 %, greedy 87 %, random 70 %).
 - done when: The slow tier is green and a failing seed is printed as a reproducible case.
 
@@ -99,7 +100,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: B · size: M · needs: M3.B4
 - touches: packages/game-data/data/modules/**, assets/terrain/**, assets/prop/**
 - read: docs/game/06-generation.md#modules · docs/game/compendium/pool.md
-- do: Two or three modules per role (about 20), drawn as text grids; `bubble_vent` and terrain variants; shallow cells drawn.
+- do: Two or three modules per role (about 20), drawn as text grids; their weights keep the roles' shares (docs/systems/worldgen.md#from-a-seed); `bubble_vent` and terrain variants; shallow cells drawn.
 - done when: Every module validates and passes M3.B4's door test; a sheet of each assembled map role was looked at.
 
 ### M3.B4 · Mend the doors of the first modules

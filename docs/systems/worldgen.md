@@ -1,11 +1,11 @@
 # Worldgen
 
 `packages/worldgen`: hand-made modules joined into a pool. Headless; modules arrive as an argument, picked by role, never by
-id. Why: ADR 0012. The roles, the legend and the joining rules: docs/game/06-generation.md. So far a layout is fixed by hand;
-maps from a seed come with M3.A4, the fairness rules with M3.A5.
+id. Why: ADR 0012. The roles, the legend and the joining rules: docs/game/06-generation.md. Nothing plays the maps from a seed
+yet (M3.D3): the game is on `firstPool`.
 
 ```ts
-const { map, problems, sealed } = firstPool(MODULES); // or assembleMap(layout)
+const { map, problems, sealed } = generateMap({ biome, modules: MODULES, radii: body.radius, seed }); // or firstPool, assembleMap(layout)
 if (!map) throw new Error(problems.join('\n')); // the caller decides; worldgen never throws on bad data
 const reach = reachFrom(map, map.start, 0.95);
 reach.stands(map.goal);
@@ -40,6 +40,26 @@ turn along. `ORIENTATIONS` lists all eight. Every module of the data is tested i
 
 `samples.ts`: `firstPool(modules)` is 2 × 2 modules (start, basin / garden, goal), so two ways lead to the goal. It takes the
 first module of each role.
+
+## From a seed
+
+`generate.ts`. `generateMap({ biome, modules, radii, seed })`: equal requests give equal maps. `radii` is the body's radius at every
+size. Each try draws from its own fork (`map/try_<n>`):
+
+1. The start and the goal, at least three fifths of the longest way across apart (three modules on 4 × 3), and one territory
+   that touches the start module neither at a side nor at a corner. Then one garden.
+2. Every other place: a basin, tunnels, crystal or chamber module by its `weight`, a chamber at most once. A role's weight is the
+   sum of its modules' weights: more variants of a role make it commoner unless their weights are lowered.
+3. The modules are turned one at a time to whichever orientation costs least, in rounds, until every one is joined to the start
+   and no turn closes fewer doors.
+4. `poolProblems(map, radii)` (`fair.ts`) must find nothing: no hunter or predator den in or beside the start module, the goal in reach
+   of the widest body (so of every size), `FOOD_AT_HAND`, and every spot and den in reach of the newborn.
+
+After `MAX_TRIES` (32) comes `safeLayout`, the same for every seed. The result adds `tries` and `safe` to an assembly. Data that cannot
+make a map (a role missing, no place for a territory: 2 × 2) comes back as `problems`.
+
+The slow test makes 1,000 pools and prints their tries: 5.6 % needed a second try, none more than three. A map takes about 40 ms on
+a desktop, nearly all of it the two floods of the check. New or changed modules move `generate.test.ts`'s snapshots.
 
 ## Reachability
 
