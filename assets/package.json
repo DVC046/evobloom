@@ -1,0 +1,19 @@
+{
+  "name": "@eb/assets",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The asset specs: assets/<category>/<id>/asset.ts, built by tools/pipeline (docs/systems/assets.md).",
+  "scripts": {
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@eb/assetkit": "workspace:*",
+    "@eb/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@eb/pipeline": "workspace:*",
+    "vitest": "^5.0.5"
+  }
+}

@@ -111,11 +111,12 @@ real simulation, with a recorded log that replays to the same result.
 
 ### M0.B4 · The Primitive Blob and the pool kit, simple
 - lane: B · size: M · needs: M0.B2, M0.B3
-- touches: assets/body/**, assets/terrain/**, assets/prop/**
+- touches: assets/body/**, assets/terrain/**, assets/prop/**, assets/scenes/**, tools/pipeline/src/**
 - read: docs/game/compendium/creature.md#the-primitive-blob · docs/game/compendium/pool.md#silt-floor ·
   docs/game/compendium/pool.md#rock-block · docs/game/compendium/pool.md#algae-frond
 - do: `primitive_blob` with all nodes, sockets and clips; `silt_floor` (3 variants), `rock_block` (3 variants), `algae_frond`,
-  built as the "Now" of their entries.
+  built as the "Now" of their entries. For the module's sheet, port underkeep's scenes (`assets/scenes/<id>.ts`, several assets
+  placed together, `pnpm asset <scene>`; its `discover.ts`, `sheet.ts`, `buildOf`), which M0.B2 left out.
 - done when: The asset tests pass within budget, a sheet of a 16 × 16 module built from the pieces has no gaps, and the Blob is
   recognised from above at 64 px.
 
@@ -128,7 +129,8 @@ real simulation, with a recorded log that replays to the same result.
   docs/game/11-art-direction.md#camera · docs/game/11-art-direction.md#light · docs/adr/0007-webgpu-renderer-and-tsl.md
 - do: One lazy canvas; the material library, one TSL material per slot, glow slots by uniform, the membrane's fresnel rim; the
   light from the surface; the top-down follow camera with zoom by size class and layout; pixel ratio that falls when frames
-  run long; `?perf`. The title uses the same library.
+  run long; `?perf`. The title uses the same library. The asset sheets' stand-in slot colours
+  (`tools/pipeline/src/looks.ts`) then come from the library's.
 - done when: A field of boxes and spheres on both backends looks as section "Light" says, on phone and desktop screenshots,
   within the draw-call budget; the frame time is in docs/systems/client.md.
 

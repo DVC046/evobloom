@@ -1,11 +1,12 @@
 # Assets
 
 The in-house asset kit, `tools/assetkit` (`@eb/assetkit`): simple low-poly models made from code, on a contract that a
-detailed rework keeps (ADR 0005). Headless and isomorphic: no three.js, no `fs`; files are the pipeline's (M0.B2). The
+detailed rework keeps (ADR 0005). Headless and isomorphic: no three.js, no `fs`; files are the pipeline's, `tools/pipeline`. The
 contract's numbers live in `packages/shared/src/rules/assets.ts`; what a model must respect, in
 [the Compendium](../game/compendium/README.md#the-contract-of-every-model).
 
-Not here yet: clips, motion, the pipeline, sheets and the manifest (M0.B2); parts checked against a body's sockets (M0.B3).
+Not here yet: parts checked against a body's sockets (M0.B3); a sheet of several assets together (M0.B4); a rework's source glb
+(`import:`, with the first rework).
 
 ## The kernel
 
@@ -48,6 +49,26 @@ export const cell = defineAsset({
 - `sockets` are for a `body` only, named from `BODY_SOCKETS`.
 - `detailed: true` marks a rework: `REWORK_BUDGET`'s triangles, the same count of slots.
 
+## Clips and motion
+
+A **clip** is what the simulation's states play (ADR 0016): `clips: { warn: { jaw: [{ t: 0.6, rotate: [0, 0.4, 0], ease:
+'out-back' }] } }`, keys per node (`root`: the whole). `t` runs from 0 to 1 and the client stretches the clip. A key sets
+`rotate` ([yaw, pitch, roll] in radians), `translate` (u from the pivot) or `scale`, away from rest; `ease` is how it is
+reached: `linear` (default), `step`, `out-back`, `bounce`. Easings are baked to LINEAR keys. Every clip keys all that any of
+the asset's clips moves, so each makes a whole pose; `idle: {}` is rest.
+
+A **motion** runs for ever, whatever the state: `motion: { stem: { kind: 'sway', period: 3 } }`, period in seconds.
+
+| Kind | Moves | `amount` (default) | `axis` |
+| ---- | ----- | ------------------ | ------ |
+| `spin` | turns | turns per period, negative the other way (1) | y |
+| `pulse` | grows evenly | share it grows (0.1) | none |
+| `bob` | up and down about rest | u (0.05) | y |
+| `slide` | out and back | u (0.1) | z |
+| `sway` | leans to either side | radians (0.1) | z |
+
+In the glb it is the looping animation `motion/<node>`. A motion and a clip on the same channel of a node are refused.
+
 ## The checks
 
 `defineAsset` refuses wrong data at once (`AssetSpecError`); `buildAsset` refuses a wrong model (`AssetBuildError`), one
@@ -68,11 +89,40 @@ sentence per problem:
 `toGlb(built)` gives deterministic bytes (`@gltf-transform/core`): one scene named by the id; its top node `root` with what
 does not move on its own; each declared node a child at its pivot, all flat under `root`; each socket an empty child
 **`socket_<name>`** (the Blob has both a node and a socket `core`). One primitive per slot per node, the material named by
-the slot; positions, flat normals, indices; no textures, no extensions. The root's extras carry `eb`: id, category, variant,
-size, slots, nodes, sockets, stats. `readGlb(bytes)` reads it back and measures it.
+the slot; positions, flat normals, indices; no textures, no extensions; one animation per clip and motion. The root's extras
+carry `eb`: id, category, variant, size, slots, nodes, sockets, clips, motion, stats. `readGlb(bytes)` reads it back and measures it.
+
+## The pipeline
+
+`pnpm assets [--force]` builds every `assets/<category>/<id>/asset.ts` (the folder names the id and category; one
+`defineAsset` exported; helpers in `assets/lib/`) to `.build/assets/<id>[.<variant>].<hash>.glb` and writes `manifest.json`.
+An asset is skipped when nothing it comes from changed: its folder, `assets/lib/`, the kit, the pipeline, `packages/shared`,
+gltf-transform. A refused asset fails the command and keeps its last good build. Nothing built is committed.
+
+**The manifest** (`@eb/pipeline/manifest`, browser-safe): per id its contract and its `models`, one per variant with file,
+hash, bytes and triangles. `parseManifest(json)`, then `modelUrl(manifest, id, variant?)` (the first variant by default).
+
+**In the client** (`tools/pipeline/src/vite.ts`): the dev server builds the assets at start and when `assets/` or the kit
+changes, serves them at `/models/` and sends the page `eb:assets`; `vite build` builds them and copies them to `/models/`.
+Hashed glbs are cached for ever, the manifest never.
+
+## The sheet
+
+`pnpm asset <id>` draws `.build/sheets/<id>.png`: the game view (pitch 60°, lens 24°), the front, the wireframe, the numbers
+against the budget with every problem in red, a 64 px thumbnail, and each clip and motion as six moments at 64 px in black
+and white. Yellow dashes: the declared size; crosses: sockets; squares: pivots. `kit_sample` works too.
+
+`--variant b` another look · `--view game|front|side|top|wire` one view alone, larger · `--baseline` keeps the picture,
+`--diff` compares with it. A software renderer: the same model is the same pixels. Colours are flat stand-ins from the
+client's palette (`looks.ts`) until M0.C1's materials; `glow_danger` is lit only in `warn`, `swell`, `lunge`, `bite`, `burst`.
+
+## The table
+
+`pnpm gen` writes [compendium/assets.md](../game/compendium/assets.md), committed: every asset as it builds now.
 
 ## The tests
 
-`pnpm -F @eb/assetkit exec vitest run`: the primitives (closed, outward, volume, byte-stable), the transforms, flat normals,
+`assets/assets.test.ts` builds every asset and variant: contract, budget, equal bytes twice, reads back as built.
+`pnpm -F @eb/pipeline exec vitest run`: the build, the manifest, serving, the sheet. `pnpm -F @eb/assetkit exec vitest run`: the primitives (closed, outward, volume, byte-stable), the transforms, flat normals,
 every refusal's sentence, the variants; the sample builds twice to equal bytes (size and hash pinned: a changed pin means
 every asset's bytes change) and reads back as built.

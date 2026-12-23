@@ -9,3 +9,5 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M0.A3: a throwaway headless test, 60,000 random steps of the Blob in the first pool: all four modules visited, never
   outside what `reachFrom` calls reachable.
 - 2026-12-23 M0.A4: `pnpm -F @eb/game-core test:slow`: a step with the creature alone is 0.8 µs on a desktop (simulation.md#the-cost).
+- 2026-12-23 M0.B2: the kit's sample as a temporary asset: the dev server built, served and rebuilt it on a change, `vite build`
+  shipped it in `/models/`; its sheet looked at (core and eyes read through the membrane at 64 px).

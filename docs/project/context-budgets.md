@@ -73,7 +73,7 @@ gate) and `debt.md` (a line per open issue, deleted when fixed, reviewed at each
 - Long runs go through `pnpm quiet` (the whole output in `.logs/`, gitignored); read a log only
   for the failure it names.
 - Images: the one sheet per asset; the screenshots of the spec that ran; ≤ 3 per iteration. While
-  iterating on one aspect, `pnpm asset <id> --view close` saves that view alone (a sixth of the
+  iterating on one aspect, `pnpm asset <id> --view game` saves that view alone (a sixth of the
   pixels); read the full sheet once at the end.
 - Tests off a terminal print dots and failures (`vitest.shared.ts`); add `--silent=false` only to
   see a test's logs.
