@@ -43,6 +43,7 @@ export interface Herd {
 }
 
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
+const SHADOWLESS: ReadonlySet<MaterialSlot> = new Set(['eye', 'eye_dark']);
 const m = new THREE.Matrix4();
 
 interface Options {
@@ -78,7 +79,8 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
     const glow = glowing ? new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1) : null;
     if (glow) o.geometry.setAttribute(GLOW_ATTRIBUTE, glow);
     const drawn = new THREE.InstancedMesh(o.geometry, glowing ? glows[slot] : slots[slot], capacity);
-    drawn.castShadow = shadows;
+    // Eyes and lights sit on the body: their shadows would add draw calls and nothing to see.
+    drawn.castShadow = shadows && !glowing && !SHADOWLESS.has(slot);
     drawn.receiveShadow = true;
     // Its instances move every frame: a bounding sphere would be stale at once.
     drawn.frustumCulled = false;
