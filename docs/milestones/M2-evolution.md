@@ -114,10 +114,11 @@ runs (docs/systems/simulation.md#the-rules-version).
 
 ### M2.C2 · The full mutation cards
 - lane: C · size: S · needs: M2.B2, M2.A3, M2.A4
-- touches: apps/client/src/ui/choice/**, apps/client/src/ui/kit/kit.tsx, apps/client/src/ui/kit/kit.css
+- touches: apps/client/src/ui/choice/**, apps/client/src/ui/kit/kit.tsx, apps/client/src/ui/kit/kit.css,
+  apps/client/src/ui/hud/**
 - read: docs/game/13-ui-ux.md#the-mutation-choice · docs/systems/client.md#the-kit
 - do: Picture and family icon added to what the card shows since M1.C3 (family, rarity, rank, blurb); what it changes in one
-  line; a hint when it opens a synergy. On 360 × 640 the sheet already hides the creature (M1.C3): it must not grow taller. The
+  line; a hint when it opens a synergy (`newlyOn`; not for a `hidden` one); a line in the HUD on `synergy_on`. On 360 × 640 the sheet already hides the creature (M1.C3): it must not grow taller. The
   reroll comes with its research (M4.A2).
 - done when: Screenshots on all six projects and in `?lang=qps`.
 
