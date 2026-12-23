@@ -98,7 +98,7 @@ test('an arrow points at a hunter out of view', async ({ page, game, shot }) => 
   const { width, height } = page.viewportSize() as { width: number; height: number };
   test.skip(width > height || width >= 600, 'only the upright phone sees less far than a hunter');
   test.setTimeout(150_000);
-  await game.play('first_pool', 4, true);
+  await game.play('first_pool', 4);
   // Measured in the page the moment it shows: a chase may come into view, or end, soon after.
   let seen = false;
   const measured = page
@@ -122,7 +122,7 @@ test('an arrow points at a hunter out of view', async ({ page, game, shot }) => 
         // It may be eaten under way.
         await game.swimTo(cell).catch(() => null);
       }
-      if (!seen && (await game.state()).ended !== null) await game.play('first_pool', 4, true);
+      if (!seen && (await game.state()).ended !== null) await game.play('first_pool', 4);
     }
   };
   const swimming = swim().catch(() => null);

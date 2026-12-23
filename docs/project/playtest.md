@@ -59,4 +59,4 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M1.C2: `pnpm e2e hud --all`, `run --all` and `ui-gallery --all` pass on the six projects; the HUD's pictures looked at on phone, small,
   sideways, tablet and desktop. The hunter's arrow was seen on the small phone and WebGL 2; on the phone project the chase had ended before the picture. Not seen
   in a browser: the red arrow of an attack, the ring's flash, the lines after the first objective step (unit tests or none).
-- CHECK on a phone: is the HUD read at a glance, and does the arrow (`/?play=first_pool&seed=4&wild`) come early enough?
+- CHECK on a phone: is the HUD read at a glance, and does the arrow (`/?play=first_pool&seed=4`) come early enough?

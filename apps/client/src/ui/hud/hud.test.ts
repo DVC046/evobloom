@@ -9,10 +9,7 @@ import { hudOf, type Sight } from './projection';
 
 const nowhere = () => null;
 const make = () =>
-  new Session(
-    { map: sampleMap('first_pool'), content: sampleContent(true), seed: 1 },
-    new InputState('keys'),
-  );
+  new Session({ map: sampleMap('first_pool'), content: sampleContent(), seed: 1 }, new InputState('keys'));
 
 const BOX: Box = { left: 0, top: 100, right: 400, bottom: 500 };
 /** Ten pixels a unit, the creature at (200, 300). */
