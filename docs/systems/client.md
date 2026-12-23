@@ -9,7 +9,7 @@ development gallery, the game canvas with its materials, light and camera, and a
 `src/app/App.tsx`: `I18nProvider` → `main.eb-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run` (until M1.C4 only by `/?play=<sample>`, development), `gallery`, `field`, `input` and `creatures` (development: `/?gallery`, `/?field`, `/?input`, `/?creatures`: pool-scene.md#the-creature-and-the-pool). One
+`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run` (until M1.C4 only by `/?play=<sample>`, development), `gallery`, `field`, `input`, `creatures` (development: `/?<screen>`). One
 line per screen.
 
 ## Screen classes
