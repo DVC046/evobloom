@@ -35,9 +35,29 @@ run({ map, content, seed, start, log }); // the same world again
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → foraging → effects → growth → evolution → director → spawns →
 objective. So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
-`feed` in the contacts, `attract` in the effects, `grow`, `evolve` and `regrow` in the spawns; the others are
-empty (`none`) until their cards come, which replace the `none` in their line. A world with `ended` set no
+`feed` in the contacts, `attract` in the effects, `grow`, `evolve`, `regrow` in the spawns and `pursue` for the objective; the director is
+empty (`none`) until its card comes. A world with `ended` set no
 longer changes; a further step only empties the events.
+
+## The objective
+
+`objective.ts`. `content.objective.steps` are done in order; `world.objective` holds how many are (`done`) and the steps in a row in
+the goal's light (`held`). `pursue` runs last in the step.
+
+- `collect_energy` and `evolve` count from the run's start, so what was done early passes at once, several in one step if so.
+  An open offer is no evolution yet; a threshold that passes with nothing left to grow is one.
+- `reach_goal`: the creature's centre within `radius` u of the goal cell's centre for `hold` steps in a row, counted only while it is the
+  current step. Leaving sets `held` to 0, damage does not.
+- Each step done emits `objective_step`; after the last the run ends with `goal`. Who dies in that step has died.
+- `objectiveProgress(world)` is the current step for the HUD: `{ index, kind, now, of }`, null when all are done.
+- **Giving up** is a frame with `BUTTON.quit`: it ends the run with `quit` at once, an open offer or not, and no system runs.
+
+## The summary
+
+`summary.ts`. `RunTally`: `take(world)` once after every `step` (live, or in `run`'s `onStep`), then `summary(world)` gives a `RunSummary`,
+plain data: outcome (null while it goes on), steps, size class, energy, biomass, mutations, objective, what it ate, what hurt it and what
+killed it. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0. The host's
+`RunSummary` (host.md) is another, older type: M4.A1 makes them one.
 
 ## Food
 
@@ -62,12 +82,12 @@ by row, then by index. It measures to centres: add the largest radius to the rea
 ## Input
 
 `input.ts`. `InputFrame { x, y, buttons, choose? }`: `x` and `y` −127..127 (east and south positive, the length is the
-strength), `buttons` a mask of `BUTTON` (`pause`), `choose` 0..2 only in the frame that takes a mutation card.
+strength), `buttons` a mask of `BUTTON` (`pause`, `quit`), `choose` 0..2 only in the frame that takes a mutation card.
 
 - Before the boundary (the client, scripted players): `quantizeMove`, `buttonsOf`.
 - Inside it: `step` clamps every frame (`clampFrame`), so a bad frame cannot break a run; `moveVector` is never longer than 1.
 - `isInputFrame` is the strict check for stored frames; `packFrame` and `unpackFrame` make one 32-bit word for the log.
-- `pause` is only recorded: no system reads it, and whoever drives the steps stops calling `step`.
+- `quit` gives the run up (#the-objective); no device sends it. `pause` is only recorded: no system reads it, and whoever drives the steps stops calling `step`.
 
 ## The log
 
@@ -84,14 +104,14 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 ## Events
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
-takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `damaged` and `died`
+takes several steps in a frame reads it after each. So far: `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
+once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `damaged` and `died`
 (creature.md#health), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
 `hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature with its mutations, the thresholds passed and the open offer, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+hash of every frame (the trail), the creature with its mutations, the thresholds passed and the open offer, the objective, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -99,13 +119,13 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 7: evolution, and food that moves) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 8: the objective, and giving up) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
 
-`src/golden/<name>.json`: a map sample, a seed, a log and the hash it ends on, played by `run.test.ts`. The samples and the
-content are frozen in `golden/fixture.ts`, so tuning a content file moves no hash. A new one is a file and its line in `GOLDEN`.
+`src/golden/<name>.json`: a map sample, a content (`plain` when left out; `whole` can be won), a seed, a log and the hash it ends on, played by `run.test.ts`. The samples and the
+content are frozen in `golden/fixture.ts`, so tuning a content file moves no hash. A new one is a file and its line in `GOLDEN`. `run_won`, `run_lost` and `run_quit` are the three endings.
 After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run src/run.test.ts -u` pins them again; run it once more without `-u`.
 
 ## The cost
@@ -118,15 +138,16 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | 2026-12-23 | the creature and the first pool's food, rules 3 | the same | 1.1 µs | 2.8 µs |
 | 2026-12-23 | the same pool with some 16 organisms, rules 6 | the same | 13.7 µs | 28.5 µs |
 | 2026-12-23 | the same with evolution, no mutation grown, rules 7 | the same, busy | 15.5–27.1 µs | 47.9–101 µs |
+| 2026-12-23 | the same with the objective, rules 8 | the same | 15.7–20.0 µs | 36.8–123 µs |
 
-The last row is no slowdown shown: rules 6 beside it, in turn, gave 14.4–25.7 and 42.9–173 µs.
+Rules 7 beside rules 8, in turn, gave 15.9–16.6 and 37.7–46.4 µs. The row of rules 7 is no slowdown shown either: rules 6 beside it, in turn, gave 14.4–25.7 and 42.9–173 µs.
 The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). A full
 pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
 
 ## Tests
 
 `input.test.ts`, `step.test.ts` (10,000 steps, a changed frame, the golden hash, on a hand-written map and content, so data
-changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay), `food/food.test.ts` (diet, bites,
+changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay, its summary too; the endings), `objective.test.ts`, `food/food.test.ts` (diet, bites,
 regrowth, the edge of the reach, never in rock, the grid against a look at everything). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
 math (`Math.sin`, `**` …) in the rules.
 

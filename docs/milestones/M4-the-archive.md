@@ -19,7 +19,7 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: packages/game-core/src/discover.ts, packages/game-data/locales/en/content.json
 - read: docs/game/08-discovery.md#what-can-be-discovered · docs/game/08-discovery.md#the-genetic-archive
 - do: `discovered` events by the table's rules (seen for a moment, chosen, turned on, lived through, absorbed); the summary lists
-  them; a `clue` key for every organism, mutation, synergy and event.
+  them, and becomes one type with the host's `RunSummary` (packages/host/src/host.ts); a `clue` key for every organism, mutation, synergy and event.
 - done when: Golden runs list their discoveries; the validator refuses content without a clue.
 
 ### M4.A2 · Insight and research

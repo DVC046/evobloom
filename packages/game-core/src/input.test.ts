@@ -17,7 +17,7 @@ import {
 describe('the input frame', () => {
   it('clamps anything into range, and an in-range frame stays itself', () => {
     const wild = clampFrame({ x: 999.7, y: Number.NaN, buttons: 0xff, choose: 3 });
-    expect(wild).toEqual({ x: 127, y: 0, buttons: BUTTON.pause });
+    expect(wild).toEqual({ x: 127, y: 0, buttons: BUTTON.pause | BUTTON.quit });
     expect(clampFrame({ x: -0.5, y: Number.NEGATIVE_INFINITY, buttons: 0 })).toEqual(NEUTRAL_FRAME);
     expect(clampFrame({ x: -12, y: 7, buttons: 1, choose: 2 })).toEqual({
       x: -12,
@@ -33,7 +33,7 @@ describe('the input frame', () => {
     const bad: InputFrame[] = [
       { x: 128, y: 0, buttons: 0 },
       { x: 0, y: 0.5, buttons: 0 },
-      { x: 0, y: 0, buttons: 2 },
+      { x: 0, y: 0, buttons: 4 },
       { x: 0, y: 0, buttons: 2 ** 32 },
       { x: 0, y: 0, buttons: 0, choose: 3 },
       { x: 0, y: 0, buttons: 0, choose: -1 },
@@ -62,14 +62,14 @@ describe('the input frame', () => {
     const words = new Set<number>();
     for (const x of [-127, -1, 0, 127])
       for (const y of [-127, 0, 1, 127])
-        for (const buttons of [0, buttonsOf({ pause: true })])
+        for (const buttons of [0, buttonsOf({ pause: true }), buttonsOf({ quit: true })])
           for (const choose of [undefined, 0, 1, 2]) {
             const frame: InputFrame = choose === undefined ? { x, y, buttons } : { x, y, buttons, choose };
             const word = packFrame(frame);
             expect(sameFrame(unpackFrame(word), frame)).toBe(true);
             words.add(word);
           }
-    expect(words.size).toBe(4 * 4 * 2 * 4);
+    expect(words.size).toBe(4 * 4 * 3 * 4);
     expect(isHeld({ x: 0, y: 0, buttons: 1 }, 'pause')).toBe(true);
   });
 });

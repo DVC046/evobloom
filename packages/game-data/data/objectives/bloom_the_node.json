@@ -14,7 +14,8 @@
     },
     {
       "kind": "reach_goal",
-      "hold": 180
+      "hold": 180,
+      "radius": 2
     }
   ]
 }

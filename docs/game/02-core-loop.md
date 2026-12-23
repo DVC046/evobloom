@@ -21,8 +21,10 @@ One objective in the MVP, as data (`objectives/bloom_the_node.json`), its steps 
 
 1. **Gather 40 evolution energy.**
 2. **Evolve twice** (two mutations chosen).
-3. **Reach the Genesis Node and stay in its light for 3 seconds** (180 steps). Leaving the light resets the count;
+3. **Reach the Genesis Node and stay in its light for 3 seconds** (180 steps, the creature's centre within 2 u of the node's). Leaving the light resets the count;
    taking damage does not.
+
+Energy and mutations count from the start of the run: what is already done when its step comes up passes at once.
 
 The node is far from the start, never inside a predator's territory, and always reachable by a creature of any
 size the run can reach (06-generation.md#fairness). The player always knows the next step and the node's

@@ -9,4 +9,5 @@ ship with it).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
   (`/?play=first_pool`, tablet project; the same before and after M0.C4).
 - [M3.D1] `packages/game-core/src/cost.slow.test.ts` fails now and then on a busy machine: the 99th percentile of the living pool goes over
-  62.5 µs, under rules 6 and 7 alike (M1.A5). Its limit needs a steadier measure than one run.
+  62.5 µs, under rules 6 and 7 alike (M1.A5). In M1.A6 it failed in 3 of 9 runs under rules 8 and in none of 8 under rules 7, run in turn; the
+  medians are equal, so no cause in the code was found, nor ruled out. Its limit needs a steadier measure than one run.

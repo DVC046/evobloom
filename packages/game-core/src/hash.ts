@@ -84,6 +84,7 @@ export function hashWorld(world: World): string {
   const { x, y, left, ready } = world.food;
   h.nums(x).nums(y).nums(left).nums(ready);
   hashOrganisms(h, world.organisms);
+  h.u32(world.objective.done).u32(world.objective.held);
   h.str(world.ended ?? '');
   return h.digest();
 }

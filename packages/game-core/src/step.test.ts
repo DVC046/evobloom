@@ -71,7 +71,7 @@ const CONTENT: Content = {
     }),
     populations: [],
   },
-  objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'reach_goal', hold: 60 }] }),
+  objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'collect_energy', amount: 1_000_000 }] }),
 };
 
 const world = (seed = 7, start?: RunStart, map = MAP) =>
@@ -98,7 +98,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 7, hash: '14c4af99faa7aac5' };
+const GOLDEN = { rules: 8, hash: '411eaf5b9b758a27' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {

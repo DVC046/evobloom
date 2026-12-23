@@ -109,7 +109,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - lane: C · size: M · needs: M1.A6
 - touches: apps/client/src/ui/hud/**, packages/game-data/locales/en/ui.json
 - read: docs/game/13-ui-ux.md#the-hud · docs/adr/0008-layouts-by-screen-class.md
-- do: Health meter, evolution ring, the objective line with progress, the edge arrow for off-screen warnings, pause; from a
+- do: Health meter, evolution ring, the objective line with progress (`objectiveProgress` of game-core), the edge arrow for off-screen warnings, pause; from a
   projection written ten times a second; four layouts; the bottom 40 % free on the upright phone.
 - done when: Screenshots on all six projects; `?lang=qps` fits; no React render per step (a test counts).
 
@@ -126,7 +126,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - touches: apps/client/src/ui/screens/**, apps/client/src/app/flow.ts
 - read: docs/game/13-ui-ux.md#screens · docs/game/13-ui-ux.md#results
 - do: Play opens a run on the sample; pause (resume, restart, quit); a simple result: outcome, time, size, the mutations taken;
-  play again.
+  play again. The session feeds a `RunTally` after every step for the result; quit is one frame with `BUTTON.quit`, taken and logged
+  although the session is paused (docs/systems/simulation.md#the-summary).
 - done when: Title → run → result → run again works by touch and by keys; e2e covers it.
 
 ## Lane D
@@ -136,7 +137,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - touches: apps/client/src/dev/**, tools/scripts/play.mjs, package.json
 - read: docs/systems/testing.md#the-dev-handle · docs/lanes/D-platform.md
 - do: Every run in development keeps seed and log; `?dev` panel: save the run as a file, step, slow motion, show reaches and homes;
-  `pnpm play <file>` replays it headless and prints the summary and hash.
+  `pnpm play <file>` replays it headless and prints the summary (`RunTally`) and hash.
 - done when: A run saved from the phone replays in Node to the same hash.
 
 ### M1.D2 · e2e: a run end to end

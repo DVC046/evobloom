@@ -57,7 +57,7 @@ hashWorld(world);                                       // equal runs have equal
   engine. `Math.random`, `Math.sin` and the clock are refused by a test.
 - **Randomness** from named forks of the seed: `rng.fork('offer')`, `rng.fork('spawn:algae')`, `rng.fork('organism:17')`.
   Adding one never shifts another.
-- **Input:** `InputFrame { x, y: −127..127, buttons }` (a direction and its strength; buttons: pause, and later an active
+- **Input:** `InputFrame { x, y: −127..127, buttons }` (a direction and its strength; buttons: pause, quit, and later an active
   ability). The log stores runs of equal frames; a ten-minute run is a few kilobytes.
 - **Pausing:** the mutation choice stops the steps; the choice enters the log as a frame (`choose: 0..2`), so a replay asks
   nothing.

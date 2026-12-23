@@ -2,10 +2,11 @@
 // and the results. They read events and state and never write back. The buffer is emptied at the start of
 // every step. A system that emits a new kind adds it to `SimEvent` here (one entry each).
 import type { FoodTag, ModuleRole } from '@eb/shared/schemas';
+import type { ObjectiveStep } from './objective';
 import type { World } from './world';
 
-/** Why a run ended: the objective is done, or the creature dissolved. */
-export type EndReason = 'goal' | 'died';
+/** Why a run ended: the objective is done, the creature dissolved, or the player gave up. */
+export type EndReason = 'goal' | 'died' | 'quit';
 
 /** Every event carries its step and its place (u). */
 interface At {
@@ -17,6 +18,8 @@ interface At {
 export type SimEvent = At &
   (
     | { readonly type: 'run_ended'; readonly reason: EndReason }
+    /** A step of the objective is done, at the creature's place; `index` counts from 0. */
+    | { readonly type: 'objective_step'; readonly index: number; readonly kind: ObjectiveStep['kind'] }
     /** The creature's centre came into a module, the start's included; `place` is its index in `map.modules`. */
     | {
         readonly type: 'module_entered';

@@ -5,10 +5,12 @@ import { behave } from './behaviours/behaviours';
 import { swim } from './creature/creature';
 import { grow } from './creature/grow';
 import { attract } from './effects/magnet';
+import { endRun } from './events';
 import { evolve, takeCard } from './evolve/evolve';
 import { feed, forage } from './feed';
 import { regrow } from './food/food';
-import { clampFrame, type InputFrame, packFrame } from './input';
+import { clampFrame, type InputFrame, isHeld, packFrame } from './input';
+import { pursue } from './objective';
 import { moveOrganisms } from './organisms/move';
 import type { World } from './world';
 
@@ -37,16 +39,22 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['evolution', evolve], // an offer when it is ready
   ['director', none], // the pool's events: warned, started, ended
   ['spawns', regrow], // populations and regrowth
-  ['objective', none], // its steps, and the run's end
+  ['objective', pursue], // its steps, and the run's end
 ];
 
 /**
  * Advances the world by one step. A world that has ended does not change; its events are over. Nor does one
- * with an open offer, until a frame takes one of its cards.
+ * with an open offer, until a frame takes one of its cards. Giving up is a step at any time, and does nothing else.
  */
 export function step(world: World, frame: InputFrame): void {
   world.events.length = 0;
   if (world.ended !== null) return;
+  if (isHeld(clampFrame(frame), 'quit')) {
+    takeInput(world, frame);
+    endRun(world, 'quit', world.creature.x, world.creature.y);
+    world.step += 1;
+    return;
+  }
   if (world.offer !== null && !takeCard(world, clampFrame(frame).choose)) return;
   takeInput(world, frame);
   for (const [, system] of SYSTEMS) system(world);

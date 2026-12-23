@@ -407,7 +407,15 @@ export const Objective = z
         z.discriminatedUnion('kind', [
           z.object({ kind: z.literal('collect_energy'), amount: z.number().int().min(1) }).strict(),
           z.object({ kind: z.literal('evolve'), count: z.number().int().min(1) }).strict(),
-          z.object({ kind: z.literal('reach_goal'), hold: steps }).strict(),
+          z
+            .object({
+              kind: z.literal('reach_goal'),
+              /** Steps in a row in the goal's light. */
+              hold: steps,
+              /** How far the light reaches from the goal's centre (u). */
+              radius: units.min(0.5),
+            })
+            .strict(),
         ]),
       )
       .min(1),

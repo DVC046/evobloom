@@ -39,3 +39,5 @@ For people to check: marked `CHECK`.
   seen on screen. `test:slow`: 500 random runs of a minute, nobody stuck or out of its territory; 13.7 µs a step with some 16 organisms.
 - 2026-12-23 M1.A5: `pnpm e2e swim` (upright phone) passes under rules 7, Node replays the log to the browser's hash. How a burst or the magnet
   feels was not looked at. `test:slow`: 500 random runs pass; the cost test failed in some runs on a busy machine, with rules 6 as well (debt.md).
+- 2026-12-23 M1.A6: `pnpm e2e swim` and `pnpm e2e run` (upright phone) pass under rules 8, Node replays the log to the browser's hash. No run was
+  won in the browser: the endings are golden runs in Node only. `test:slow`: the random runs pass, the cost test fails now and then (debt.md).

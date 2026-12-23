@@ -2,18 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { endRun, type SimEvent } from './events';
 import crossing from './golden/first_pool_crossing.json';
 import wander from './golden/first_pool_wander.json';
-import { CONTENT, MAPS } from './golden/fixture';
+import { CONTENTS, MAPS } from './golden/fixture';
 import living from './golden/living_pool_wander.json';
+import lost from './golden/run_lost.json';
+import quit from './golden/run_quit.json';
+import won from './golden/run_won.json';
 import { hashWorld } from './hash';
 import { NEUTRAL_FRAME } from './input';
 import { decodeLog, encodeLog } from './log';
 import { run } from './run';
 import { step } from './step';
-import { createWorld, RULES_VERSION, type WorldMap } from './world';
+import { RunTally } from './summary';
+import { type Content, createWorld, RULES_VERSION, type World, type WorldMap } from './world';
 
-/** A golden run: a map sample of golden/fixture.ts, a seed, a log and the hash it ends on. */
+/** A golden run: a map sample and a content (`plain` when left out) of golden/fixture.ts, a seed, a log and the hash it ends on. */
 interface Golden {
   map: string;
+  content?: string;
   seed: number;
   log: string;
   hash: string;
@@ -22,11 +27,14 @@ const GOLDEN: Record<string, Golden> = {
   first_pool_crossing: crossing,
   first_pool_wander: wander,
   living_pool_wander: living,
+  run_won: won,
+  run_lost: lost,
+  run_quit: quit,
 };
 
 const optionsOf = (golden: Golden) => ({
   map: MAPS[golden.map] as WorldMap,
-  content: CONTENT,
+  content: CONTENTS[golden.content ?? 'plain'] as Content,
   seed: golden.seed,
 });
 
@@ -40,15 +48,23 @@ describe.each(Object.entries(GOLDEN))('the golden run %s', (name, golden) => {
     );
   });
 
-  it('played step by step gives the hash and the events of the replay', () => {
+  it('played step by step gives the hash, the events and the summary of the replay', () => {
     const played: SimEvent[] = [];
+    const live = new RunTally();
     const world = createWorld(optionsOf(golden));
     for (const frame of decodeLog(golden.log).frames) {
       step(world, frame);
       played.push(...world.events);
+      live.take(world);
     }
     const replayed: SimEvent[] = [];
-    const end = run({ ...optionsOf(golden), log: golden.log, onStep: (w) => replayed.push(...w.events) });
+    const again = new RunTally();
+    const onStep = (w: World) => {
+      replayed.push(...w.events);
+      again.take(w);
+    };
+    const end = run({ ...optionsOf(golden), log: golden.log, onStep });
+    expect(again.summary(end)).toEqual(live.summary(world));
     expect(hashWorld(end)).toBe(hashWorld(world));
     expect(replayed).toEqual(played);
     expect(played.length).toBeGreaterThan(0);
@@ -107,5 +123,46 @@ describe('run', () => {
       },
     });
     expect([steps, end.step]).toEqual([4, 4]);
+  });
+});
+
+describe('the endings', () => {
+  const summaryOf = (golden: Golden) => {
+    const tally = new RunTally();
+    return tally.summary(run({ ...optionsOf(golden), log: golden.log, onStep: (w) => tally.take(w) }));
+  };
+
+  it('won: every step of the objective, what it grew, and nothing hurt it', () => {
+    expect(summaryOf(won)).toEqual({
+      ...{ seed: 7, rules: RULES_VERSION, body: 'drop', outcome: 'goal', steps: 543 },
+      ...{ sizeClass: 2, energy: 17, biomass: 17 },
+      mutations: [
+        { id: 'pore', rank: 1 },
+        { id: 'fin', rank: 1 },
+      ],
+      objective: { done: 3, of: 3 },
+      // Bites of three tufts, none eaten up.
+      eaten: [{ id: 'tuft', count: 0, biomass: 17 }],
+      ...{ hurtBy: [], killedBy: null },
+    });
+  });
+
+  it('lost: what hurt it, what killed it and what it ate', () => {
+    const summary = summaryOf(lost);
+    expect(summary).toMatchObject({ outcome: 'died', killedBy: 'stalker', objective: { done: 0, of: 3 } });
+    expect(summary.hurtBy).toEqual([{ id: 'stalker', hits: 7, damage: 100 }]);
+    expect(summary.eaten).toEqual([
+      { id: 'mote', count: 1, biomass: 2 },
+      { id: 'crumb', count: 1, biomass: 1 },
+    ]);
+  });
+
+  it('given up, before a choice was made', () => {
+    expect(summaryOf(quit)).toMatchObject({ outcome: 'quit', mutations: [], killedBy: null });
+  });
+
+  it('a summary is plain data', () => {
+    const summary = summaryOf(lost);
+    expect(JSON.parse(JSON.stringify(summary))).toEqual(summary);
   });
 });

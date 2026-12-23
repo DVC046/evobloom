@@ -47,7 +47,7 @@ const content = (body = BODY): Content => ({
     }),
     populations: [],
   },
-  objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'reach_goal', hold: 60 }] }),
+  objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'collect_energy', amount: 1_000_000 }] }),
 });
 
 /** A map from rows of `#` (rock) and `.` (water). */

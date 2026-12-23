@@ -8,11 +8,11 @@ export const STICK_MAX = 127;
 /** A mutation choice offers this many cards. */
 export const CHOICES = 3;
 
-/** One bit per button. */
-export const BUTTON = { pause: 1 } as const;
+/** One bit per button. `quit` gives the run up: the pause menu sends it, no device holds it. */
+export const BUTTON = { pause: 1, quit: 2 } as const;
 export type ButtonName = keyof typeof BUTTON;
 /** Every bit a frame may carry; others are dropped. */
-export const BUTTON_MASK = 0x01;
+export const BUTTON_MASK = 0x03;
 
 export interface InputFrame {
   /** Swim, east positive, −127..127; the vector's length is the strength. */
@@ -78,7 +78,7 @@ export function quantizeMove(dx: number, dy: number): { x: number; y: number } {
 
 /** A mask from the buttons held down. */
 export function buttonsOf(held: Readonly<Partial<Record<ButtonName, boolean>>>): number {
-  return held.pause ? BUTTON.pause : 0;
+  return (held.pause ? BUTTON.pause : 0) | (held.quit ? BUTTON.quit : 0);
 }
 
 // ─── Inside the boundary: integers to the simulation's numbers ───────────────────────────────

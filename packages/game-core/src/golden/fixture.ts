@@ -1,6 +1,6 @@
 // What the golden runs and the cost test play on: the first pool and the Blob as they were when this was
 // written, frozen here so that tuning a content file moves no golden hash. For tests only.
-import { Biome, Body, Objective, Organism, Resource } from '@eb/shared/schemas';
+import { Biome, Body, Mutation, Objective, Organism, Resource } from '@eb/shared/schemas';
 import type { Content, WorldMap } from '../world';
 
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
@@ -176,5 +176,34 @@ export const CONTENT: Content = {
     calm: 0,
     available: true,
   }),
-  objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'reach_goal', hold: 60 }] }),
+  // Never done, so that a run is as long as its log; `WHOLE` is one to win.
+  objective: Objective.parse({ ...named('endless'), steps: [{ kind: 'collect_energy', amount: 1_000_000 }] }),
 };
+
+const part = (id: string, effect: object) =>
+  Mutation.parse({
+    ...{ ...named(id), blurb: `test.${id}.blurb`, family: 'mobility', rarity: 'common', tags: ['test'] },
+    ...{ part: { asset: id, socket: 'rear' }, nameRoot: 'test', unlock: 'start', ranks: [[effect]] },
+  });
+
+/** The same content with mutations to choose and an objective of all three kinds of step. */
+export const WHOLE: Content = {
+  ...CONTENT,
+  bodies: CONTENT.bodies.map((body) => ({ ...body, evolveAt: [2, 8] })),
+  mutations: [
+    part('fin', { kind: 'stat', stat: 'speed', mul: 1.12 }),
+    part('shell', { kind: 'stat', stat: 'max_health', add: 25 }),
+    part('pore', { kind: 'magnet', radius: 2, pull: 3 }),
+  ],
+  objective: Objective.parse({
+    ...named('arrive'),
+    steps: [
+      { kind: 'collect_energy', amount: 5 },
+      { kind: 'evolve', count: 2 },
+      { kind: 'reach_goal', hold: 60, radius: 2 },
+    ],
+  }),
+};
+
+/** The contents a golden file names. */
+export const CONTENTS: Readonly<Record<string, Content>> = { plain: CONTENT, whole: WHOLE };
