@@ -71,3 +71,7 @@ For people to check: marked `CHECK`.
   at on small and sideways: on 360 × 640 the open panel covers part of the creature (it folds). Alone on the upright phone project the lines
   cost one draw call and no steps (61 a second with or without). `dev --all` first failed on a 5 s wait: pages side by side step slowly.
 - CHECK on a phone: does Save run (`/?play&dev`) give a file that `pnpm play` takes to the same hash?
+- 2026-12-23 M1.C4: `pnpm e2e flow --all` (12 passed): Play on the title by tap or Enter, the run, quit by tap or Escape and Tab, the
+  result (Run given up, 0:01, class 1, no mutations) fits every project, Play again opens seed 2; restart from seed 4 opens 5. `smoke hud
+  --all` green (63) with the three-button pause menu and the title without its "opens soon" line.
+- CHECK on a phone: does the result after a death or the goal come at the right moment (1.6 s), and is a quit worth a result at all?
