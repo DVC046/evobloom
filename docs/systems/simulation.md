@@ -155,7 +155,7 @@ The processor was 40–70 % busy; at 100 % the times nearly double, the costs ho
 
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
 32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. 120 organisms: 81.6 and 104.7, over it. Vitest makes it some five
-times dearer (it wraps every import), so the test holds only its cost. A real phone: M0.G1, M3.D1.
+times dearer (it wraps every import): the test holds only its cost. A real phone: M0.G1, M3.D1.
 
 ## Scripted players
 
