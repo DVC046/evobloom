@@ -60,10 +60,10 @@ drives Chromium on SwiftShader.
 
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone).
-`fixtures/film.ts`: `shot(name, await film(page, count, every, act))` writes many moments of the canvas as one strip, to judge motion. Specs
+`fixtures/film.ts`: `shot(name, await film(page, count, every, act))` writes many moments of the canvas as one strip, to judge motion (its square is measured at each frame: under load the renderer lowers its pixel ratio). Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, the settings after a
 reload, a corrupt profile, settings in the pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
-start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving), `effects` (a run that shows every feedback effect, filmed; more than ten at once in budget; the mutations' filmed in the field, moving and still), `life` (food and organisms within the budget, a warning on screen), `swim` (the GameDriver crosses it, and Node replays the log to the browser's hash), `hud` (it fits with long text, few renders, pause, an arrow on the upright phone), `dev` (a run saved from the panel, played by `pnpm play` to the same hash), `choice` (an offer stops the run, its cards fit, a card is taken by tap or click, each project another part, merged within its draw calls, replayed in Node) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `creature` (`/?creatures`: every set of the six parts, each page at rank I and III and still, the six-part creature within its draw calls).
+start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving), `effects` (a run that shows every feedback effect, filmed; more than ten at once in budget; the mutations' filmed in a run that grows the tail, the membrane and the cells with `?unlock=all`, and in the field, still), `life` (food and organisms within the budget, a warning on screen), `swim` (the GameDriver crosses it, and Node replays the log to the browser's hash), `hud` (it fits with long text, few renders, pause, an arrow on the upright phone), `dev` (a run saved from the panel, played by `pnpm play` to the same hash), `choice` (an offer stops the run, its cards fit, a card is taken by tap or click, each project another part, merged within its draw calls, replayed in Node; a second offer's card that opens Arc Wake, and the HUD's line once taken) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `creature` (`/?creatures`: every set of the six parts, each page at rank I and III and still, the six-part creature within its draw calls).
 
 ## The GameDriver
 
@@ -75,7 +75,7 @@ the last one), and its time is counted in looks, not steps. `feedUntil(enough)` 
 bitten and has a way that fits the creature, one after the other, until `enough` holds for the run; `waitFor(type, { count })` waits until the run has had so many events of a type (`mutated`,
 `run_ended` …), taking offers on the way;
 `choose(card, by)` takes a card through the choice on screen (`tap`, `click`, or `keys`: its number and Enter, the second press once the card shows it is selected; the project's way by
-default); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, and `left()` the same of
+default; it returns once the run has taken the card, which is a step after the choice closes); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, and `left()` the same of
 the last run that was left (once the result shows), which `replay` (`replay.ts`) plays again in Node: equal hashes, equal
 runs. `run.spec.ts` plays a run to each end this way: fed, evolved twice and won at the Node, and lost in the predator's den.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.

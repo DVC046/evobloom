@@ -113,4 +113,8 @@ For people to check: marked `CHECK`.
   8 of 10. Of the two `effects` runs, "every feedback effect" then passed 3 of 3 alone; the mutations' run needed its turning place moved to open water
   (a 0.95 u body did not fit at the old one), then passed 2 of 3: the driver took a card twice, which M2.D4 has since mended;
   with that merged 1 of 2, the miss without a heal or a discharge (debt.md, M2.D4). The other screens were not run.
+- 2026-12-23 M2.D4: on the phone the mutations' run (seed 51, `?unlock=all`) passed 3 of 3 and its strip shows the tail's burst, the pulse,
+  Arc Wake's charge and its discharge on the predator, and the heal; the choice spec's second offer reads "Opens Arc Wake" on the membrane, and
+  the HUD's "Synergy: Arc Wake" line shows once it is taken. Before, the film strips of a busy run showed a corner of the canvas (the pixel
+  ratio had dropped). `pnpm e2e --all` once, busy machine: 274 passed, 8 failed (debt.md); the second run was stopped.
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.
