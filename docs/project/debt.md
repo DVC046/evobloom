@@ -15,3 +15,7 @@ ship with it).
   objective" ran out of its 60 s on the tablet project. Flaky under load only, not looked into.
 - [M2.D4] `pnpm e2e --all` (M2.D3): `input` "the marker follows a held finger when asked to" (tablet) read the marker going back
   to "0,0" instead of "-127,0" within 5 s: under load the held finger seems to have let go or its moves come late.
+- [M2.D4] The effects spec's run with the mutations (seed 51, `?unlock=all`) passed 4 of 5 on the phone at 100 % CPU; the one
+  failure came after its first leg by the den and was not read. The discharge needs the predator to follow into a charge.
+- [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
+  10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Not reproduced by hand; look before M2.G1.

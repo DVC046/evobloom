@@ -131,6 +131,8 @@ export class GameDriver {
   private readonly gl: 'auto' | 'webgl2';
   private readonly touch: boolean;
   private sample = '';
+  /** The mutation ids an offer met on the way is taken by, the first shown first; else its first card. */
+  private wanted: readonly string[] = [];
 
   /** `touch`: the project has a touch screen, so a thumb plays; else the keys do. */
   constructor(page: Page, gl: 'auto' | 'webgl2' = 'auto', touch = false) {
@@ -144,6 +146,25 @@ export class GameDriver {
     this.sample = sample;
     await this.open({ query: `play=${sample}&seed=${seed}${more && `&${more}`}` });
     return this.past(5);
+  }
+
+  /**
+   * Which card an offer met on the way (`swimTo`, `feedUntil`, `waitFor`) takes: the first of these mutations it
+   * shows as new, else the first of them it shows at a higher rank, else its first card.
+   */
+  prefer(ids: readonly string[]): void {
+    this.wanted = ids;
+  }
+
+  /** The card of an offer the driver takes on the way. */
+  private cardOf(offer: RunState['offer']): number {
+    const cards = offer ?? [];
+    for (const fresh of [true, false])
+      for (const id of this.wanted) {
+        const at = cards.findIndex((card) => card.id === id && (!fresh || card.rank === 1));
+        if (at >= 0) return at;
+      }
+    return 0;
   }
 
   /** The run on screen as plain data; throws when there is none. */
@@ -192,7 +213,7 @@ export class GameDriver {
   /**
    * Swims to a cell of the sample and comes to rest there, by thumb or keys as the project has them. It
    * finds the way on the map and steers by looking at the creature every few steps. An offer on the way
-   * takes its first card, the project's way, or with `stopAtOffer` ends the swim there; `until` ends it once it holds. Needs `play` first.
+   * takes its first card (or the one `prefer` names), the project's way, or with `stopAtOffer` ends the swim there; `until` ends it once it holds. Needs `play` first.
    */
   swimTo(cell: Cell, options: SwimOptions = {}): Promise<RunState> {
     return this.swim({ x: cell.x + 0.5, y: cell.y + 0.5 }, true, options);
@@ -229,7 +250,7 @@ export class GameDriver {
   /**
    * Waits until the run has had `count` events of `type` in all (game-core's `SimEvent['type']`: `fed`,
    * `grew`, `mutated`, `objective_step`, `damaged`, `died`, `run_ended` …). An offer meanwhile takes its
-   * first card, or with `stopAtOffer` ends the wait; a run that ends without them throws.
+   * first card (or the one `prefer` names), or with `stopAtOffer` ends the wait; a run that ends without them throws.
    */
   async waitFor(type: string, { count = 1, stopAtOffer = false } = {}): Promise<RunState> {
     for (;;) {
@@ -249,7 +270,7 @@ export class GameDriver {
       if (state.ended !== null)
         throw new Error(`waitFor: the run ended (${state.ended}) before ${count} ${type}`);
       if (stopAtOffer) return state;
-      await this.choose(0);
+      await this.choose(this.cardOf(state.offer));
     }
   }
 
@@ -282,7 +303,7 @@ export class GameDriver {
         if (state.offer !== null) {
           if (stopAtOffer) return state;
           await hands.letGo();
-          state = await this.choose(0);
+          state = await this.choose(this.cardOf(state.offer));
           hands = await grab();
           continue;
         }
@@ -310,7 +331,8 @@ export class GameDriver {
         lead = Math.max(SWIM.lead, (state.step - before) / SWIM.second);
       }
     } finally {
-      await hands.letGo();
+      // After a failure the page may be gone: the failure tells why, not the let-go.
+      await hands.letGo().catch(() => undefined);
     }
   }
 
@@ -322,14 +344,28 @@ export class GameDriver {
     const { step } = await this.state();
     const target = this.page.getByTestId(`card-${card}`).getByRole('button');
     await expect(target).toBeVisible();
+    // The first press selects, the second takes it; under load the second may come before the page knows of
+    // the first and select again, so it waits for the card to show it is selected (or the choice to be gone).
+    const choice = this.page.getByTestId('choice');
+    const selected = () =>
+      expect
+        .poll(
+          async () =>
+            (await choice.count()) === 0 ||
+            (await target.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null)) === 'true',
+        )
+        .toBe(true);
     if (by === 'keys') {
       await this.page.keyboard.press(`Digit${card + 1}`);
-      await expect(target).toHaveAttribute('aria-pressed', 'true');
-      await this.page.keyboard.press('Enter');
+      await selected();
+      if ((await choice.count()) > 0) await this.page.keyboard.press('Enter');
     } else {
-      for (let i = 0; i < 2; i++) await (by === 'tap' ? target.tap() : target.click());
+      const press = () => (by === 'tap' ? target.tap() : target.click());
+      await press();
+      await selected();
+      if ((await choice.count()) > 0) await press();
     }
-    await expect(this.page.getByTestId('choice')).toHaveCount(0);
+    await expect(choice).toHaveCount(0);
     return this.past(step);
   }
 

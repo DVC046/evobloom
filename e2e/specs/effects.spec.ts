@@ -15,7 +15,7 @@ const FEEDBACK = [
   'fx_dissolve',
 ];
 
-/** The mutations' (M2.B3): until `?unlock=all` (M2.D2) a run cannot grow all six, so the field films them. */
+/** The mutations' (M2.B3), filmed in a run that grows them and, with reduced motion, round the field's swimmer. */
 const MUTATIONS = [
   'fx_pulse_charge',
   'fx_pulse',
@@ -98,17 +98,63 @@ for (const motion of ['no-preference', 'reduce'] as const)
     expect(calls - without).toBeLessThanOrEqual(1);
   });
 
-for (const motion of ['no-preference', 'reduce'] as const)
-  test(`the mutations' effects show round the field's swimmer (motion: ${motion})`, async ({
-    game,
-    page,
-    shot,
-  }) => {
-    await page.emulateMedia({ reducedMotion: motion });
-    await game.open({ query: `field&fx=${MUTATIONS.join(',')}` });
-    await game.renderer();
-    const cut = await filmEffects(page, MUTATIONS);
-    const strip = await cut();
-    await shot(`effects-mutations-${motion}`, strip);
-    expect(strip.drawn).toBe(MUTATIONS.length);
-  });
+/**
+ * With this seed and every mutation in the pool (`?unlock=all`, M2.D2) the offers bring these, in this order: the
+ * tail bursts on a turn, the membrane pulses, the two together open Arc Wake (a charge left where a burst ends),
+ * and the cells heal what a bite took.
+ */
+const GROWN_SEED = 51;
+const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
+/**
+ * By the predator's den (the small hunters leave a creature this big alone) and back to its territory's edge: a turn
+ * at each end bursts, and the predator that follows runs into the charge; a bite heals over on the way back.
+ */
+const NEAR_DEN = { x: 24, y: 5 };
+const AWAY = { x: 17, y: 6 };
+/** Legs between the two before it gives up. */
+const LEGS = 16;
+
+test("a run that grows the tail, the membrane and the cells shows the mutations' effects", async ({
+  game,
+  page,
+  shot,
+}) => {
+  test.setTimeout(420_000);
+  await game.play('first_pool', GROWN_SEED, 'unlock=all');
+  game.prefer(GROWN);
+  const cut = await filmEffects(page, MUTATIONS);
+  const state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= GROWN.length);
+  expect(state.creature.mutations.map((m) => m.id)).toEqual(GROWN);
+  const missing = async () => {
+    const { shown } = await game.effects();
+    return MUTATIONS.filter((id) => !shown[id]);
+  };
+  for (let leg = 0; leg < LEGS && (await missing()).length > 0; leg++) {
+    const ended = await game.swimTo(leg % 2 === 0 ? NEAR_DEN : AWAY).then(
+      () => false,
+      (e: Error) => {
+        if (!e.message.includes('the run ended')) throw e;
+        return true;
+      },
+    );
+    if (ended) break;
+  }
+  expect(await missing()).toEqual([]);
+  const strip = await cut();
+  await shot('effects-mutations-run', strip);
+  expect(strip.drawn).toBe(MUTATIONS.length);
+});
+
+test("the mutations' effects show round the field's swimmer (motion: reduce)", async ({
+  game,
+  page,
+  shot,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await game.open({ query: `field&fx=${MUTATIONS.join(',')}` });
+  await game.renderer();
+  const cut = await filmEffects(page, MUTATIONS);
+  const strip = await cut();
+  await shot('effects-mutations-reduce', strip);
+  expect(strip.drawn).toBe(MUTATIONS.length);
+});
