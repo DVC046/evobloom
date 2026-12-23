@@ -4,11 +4,12 @@
 different with every mutation, and scripted players that tell us the balance. Still one pool (the sample).
 
 ### M2.G0 · Re-read the plan after the first mutation
-- lane: G · size: S · needs: M1.G1
+- lane: G · size: S · needs: M1.B2, M1.B3, M1.C1, M1.C4, M1.D1, M1.D2
 - touches: docs/milestones/**, docs/game/**
 - read: docs/roadmap.md · docs/project/playtest.md
-- do: Go through these cards with what the first gate taught. Correct numbers and scope, split what grew, drop what is not
-  needed, add read sets for the systems docs that now exist.
+- do: Run the machine half of M1.G1 (`pnpm check`, `pnpm e2e --all`), then go through these cards with what it and any
+  verdict of the director so far taught. Correct numbers and scope, split what grew, drop what is not needed, add read sets
+  for the systems docs that now exist. A verdict still awaited holds nothing back (collaboration.md#gates).
 - done when: The docs tests pass and every lane has a free card.
 
 ## Lane A

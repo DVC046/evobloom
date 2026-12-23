@@ -5,10 +5,10 @@
 1. **Node** 22.12 or newer (24 LTS recommended) and **pnpm 12**: `npm i -g pnpm@12`.
 2. **Git** with **Git LFS** (`git lfs install` once per machine): the concept document, imported models and recorded
    audio are LFS files (`.gitattributes`).
-3. Clone and install (the repository has no remote yet: collaboration.md#the-remote):
+3. Clone and install (collaboration.md#the-remote):
 
    ```bash
-   git clone <the repository URL> evobloom
+   git clone https://<your GitHub user>@github.com/DVC046/evobloom.git
    # a second clone on the same machine: … evobloom2
    cd evobloom
    git config user.name "<you>" && git config user.email "<your address>"

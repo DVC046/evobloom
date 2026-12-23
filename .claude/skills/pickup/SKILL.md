@@ -38,7 +38,8 @@ what it asks (often: runs the game).
 
 - Prefer, in order: your own open claim → the suggestion from `pnpm work next` → another free card
   of the lowest milestone. The user's explicit request overrides all of these.
-- A card that cannot be built without the director (a static host, store accounts, a decision) and a gate that waits on a
+- Until the MVP no card waits on the director (collaboration.md#gates): build what needs a host or a decision behind an
+  adapter or a default. A card that cannot be built without the director after the MVP (store accounts) and a gate that waits on a
   verdict: skip it, take the next free card; mention it in your final message. A card that only lacks a test by the
   director is not one of these: build it, record it done, put the test on the gate card (collaboration.md#gates).
 - `pnpm work claim <id>`. If it fails because someone was faster, take the next free card.

@@ -21,7 +21,8 @@ profile, a phone on the desk). Shortest way to the fun: A1 + A2 → A3 → C3, t
 
 ## Waits on the director
 
-The GitHub repository, before a second person starts (collaboration.md#the-remote).
+Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone, M1.G1 is it fun. Later: a static host and a
+domain (M5.G1).
 
 ## Top risks
 

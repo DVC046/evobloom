@@ -1,7 +1,7 @@
 # Git quick sheet
 
-Branch `main`; everyone works on it (docs/project/collaboration.md). The remote (none yet) and how to
-add it: docs/project/collaboration.md#the-remote. Author for this repo: `git config user.name` / `user.email`.
+Branch `main`; everyone works on it (docs/project/collaboration.md). The remote and how to
+authenticate: docs/project/collaboration.md#the-remote. Author for this repo: `git config user.name` / `user.email`.
 
 ## The usual round
 

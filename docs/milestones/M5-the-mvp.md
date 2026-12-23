@@ -5,11 +5,11 @@ simple, every setting and accessibility need is met, it installs and plays offli
 is released as a static site. It ends at **M5.G1, the MVP gate**; chained work stops there.
 
 ### M5.G0 · Re-read the plan before the last stretch
-- lane: G · size: S · needs: M4.G1
+- lane: G · size: S · needs: M4.C4, M4.D2, M4.B2
 - touches: docs/milestones/**, docs/game/**
 - read: docs/game/15-scope.md#the-mvp · docs/project/playtest.md
-- do: As M2.G0. Compare docs/game/15-scope.md with the game and make a card for each gap; ask the director for the static host and
-  the domain (M5.D4).
+- do: As M2.G0 (for M4.G1). Compare docs/game/15-scope.md with the game and make a card for each gap; ask the director for the
+  static host and the domain (M5.D4 does not wait for the answer).
 - done when: The docs tests pass, every line of the MVP list is built or has a card, every lane has a free one.
 
 ## Lane A
@@ -104,9 +104,11 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 - lane: D · size: M · needs: M5.D1
 - touches: tools/scripts/release.mjs, .github/workflows/**, package.json
 - read: docs/architecture/technical-design.md#release · docs/systems/tooling.md
-- do: `pnpm release` builds, checks, versions and packs a folder; deploy to the static host the director picks; CI on every push.
+- do: `pnpm release` builds, checks, versions and packs a folder; `pnpm release:serve` serves it locally as a static host would;
+  deploying is one step behind an adapter for the host the director picks (a folder copy until then); CI on every push.
   Write `docs/systems/release.md`.
-- done when: A release and a rollback on the real host; the profile of the previous release migrates.
+- done when: A release and a rollback on the local static host; the profile of the previous release migrates. Deploying to
+  the real host is on M5.G1.
 
 ### M5.D5 · Firefox and Safari
 - lane: D · size: S · needs: M5.G0
@@ -118,9 +120,9 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 ## Gate
 
 ### M5.G1 · The MVP gate
-- lane: G · size: L · needs: M5.A1, M5.A2, M5.C1, M5.C3, M5.D2, M5.D3, M5.D4, M5.D5
+- lane: G · size: L · needs: M0.G1, M1.G1, M2.G1, M3.G1, M4.G1, M5.A1, M5.A2, M5.C1, M5.C3, M5.D2, M5.D3, M5.D4, M5.D5
 - touches: docs/**, .github/workflows/ci.yml
 - read: docs/game/15-scope.md · docs/roadmap-full.md
-- do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line. A closed circle of 20 to 50 people for two weeks; the metrics against
+- do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the deploy to the real host. A closed circle of 20 to 50 people for two weeks; the metrics against
   their aims; the open debt decided. With the director: what follows, from docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**

@@ -3,7 +3,8 @@
 **Goal:** prove one thing: it is fun to start as a primitive organism and become something different in a few minutes.
 One pool (the sample), food, growth, a hunter and a predator that warn, evolution energy and a choice of three, a run
 that ends in success or failure.
-**The gate decides the project.** Nothing of M2 starts while this is not fun.
+**The gate decides the project.** If the director says it is not fun, its fixes become cards that come before the rest
+of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 
 ## Lane A
 
@@ -149,4 +150,4 @@ that ends in success or failure.
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: The director and two other people play ten runs each on phones and desktops; write what they felt in playtest.md; decide:
   go, change and retest, or stop. Correct M2's cards.
-- done when: The director says "fun" (or the cards that get there are written and M2 waits).
+- done when: The director says "fun", or the cards that get there are written and the open cards of M2 need them.

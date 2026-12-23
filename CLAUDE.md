@@ -30,9 +30,9 @@ Use the `/pickup` skill. In short:
    `wip(<id>): …, next: …` commit; the next `/pickup` continues the claim.
 
 Committing to `main` is part of this workflow; no other branch is used. Never force-push. Never edit
-status into milestone files: it is derived from `work/claims/` and `work/done/`. Gates that ask for the
-director's judgement wait for it (**M1.G1 above all: is it fun?**). Chained card work stops at M5.G1.
-Until the repository has a remote (collaboration.md#the-remote), claims and pushes stay local.
+status into milestone files: it is derived from `work/claims/` and `work/done/`. **What waits on the
+director (a test, a phone, a verdict, a host, M1.G1 included) holds no other card back until the MVP**: it
+stays open on its gate card and work goes on (collaboration.md#gates). Chained card work stops at M5.G1.
 
 ## Golden rules
 

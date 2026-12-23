@@ -4,11 +4,12 @@
 possibilities, and a successful run records a species the player can name and keep as a favourite.
 
 ### M4.G0 · Re-read the plan after the living pool
-- lane: G · size: S · needs: M3.G1
+- lane: G · size: S · needs: M3.A5, M3.A6, M3.B1, M3.B3, M3.C2, M3.C3, M3.D1, M3.D2
 - touches: docs/milestones/**, docs/game/**
 - read: docs/roadmap.md · docs/project/playtest.md
-- do: Go through these cards with what the third gate taught. Correct numbers and scope, split what grew, add read sets for the
-  systems docs that now exist.
+- do: Run the machine half of M3.G1 (`pnpm check`, `pnpm e2e --all`), then go through these cards with what it and any
+  verdict of the director so far taught. Correct numbers and scope, split what grew, drop what is not needed, add read sets
+  for the systems docs that now exist. A verdict still awaited holds nothing back (collaboration.md#gates).
 - done when: The docs tests pass and every lane has a free card.
 
 ## Lane A

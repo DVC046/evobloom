@@ -6,17 +6,11 @@ often**, and **generated files never committed**.
 
 ## The remote
 
-**There is none yet** (2026-12-23): the repository lives in the director's clone only. Until it has a remote, one person
-works at a time and a claim is only a local commit. Before a second person starts, the director creates the repository
-(GitHub, private) and pushes `main` to it; then the claims lock as described below.
-
-### Before there is a remote
-
-- `pnpm sync` and `pnpm work claim` say that nothing is pushed; work goes on locally.
-- Once the remote exists: `git remote add origin <url>`, `git push -u origin main`, and every clone is made from it.
-
+`origin` is **https://github.com/DVC046/evobloom** (since 2026-12-23). A claim locks a card once its commit is pushed.
 Commit as the person you are with a repo-local identity (`git config user.name` / `user.email`; check it in every new
-clone, the machine's global one may be another). History is never rewritten once pushed.
+clone, the machine's global one may be another); a URL with your GitHub user in it
+(`https://<user>@github.com/DVC046/evobloom.git`) makes Git Credential Manager pick that account when a machine holds
+several. History is never rewritten once pushed.
 
 ## One clone per person
 
@@ -140,10 +134,12 @@ claims you will not finish: `pnpm work release <id>`.
 A milestone's gate card (`M<n>.G1`) is taken by one person when all its needs are done. Others keep
 working on the next milestone's free cards meanwhile; the gate only adds fixes and records.
 
-**What waits on the director holds nothing back until the MVP** (a rule carried over from the earlier projects). A test, a playtest, a look on a real
+**What waits on the director holds nothing back until the MVP** (the director, 2026-12-23). A test, a playtest, a look on a real
 phone or a verdict that only the director can give stays open on its gate card, M1.G1's "is it fun?" included, and every other
 free card goes on:
 
+- A host, an account or a decision only the director can give is built behind an adapter or a default and proven
+  locally; the real thing is done on the MVP gate.
 - The next planning card (`M<n+1>.G0`) needs the milestone's work cards, not its gate, and runs the gate's machine half
   (`pnpm check`, `pnpm e2e --all`). The gate itself is not recorded done without the director.
 - A card whose only missing proof is such a test is recorded done (`--open` names the test), and the test is added to its

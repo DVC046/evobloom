@@ -32,7 +32,8 @@ card (`M<n>.G0`) opens the next. Sizes (S ≈ 60k · M ≈ 150k · L ≈ 250k to
 
 The step and the map (M0.A1, A2) → the Blob swims (A3) → the session (C3) → food, damage, organisms, the offer → title, run,
 result (M1.C4) → **M1.G1** → the offer and scripted players (M2.A3, A5) → maps by seed and fairness (M3.A4, A5) → the archive
-and research (M4) → lessons, release (M5) → M5.G1. **Fun first:** if M1 does not convince, the rest waits.
+and research (M4) → lessons, release (M5) → M5.G1. **Fun first:** if the director says M1 is not fun, its fixes come first; a verdict still
+awaited holds nothing back.
 
 ## Decisions that shape the plan
 
@@ -43,5 +44,5 @@ one research currency (docs/game/concept/README.md).
 
 ## What needs the director
 
-The GitHub repository (before a second person starts) · playing at each gate, on a real phone · a static host and a domain
-(M5.D4) · later the look of the rework, store accounts, prices.
+Playing at each gate (open on the gate cards; no card waits on it), on a real phone · a static host and a domain
+(deployed at M5.G1) · later the look of the rework, store accounts, prices.
