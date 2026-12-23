@@ -2,6 +2,7 @@
 // Screens are presentational; which one shows is the flow store's.
 import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
+import { Result } from '../ui/screens/Result';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
 import { useFlow } from './flow';
@@ -16,6 +17,7 @@ const Bench = import.meta.env.DEV ? lazy(() => import('../input/InputBench')) : 
 
 export function App() {
   const screen = useFlow((s) => s.screen);
+  const runs = useFlow((s) => s.runs);
   const { cls, layout } = useScreen();
   useEffect(watchScreen, []);
   return (
@@ -25,9 +27,10 @@ export function App() {
         {screen === 'settings' ? <Settings /> : null}
         {screen === 'run' ? (
           <Suspense fallback={null}>
-            <Run />
+            <Run key={runs} />
           </Suspense>
         ) : null}
+        {screen === 'result' ? <Result /> : null}
         {screen === 'gallery' && Gallery ? (
           <Suspense fallback={null}>
             <Gallery />

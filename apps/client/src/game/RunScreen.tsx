@@ -1,6 +1,7 @@
 // The run (docs/systems/client.md#the-session): the canvas, the play area over it, the HUD over both. One
 // session per visit. A hidden tab pauses it, and so do the pause button and Escape. An offer brings the
-// mutation choice over the pool, under the HUD: a pause during a choice shows the pause menu.
+// mutation choice over the pool, under the HUD: a pause during a choice shows the pause menu. Leaving is a quit;
+// an ended run stays a moment, then its result shows (docs/game/13-ui-ux.md#results).
 import {
   lazy,
   Profiler,
@@ -25,6 +26,7 @@ import { countRender } from '../ui/hud/renders';
 import { setCurrentSession } from './current';
 import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
+import { END_SHOWN_MS, resultOf } from './result';
 import './run.css';
 import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
 import { Session } from './session';
@@ -34,19 +36,22 @@ const DevPanel = import.meta.env.DEV ? lazy(() => import('../dev/DevPanel')) : n
 const DevLines = import.meta.env.DEV ? lazy(() => import('../dev/DevLines')) : null;
 
 export default function RunScreen() {
-  const go = useFlow((s) => s.go);
+  const { play, finish } = useFlow.getState();
   const [paused, setPaused] = useState(false);
+  // The screen is keyed by the run: a new one is a new session.
+  const [runs] = useState(() => useFlow.getState().runs);
   const { session, sample, layout, hud } = useMemo(() => {
     const sample = sampleOf(location.search);
     const map = sampleMap(sample);
     const content = sampleContent();
-    const options = { map, content, seed: seedOf(location.search) };
+    const options = { map, content, seed: seedOf(location.search, runs) };
     const session = new Session(options, new InputState(likelyDevice()));
     return { session, sample, layout: poolLayout(map), hud: new HudFeed(hudOf(session.world, null)) };
-  }, []);
+  }, [runs]);
 
   const offer = useSyncExternalStore(session.subscribe, () => session.world.offer);
   const device = useSyncExternalStore(session.input.subscribe, () => session.input.device);
+  const ended = useSyncExternalStore(session.subscribe, () => session.world.ended);
 
   useEffect(() => {
     setCurrentSession(session);
@@ -64,7 +69,23 @@ export default function RunScreen() {
     return () => document.removeEventListener('visibilitychange', follow);
   }, [session, paused]);
 
-  const leave = useCallback(() => go('title'), [go]);
+  useEffect(() => {
+    if (ended === null) return;
+    const show = () => {
+      const result = resultOf(session);
+      // A restart has already opened the next run.
+      if (result && useFlow.getState().runs === runs) finish(result);
+    };
+    if (ended === 'quit') return show();
+    const timer = setTimeout(show, END_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [session, ended, runs, finish]);
+
+  const leave = useCallback(() => session.quit(), [session]);
+  const restart = useCallback(() => {
+    session.quit();
+    play();
+  }, [session, play]);
 
   const dev = wantsDev(location.search);
 
@@ -91,7 +112,7 @@ export default function RunScreen() {
             onChoose={(card) => session.choose(card)}
           />
         ) : null}
-        <Hud feed={hud} paused={paused} onPause={setPaused} onLeave={leave} />
+        <Hud feed={hud} paused={paused} onPause={setPaused} onLeave={leave} onRestart={restart} />
         {dev && DevPanel ? (
           <Suspense fallback={null}>
             <DevPanel session={session} sample={sample} />

@@ -83,7 +83,7 @@ test('the button and Escape pause and resume, a tab that comes back does not', a
   expect((await game.state()).paused).toBe(false);
   await page.keyboard.press('Escape');
   await page.getByTestId('leave').click();
-  expect(await game.screen()).toBe('title');
+  await expect.poll(() => game.screen()).toBe('result');
 });
 
 /** Round the small hunter's water, where it often gives chase from beyond the sides (seed 4). */

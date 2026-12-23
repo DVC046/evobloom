@@ -14,9 +14,12 @@ export function sampleOf(search: string): string {
   return new URLSearchParams(search).get('play') || FIRST;
 }
 
-/** The seed a page asks for with `?seed=`; what is no seed is refused by `createWorld`. */
-export function seedOf(search: string): number {
-  return Number(new URLSearchParams(search).get('seed') || SAMPLE_SEED);
+/**
+ * The seed of a visit's `run`th run (from 1): the one a page asks for with `?seed=`, then the next ones, so
+ * play again and restart open a pool that lives otherwise. What is no seed is refused by `createWorld`.
+ */
+export function seedOf(search: string, run = 1): number {
+  return Number(new URLSearchParams(search).get('seed') || SAMPLE_SEED) + run - 1;
 }
 
 /** Throws on a name that is no sample, and on a map that does not assemble. */

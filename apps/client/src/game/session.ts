@@ -3,11 +3,14 @@
 // No React and no three here: a scene calls `advance` once a frame and reads `view`. An open offer stops the
 // steps until `choose` names a card: the next step takes it, and the log holds no frame of the wait.
 import {
+  BUTTON,
   createWorld,
   encodeLog,
   type Grown,
   hashWorld,
   type InputFrame,
+  type RunSummary,
+  RunTally,
   type SimEvent,
   step,
   type World,
@@ -51,6 +54,8 @@ export class Session {
   readonly view: CreatureView;
   /** What happened in the steps of the last `advance`, in order: for effects and sound. */
   readonly heard: SimEvent[] = [];
+  /** Fed after every step, for the result (docs/systems/simulation.md#the-summary). */
+  private readonly tally = new RunTally();
   /** How far the picture is from the step before the last (0) to the last (1). */
   share = 1;
   /** How fast its time runs: 1 but for the dev panel, whose slow motion slows it and 0 holds it. The steps are the same. */
@@ -69,8 +74,9 @@ export class Session {
   /** Seconds the open offer has stood. */
   private waited = 0;
   private readonly listeners = new Set<() => void>();
-  /** The offer the listeners were last told of. */
+  /** The offer and the end the listeners were last told of. */
   private told: World['offer'] = null;
+  private toldEnd: World['ended'] = null;
 
   constructor(options: WorldOptions, input: InputState) {
     this.world = createWorld(options);
@@ -109,7 +115,28 @@ export class Session {
     return true;
   }
 
-  /** `listener` is called when an offer opens or closes; returns how to stop. */
+  /**
+   * Gives the run up: one frame with `quit`, taken and logged at once, also while paused or choosing. False
+   * when the run has already ended.
+   */
+  quit(): boolean {
+    if (this.world.ended !== null) return false;
+    this.picked = null;
+    const { x, y, vx, vy, facing } = this.world.creature;
+    Object.assign(this.before, { x, y, vx, vy, facing });
+    this.remember();
+    this.take({ x: 0, y: 0, buttons: BUTTON.quit });
+    this.look();
+    this.tell();
+    return true;
+  }
+
+  /** What the run did so far; all it did once it has ended. */
+  summary(): RunSummary {
+    return this.tally.summary(this.world);
+  }
+
+  /** `listener` is called when an offer opens or closes and when the run ends; returns how to stop. */
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -151,11 +178,8 @@ export class Session {
       Object.assign(this.before, { x, y, vx, vy, facing });
       this.remember();
       const taken = this.input.takeFrame(aim);
-      const frame = this.picked === null ? taken : { ...taken, choose: this.picked };
+      this.take(this.picked === null ? taken : { ...taken, choose: this.picked });
       this.picked = null;
-      this.frames.push(frame);
-      step(this.world, frame);
-      this.heard.push(...this.world.events);
       steps++;
     }
     this.look();
@@ -163,13 +187,24 @@ export class Session {
     return steps;
   }
 
+  /** One step on `frame`: logged, taken, heard and tallied. */
+  private take(frame: InputFrame): void {
+    this.frames.push(frame);
+    step(this.world, frame);
+    this.heard.push(...this.world.events);
+    this.tally.take(this.world);
+  }
+
   private tell(): void {
-    const { offer } = this.world;
-    if (offer === this.told) return;
-    this.told = offer;
-    this.waited = 0;
-    // A thumb or a key held when the pool stops is let go: the cards take the next touch.
-    if (offer) this.input.release();
+    const { offer, ended } = this.world;
+    if (offer === this.told && ended === this.toldEnd) return;
+    if (offer !== this.told) {
+      this.told = offer;
+      this.waited = 0;
+      // A thumb or a key held when the pool stops is let go: the cards take the next touch.
+      if (offer) this.input.release();
+    }
+    this.toldEnd = ended;
     for (const listener of this.listeners) listener();
   }
 

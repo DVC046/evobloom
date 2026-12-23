@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialScreen } from './flow';
+import { initialScreen, useFlow } from './flow';
 
 describe('the flow', () => {
   it('opens on the title, and on a development screen only in development', () => {
@@ -13,5 +13,16 @@ describe('the flow', () => {
     expect(initialScreen('?play=first_pool', true)).toBe('run');
     expect(initialScreen('?play', false)).toBe('title');
     expect(initialScreen('?lang=qps&gl=webgl2', true)).toBe('title');
+  });
+
+  it('counts the runs it opens, a restart too, and keeps the last result', () => {
+    const { play, finish } = useFlow.getState();
+    const from = useFlow.getState().runs;
+    play();
+    play();
+    expect(useFlow.getState()).toMatchObject({ screen: 'run', runs: from + 2 });
+    const result = { outcome: 'quit', steps: 60, sizeClass: 1, mutations: [], killedBy: null } as const;
+    finish(result);
+    expect(useFlow.getState()).toMatchObject({ screen: 'result', runs: from + 2, result });
   });
 });

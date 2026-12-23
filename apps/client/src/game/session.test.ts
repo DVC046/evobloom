@@ -119,6 +119,24 @@ describe('the session', () => {
     expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
   });
 
+  it('quits in one logged frame, also while paused, tells of the end, and tallies the run', () => {
+    const session = make();
+    let told = 0;
+    session.subscribe(() => told++);
+    session.input.press('KeyD');
+    for (let i = 0; i < 30; i++) session.advance(STEP_SECONDS, nowhere);
+    expect(session.summary()).toMatchObject({ outcome: null, steps: 30 });
+    session.pause();
+    expect(session.quit()).toBe(true);
+    expect(told).toBe(1);
+    expect(session.quit()).toBe(false);
+    expect(session.world.ended).toBe('quit');
+    expect(session.summary()).toMatchObject({ outcome: 'quit', steps: 31, sizeClass: 1, mutations: [] });
+    session.resume();
+    expect(session.advance(1, nowhere)).toBe(0);
+    expect(hashWorld(run({ ...options, log: session.log() }))).toBe(hashWorld(session.world));
+  });
+
   it('knows its samples by name', () => {
     expect(sampleOf('?play')).toBe('first_pool');
     expect(sampleOf('?play=other')).toBe('other');
@@ -128,6 +146,8 @@ describe('the session', () => {
   it('takes its seed from the address, and refuses what is none', () => {
     expect(seedOf('?play')).toBe(1);
     expect(seedOf('?play&seed=7')).toBe(7);
+    expect(seedOf('?play&seed=7', 3)).toBe(9);
+    expect(seedOf('', 2)).toBe(2);
     expect(() => new Session({ ...options, seed: seedOf('?seed=x') }, new InputState('keys'))).toThrow(
       'seed',
     );

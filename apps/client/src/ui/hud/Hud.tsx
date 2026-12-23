@@ -96,7 +96,13 @@ function Threats({ feed }: { feed: HudFeed }) {
   );
 }
 
-function Paused({ onResume, onLeave }: { onResume(): void; onLeave(): void }) {
+interface PausedProps {
+  onResume(): void;
+  onRestart(): void;
+  onLeave(): void;
+}
+
+function Paused({ onResume, onRestart, onLeave }: PausedProps) {
   const t = useT();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.querySelector('button')?.focus({ preventScroll: true }), []);
@@ -113,6 +119,9 @@ function Paused({ onResume, onLeave }: { onResume(): void; onLeave(): void }) {
         <Button variant="primary" wide icon="play" data-testid="resume" onClick={onResume}>
           {t('ui.hud.resume')}
         </Button>
+        <Button wide data-testid="restart" onClick={onRestart}>
+          {t('ui.hud.restart')}
+        </Button>
         <Button wide icon="back" data-testid="leave" onClick={onLeave}>
           {t('ui.hud.leave')}
         </Button>
@@ -125,10 +134,13 @@ interface HudProps {
   feed: HudFeed;
   paused: boolean;
   onPause(paused: boolean): void;
+  /** Gives the run up and opens a new one. */
+  onRestart(): void;
+  /** Gives the run up: its result shows. */
   onLeave(): void;
 }
 
-export function Hud({ feed, paused, onPause, onLeave }: HudProps) {
+export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
   const t = useT();
   useEffect(() => {
     const toggle = (e: KeyboardEvent) => {
@@ -153,7 +165,7 @@ export function Hud({ feed, paused, onPause, onLeave }: HudProps) {
         </div>
         <Threats feed={feed} />
       </div>
-      {paused ? <Paused onResume={() => onPause(false)} onLeave={onLeave} /> : null}
+      {paused ? <Paused onResume={() => onPause(false)} onRestart={onRestart} onLeave={onLeave} /> : null}
     </>
   );
 }

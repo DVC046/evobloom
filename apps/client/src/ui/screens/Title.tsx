@@ -12,7 +12,7 @@ const TitleCanvas = lazy(() => import('../../rendering/title/TitleCanvas'));
 
 export function Title() {
   const t = useT();
-  const go = useFlow((s) => s.go);
+  const { go, play } = useFlow.getState();
   const backend = useProbe((s) => s.backend);
   const { saved, problem } = useSaves();
 
@@ -31,9 +31,9 @@ export function Title() {
       </header>
 
       <footer className="eb-title-actions">
-        {/* No run yet: Play opens with the first run (card M1.C4), the Archive with card M4.C2. */}
+        {/* The Archive opens with card M4.C2. */}
         <div className="eb-doors">
-          <Button variant="primary" icon="play" disabled>
+          <Button variant="primary" icon="play" data-testid="play" onClick={play}>
             {t('ui.title.play')}
           </Button>
           <Button icon="archive" disabled>
@@ -41,7 +41,7 @@ export function Title() {
           </Button>
         </div>
         <p className="eb-note" role="status" data-save-problem={problem ?? undefined}>
-          {problem ? t(`ui.saves.${problem}`) : t('ui.title.soon')}
+          {problem ? t(`ui.saves.${problem}`) : null}
         </p>
         <div className="eb-row">
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
