@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { attribute, length, smoothstep, uv, varying, vec2 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Session } from '../../game/session';
-import { cueOf, warningIn } from './cues';
+import { burstsIn, cueOf, warningIn } from './cues';
 import { EffectShow, MOST_SPRITES, PLACES, type Target, type WarningOf } from './show';
 import { noteEffect, noteLive } from './shown';
 import { SHAPE, Sprites } from './sprites';
@@ -110,14 +110,16 @@ export function RunEffects({ session, still }: { session: Session; still: boolea
     const show = new EffectShow();
     const { world, view } = session;
     const target: Target = { x: view.x, z: view.y, radius: world.creature.radius };
+    const burst = burstsIn(world);
+    const play = (found: ReturnType<typeof cueOf>) => {
+      if (found && show.start(...found)) noteEffect(found[0]);
+    };
     const hear = (seconds: number) => {
       target.x = view.x;
       target.z = view.y;
       target.radius = world.creature.radius;
-      for (const e of session.heard) {
-        const found = cueOf(e, world);
-        if (found && show.start(...found)) noteEffect(found[0]);
-      }
+      for (const e of session.heard) play(cueOf(e, world));
+      play(burst());
       return seconds * session.pace;
     };
     return { show, target, warning: warningIn(world), hear };

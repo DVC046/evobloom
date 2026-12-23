@@ -2,6 +2,8 @@
 // makes each frame. A fixed set of places, nothing allocated while playing. It decides nothing about the game.
 import { clamp, TAU } from '@eb/shared';
 import { SCENE } from '../palette';
+import { MIDDLE, out, smooth, spread } from './ease';
+import { MUTATION_DRAW, MUTATION_EFFECTS, MUTATION_ENDS } from './mutations';
 import type { Sprites } from './sprites';
 
 /** How long each lasts in seconds, and its priority (1 first): with every place taken, the last gives way. */
@@ -15,6 +17,7 @@ export const EFFECTS = {
   // As long as the attack warns: `seconds` is only its fade once that is over.
   fx_warn: { seconds: 0.15, priority: 0 },
   fx_dissolve: { seconds: 1, priority: 6 },
+  ...MUTATION_EFFECTS,
 } as const;
 export type EffectId = keyof typeof EFFECTS;
 export const EFFECT_IDS = Object.keys(EFFECTS) as EffectId[];
@@ -35,8 +38,11 @@ export interface Cue {
   /** `fx_warn`: how far the lunge goes, and who warns. */
   reach?: number;
   who?: number;
-  /** `fx_mutation`: the family's colour. */
+  /** `fx_mutation`: the family's colour; `fx_synergy` has its two mutations' (`tint` the second). */
   color?: number;
+  tint?: number;
+  /** How long it plays when the event tells (a charge, a burst); otherwise its line in `EFFECTS`. */
+  seconds?: number;
 }
 
 /** The creature as it is drawn: what is absorbed flies to it wherever it swims. */
@@ -49,7 +55,7 @@ export interface Target {
 /** How far a warning is, 0 to 1, or null when it is over or was broken off. */
 export type WarningOf = (who: number) => number | null;
 
-interface Playing extends Required<Cue> {
+export interface Playing extends Required<Cue> {
   id: EffectId | null;
   age: number;
   /** `fx_warn`: the last fill seen, and whether it fades. */
@@ -57,27 +63,40 @@ interface Playing extends Required<Cue> {
   over: boolean;
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const out = (t: number) => 1 - (1 - t) ** 3;
-/** Evenly spread numbers, 0 to 1: the same each time, never in a row. */
-const spread = (i: number) => (i * 0.618034) % 1;
-
 export class EffectShow {
   private readonly places: Playing[] = Array.from({ length: PLACES }, () => ({
     ...{ id: null, age: 0, fill: 0, over: false },
-    ...{ x: 0, z: 0, radius: 0, angle: 0, reach: 0, who: 0, color: 0 },
+    ...{ x: 0, z: 0, radius: 0, angle: 0, reach: 0, who: 0, color: 0, tint: 0, seconds: 1 },
   }));
   /** Effects playing now. */
   live = 0;
 
   /** Starts one; false when every place is taken by something that matters more. */
   start(id: EffectId, cue: Cue): boolean {
+    const ends = MUTATION_ENDS[id];
+    if (ends) this.end(ends.id, ends.nearest ? cue : null);
     const place = this.free(EFFECTS[id].priority);
     if (!place) return false;
     if (place.id === null) this.live++;
-    const { x, z, radius = 0, angle = 0, reach = 0, who = 0, color = 0 } = cue;
-    Object.assign(place, { id, age: 0, fill: 0, over: false, x, z, radius, angle, reach, who, color });
+    const { x, z, radius = 0, angle = 0, reach = 0, who = 0, color = 0, tint = 0 } = cue;
+    const seconds = cue.seconds ?? EFFECTS[id].seconds;
+    Object.assign(place, { id, age: 0, fill: 0, over: false, x, z, radius, angle, reach, who, color, tint });
+    place.seconds = seconds;
     return true;
+  }
+
+  /** Stops one playing `id`: the nearest to `at`, or any. */
+  private end(id: EffectId, at: Cue | null): void {
+    let found: Playing | null = null;
+    let best = Number.POSITIVE_INFINITY;
+    for (const p of this.places) {
+      if (p.id !== id) continue;
+      const far = at ? Math.hypot(p.x - at.x, p.z - at.z) : 0;
+      if (far < best) [found, best] = [p, far];
+    }
+    if (!found) return;
+    found.id = null;
+    this.live--;
   }
 
   private free(priority: number): Playing | null {
@@ -102,7 +121,7 @@ export class EffectShow {
         continue;
       }
       p.age += seconds;
-      if (p.age < EFFECTS[p.id].seconds) continue;
+      if (p.age < p.seconds) continue;
       p.id = null;
       this.live--;
     }
@@ -113,15 +132,12 @@ export class EffectShow {
     to.clear();
     for (const p of this.places) {
       if (p.id === null) continue;
-      DRAW[p.id](p, clamp(p.age / EFFECTS[p.id].seconds, 0, 1), to, creature, still);
+      DRAW[p.id](p, clamp(p.age / p.seconds, 0, 1), to, creature, still);
     }
   }
 }
 
-type Draw = (p: Playing, t: number, to: Sprites, creature: Target, still: boolean) => void;
-
-/** How high the middle of a creature is, in radii. */
-const MIDDLE = 0.8;
+export type Draw = (p: Playing, t: number, to: Sprites, creature: Target, still: boolean) => void;
 
 const DRAW: Record<EffectId, Draw> = {
   /** Six discs of life that shrink into the creature. */
@@ -227,4 +243,6 @@ const DRAW: Record<EffectId, Draw> = {
       to.disc(p.x + Math.cos(a) * r, y, p.z + Math.sin(a) * r, size, SCENE.membrane, 0.9 * (1 - t));
     }
   },
+
+  ...MUTATION_DRAW,
 };

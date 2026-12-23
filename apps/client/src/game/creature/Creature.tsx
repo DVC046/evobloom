@@ -4,7 +4,8 @@ import { PLAYER } from '@eb/game-core';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
-import { bodyHears, bodyStep, createBody } from '../../rendering/effects/body';
+import { bodyHears, bodyStep, createBody, hiddenOf } from '../../rendering/effects/body';
+import { veilSkin } from '../../rendering/effects/veil';
 import { useMaterials } from '../../rendering/materials/library';
 import type { Lamp } from '../../rendering/scene/Lights';
 import type { Session } from '../session';
@@ -47,8 +48,8 @@ export function Creature({ session, model, lamp, still }: Props) {
       parts.current = null;
     };
   }, [model, slots]);
-  const { own, flash } = useMemo(
-    () => ({ own: model.skin.color.clone(), flash: new THREE.Color() }),
+  const { own, flash, veil } = useMemo(
+    () => ({ own: model.skin.color.clone(), flash: new THREE.Color(), veil: veilSkin(model.skin) }),
     [model],
   );
 
@@ -72,8 +73,10 @@ export function Creature({ session, model, lamp, still }: Props) {
     const { pace } = session;
     if (pace > 0) {
       feelStep(feel, seen, dt * pace, still);
-      bodyStep(body, radius, dt * pace, still);
+      bodyStep(body, radius, dt * pace, still, hiddenOf(session.world.creature));
     }
+    veil.level.value = body.veil;
+    veil.phase.value = body.shimmer;
     parts.current?.update(session.world.creature.mutations, dt * pace, still);
     model.pose(feel);
     shapeOf(feel, shape);

@@ -1,6 +1,8 @@
 // From the simulation's events to the effects they start, by kind only: no content id is read here.
 import { PLAYER, type SimEvent, type World } from '@eb/game-core';
+import { STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { FAMILY } from '../palette';
+import { WAKE_FADE } from './mutations';
 import type { Cue, EffectId, WarningOf } from './show';
 
 /** The effect an event of this world starts, or null. */
@@ -8,6 +10,10 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
   const { creature, organisms, content } = world;
   const at = { x: e.x, z: e.y };
   const radiusOf = (who: number) => (who === PLAYER ? creature.radius : (organisms[who]?.radius ?? 0));
+  const familyOf = (id: string | undefined) => {
+    const family = id === undefined ? undefined : content.mutations.get(id)?.family;
+    return family ? FAMILY[family] : null;
+  };
   switch (e.type) {
     case 'eaten':
       if (e.by !== PLAYER) return null;
@@ -19,9 +25,25 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
     case 'grew':
       return ['fx_grow', { ...at, radius: creature.radius }];
     case 'mutated': {
-      const family = content.mutations.get(e.id)?.family;
-      return family ? ['fx_mutation', { ...at, color: FAMILY[family] }] : null;
+      const color = familyOf(e.id);
+      return color === null ? null : ['fx_mutation', { ...at, color }];
     }
+    case 'synergy_on': {
+      const needs = content.synergies.find((s) => s.id === e.id)?.needs ?? [];
+      const color = familyOf(needs[0]);
+      if (color === null) return null;
+      return ['fx_synergy', { ...at, color, tint: familyOf(needs[1]) ?? color }];
+    }
+    case 'healed':
+      return ['fx_heal', at];
+    case 'pulse_charging':
+      return ['fx_pulse_charge', { ...at, radius: e.radius, seconds: e.steps / STEPS_PER_SECOND }];
+    case 'pulse_fired':
+      return ['fx_pulse', { ...at, radius: e.radius }];
+    case 'charge_left':
+      return ['fx_charge', { ...at, radius: e.radius, seconds: e.steps / STEPS_PER_SECOND }];
+    case 'charge_fired':
+      return ['fx_discharge', { ...at, radius: e.radius }];
     case 'damaged':
       return ['fx_hurt', { ...at, radius: radiusOf(e.who), angle: e.angle }];
     case 'died':
@@ -39,5 +61,24 @@ export function warningIn(world: World): WarningOf {
     const biter = world.organisms[who];
     if (!biter?.bite || biter.health <= 0 || biter.attack.phase !== 'warn') return null;
     return (world.step - biter.attack.warned) / biter.bite.warn;
+  };
+}
+
+/**
+ * A burst has no event: its end step changes when one starts (game-core's effects/burst.ts). Called after each
+ * `advance`, it tells the wake of a burst begun since the last call, from where the creature is.
+ */
+export function burstsIn(world: World): () => [EffectId, Cue] | null {
+  let until = world.creature.burstUntil;
+  return () => {
+    const c = world.creature;
+    if (c.burstUntil === until) return null;
+    until = c.burstUntil;
+    if (!c.burst || c.burstUntil <= world.step) return null;
+    const seconds = (c.burstUntil - world.step) / STEPS_PER_SECOND + WAKE_FADE;
+    // Where it began: the steps since then, back along its way.
+    const since = (world.step - (c.burstUntil - c.burst.steps)) / STEPS_PER_SECOND;
+    const at = { x: c.x - c.vx * since, z: c.y - c.vy * since };
+    return ['fx_burst', { ...at, radius: c.radius, color: FAMILY.mobility, seconds }];
   };
 }
