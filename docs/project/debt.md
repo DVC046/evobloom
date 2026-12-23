@@ -23,3 +23,5 @@ ship with it).
   full (`-127,0`) only while far from the finger, then slows to `0,0` as it arrives; a page slow to be read sees only that. The finger was held.
 - [M2.D4] `pnpm e2e --all` (M3.G0): `effects` "every feedback effect" had no result within its 60 s on phone, tablet and desktop; `life` "a hurt organism
   flashes" filmed 23 frames of 24 (small). All pass alone on those projects.
+- [M2.D4] On M3.B4's mended first pool, with M2.D4's driver fix merged: the effects spec's run with the mutations passed 1 of 2 (phone, one worker). The
+  miss ended without `fx_heal` and `fx_discharge`: no bite healed, no charge met. The moved rocks may make it likelier (not measured against the old map).
