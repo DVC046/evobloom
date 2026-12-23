@@ -70,8 +70,9 @@ start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, n
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`; `play(sample, seed)` opens a run and waits until it
 steps; `swimTo(cell)` finds the way on the map (`way.ts`) and swims it with a thumb, or keys without a touch screen (`hands.ts`),
 until the creature rests there, taking the first card of an offer on the way (`stopAtOffer` ends the swim there instead,
-`until` once it holds); `feedUntil(enough)` swims through the nearest food that can be bitten, one after the other, until
-`enough` holds for the run; `waitFor(type, { count })` waits until the run has had so many events of a type (`mutated`,
+`until` once it holds). It holds under load: it steers for where the creature will be when its next look comes (as late as
+the last one), and its time is counted in looks, not steps. `feedUntil(enough)` swims through the nearest food that can be
+bitten and has a way that fits the creature, one after the other, until `enough` holds for the run; `waitFor(type, { count })` waits until the run has had so many events of a type (`mutated`,
 `run_ended` …), taking offers on the way;
 `choose(card, by)` takes a card through the choice on screen (`tap`, `click`, or `keys`: its number and Enter; the project's way by
 default); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, and `left()` the same of

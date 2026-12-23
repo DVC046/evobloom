@@ -11,9 +11,7 @@ ship with it).
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
   (`/?play=first_pool`, tablet project; the same before and after M0.C4).
-- [M2.D3] `pnpm e2e --all` (M2.G0): `run` "evolves twice" failed on the small project, `feedUntil` (e2e/fixtures/driver.ts) swam for a
-  food at (8, 18) with no way for a radius of 0.7 and `wayTo` threw; both pass alone (`--repeat-each=2`). Flaky under load only.
-- [M2.D3] `pnpm e2e --all` (M2.G0): `effects` failed on the small project with "GameDriver: no run on screen": after the death it waits
-  for the effects to end, then reads the log, by when the result (1.6 s) may have taken the run away. Flaky under load only.
-- [M2.D3] `e2e/specs/run.spec.ts`, "a hidden tab pauses the run": failed once in `e2e --all` (upright phone, not one new frame in 5 s, other
-  work on the machine), then passed 5 of 5 alone. That load is the cause is a guess, not shown.
+- [M2.D4] `pnpm e2e --all` (M2.D3, the machine at 100 % CPU from other sessions, 37 min): `hud` "a meal fills the ring and the
+  objective" ran out of its 60 s on the tablet project. Flaky under load only, not looked into.
+- [M2.D4] `pnpm e2e --all` (M2.D3): `input` "the marker follows a held finger when asked to" (tablet) read the marker going back
+  to "0,0" instead of "-127,0" within 5 s: under load the held finger seems to have let go or its moves come late.

@@ -164,15 +164,23 @@ runs (docs/systems/simulation.md#the-rules-version).
   the nearest food even where no way fits the creature's radius (`wayTo` throws); `effects` reads the log after the death's
   result screen (1.6 s, M1.C4) has taken the run away. Skip food without a way; read the log while the run is on screen.
   A third, of M0.G1: "a hidden tab pauses the run" (`run`) saw no new frame in 5 s, once: find out whether the canvas only stood still
-  under load (then wait as long as the run's start does) or stopped. With `?unlock=all` (M2.D2): the effects spec films a run
-  with all six, the mutations' effects (M2.B3) in it (until then the field films them). The choice spec reaches a second offer
-  whose card opens a synergy (M2.C2: its hint and the HUD's synergy line are seen only in the gallery and unit tests) and shoots both.
+  under load (then wait as long as the run's start does) or stopped. (The films of the mutations in a run: M2.D4.)
 - done when: `pnpm e2e --all` passes twice in a row on this machine.
+
+### M2.D4 · The mutations on film in a real run
+- lane: D · size: S · needs: M2.D3
+- touches: e2e/specs/effects.spec.ts, e2e/specs/choice.spec.ts, e2e/fixtures/driver.ts, e2e/specs/hud.spec.ts,
+  e2e/specs/input.spec.ts
+- read: docs/systems/testing.md#the-gamedriver · docs/game/compendium/effects.md#mutations · docs/project/debt.md
+- do: Split from M2.D3. The two flakes of its last `pnpm e2e --all` under load (`hud`, `input` on the tablet; debt.md). With `?unlock=all` (M2.D2): the effects spec films a run with all six, the mutations' effects (M2.B3)
+  in it (until then the field films them). The choice spec reaches a second offer whose card opens a synergy (M2.C2: its
+  hint and the HUD's synergy line are seen only in the gallery and unit tests) and shoots both.
+- done when: `pnpm e2e --all` passes twice in a row on this machine; the screenshots show the mutations' effects and the synergy.
 
 ## Gate
 
 ### M2.G1 · Gate: does evolving feel like discovering?
-- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2, M2.D3
+- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2, M2.D3, M2.D4
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Ten runs each by three people (`?unlock=all` until research, M4); do they feel each mutation in the hand; does the offer

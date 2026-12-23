@@ -100,3 +100,6 @@ For people to check: marked `CHECK`.
   Membrane in `world().pool`, `&unlock=all` has both; the new `samples.test.ts` and `start.test.ts` hold the same in Node.
 - 2026-12-23 M2.A5: scripted players, 200 seeds each on the first pool: 599 of 600 runs won, medians 24, 33 and 51 s, under the 1–3 minutes
   aimed at (M3.A6); a creature that reaches the largest size in the north-east basin is shut in (M3.B1). Not played by hand.
+- 2026-12-23 M2.D3: `pnpm e2e --all` with other sessions holding the CPU at 100 %: 274 passed, 2 failed (`hud` and `input` on the
+  tablet, debt.md → M2.D4), 37 min. M2.G0's three flakes (`feedUntil` without a way, the effects log after the result, the hidden tab)
+  passed; the thumb's swim met an offer on the way under load (now taken) and the swims ran late (now led by the look's lag).
