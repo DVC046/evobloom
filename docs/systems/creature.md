@@ -49,6 +49,7 @@ feedRadius`, the edge included), that is ready (simulation.md#food) and that it 
   smaller one. Organisms eat by it too.
 - A bite adds its share to `biomass` and `energy` and sends `fed { food, id, tag, biomass, left }`, then
   `energy_collected { amount, total }` when it gave energy, both at the food's place.
+- An organism it touches and may eat is absorbed whole: its `yields`, and `eaten { who, by, id, tag, biomass }` in place of `fed`.
 
 ## Growth
 

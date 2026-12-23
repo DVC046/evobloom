@@ -16,6 +16,7 @@ const MAP: WorldMap = {
   start: { x: 1, y: 1 },
   goal: { x: 6, y: 3 },
   spots: [],
+  homes: [],
   cols: 1,
   modules: [null],
 };
@@ -55,18 +56,21 @@ const CONTENT: Content = {
   organisms: [],
   resources: [],
   events: [],
-  biome: Biome.parse({
-    ...named('puddle'),
-    challenge: 'test.puddle.challenge',
-    cols: 2,
-    rows: 2,
-    populations: [{ organism: 'mote', min: 0, max: 1 }],
-    spots: { nutrient: 'crumb', algae: 'crumb', crystal: 'crumb', rare: 'crumb' },
-    events: [],
-    familyWeights: {},
-    calm: 0,
-    available: true,
-  }),
+  biome: {
+    ...Biome.parse({
+      ...named('puddle'),
+      challenge: 'test.puddle.challenge',
+      cols: 2,
+      rows: 2,
+      populations: [{ organism: 'mote', min: 0, max: 1 }],
+      spots: { nutrient: 'crumb', algae: 'crumb', crystal: 'crumb', rare: 'crumb' },
+      events: [],
+      familyWeights: {},
+      calm: 0,
+      available: true,
+    }),
+    populations: [],
+  },
   objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'reach_goal', hold: 60 }] }),
 };
 
@@ -94,7 +98,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 5, hash: 'a180c207decfbd7b' };
+const GOLDEN = { rules: 6, hash: 'eb6f0d31c734ec65' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {

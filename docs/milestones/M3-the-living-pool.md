@@ -18,7 +18,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: M · needs: M3.G0
 - touches: packages/game-core/src/behaviours/**
 - read: docs/game/05-ecosystem.md#behaviours · docs/systems/ecosystem.md
-- do: `drift`, `flee`, `school`, `divide` added to the runner; organisms eat each other by the same rule as the player; the spatial
+- do: `flee`, `school`, `divide` added to the runner (`drift` came with M1.A4); organisms eat each other by the same rule as the player; the spatial
   hash answers in fixed order. Write or extend `docs/systems/ecosystem.md`.
 - done when: 1,000 random runs end without a stuck or escaped organism; cost per step within the aim with 300 things.
 

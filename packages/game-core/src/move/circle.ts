@@ -20,6 +20,16 @@ export const TOUCH = 1e-6;
 /** Pushes tried in one step before the move is given up. */
 const MAX_PUSHES = 8;
 
+/** Its velocity goes toward the wanted one, by at most `most` (u per second) in this step. */
+export function steer(m: Mover, wantX: number, wantY: number, most: number): void {
+  const dx = wantX - m.vx;
+  const dy = wantY - m.vy;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const part = length > most ? most / length : 1;
+  m.vx += dx * part;
+  m.vy += dy * part;
+}
+
 /** The direction out of the rock and how deep the circle is in it. */
 interface Contact {
   nx: number;

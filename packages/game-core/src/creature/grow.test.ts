@@ -15,7 +15,7 @@ function mapOf(rows: readonly string[], start: { x: number; y: number }): WorldM
   const width = rows[0]?.length ?? 0;
   const cols = Math.ceil(width / 16);
   return {
-    ...{ width, height: rows.length, start, goal: start, spots: [], cols },
+    ...{ width, height: rows.length, start, goal: start, spots: [], homes: [], cols },
     cells: [...rows.join('')].map((c) => (c === '#' ? 1 : 0)),
     modules: Array(cols * Math.ceil(rows.length / 16)).fill(null),
   };

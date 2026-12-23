@@ -38,7 +38,8 @@ export function sampleContent(): Content {
     organisms: ORGANISMS,
     resources: RESOURCES,
     events: EVENTS,
-    biome,
+    // Nobody lives in the pool until the organisms are drawn (M1.C1): unseen, they would bite unwarned.
+    biome: { ...biome, populations: [] },
     objective,
   };
 }

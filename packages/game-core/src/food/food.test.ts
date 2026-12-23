@@ -49,6 +49,7 @@ function mapOf(rows: readonly string[]): WorldMap {
     ...{ width, height: rows.length, start, goal: start, cols },
     cells: cells.map((c) => (c === '#' ? 1 : 0)),
     spots: cells.flatMap((c, i) => (c in KINDS ? [{ kind: KINDS[c as keyof typeof KINDS], ...at(i) }] : [])),
+    homes: [],
     modules: Array(cols * Math.ceil(rows.length / 16)).fill(null),
   };
 }

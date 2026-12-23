@@ -18,12 +18,14 @@ import type { EndReason, SimEvent } from './events';
 import { createFood, type Food } from './food/food';
 import { Hasher } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
+import type { Dweller } from './organisms/organism';
+import { populate } from './organisms/populate';
 
 /**
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -38,6 +40,8 @@ export interface WorldMap extends GridSize {
   readonly goal: Cell;
   /** The cells where food grows; the biome says which resource. */
   readonly spots: readonly (Cell & { readonly kind: keyof Biome['spots'] })[];
+  /** The cells where organisms live; the biome's populations say which. */
+  readonly homes: readonly (Cell & { readonly kind: 'organism' | 'hunter' | 'predator' })[];
   /** Modules in a row of the map. */
   readonly cols: number;
   /** Row-major, one for every `MODULE_SIZE` square of cells; null is a place without a module. */
@@ -91,6 +95,8 @@ export interface World {
   readonly adaptation: Mutation | null;
   readonly creature: Creature;
   readonly food: Food;
+  /** Everything else that lives here; an organism's `who` is its index. */
+  readonly organisms: readonly Dweller[];
   /** Steps taken so far; during a step, the index of the one being taken. */
   step: number;
   /** The frame of the current step, in range (`clampFrame`). */
@@ -182,8 +188,11 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   for (const m of pool) origin.str(m.id);
   origin.u32(map.spots.length);
   for (const s of map.spots) origin.str(s.kind).u32(s.x).u32(s.y);
+  origin.u32(map.homes.length);
+  for (const s of map.homes) origin.str(s.kind).u32(s.x).u32(s.y);
   origin.str(adaptation?.id ?? '');
 
+  const rng = new Rng(seed);
   return {
     map,
     content: index,
@@ -194,13 +203,14 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     adaptation,
     creature: createCreature(body, map),
     food: createFood(map, content.biome, index.resources),
+    organisms: populate(map, content.biome, index.organisms, rng.fork('populations')),
     step: 0,
     input: NEUTRAL_FRAME,
     pressed: 0,
     trail: new Hasher(),
     ended: null,
     events: [],
-    rng: new Rng(seed),
+    rng,
     streams: new Map(),
   };
 }

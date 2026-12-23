@@ -18,11 +18,11 @@ const AIM_MS = 0.5;
 const PHONE = 8;
 const BATCH = 100;
 
-it('a step stays under the aim', () => {
+it.each(['first_pool', 'living_pool'])('a step in the %s stays under the aim', (name) => {
   const { frames } = decodeLog(wander.log);
   const perStep: number[] = [];
   for (let round = 0; round < 40; round++) {
-    const world = createWorld({ map: MAPS.first_pool as WorldMap, content: CONTENT, seed: round });
+    const world = createWorld({ map: MAPS[name] as WorldMap, content: CONTENT, seed: round });
     for (let from = 0; from + BATCH <= frames.length; from += BATCH) {
       const batch = frames.slice(from, from + BATCH);
       const before = performance.now();
@@ -34,6 +34,8 @@ it('a step stays under the aim', () => {
   perStep.sort((a, b) => a - b);
   const at = (part: number) => perStep[Math.floor(part * (perStep.length - 1))] as number;
   const us = (ms: number) => `${(ms * 1000).toFixed(2)} µs`;
-  console.log(`a step: median ${us(at(0.5))}, 99th percentile ${us(at(0.99))} (batches of ${BATCH})`);
+  console.log(
+    `a step in the ${name}: median ${us(at(0.5))}, 99th percentile ${us(at(0.99))} (batches of ${BATCH})`,
+  );
   expect(at(0.99)).toBeLessThan(AIM_MS / PHONE);
 });

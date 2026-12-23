@@ -1,11 +1,13 @@
 // One step of 1/60 s (ADR 0002, docs/systems/simulation.md#the-step): the frame goes in, the systems run in
 // one fixed order, events come out. This file is a shared hub: a card fills in its system's line in SYSTEMS
 // (or adds one at its place in the order), after a fresh read.
+import { behave } from './behaviours/behaviours';
 import { swim } from './creature/creature';
 import { grow } from './creature/grow';
-import { feed } from './feed';
+import { feed, forage } from './feed';
 import { regrow } from './food/food';
 import { clampFrame, type InputFrame, packFrame } from './input';
+import { moveOrganisms } from './organisms/move';
 import type { World } from './world';
 
 export type System = (world: World) => void;
@@ -24,9 +26,10 @@ const none: System = () => {};
 /** The order is the rules. Never sort, never skip. */
 export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['creature', swim], // the body swims, a circle against the rock
-  ['behaviours', none], // each organism picks what it does
-  ['organisms', none], // organisms move
-  ['contacts', feed], // feeding, bites, spores
+  ['behaviours', behave], // each organism picks what it does
+  ['organisms', moveOrganisms], // organisms move, and attacks go on
+  ['contacts', feed], // the creature feeds
+  ['foraging', forage], // organisms graze
   ['effects', none], // the mutations' effects
   ['growth', grow], // size classes, and evolution when it is ready
   ['director', none], // the pool's events: warned, started, ended

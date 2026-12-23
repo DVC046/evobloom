@@ -3,6 +3,7 @@ import { endRun, type SimEvent } from './events';
 import crossing from './golden/first_pool_crossing.json';
 import wander from './golden/first_pool_wander.json';
 import { CONTENT, MAPS } from './golden/fixture';
+import living from './golden/living_pool_wander.json';
 import { hashWorld } from './hash';
 import { NEUTRAL_FRAME } from './input';
 import { decodeLog, encodeLog } from './log';
@@ -17,7 +18,11 @@ interface Golden {
   log: string;
   hash: string;
 }
-const GOLDEN: Record<string, Golden> = { first_pool_crossing: crossing, first_pool_wander: wander };
+const GOLDEN: Record<string, Golden> = {
+  first_pool_crossing: crossing,
+  first_pool_wander: wander,
+  living_pool_wander: living,
+};
 
 const optionsOf = (golden: Golden) => ({
   map: MAPS[golden.map] as WorldMap,
@@ -69,6 +74,18 @@ describe('run', () => {
     expect(eaten.size).toBeGreaterThan(1);
     expect(Math.max(...eaten.values())).toBeGreaterThan(1);
     expect(world.creature.energy).toBeGreaterThan(0);
+  });
+
+  it('the living pool hunts, warns first, and gives moving food', () => {
+    const types = new Set<string>();
+    run({
+      ...optionsOf(living),
+      log: living.log,
+      onStep: (w) => {
+        for (const e of w.events) types.add(e.type);
+      },
+    });
+    expect([...types]).toEqual(expect.arrayContaining(['eaten', 'warning_started', 'damaged']));
   });
 
   it('refuses a bad log and one of other rules', () => {

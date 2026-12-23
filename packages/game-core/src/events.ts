@@ -33,6 +33,15 @@ export type SimEvent = At &
         readonly biomass: number;
         readonly left: number;
       }
+    /** `by` absorbed the organism `who` whole, at the eaten one's place; `id` and `tag` are the eaten one's. */
+    | {
+        readonly type: 'eaten';
+        readonly who: number;
+        readonly by: number;
+        readonly id: string;
+        readonly tag: FoodTag;
+        readonly biomass: number;
+      }
     /** Evolution energy from a meal, at the food's place; `total` is the run's so far. */
     | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
     /** The creature reached a size class, at its own place. */

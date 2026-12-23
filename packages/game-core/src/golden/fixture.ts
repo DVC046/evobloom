@@ -1,6 +1,6 @@
 // What the golden runs and the cost test play on: the first pool and the Blob as they were when this was
 // written, frozen here so that tuning a content file moves no golden hash. For tests only.
-import { Biome, Body, Objective, Resource } from '@eb/shared/schemas';
+import { Biome, Body, Objective, Organism, Resource } from '@eb/shared/schemas';
 import type { Content, WorldMap } from '../world';
 
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
@@ -48,25 +48,37 @@ function cellOf(rows: readonly string[], mark: string) {
 
 const SPOTS = { n: 'nutrient', a: 'algae' } as const;
 
-/** The map samples a golden file names. */
+/** Where the sample's modules put organisms (`o` of @eb/worldgen's first pool). */
+const HOMES = [
+  [29, 3],
+  [20, 5],
+  [6, 9],
+  [25, 9],
+  [7, 23],
+  [11, 24],
+  [23, 28],
+].map(([x = 0, y = 0]) => ({ kind: 'organism' as const, x, y }));
+
+const PLACE = {
+  ...{ width: 32, height: 32, cols: 2 },
+  cells: [...FIRST_POOL.join('')].map((c) => (c === '#' ? 1 : 0)),
+  start: cellOf(FIRST_POOL, 's'),
+  goal: cellOf(FIRST_POOL, 'g'),
+  spots: FIRST_POOL.flatMap((row, y) =>
+    [...row].flatMap((c, x) => (c === 'n' || c === 'a' ? [{ kind: SPOTS[c], x, y }] : [])),
+  ),
+  modules: [
+    { id: 'a', role: 'start' },
+    { id: 'b', role: 'basin' },
+    { id: 'c', role: 'garden' },
+    { id: 'd', role: 'goal' },
+  ],
+} as const;
+
+/** The map samples a golden file names: the first pool without organisms and with them. */
 export const MAPS: Readonly<Record<string, WorldMap>> = {
-  first_pool: {
-    width: 32,
-    height: 32,
-    cells: [...FIRST_POOL.join('')].map((c) => (c === '#' ? 1 : 0)),
-    start: cellOf(FIRST_POOL, 's'),
-    goal: cellOf(FIRST_POOL, 'g'),
-    spots: FIRST_POOL.flatMap((row, y) =>
-      [...row].flatMap((c, x) => (c === 'n' || c === 'a' ? [{ kind: SPOTS[c], x, y }] : [])),
-    ),
-    cols: 2,
-    modules: [
-      { id: 'a', role: 'start' },
-      { id: 'b', role: 'basin' },
-      { id: 'c', role: 'garden' },
-      { id: 'd', role: 'goal' },
-    ],
-  },
+  first_pool: { ...PLACE, homes: [] },
+  living_pool: { ...PLACE, homes: HOMES },
 };
 
 export const CONTENT: Content = {
@@ -89,7 +101,41 @@ export const CONTENT: Content = {
     }),
   ],
   mutations: [],
-  organisms: [],
+  organisms: [
+    Organism.parse({
+      ...named('mote'),
+      ...{ rarity: 'common', role: 'nutrient', sizeClass: 0, radius: 0.35, health: 1, speed: 0.3 },
+      behaviours: [{ kind: 'drift', speed: 0.3 }],
+      diet: [],
+      yields: { energy: 2, biomass: 2 },
+      asset: 'mote',
+    }),
+    Organism.parse({
+      ...named('stalker'),
+      ...{ rarity: 'common', role: 'hunter', sizeClass: 2, radius: 0.6, health: 30, speed: 3.2 },
+      behaviours: [
+        { kind: 'hunt', radius: 6, giveUp: 240 },
+        { kind: 'wander', turn: 90 },
+      ],
+      diet: ['organism'],
+      yields: { energy: 8, biomass: 6 },
+      attack: { damage: 15, warn: 36, reach: 1.2, lunge: 7, cooldown: 90 },
+      asset: 'stalker',
+    }),
+    Organism.parse({
+      ...named('brute'),
+      ...{ rarity: 'uncommon', role: 'predator', sizeClass: 4, radius: 1.4, health: 160, speed: 2.6 },
+      behaviours: [
+        { kind: 'hunt', radius: 8, giveUp: 300 },
+        { kind: 'territory', radius: 10 },
+        { kind: 'wander', turn: 240 },
+      ],
+      diet: ['organism'],
+      yields: { energy: 30, biomass: 30 },
+      attack: { damage: 35, warn: 48, reach: 2, lunge: 8, cooldown: 150 },
+      asset: 'brute',
+    }),
+  ],
   resources: [
     Resource.parse({
       ...named('crumb'),
@@ -119,7 +165,11 @@ export const CONTENT: Content = {
     challenge: 'test.puddle.challenge',
     cols: 2,
     rows: 2,
-    populations: [{ organism: 'mote', min: 0, max: 1 }],
+    populations: [
+      { organism: 'mote', min: 10, max: 14 },
+      { organism: 'stalker', min: 2, max: 3 },
+      { organism: 'brute', min: 1, max: 1 },
+    ],
     spots: { nutrient: 'crumb', algae: 'tuft', crystal: 'crumb', rare: 'crumb' },
     events: [],
     familyWeights: {},

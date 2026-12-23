@@ -31,7 +31,7 @@ function worldOf(rock: readonly [number, number][] = [], seed = 1): World {
   for (const [x, y] of rock) cells[y * SIZE + x] = 1;
   const start = { x: 8, y: 8 };
   const map: WorldMap = {
-    ...{ width: SIZE, height: SIZE, cells, start, goal: start, spots: [], cols: 1 },
+    ...{ width: SIZE, height: SIZE, cells, start, goal: start, spots: [], homes: [], cols: 1 },
     modules: [null],
   };
   return createWorld({ map, content: CONTENT, seed });

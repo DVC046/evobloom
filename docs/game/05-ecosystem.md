@@ -22,6 +22,9 @@ Each behaviour is a primitive with parameters (ADR 0013); an organism does the f
 Steering is simple and deterministic: a wanted direction, a top speed, a turn rate; collisions as the creature's
 (ADR 0014). Organisms eat each other by the same rule as the player: a smaller class, a matching diet.
 
+**What the player can use:** rock between hides it from a hunter that has not seen it yet; a predator neither follows nor lunges beyond its
+territory (its centre stays inside); after a bite, hit or miss, a biter leaves everyone alone until it has rested.
+
 ## The organisms
 
 | Organism | Role · class | Health · speed | Behaviours | Gives | Danger |

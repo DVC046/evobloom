@@ -98,11 +98,11 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 
 ### M1.C1 · Organisms and food on screen
 - lane: C · size: M · needs: M1.B1, M1.A4
-- touches: apps/client/src/game/organisms/**, apps/client/src/game/food/**
+- touches: apps/client/src/game/organisms/**, apps/client/src/game/food/**, apps/client/src/game/samples.ts
 - read: docs/architecture/technical-design.md#client · docs/game/11-art-direction.md#motion
 - do: Instances by kind from the world's arrays; a glow level per instance, so that one hunter's warning does not light every
   `glow_danger` (the library's level is one per slot: client.md#rendering); clips by state stretched to the data's steps; bitten algae lose fronds; the
-  Genesis Node's clips follow the objective.
+  Genesis Node's clips follow the objective. `sampleContent` leaves the pool without organisms until they are drawn: take that line out.
 - done when: A run with 60 things holds 60 fps on the reference phone; a warning is visible on screen and in a screenshot.
 
 ### M1.C2 · The HUD

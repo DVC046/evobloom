@@ -3,6 +3,7 @@
 // nothing is rounded away. Two FNV-1a lanes with different seeds give 64 bits, as `hashValue` does. Not
 // cryptographic: it detects difference, it does not resist forgery.
 import { packFrame } from './input';
+import { hashOrganisms } from './organisms/organism';
 import type { World } from './world';
 
 const PRIME = 0x01000193;
@@ -72,6 +73,7 @@ export function hashWorld(world: World): string {
   h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module, c.biomass, c.energy]);
   h.u32(c.safeUntil);
   h.nums(world.food.left).nums(world.food.ready);
+  hashOrganisms(h, world.organisms);
   h.str(world.ended ?? '');
   return h.digest();
 }

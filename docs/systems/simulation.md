@@ -18,7 +18,7 @@ run({ map, content, seed, start, log }); // the same world again
 `world.ts`. Made only by `createWorld`, changed only by `step`.
 
 - **`WorldMap`** is the part of worldgen's `PoolMap` the simulation reads: `width`, `height`, `cells` (row-major codes),
-  `start` and `goal` as cells, `spots` (a cell and its kind of food), `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
+  `start` and `goal` as cells, `spots` (a cell and its kind of food), `homes` (a cell and who lives there), `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
 - **`Content`** is passed in, never imported: bodies, mutations, organisms, resources and events as `@eb/game-data` lists
   them, the map's one `biome`, the run's one `objective`. The world holds it by id (`ContentIndex`); look things up there,
   never iterate a `Map`.
@@ -34,7 +34,8 @@ run({ map, content, seed, start, log }); // the same world again
 → `world.step + 1`. During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → effects → growth → director → spawns →
-objective. So far there are the creature's (creature.md), `feed` in the contacts, `grow` in the growth and `regrow` in the spawns; the others are
+objective. So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
+`feed` in the contacts, `grow` in the growth and `regrow` in the spawns; the others are
 empty (`none`) until their cards come, which replace the `none` in their line. A world with `ended` set no
 longer changes; a further step only empties the events.
 
@@ -84,13 +85,13 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `damaged` and `died`
+once, `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `damaged` and `died`
 (creature.md#health), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
-`hash.ts`. `hashWorld` covers the origin (rules version, seed, map and its spots, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature, the food's bites and returns, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+`hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
+hash of every frame (the trail), the creature, the food's bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -98,7 +99,7 @@ hash of every frame (the trail), the creature, the food's bites and returns, and
 
 ## The rules version
 
-`RULES_VERSION` (now 5: the creature's mercy steps are hashed) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 6: organisms live in the pool and are hashed) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
@@ -115,9 +116,10 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | ---- | ----------------- | ------- | ------ | --------------- |
 | 2026-12-23 | the creature alone, rules 2 | desktop, i5-10400, Node | 0.8 µs | 2.4 µs |
 | 2026-12-23 | the creature and the first pool's food, rules 3 | the same | 1.1 µs | 2.8 µs |
+| 2026-12-23 | the same pool with some 16 organisms, rules 6 | the same | 13.7 µs | 28.5 µs |
 
-The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). The pool
-has no organisms yet, so this says what the frame, the creature and its food cost, not that a full pool meets the aim (M3.D1).
+The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). A full
+pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
 
 ## Tests
 

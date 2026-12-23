@@ -32,18 +32,21 @@ const content = (body = BODY): Content => ({
   organisms: [],
   resources: [],
   events: [],
-  biome: Biome.parse({
-    ...named('puddle'),
-    challenge: 'test.puddle.challenge',
-    cols: 2,
-    rows: 2,
-    populations: [{ organism: 'mote', min: 0, max: 1 }],
-    spots: { nutrient: 'crumb', algae: 'crumb', crystal: 'crumb', rare: 'crumb' },
-    events: [],
-    familyWeights: {},
-    calm: 0,
-    available: true,
-  }),
+  biome: {
+    ...Biome.parse({
+      ...named('puddle'),
+      challenge: 'test.puddle.challenge',
+      cols: 2,
+      rows: 2,
+      populations: [{ organism: 'mote', min: 0, max: 1 }],
+      spots: { nutrient: 'crumb', algae: 'crumb', crystal: 'crumb', rare: 'crumb' },
+      events: [],
+      familyWeights: {},
+      calm: 0,
+      available: true,
+    }),
+    populations: [],
+  },
   objective: Objective.parse({ ...named('arrive'), steps: [{ kind: 'reach_goal', hold: 60 }] }),
 });
 
@@ -56,7 +59,7 @@ function mapOf(rows: readonly string[], start = { x: 1, y: 1 }): WorldMap {
     role: 'basin' as const,
   }));
   const cells = [...rows.join('')].map((c) => (c === '#' ? 1 : 0));
-  return { width, height: rows.length, cells, start, goal: start, spots: [], cols, modules };
+  return { width, height: rows.length, cells, start, goal: start, spots: [], homes: [], cols, modules };
 }
 
 /** Open water inside a rock border. */

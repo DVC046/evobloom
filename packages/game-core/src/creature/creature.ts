@@ -4,7 +4,7 @@ import { type Body, type FoodTag, MODULE_SIZE } from '@eb/shared/schemas';
 import { type Living, PLAYER } from '../damage';
 import { emit } from '../events';
 import { moveVector } from '../input';
-import { fitsAt, type Mover, moveCircle } from '../move/circle';
+import { fitsAt, type Mover, moveCircle, steer } from '../move/circle';
 import type { World, WorldMap } from '../world';
 
 export interface Creature extends Mover, Living {
@@ -71,18 +71,6 @@ export function createCreature(body: Body, map: WorldMap): Creature {
   return creature;
 }
 
-/** The velocity goes toward what the input asks for, by at most `accel`. */
-function accelerate(world: World): void {
-  const c = world.creature;
-  const move = moveVector(world.input);
-  const dx = move.x * c.speed - c.vx;
-  const dy = move.y * c.speed - c.vy;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  const part = length > c.accel ? c.accel / length : 1;
-  c.vx += dx * part;
-  c.vy += dy * part;
-}
-
 function enterModule(world: World): void {
   const { creature: c, map } = world;
   const place = Math.floor(c.y / MODULE_SIZE) * map.cols + Math.floor(c.x / MODULE_SIZE);
@@ -96,7 +84,8 @@ function enterModule(world: World): void {
 /** The creature's system in the step. */
 export function swim(world: World): void {
   const c = world.creature;
-  accelerate(world);
+  const move = moveVector(world.input);
+  steer(c, move.x * c.speed, move.y * c.speed, c.accel);
   moveCircle(world.map, c);
   if (c.vx * c.vx + c.vy * c.vy > FACING_SPEED * FACING_SPEED) c.facing = datan2(c.vy, c.vx);
   enterModule(world);
