@@ -1,7 +1,7 @@
 // Building an asset from its spec (docs/systems/assets.md#the-checks): `build` adds parts, each on a
 // slot and, when it moves, on a declared node; the parts get flat normals and merge to one mesh per slot
 // per node. The result is checked against the spec's contract and the category's budget, and refused
-// with one sentence per problem.
+// with one sentence per problem. Clips and motion are baked into the animations the glb carries.
 import { Rng } from '@eb/shared';
 import {
   ASSET_BUDGET,
@@ -11,10 +11,12 @@ import {
   type MaterialSlot,
   REWORK_BUDGET,
 } from '@eb/shared/rules/assets';
+import { type BakedAnimation, bakeClips } from './clips';
 import { type Mesh, toMesh } from './kernel/mesh';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
-import type { Asset, PartOptions, Parts, Sockets } from './spec';
+import { bakeMotion, type Motion } from './motion';
+import { type Asset, type PartOptions, type Parts, ROOT_NODE, type Sockets } from './spec';
 
 interface Part {
   mesh: Mesh;
@@ -57,6 +59,10 @@ export interface AssetInfo {
   slots: MaterialSlot[];
   nodes: Record<string, Vec3>;
   sockets: Sockets;
+  /** The clips' names, in the spec's order. */
+  clips: string[];
+  /** Node (or `root`) → its motion. */
+  motion: Record<string, Motion>;
   /** Only on the detailed version (a rework): it is held to `REWORK_BUDGET`. */
   detailed?: true;
   stats: AssetStats;
@@ -75,6 +81,8 @@ export interface BuiltAsset {
   info: AssetInfo;
   /** The root first (when parts sit on it), then the declared nodes in the spec's order. */
   nodes: BuiltNode[];
+  /** The clips (0 to 1 s, stretched by the client), then each motion (`motion/<node>`, one period). */
+  animations: BakedAnimation[];
   /** Empty unless the build was asked not to be strict. */
   problems: string[];
 }
@@ -273,6 +281,8 @@ export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     nodes: asset.nodes,
     sockets: asset.sockets,
+    clips: Object.keys(asset.clips),
+    motion: asset.motion,
     ...(asset.detailed && { detailed: true as const }),
     stats: measure(parts, nodes),
   };
@@ -282,5 +292,10 @@ export function buildAsset(asset: Asset, options: BuildOptions = {}): BuiltAsset
     ...sizeProblems(asset, info.stats.bounds),
   ];
   if (problems.length > 0 && options.strict !== false) throw new AssetBuildError(asset.id, problems);
-  return { info, nodes, problems };
+  const pivots: Record<string, Vec3> = { [ROOT_NODE]: [0, 0, 0], ...asset.nodes };
+  const animations = [
+    ...bakeClips(pivots, asset.clips),
+    ...Object.entries(asset.motion).map(([node, motion]) => bakeMotion(node, pivots[node] as Vec3, motion)),
+  ];
+  return { info, nodes, animations, problems };
 }

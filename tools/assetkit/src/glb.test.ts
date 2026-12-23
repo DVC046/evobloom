@@ -15,8 +15,8 @@ describe('the glb', () => {
     for (const byte of a) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
     expect([a.byteLength, hash]).toMatchInlineSnapshot(`
       [
-        48172,
-        1465562949,
+        50864,
+        478886301,
       ]
     `);
   });

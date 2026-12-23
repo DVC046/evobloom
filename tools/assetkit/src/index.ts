@@ -1,7 +1,6 @@
 // The in-house asset kit (docs/systems/assets.md, ADR 0005). It is isomorphic: no `fs`, no `path`; I/O
 // belongs to tools/pipeline. The kernel makes simple low-poly shapes, `defineAsset` writes the contract
-// as data, `buildAsset` builds and checks it, `toGlb` writes deterministic bytes. Clips and motion come
-// with card M0.B2.
+// as data (its clips and motion too), `buildAsset` builds and checks it, `toGlb` writes deterministic bytes.
 
 export {
   ASSET_BUDGET,
@@ -27,8 +26,18 @@ export {
   buildAsset,
   MIN_FILL,
 } from './build';
+export {
+  type BakedAnimation,
+  type Channel,
+  type ChannelPath,
+  type ClipSpec,
+  EASINGS,
+  type Easing,
+  type Key,
+} from './clips';
 export { type ReadAsset, type ReadNode, readGlb, toGlb } from './glb';
 export * from './kernel';
+export type { Motion, MotionSpec } from './motion';
 export {
   type Asset,
   type AssetSpec,

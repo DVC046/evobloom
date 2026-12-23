@@ -1,7 +1,7 @@
 // An asset spec (docs/systems/assets.md#the-spec): the contract as data (id, category, size, slots,
-// nodes, sockets, variants) and a `build` that adds parts from the kernel, each on a slot. `defineAsset`
+// nodes, sockets, clips, motion, variants) and a `build` that adds parts from the kernel, each on a slot. `defineAsset`
 // checks the data at once and refuses a wrong spec with a sentence that names what is wrong; what the
-// build makes is checked against it by `buildAsset`.
+// build makes is checked against it by `buildAsset`. Clips and motion: clips.ts, motion.ts.
 import type { Rng } from '@eb/shared';
 import {
   ASSET_CATEGORIES,
@@ -10,8 +10,10 @@ import {
   MATERIAL_SLOTS,
   type MaterialSlot,
 } from '@eb/shared/rules/assets';
+import { type ClipSpec, checkClips, clipChannels } from './clips';
 import type { PolyMesh } from './kernel/poly';
 import type { Vec3 } from './kernel/vec';
+import { checkMotion, type Motion, type MotionSpec, motionPath } from './motion';
 
 /** Every model's top node: what has no node of its own sits on it, and moves only with the whole. */
 export const ROOT_NODE = 'root';
@@ -56,6 +58,13 @@ export interface AssetSpec {
   nodes?: Record<string, Vec3>;
   /** Only on a body: where parts grow (`BODY_SOCKETS`), in the asset's space. */
   sockets?: Sockets;
+  /**
+   * Named clips, keyframes on the nodes (`root`: the whole), of normalized length: the names are the
+   * contract's (the asset's Compendium entry).
+   */
+  clips?: Record<string, ClipSpec>;
+  /** Nodes that move on their own, for ever: node (or `root`) → spin, pulse, bob, slide or sway. */
+  motion?: Record<string, MotionSpec>;
   /** Looks of one asset on one contract (`a`, `b`, `c`): each is built on its own. */
   variants?: readonly string[];
   /** The detailed version (a rework): held to `REWORK_BUDGET` instead of `ASSET_BUDGET`. */
@@ -65,7 +74,7 @@ export interface AssetSpec {
 }
 
 /** A spec that passed its checks, its defaults filled in. */
-export type Asset = Required<AssetSpec>;
+export type Asset = Omit<Required<AssetSpec>, 'motion'> & { motion: Record<string, Motion> };
 
 /** A spec the contract refuses. */
 export class AssetSpecError extends Error {
@@ -106,6 +115,30 @@ function socketProblems(category: AssetCategory, sockets: Sockets): string[] {
   return problems;
 }
 
+/** The motions with their defaults; one that shares a channel with a clip is refused (they would fight). */
+function motionsOf(
+  nodes: Record<string, Vec3>,
+  clips: Record<string, ClipSpec>,
+  declared: Record<string, MotionSpec>,
+): { problems: string[]; motion: Record<string, Motion> } {
+  const problems: string[] = [];
+  const motion: Record<string, Motion> = {};
+  const moved = clipChannels(clips);
+  for (const [node, spec] of Object.entries(declared)) {
+    if (!Object.hasOwn(nodes, node)) problems.push(`the motion of '${node}' moves no declared node`);
+    const checked = checkMotion(node, spec);
+    problems.push(...checked.problems);
+    if (!checked.motion) continue;
+    motion[node] = checked.motion;
+    const path = motionPath(checked.motion.kind);
+    if (moved.has(`${node}.${path}`))
+      problems.push(
+        `'${node}' has the motion ${checked.motion.kind} and a clip moves its ${path}: they would fight`,
+      );
+  }
+  return { problems, motion };
+}
+
 export function defineAsset(spec: AssetSpec): Asset {
   const id = typeof spec.id === 'string' && spec.id ? spec.id : '(no id)';
   const problems: string[] = [];
@@ -128,6 +161,16 @@ export function defineAsset(spec: AssetSpec): Asset {
   problems.push(...nodeProblems(nodes));
   if (known) problems.push(...socketProblems(spec.category, sockets));
 
+  const clips = spec.clips ?? {};
+  const everyNode: Record<string, Vec3> = { [ROOT_NODE]: [0, 0, 0], ...nodes };
+  for (const name of Object.keys(clips))
+    if (!SNAKE_CASE.test(name)) problems.push(`the clip '${name}' is not a snake_case name`);
+  const clipProblems = checkClips(everyNode, clips);
+  problems.push(...clipProblems);
+  // Broken keys say nothing of the channels they move: the motions are held against sound clips only.
+  const moving = motionsOf(everyNode, clipProblems.length ? {} : clips, spec.motion ?? {});
+  problems.push(...moving.problems);
+
   const variants = spec.variants ?? [];
   for (const variant of variants)
     if (!SNAKE_CASE.test(variant)) problems.push(`the variant '${variant}' is not a snake_case name`);
@@ -149,6 +192,8 @@ export function defineAsset(spec: AssetSpec): Asset {
         return at ? [[name, copy3(at)]] : [];
       }),
     ),
+    clips,
+    motion: moving.motion,
     variants: [...variants],
     detailed: spec.detailed === true,
     build: spec.build,

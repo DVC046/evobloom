@@ -3,11 +3,13 @@
 // declared node is a child at its pivot with its own mesh; each socket an empty child `socket_<name>`.
 // One primitive per material slot, the material named by the slot and nothing else (the client owns the
 // look). Positions, flat normals and indices; no compression, no textures. What the asset is rides in
-// the root's extras under `eb`. The bytes depend only on the built asset: a rebuild is byte-identical.
+// the root's extras under `eb`. Each clip and each motion is an animation of LINEAR keys on the nodes
+// (clips.ts, motion.ts). The bytes depend only on the built asset: a rebuild is byte-identical.
 
 import { MATERIAL_SLOTS, type MaterialSlot } from '@eb/shared/rules/assets';
 import { type Buffer, Document, Logger, type Material, type Node, WebIO } from '@gltf-transform/core';
 import type { AssetInfo, BuiltAsset, BuiltNode } from './build';
+import type { BakedAnimation, Channel, ChannelPath } from './clips';
 import type { Vec3 } from './kernel/vec';
 import { ROOT_NODE, SOCKET_PREFIX } from './spec';
 
@@ -37,6 +39,29 @@ function addMesh(
   return mesh;
 }
 
+function addAnimation(
+  doc: Document,
+  buffer: Buffer,
+  { name, channels }: BakedAnimation,
+  nodes: ReadonlyMap<string, Node>,
+) {
+  const animation = doc.createAnimation(name);
+  for (const { node, path, times, values } of channels) {
+    const target = nodes.get(node);
+    if (!target) throw new Error(`the animation '${name}' moves '${node}', which has no parts`);
+    const keys = (type: 'SCALAR' | 'VEC3' | 'VEC4', array: Float32Array) =>
+      doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+    const sampler = doc
+      .createAnimationSampler()
+      .setInput(keys('SCALAR', times))
+      .setOutput(keys(path === 'rotation' ? 'VEC4' : 'VEC3', values))
+      .setInterpolation('LINEAR');
+    animation
+      .addSampler(sampler)
+      .addChannel(doc.createAnimationChannel().setTargetNode(target).setTargetPath(path).setSampler(sampler));
+  }
+}
+
 /** The glb's bytes. */
 export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
   const { info } = built;
@@ -49,18 +74,21 @@ export async function toGlb(built: BuiltAsset): Promise<Uint8Array> {
 
   const root = doc.createNode(ROOT_NODE).setExtras({ eb: info });
   doc.createScene(info.id).addChild(root);
+  const nodes = new Map<string, Node>([[ROOT_NODE, root]]);
   for (const node of built.nodes) {
     if (node.name === null) root.setMesh(addMesh(doc, buffer, info.id, node, materials));
-    else
-      root.addChild(
-        doc
-          .createNode(node.name)
-          .setTranslation(node.pivot)
-          .setMesh(addMesh(doc, buffer, `${info.id}/${node.name}`, node, materials)),
-      );
+    else {
+      const child = doc
+        .createNode(node.name)
+        .setTranslation(node.pivot)
+        .setMesh(addMesh(doc, buffer, `${info.id}/${node.name}`, node, materials));
+      nodes.set(node.name, child);
+      root.addChild(child);
+    }
   }
   for (const [name, at] of Object.entries(info.sockets))
     root.addChild(doc.createNode(`${SOCKET_PREFIX}${name}`).setTranslation(at));
+  for (const animation of built.animations) addAnimation(doc, buffer, animation, nodes);
   return new WebIO().writeBinary(doc);
 }
 
@@ -82,6 +110,8 @@ export interface ReadAsset {
   slots: MaterialSlot[];
   triangles: number;
   bounds: { min: Vec3; max: Vec3 };
+  /** Its animations as the file holds them (LINEAR keys only: anything else is refused). */
+  animations: BakedAnimation[];
 }
 
 /** One node's mesh: its slots and triangles; grows `min` and `max` by its vertices, at rest. */
@@ -106,6 +136,26 @@ function measure(node: Node, min: Vec3, max: Vec3) {
     }
   }
   return { slots, triangles };
+}
+
+function readAnimations(doc: Document): BakedAnimation[] {
+  return doc
+    .getRoot()
+    .listAnimations()
+    .map((animation) => ({
+      name: animation.getName(),
+      channels: animation.listChannels().map((channel): Channel => {
+        const sampler = channel.getSampler();
+        if (sampler?.getInterpolation() !== 'LINEAR')
+          throw new Error(`the animation '${animation.getName()}' is not LINEAR`);
+        return {
+          node: channel.getTargetNode()?.getName() ?? '',
+          path: channel.getTargetPath() as ChannelPath,
+          times: Float32Array.from(sampler.getInput()?.getArray() ?? []),
+          values: Float32Array.from(sampler.getOutput()?.getArray() ?? []),
+        };
+      }),
+    }));
 }
 
 /** Reads a glb the kit wrote, with gltf-transform: what it says of itself and what it holds. */
@@ -134,5 +184,6 @@ export async function readGlb(bytes: Uint8Array): Promise<ReadAsset> {
     slots: MATERIAL_SLOTS.filter((slot) => used.has(slot)),
     triangles: nodes.reduce((n, node) => n + node.triangles, 0),
     bounds: { min, max },
+    animations: readAnimations(doc),
   };
 }
