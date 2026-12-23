@@ -1,42 +1,42 @@
 // What the golden runs and the cost test play on: the first pool and the Blob as they were when this was
 // written, frozen here so that tuning a content file moves no golden hash. For tests only.
-import { Biome, Body, Objective } from '@eb/shared/schemas';
+import { Biome, Body, Objective, Resource } from '@eb/shared/schemas';
 import type { Content, WorldMap } from '../world';
 
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
 
-/** `firstPool` of @eb/worldgen: `#` rock, `s` the start, `g` the goal. */
+/** `firstPool` of @eb/worldgen: `#` rock, `s` the start, `g` the goal, `n` and `a` food. */
 const FIRST_POOL = [
   '################################',
   '#..............##..............#',
-  '#..............##........##....#',
+  '#..n......a....##..n.....##....#',
   '#.....##.......##.......###....#',
-  '#....###.......##..............#',
-  '#..............##..............#',
-  '#........s.....................#',
+  '#....###...n...##..............#',
+  '#..............##..........n...#',
+  '#..n.....s..........n..........#',
   '#.....................##.......#',
-  '#.....................##.......#',
+  '#......n..............##..n....#',
   '#..............................#',
-  '#..##..........##..............#',
-  '#..##..........##.....#........#',
-  '#..............##....###.......#',
-  '#..............##..............#',
+  '#..##..........##..n...........#',
+  '#..##.....n....##.....#........#',
+  '#..............##....###...a...#',
+  '#....a.........##..........n...#',
   '#..............##..............#',
   '######....############....######',
   '######....############....######',
   '#..............##..............#',
-  '#..............##..............#',
+  '#..a....a...a..##..n........n..#',
   '#..............##...##....##...#',
+  '#.a...##...a...##..............#',
   '#.....##.......##..............#',
-  '#.....##.......##..............#',
-  '#..............................#',
+  '#..a.......a...................#',
   '#......................g.......#',
-  '#..............................#',
-  '#..............................#',
+  '#...a..........................#',
+  '#........a.....................#',
   '#..##..........##..............#',
-  '#..##..........##...##....##...#',
-  '#..............##..............#',
-  '#........##....##..............#',
+  '#..##..a...a...##...##....##...#',
+  '#..............##..n........n..#',
+  '#...a....##..a.##..............#',
   '#.........#....##..............#',
   '################################',
 ];
@@ -46,6 +46,8 @@ function cellOf(rows: readonly string[], mark: string) {
   return { x: rows[y]?.indexOf(mark) ?? -1, y };
 }
 
+const SPOTS = { n: 'nutrient', a: 'algae' } as const;
+
 /** The map samples a golden file names. */
 export const MAPS: Readonly<Record<string, WorldMap>> = {
   first_pool: {
@@ -54,6 +56,9 @@ export const MAPS: Readonly<Record<string, WorldMap>> = {
     cells: [...FIRST_POOL.join('')].map((c) => (c === '#' ? 1 : 0)),
     start: cellOf(FIRST_POOL, 's'),
     goal: cellOf(FIRST_POOL, 'g'),
+    spots: FIRST_POOL.flatMap((row, y) =>
+      [...row].flatMap((c, x) => (c === 'n' || c === 'a' ? [{ kind: SPOTS[c], x, y }] : [])),
+    ),
     cols: 2,
     modules: [
       { id: 'a', role: 'start' },
@@ -79,13 +84,35 @@ export const CONTENT: Content = {
       feedRadius: 0.25,
       detection: 6,
       invulnerable: 45,
-      diet: ['nutrient'],
+      diet: ['nutrient', 'algae'],
       asset: 'drop',
     }),
   ],
   mutations: [],
   organisms: [],
-  resources: [],
+  resources: [
+    Resource.parse({
+      ...named('crumb'),
+      food: 'nutrient',
+      energy: 1,
+      biomass: 1,
+      radius: 0.15,
+      bites: 1,
+      regrow: 600,
+      asset: 'crumb',
+    }),
+    Resource.parse({
+      ...named('tuft'),
+      food: 'algae',
+      energy: 6,
+      biomass: 6,
+      radius: 0.6,
+      bites: 6,
+      biteEvery: 15,
+      regrow: 1800,
+      asset: 'tuft',
+    }),
+  ],
   events: [],
   biome: Biome.parse({
     ...named('puddle'),
@@ -93,7 +120,7 @@ export const CONTENT: Content = {
     cols: 2,
     rows: 2,
     populations: [{ organism: 'mote', min: 0, max: 1 }],
-    spots: { nutrient: 'crumb', algae: 'crumb', crystal: 'crumb', rare: 'crumb' },
+    spots: { nutrient: 'crumb', algae: 'tuft', crystal: 'crumb', rare: 'crumb' },
     events: [],
     familyWeights: {},
     calm: 0,

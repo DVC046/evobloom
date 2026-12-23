@@ -69,7 +69,8 @@ export function hashWorld(world: World): string {
   h.u32(packFrame(world.input)).u32(world.pressed);
   h.str(world.trail.digest());
   const c = world.creature;
-  h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module]);
+  h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module, c.biomass, c.energy]);
+  h.nums(world.food.left).nums(world.food.ready);
   h.str(world.ended ?? '');
   return h.digest();
 }

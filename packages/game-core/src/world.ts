@@ -15,6 +15,7 @@ import {
 } from '@eb/shared/schemas';
 import { type Creature, createCreature } from './creature/creature';
 import type { EndReason, SimEvent } from './events';
+import { createFood, type Food } from './food/food';
 import { Hasher } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
 
@@ -22,7 +23,7 @@ import { type InputFrame, NEUTRAL_FRAME } from './input';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -35,6 +36,8 @@ export interface WorldMap extends GridSize {
   readonly start: Cell;
   /** The cell of the Genesis Node. */
   readonly goal: Cell;
+  /** The cells where food grows; the biome says which resource. */
+  readonly spots: readonly (Cell & { readonly kind: keyof Biome['spots'] })[];
   /** Modules in a row of the map. */
   readonly cols: number;
   /** Row-major, one for every `MODULE_SIZE` square of cells; null is a place without a module. */
@@ -87,6 +90,7 @@ export interface World {
   /** The starting adaptation, or null. */
   readonly adaptation: Mutation | null;
   readonly creature: Creature;
+  readonly food: Food;
   /** Steps taken so far; during a step, the index of the one being taken. */
   step: number;
   /** The frame of the current step, in range (`clampFrame`). */
@@ -176,6 +180,8 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     .str(body.id)
     .u32(pool.length);
   for (const m of pool) origin.str(m.id);
+  origin.u32(map.spots.length);
+  for (const s of map.spots) origin.str(s.kind).u32(s.x).u32(s.y);
   origin.str(adaptation?.id ?? '');
 
   return {
@@ -187,6 +193,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     pool,
     adaptation,
     creature: createCreature(body, map),
+    food: createFood(map, content.biome, index.resources),
     step: 0,
     input: NEUTRAL_FRAME,
     pressed: 0,

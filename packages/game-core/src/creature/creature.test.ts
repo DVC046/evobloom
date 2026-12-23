@@ -56,7 +56,7 @@ function mapOf(rows: readonly string[], start = { x: 1, y: 1 }): WorldMap {
     role: 'basin' as const,
   }));
   const cells = [...rows.join('')].map((c) => (c === '#' ? 1 : 0));
-  return { width, height: rows.length, cells, start, goal: start, cols, modules };
+  return { width, height: rows.length, cells, start, goal: start, spots: [], cols, modules };
 }
 
 /** Open water inside a rock border. */

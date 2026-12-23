@@ -18,7 +18,7 @@ run({ map, content, seed, start, log }); // the same world again
 `world.ts`. Made only by `createWorld`, changed only by `step`.
 
 - **`WorldMap`** is the part of worldgen's `PoolMap` the simulation reads: `width`, `height`, `cells` (row-major codes),
-  `start` and `goal` as cells, `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
+  `start` and `goal` as cells, `spots` (a cell and its kind of food), `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
 - **`Content`** is passed in, never imported: bodies, mutations, organisms, resources and events as `@eb/game-data` lists
   them, the map's one `biome`, the run's one `objective`. The world holds it by id (`ContentIndex`); look things up there,
   never iterate a `Map`.
@@ -34,9 +34,29 @@ run({ map, content, seed, start, log }); // the same world again
 → `world.step + 1`. During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → effects → growth → director → spawns →
-objective. So far only the creature's is there (creature.md); the others are empty (`none`) until their cards come, which
-replace the `none` in their line. A world with `ended` set no
+objective. So far there are the creature's (creature.md), `feed` in the contacts and `regrow` in the spawns; the others are
+empty (`none`) until their cards come, which replace the `none` in their line. A world with `ended` set no
 longer changes; a further step only empties the events.
+
+## Food
+
+`food/food.ts`. `world.food` holds typed arrays with one index per `map.spots`, in the map's order: the resource (`kinds`, from the
+biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the first step it can be bitten again.
+
+- It lies in the centre of its cell; what is wider than the cell is pushed clear of the rock beside it where there is room.
+  `createWorld` throws on a spot in rock and on a resource the content has not.
+- A bite gives its share (`shareOf`: whole numbers that add up to the resource's `energy` and `biomass`); the next one comes
+  `biteEvery` steps later. Half eaten stays half eaten.
+- Eaten whole at step s, it can be eaten again at step s + `regrow`; without `regrow` never (`NEVER`). `left` is full again
+  after the step before, so a picture shows it in time.
+- Food does not move and none is added: whoever moves it (the magnet) or adds some (a bloom) fills `food.grid` again and hashes
+  the places.
+
+## What is near
+
+`food/grid.ts`. `NearGrid` sorts places into cells of 4 u: `fill(xs, ys, count)` after anything moved, then
+`near(x, y, reach, out)` gives the indices whose centres lie within the reach, its edge included. The order is fixed: cells row
+by row, then by index. It measures to centres: add the largest radius to the reach, then test each.
 
 ## Input
 
@@ -64,12 +84,12 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, and `module_entered` (creature.md#modules). A new kind is one entry in `SimEvent`, added by the system that emits it.
+once, `module_entered` (creature.md#modules), `fed` and `energy_collected` (creature.md#feeding). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
-`hash.ts`. `hashWorld` covers the origin (rules version, seed, map, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+`hash.ts`. `hashWorld` covers the origin (rules version, seed, map and its spots, body, pool, adaptation), the step, the input, a running
+hash of every frame (the trail), the creature, the food's bites and returns, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -77,7 +97,7 @@ hash of every frame (the trail), the creature and the end. Numbers count by thei
 
 ## The rules version
 
-`RULES_VERSION` (now 2: the creature swims) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 3: the creature feeds) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
@@ -93,13 +113,15 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | Date | What a step holds | Machine | Median | 99th percentile |
 | ---- | ----------------- | ------- | ------ | --------------- |
 | 2026-12-23 | the creature alone, rules 2 | desktop, i5-10400, Node | 0.8 µs | 2.4 µs |
+| 2026-12-23 | the creature and the first pool's food, rules 3 | the same | 1.1 µs | 2.8 µs |
 
 The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). The pool
-is still empty, so this says what the frame and the creature cost, not that a full pool meets the aim (M3.D1).
+has no organisms yet, so this says what the frame, the creature and its food cost, not that a full pool meets the aim (M3.D1).
 
 ## Tests
 
 `input.test.ts`, `step.test.ts` (10,000 steps, a changed frame, the golden hash, on a hand-written map and content, so data
-changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
+changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay), `food/food.test.ts` (diet, bites,
+regrowth, the edge of the reach, never in rock, the grid against a look at everything). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
 math (`Math.sin`, `**` …) in the rules.
 

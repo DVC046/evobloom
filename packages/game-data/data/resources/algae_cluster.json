@@ -8,6 +8,7 @@
   "biomass": 6,
   "radius": 0.6,
   "bites": 6,
+  "biteEvery": 15,
   "regrow": 1800,
   "asset": "algae_cluster"
 }

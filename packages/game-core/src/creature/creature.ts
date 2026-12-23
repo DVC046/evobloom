@@ -1,6 +1,6 @@
 // The player's creature (docs/systems/creature.md): made from its body's data, moved by the input.
 import { datan2 } from '@eb/shared';
-import { type Body, MODULE_SIZE } from '@eb/shared/schemas';
+import { type Body, type FoodTag, MODULE_SIZE } from '@eb/shared/schemas';
 import { emit } from '../events';
 import { moveVector } from '../input';
 import { fitsAt, type Mover, moveCircle } from '../move/circle';
@@ -15,6 +15,12 @@ export interface Creature extends Mover {
   speed: number;
   /** The most the velocity changes in one step (u per second). */
   accel: number;
+  /** What it ate so far: biomass grows the body, energy fills evolution. */
+  biomass: number;
+  energy: number;
+  /** What it can absorb, and how far beyond its radius (u). */
+  diet: readonly FoodTag[];
+  feedRadius: number;
   /** The place in `map.modules` it is in; −1 before the first step. */
   module: number;
 }
@@ -48,6 +54,10 @@ export function createCreature(body: Body, map: WorldMap): Creature {
     radius: 0,
     speed: 0,
     accel: 0,
+    biomass: 0,
+    energy: 0,
+    diet: body.diet,
+    feedRadius: body.feedRadius,
     module: -1,
   };
   setSizeClass(creature, body, body.sizeClass);

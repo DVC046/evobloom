@@ -2,6 +2,9 @@
 // is a map, the content, a seed, a start and an input log.
 export * from './creature/creature';
 export * from './events';
+export * from './feed';
+export * from './food/food';
+export * from './food/grid';
 export * from './hash';
 export * from './input';
 export * from './log';

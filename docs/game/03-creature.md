@@ -36,7 +36,7 @@ a tag (`nutrient`, `algae`, `organism`, `crystal`, `spore`, `rare`).
 | Food | Gives | Notes |
 | ---- | ----- | ----- |
 | Nutrient particle | 1 energy, 1 biomass | Everywhere; grows back at its spot after 10 s |
-| Algae cluster | 6 energy, 6 biomass, in 6 bites | Graze it; grows back after 30 s |
+| Algae cluster | 6 energy, 6 biomass, in 6 bites | Graze it, a bite each quarter second; grows back after 30 s |
 | Nutrient Cell | 2 energy, 2 biomass | A drifting organism that divides |
 | Tiny Swimmer | 5 energy, 4 biomass | Size class 1: only from class 2; it flees |
 | Energy crystal | 5 energy, 1 biomass | Leans the next offers towards the energy family |

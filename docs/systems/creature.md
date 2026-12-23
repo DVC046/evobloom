@@ -1,7 +1,7 @@
 # The creature
 
 `packages/game-core/src/creature` and `move`. The design: docs/game/03-creature.md. Why a circle: ADR 0014. Still to come:
-feeding, growth, evolution and the offer, stats from mutations (docs/architecture/technical-design.md#the-creature).
+growth, evolution and the offer, stats from mutations (docs/architecture/technical-design.md#the-creature).
 
 ## State
 
@@ -9,6 +9,7 @@ feeding, growth, evolution and the offer, stats from mutations (docs/architectur
 `createWorld` throws if the body does not fit there.
 
 - `x`, `y` (u), `vx`, `vy` (u per second), `facing` (radians: 0 east, π/2 south), `health`, `sizeClass`.
+- `biomass` and `energy`: what it ate so far. `diet` and `feedRadius` (u beyond its radius) come from the body.
 - `radius`, `speed` (top speed) and `accel` (the most the velocity changes in one step) follow from the size class: change it
   only through `setSizeClass`, which throws on a class the body has not. It does not look at rock: a caller that grows the
   creature checks `fitsAt` first.
@@ -39,6 +40,16 @@ feeding, growth, evolution and the offer, stats from mutations (docs/architectur
 | 2 u | 1–3 |
 | 3 u | 1–4 |
 | 4 u | 1–5 |
+
+## Feeding
+
+`feed.ts`, in the contacts. Each step the creature takes one bite of every food whose circle meets its reach (`radius +
+feedRadius`, the edge included), that is ready (simulation.md#food) and that it may eat. What it may not is passed through.
+
+- **`mayEat(eater, food)`** is the one rule: the food's tag is in the diet, and what has a size class (an organism) is of a
+  smaller one. Organisms eat by it too.
+- A bite adds its share to `biomass` and `energy` and sends `fed { food, id, tag, biomass, left }`, then
+  `energy_collected { amount, total }` when it gave energy, both at the food's place.
 
 ## Modules
 

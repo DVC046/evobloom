@@ -2,6 +2,8 @@
 // one fixed order, events come out. This file is a shared hub: a card fills in its system's line in SYSTEMS
 // (or adds one at its place in the order), after a fresh read.
 import { swim } from './creature/creature';
+import { feed } from './feed';
+import { regrow } from './food/food';
 import { clampFrame, type InputFrame, packFrame } from './input';
 import type { World } from './world';
 
@@ -23,11 +25,11 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['creature', swim], // the body swims, a circle against the rock
   ['behaviours', none], // each organism picks what it does
   ['organisms', none], // organisms move
-  ['contacts', none], // feeding, bites, spores
+  ['contacts', feed], // feeding, bites, spores
   ['effects', none], // the mutations' effects
   ['growth', none], // size classes, and evolution when it is ready
   ['director', none], // the pool's events: warned, started, ended
-  ['spawns', none], // populations and regrowth
+  ['spawns', regrow], // populations and regrowth
   ['objective', none], // its steps, and the run's end
 ];
 

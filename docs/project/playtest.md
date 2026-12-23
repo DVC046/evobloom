@@ -29,3 +29,5 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M0.D3: `pnpm e2e swim --all`: the GameDriver crossed the first pool on the six projects, by thumb on five and by keys on the
   desktop; Node replayed each log to the browser's hash.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.
+- 2026-12-23 M1.A1: `pnpm e2e swim` (upright phone): the first pool crossed with its food in the simulation; Node replayed the log to the
+  browser's hash. `test:slow`: 1.1 µs a step on a desktop. Food is not drawn yet (M1.C1).

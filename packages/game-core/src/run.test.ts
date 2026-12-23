@@ -56,6 +56,21 @@ describe('run', () => {
     expect({ x: Math.floor(creature.x), y: Math.floor(creature.y) }).toEqual(map.goal);
   });
 
+  it('the wander eats in bites and finds food grown back', () => {
+    const eaten = new Map<number, number>();
+    const world = run({
+      ...optionsOf(wander),
+      log: wander.log,
+      onStep: (w) => {
+        for (const e of w.events)
+          if (e.type === 'fed' && e.left === 0) eaten.set(e.food, (eaten.get(e.food) ?? 0) + 1);
+      },
+    });
+    expect(eaten.size).toBeGreaterThan(1);
+    expect(Math.max(...eaten.values())).toBeGreaterThan(1);
+    expect(world.creature.energy).toBeGreaterThan(0);
+  });
+
   it('refuses a bad log and one of other rules', () => {
     const options = optionsOf(crossing);
     expect(() => run({ ...options, log: 'nonsense' })).toThrow(/decodeLog/);

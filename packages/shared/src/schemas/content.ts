@@ -239,6 +239,8 @@ export const Resource = z
     radius: units,
     /** Contacts it takes to eat it whole; each gives its share. 1 is a particle. */
     bites: z.number().int().min(1).max(20),
+    /** Steps from one bite of it to the next. */
+    biteEvery: steps.min(1).default(15),
     /** Steps until an eaten one grows back at its spot; absent: it does not. */
     regrow: steps.optional(),
     /** Counts as a discovery when eaten. */

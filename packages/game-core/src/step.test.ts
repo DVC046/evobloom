@@ -15,6 +15,7 @@ const MAP: WorldMap = {
   cells: [...ROWS.join('')].map(Number),
   start: { x: 1, y: 1 },
   goal: { x: 6, y: 3 },
+  spots: [],
   cols: 1,
   modules: [null],
 };
@@ -93,7 +94,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 2, hash: '9f8b5ceb1ed5ef1f' };
+const GOLDEN = { rules: 3, hash: '13542aef0e997d13' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {

@@ -1,7 +1,7 @@
 // Events out (docs/systems/simulation.md#events): what happened in one step, for rendering, sound, the HUD
 // and the results. They read events and state and never write back. The buffer is emptied at the start of
 // every step. A system that emits a new kind adds it to `SimEvent` here (one entry each).
-import type { ModuleRole } from '@eb/shared/schemas';
+import type { FoodTag, ModuleRole } from '@eb/shared/schemas';
 import type { World } from './world';
 
 /** Why a run ended: the objective is done, or the creature dissolved. */
@@ -24,6 +24,17 @@ export type SimEvent = At &
         readonly id: string;
         readonly role: ModuleRole;
       }
+    /** A bite, at the food's place; `food` is its index in `world.food`, `left` the bites that remain. */
+    | {
+        readonly type: 'fed';
+        readonly food: number;
+        readonly id: string;
+        readonly tag: FoodTag;
+        readonly biomass: number;
+        readonly left: number;
+      }
+    /** Evolution energy from a meal, at the food's place; `total` is the run's so far. */
+    | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
   );
 
 /** A SimEvent without its step: `emit` stamps the current one. */
