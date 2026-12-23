@@ -21,6 +21,15 @@
   "mutation.camouflage_skin.blurb": "Hunters notice you later, still even later.",
   "mutation.camouflage_skin.hint": "Skin that takes the colour of the pool. Feeding shows you for a moment.",
 
+  "synergy.living_fortress.name": "Living Fortress",
+  "synergy.living_fortress.hint": "Plates and eager cells work together. Healing starts twice as soon after a hit.",
+  "synergy.arc_wake.name": "Arc Wake",
+  "synergy.arc_wake.hint": "Every burst leaves a small charge behind. It hurts the first hunter that follows.",
+  "synergy.silent_grazer.name": "Silent Grazer",
+  "synergy.silent_grazer.hint": "Food slips in without a ripple. Feeding no longer reveals you.",
+  "synergy.overcharge.name": "Overcharge",
+  "synergy.overcharge.hint": "Absorb a crystal and the pulse begins to charge at once.",
+
   "organism.nutrient_cell.name": "Nutrient Cell",
   "organism.nutrient_cell.hint": "A drifting cell that slowly divides. Harmless and good to eat.",
   "organism.floating_grazer.name": "Floating Grazer",

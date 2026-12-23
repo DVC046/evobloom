@@ -71,3 +71,5 @@ For people to check: marked `CHECK`.
   offer on 2,000 seeds), game-core 179 green under rules 10; `pnpm e2e run` 8 passed on the upright phone: nothing found.
 - 2026-12-23 M1.D3: the new step cost test passed 6 of 6 runs beside twelve busy programs (four of them at 100 % of the processor, where the
   old one failed 4 of 4) and failed every time with a step twice as dear. Rules 7 and 8 cost the living pool the same (simulation.md#the-cost).
+- 2026-12-23 M2.A4: game-core 188 tests green (synergy.test.ts new: the four synergies of the data, each with it and without), rules 11;
+  not played in the browser: nothing draws a synergy yet (M2.B3).

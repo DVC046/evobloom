@@ -98,7 +98,7 @@ runs (docs/systems/simulation.md#the-rules-version).
 - touches: apps/client/src/rendering/effects/**
 - read: docs/game/compendium/effects.md · docs/systems/client.md#effects
 - do: `fx_pulse` (on `pulse_fired`, its glow growing over `pulse_charging`), a soft glow on `healed`, the camouflage shimmer (deeper as `detection` falls) (a material uniform), the synergy flare (on `synergy_on`), the burst's
-  wake (`fx_mutation` has its family's colour since M1.B3).
+  wake, its charge (`charge_left`, `charge_fired`) (`fx_mutation` has its family's colour since M1.B3).
 - done when: A recorded run with all six (`?unlock=all`) shows each; reduced motion turns them to fades.
 
 ## Lane C

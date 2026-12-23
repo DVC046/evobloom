@@ -46,7 +46,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 ## Content kinds
 
 `tools/validation/src/kinds.ts`: one entry per folder under `packages/game-data/data/` (folder,
-schema, export names, JSON Schema name, checks beyond the schema). Today `bodies`, `mutations`,
+schema, export names, JSON Schema name, checks beyond the schema). Today `bodies`, `mutations`, `synergies`,
 `organisms`, `resources`, `events`, `biomes`, `modules` and `objectives`; each further kind arrives with the card that
 needs it. `references.ts` checks what one kind names in another (an organism's event, a biome's modules and populations). `content.ts` validates every
 entry, that ids equal file names, and that every text key a data file names exists in

@@ -13,6 +13,7 @@ import {
   type Objective,
   type Organism,
   type Resource,
+  type Synergy,
 } from '@eb/shared/schemas';
 import { type Creature, createCreature } from './creature/creature';
 import type { Grown } from './effects/stats';
@@ -28,7 +29,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 10;
+export const RULES_VERSION = 11;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -51,14 +52,6 @@ export interface WorldMap extends GridSize {
   readonly modules: readonly ({ readonly id: string; readonly role: ModuleRole } | null)[];
 }
 
-/**
- * What the offer reads of a synergy (docs/game/04-mutations.md#synergies): each need is met by a mutation of that id
- * or with that tag. The kind itself, with what a synergy adds, comes with M2.A4.
- */
-export interface SynergyNeeds {
-  readonly needs: readonly string[];
-}
-
 /** The definitions the simulation needs, as `@eb/game-data` lists them; passed in, never imported. */
 export interface Content {
   readonly bodies: readonly Body[];
@@ -70,7 +63,7 @@ export interface Content {
   readonly biome: Biome;
   readonly objective: Objective;
   /** None when left out. */
-  readonly synergies?: readonly SynergyNeeds[];
+  readonly synergies?: readonly Synergy[];
 }
 
 /** The same definitions by id. Looked up, never iterated (a Map's order is its filling order). */
@@ -82,8 +75,8 @@ export interface ContentIndex {
   readonly events: ReadonlyMap<string, EcoEvent>;
   readonly biome: Biome;
   readonly objective: Objective;
-  /** In the content's order. */
-  readonly synergies: readonly SynergyNeeds[];
+  /** In the content's order: gone through, not looked up. */
+  readonly synergies: readonly Synergy[];
 }
 
 /** What the profile brings into a run. */
@@ -183,12 +176,12 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   const index: ContentIndex = {
     bodies: indexById('body', content.bodies),
     mutations: indexById('mutation', content.mutations),
+    synergies: [...indexById('synergy', content.synergies ?? []).values()],
     organisms: indexById('organism', content.organisms),
     resources: indexById('resource', content.resources),
     events: indexById('event', content.events),
     biome: content.biome,
     objective: content.objective,
-    synergies: content.synergies ?? [],
   };
   const body = start.body === undefined ? content.bodies[0] : index.bodies.get(start.body);
   if (!body) throw new RangeError(`createWorld: no body "${start.body ?? ''}" in the content`);

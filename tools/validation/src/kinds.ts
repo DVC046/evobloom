@@ -12,6 +12,7 @@ import {
   Objective,
   Organism,
   Resource,
+  Synergy,
 } from '@eb/shared/schemas';
 import type { z } from 'zod';
 
@@ -48,6 +49,7 @@ const kind = (
 export const KINDS: Kind[] = [
   kind('bodies', 'Body', Body, 'BODIES', 'body'),
   kind('mutations', 'Mutation', Mutation, 'MUTATIONS', 'mutation'),
+  kind('synergies', 'Synergy', Synergy, 'SYNERGIES', 'synergy'),
   kind('organisms', 'Organism', Organism, 'ORGANISMS', 'organism'),
   kind('resources', 'Resource', Resource, 'RESOURCES', 'resource'),
   kind('events', 'EcoEvent', EcoEvent, 'EVENTS', 'event'),

@@ -87,6 +87,21 @@ export const Effect = z.discriminatedUnion('kind', [
       revealOnFeed: steps,
     })
     .strict(),
+  /** Regeneration starts after this share of its wait (Living Fortress). */
+  z.object({ kind: z.literal('regen_sooner'), share: z.number().min(0).max(1) }).strict(),
+  /** A burst leaves a charge where it starts, for its steps: it hurts the first that follows (Arc Wake). */
+  z
+    .object({
+      kind: z.literal('burst_charge'),
+      radius: units,
+      damage: z.number().int().min(1).max(200),
+      steps,
+    })
+    .strict(),
+  /** Feeding no longer reveals a camouflaged body (Silent Grazer). */
+  z.object({ kind: z.literal('feed_unseen') }).strict(),
+  /** Food of this tag, eaten whole, starts the pulse's charge at once (Overcharge). */
+  z.object({ kind: z.literal('pulse_on_food'), food: FoodTag }).strict(),
   /** New food the body can absorb. */
   z.object({ kind: z.literal('diet'), add: z.array(FoodTag).min(1) }).strict(),
 ]);
@@ -160,6 +175,21 @@ export const Mutation = z
   })
   .strict();
 export type Mutation = z.infer<typeof Mutation>;
+
+/** What mutations do together (docs/game/04-mutations.md#synergies). */
+export const Synergy = z
+  .object({
+    $schema: z.string().optional(),
+    ...named,
+    /** Mutation ids or tags. On once every need is met, each by another mutation, at any rank. */
+    needs: z.array(ContentId).min(2).max(4),
+    /** The effects it adds to those of the mutations. */
+    adds: z.array(Effect).min(1),
+    /** The Archive does not show that there is one until it is found. */
+    hidden: z.boolean().default(false),
+  })
+  .strict();
+export type Synergy = z.infer<typeof Synergy>;
 
 /** How an organism behaves, highest priority first (ADR 0013; docs/game/05-ecosystem.md#behaviours). */
 export const Behaviour = z.discriminatedUnion('kind', [

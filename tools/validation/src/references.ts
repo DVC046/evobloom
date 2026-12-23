@@ -2,7 +2,7 @@
 // make a map (a start and a goal module). Reads the data files directly, as content.ts does.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Biome, EcoEvent, MapModule, Organism } from '@eb/shared/schemas';
+import type { Biome, EcoEvent, MapModule, Mutation, Organism, Synergy } from '@eb/shared/schemas';
 import type { Problem } from './content.ts';
 import { GAME_DATA } from './paths.ts';
 
@@ -38,6 +38,9 @@ export function referenceProblems(): Problem[] {
     if (e?.kind === 'migration') need(file, organisms, e.organism, 'organism');
     else if (e) need(file, resources, e.resource, 'resource');
   }
+  const matched = new Set(load<Mutation>('mutations').flatMap((m) => [m.entry.id, ...(m.entry.tags ?? [])]));
+  for (const { file, entry } of load<Synergy>('synergies'))
+    for (const n of entry.needs ?? []) need(file, matched, n, 'mutation or tag');
   const modules = load<MapModule>('modules');
   for (const { file, entry } of modules) need(file, biomes, entry.biome, 'biome');
   for (const { file, entry } of load<Biome>('biomes')) {

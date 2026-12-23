@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/synergy.json",
+  "id": "living_fortress",
+  "name": "synergy.living_fortress.name",
+  "hint": "synergy.living_fortress.hint",
+  "needs": ["reinforced_membrane", "regenerative_cells"],
+  "adds": [
+    {
+      "kind": "regen_sooner",
+      "share": 0.5
+    }
+  ],
+  "hidden": false
+}

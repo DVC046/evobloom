@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/synergy.json",
+  "id": "overcharge",
+  "name": "synergy.overcharge.name",
+  "hint": "synergy.overcharge.hint",
+  "needs": ["electric_membrane", "absorption_pores"],
+  "adds": [
+    {
+      "kind": "pulse_on_food",
+      "food": "crystal"
+    }
+  ],
+  "hidden": true
+}

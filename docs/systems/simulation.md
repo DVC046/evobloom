@@ -103,9 +103,8 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 ## Events
 
-`events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
-takes several steps in a frame reads it after each. So far: `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
-once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `damaged` and `died`
+`events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step: read it after each. `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
+once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `synergy_on`, `charge_left`, `charge_fired` (creature.md#synergies), `damaged` and `died`
 (creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
@@ -119,7 +118,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 10: the controlled offer) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 11: synergies) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

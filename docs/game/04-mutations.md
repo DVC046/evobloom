@@ -55,13 +55,13 @@ lets it slip past a predator.
 
 ## Synergies
 
-Certain pairs interact. A synergy is data (`synergies/*.json`, card M2.A4): the two mutations it needs and what it
+Certain pairs interact. A synergy is data (`synergies/*.json`): the two mutations it needs, at any rank, and what it
 adds. Found ones are listed in the Archive; undiscovered ones show a hint.
 
 | Synergy | Needs | Adds |
 | ------- | ----- | ---- |
 | Living Fortress | Reinforced Membrane + Regenerative Cells | Healing starts twice as soon after a hit |
-| Arc Wake | Propulsion Tail + Electric Membrane | A burst leaves a small charge that hurts what follows |
+| Arc Wake | Propulsion Tail + Electric Membrane | A burst leaves a small charge (0.8 u, 120 steps) that hurts (8) the first hunter that follows |
 | Silent Grazer | Camouflage Skin + Absorption Pores | Feeding no longer reveals the creature |
 | Overcharge (hidden) | Electric Membrane + Absorption Pores | Absorbing a crystal charges the pulse at once |
 

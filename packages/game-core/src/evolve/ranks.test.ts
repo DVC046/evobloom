@@ -27,6 +27,7 @@ const THRESHOLDS = TAKES + 2;
 const APART = 100;
 const REAL: Content = {
   bodies: [{ ...BLOB, evolveAt: Array.from({ length: THRESHOLDS }, (_, i) => (i + 1) * APART) }],
+  // No synergies, so each alone: what they do together is in synergy.test.ts.
   ...{ mutations: MUTATIONS, organisms: ORGANISMS, resources: RESOURCES, events: EVENTS },
   ...{ biome: BIOME, objective: OBJECTIVE },
 };

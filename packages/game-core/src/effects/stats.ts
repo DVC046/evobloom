@@ -19,6 +19,10 @@ const PLAYED: ReadonlySet<Effect['kind']> = new Set([
   'regen',
   'pulse',
   'camouflage',
+  'regen_sooner',
+  'burst_charge',
+  'feed_unseen',
+  'pulse_on_food',
 ]);
 
 export function isPlayed({ ranks }: Mutation): boolean {
@@ -32,9 +36,13 @@ export function effectsOf({ mutation, rank }: Grown): readonly Effect[] {
   return effects;
 }
 
-/** Sets every number that follows from the body, the size class and the mutations. */
+/** Sets every number that follows from the body, the size class, the mutations and their synergies. */
 export function derive(c: Creature, body: Body): void {
-  const effects = c.mutations.flatMap(effectsOf);
+  const sources = [
+    ...c.mutations.map((g) => ({ id: g.mutation.id, effects: effectsOf(g) })),
+    ...c.synergies.map((s) => ({ id: s.id, effects: s.adds })),
+  ];
+  const effects = sources.flatMap((s) => s.effects);
   /** All that is added first, then all that multiplies: the order of the mutations does not matter. */
   const stat = (name: Stat, base: number): number => {
     let sum = base;
@@ -60,14 +68,24 @@ export function derive(c: Creature, body: Body): void {
   c.regen = null;
   c.pulse = null;
   c.camouflage = null;
-  for (const grown of c.mutations)
-    for (const e of effectsOf(grown)) {
+  c.burstCharge = null;
+  c.pulseFood = null;
+  for (const { id, effects } of sources)
+    for (const e of effects) {
       if (e.kind === 'burst_on_turn') c.burst = e;
       else if (e.kind === 'magnet') c.magnet = e;
       else if (e.kind === 'regen') c.regen = e;
-      else if (e.kind === 'pulse') c.pulse = { ...e, id: grown.mutation.id };
+      else if (e.kind === 'pulse') c.pulse = { ...e, id };
       else if (e.kind === 'camouflage') c.camouflage = e;
+      else if (e.kind === 'burst_charge') c.burstCharge = { ...e, id };
+      else if (e.kind === 'pulse_on_food') c.pulseFood = e.food;
     }
+  // These change an effect above, whatever the order they came in.
+  for (const e of effects) {
+    if (e.kind === 'regen_sooner' && c.regen)
+      c.regen = { ...c.regen, after: Math.round(c.regen.after * e.share) };
+    else if (e.kind === 'feed_unseen' && c.camouflage) c.camouflage = { ...c.camouflage, revealOnFeed: 0 };
+  }
   // As when it swims, until the next step's effects say whether it is still or seen feeding.
   c.detection = c.noticedAt * (c.camouflage?.detection ?? 1);
 }

@@ -11,6 +11,7 @@ import {
 import type { Mutation } from '@eb/shared/schemas';
 import { type Grown, isPlayed } from '../effects/stats';
 import { CHOICES } from '../input';
+import { completesSynergy } from '../synergy';
 import { stream, type World } from '../world';
 
 export { RARITY_WEIGHT };
@@ -30,19 +31,6 @@ function socketFull({ creature }: World, m: Mutation): boolean {
     socket !== SHARED_SOCKET &&
     creature.mutations.some((g) => g.mutation !== m && g.mutation.part.socket === socket)
   );
-}
-
-/** A need of a synergy is met by a mutation of that id or with that tag. */
-const meets = (m: Mutation, need: string): boolean => m.id === need || m.tags.includes(need);
-
-/** Would taking it complete a synergy of which the creature has some needs met, and not all? */
-export function completesSynergy(world: World, m: Mutation): boolean {
-  const had = world.creature.mutations.map((g) => g.mutation);
-  const met = (need: string, with_: readonly Mutation[]) => with_.some((h) => meets(h, need));
-  return world.content.synergies.some(({ needs }) => {
-    const before = needs.filter((n) => met(n, had)).length;
-    return before > 0 && before < needs.length && needs.every((n) => met(n, had) || meets(m, n));
-  });
 }
 
 /** How much a mutation weighs in this world's next offer; 0 never comes. */

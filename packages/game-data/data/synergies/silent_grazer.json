@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/synergy.json",
+  "id": "silent_grazer",
+  "name": "synergy.silent_grazer.name",
+  "hint": "synergy.silent_grazer.hint",
+  "needs": ["camouflage_skin", "absorption_pores"],
+  "adds": [
+    {
+      "kind": "feed_unseen"
+    }
+  ],
+  "hidden": false
+}

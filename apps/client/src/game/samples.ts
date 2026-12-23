@@ -1,6 +1,16 @@
 // The fixed maps to play on until maps come from a seed (M3.A4): `/?play=<sample>` in development.
 import type { Content } from '@eb/game-core';
-import { BIOMES, BODIES, EVENTS, MODULES, MUTATIONS, OBJECTIVES, ORGANISMS, RESOURCES } from '@eb/game-data';
+import {
+  BIOMES,
+  BODIES,
+  EVENTS,
+  MODULES,
+  MUTATIONS,
+  OBJECTIVES,
+  ORGANISMS,
+  RESOURCES,
+  SYNERGIES,
+} from '@eb/game-data';
 import { type Assembly, firstPool, type PoolMap } from '@eb/worldgen';
 
 const SAMPLES: Readonly<Record<string, () => Assembly>> = {
@@ -38,6 +48,7 @@ export function sampleContent(): Content {
   return {
     bodies: BODIES,
     mutations: MUTATIONS,
+    synergies: SYNERGIES,
     organisms: ORGANISMS,
     resources: RESOURCES,
     events: EVENTS,

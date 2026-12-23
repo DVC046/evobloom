@@ -69,7 +69,7 @@ not `organism` (the Nutrient Cell), these not out of their territory.
 
 ## The effects' line
 
-`effects/effects.ts`, `playEffects` in the effects, after the contacts: the magnet, the pulse, regeneration, camouflage, in that order.
+`effects/effects.ts`, `playEffects` in the effects, after the contacts: the magnet, the pulse, the charges, regeneration, camouflage, in that order.
 
 ## Regeneration
 
@@ -91,6 +91,17 @@ class is also hurt by `damage` (`hurt`, by `PLAYER` and the mutation's id, its w
 `noticedAt × detection`; still (under `STILL`, a tenth of its top speed) `noticedAt × still`; for `revealOnFeed` steps from one in
 which it fed (`fed`, or `eaten` by it) `noticedAt` in full (`revealUntil`). A hunter whose prey is no longer within it lets go.
 
+## Synergies
+
+`synergy.ts`, `content.synergies`. `mutate` turns on each whose `needs` are all met (`newlyOn`), each by another mutation, by
+id or by tag, at any rank; it stays on (`creature.synergies`) and sends `synergy_on { id }` after `mutated`. `derive` adds its `adds` to the
+mutations' effects. `completesSynergy(world, mutation)` is what the offer leans towards. The effects made for them:
+
+- `regen_sooner`: the `after` of `regen` times `share`. `feed_unseen`: camouflage's `revealOnFeed` is 0.
+- `pulse_on_food`: food of the tag eaten whole starts the pulse's charge in that step, unless it is charging already.
+- `burst_charge` (`effects/charge.ts`): a burst leaves a charge where it starts, `charge_left { id, radius, steps }`. The first
+  organism that hunts the creature (`prey`) and touches it, with open water between, is hurt, larger ones too: `charge_fired { id, radius, who }`.
+
 ## Evolution
 
 `evolve/evolve.ts`, after the growth. With `energy` at the body's next `evolveAt` an offer opens: `world.offer` holds its cards
@@ -105,8 +116,7 @@ stream `offer`, each at the rank it would reach; never one at its highest rank, 
 whose part's socket holds another's (the skin holds several, ADR 0015). The run's first is of the start pool's commons.
 
 - **Weight** (`offerWeight`): rarity (6, 3, 1) × the biome's `familyWeights` (1 when left out) × 2 for the family of `world.bias`
-  × 2 for one that would complete a synergy the creature half has (`completesSynergy`; `content.synergies`, needs by id or tag,
-  none until M2.A4).
+  × 2 for one that would complete a synergy the creature half has (`completesSynergy`, #synergies).
 - **Families:** the last card is never of the one family the others share; two cards when nothing else is left.
 - **Pity:** `world.pity` counts offers in a row without an uncommon or rare; at 4 the next draws one of those first (when one is
   left) and puts it at a place the stream picks.
@@ -158,7 +168,7 @@ what it took.
 `creature.test.ts`: 20 random maps × 5,000 steps never inside rock (all sizes, every other run at the schema's top speed),
 the slide's speed, the table above, top speed and rest, facing, modules.
 `grow.test.ts`: the thresholds, the ceiling, waiting in a tunnel, 30 random tunnel maps × 2,000 steps never inside rock.
-`evolve/evolve.test.ts`: the wait, a choice replayed, the offer's rules and weights, each stat alone, the burst's edges, the magnet.
+`evolve/evolve.test.ts`: the wait, a choice replayed, the offer's rules and weights, each stat alone, the burst's edges, the magnet. `synergy.test.ts`: each synergy of the data, on and off.
 `effects/effects.test.ts`: regeneration's first step, rhythm, reset and ceiling; the pulse's charge, rhythm, reach on either
 side, rock, stun for all and damage for the smaller; camouflage's three distances, the reveal's steps, a hunter that notices and
 loses a still creature at its share.

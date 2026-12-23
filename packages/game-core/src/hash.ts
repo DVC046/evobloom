@@ -80,6 +80,10 @@ export function hashWorld(world: World): string {
   h.u32(c.safeUntil).num(c.heading).u32(c.burstUntil).u32(c.burstReady);
   h.u32(c.pulseAt).u32(c.revealUntil).num(c.detection);
   hashGrown(h, c.mutations);
+  h.u32(c.synergies.length);
+  for (const { id } of c.synergies) h.str(id);
+  h.u32(c.charges.length);
+  for (const { x, y, until } of c.charges) h.num(x).num(y).u32(until);
   h.u32(world.evolutions)
     .u32(world.pity)
     .str(world.bias ?? '');

@@ -2,6 +2,7 @@
 // speed for a while.
 import { clamp, datan2, PI, wrapAngle } from '@eb/shared';
 import type { World } from '../world';
+import { leaveCharge } from './charge';
 
 /** How fast the remembered direction follows the wanted one (radians a step): a turn spread over a few steps counts. */
 const FOLLOW = PI / 120;
@@ -30,6 +31,7 @@ export function burstSpeed(world: World, move: { readonly x: number; readonly y:
       if (step >= c.burstReady) {
         c.burstUntil = step + burst.steps;
         c.burstReady = step + burst.cooldown;
+        leaveCharge(world);
         // At once: steering there would take longer than the burst lasts.
         c.vx = move.x * c.speed * burst.boost;
         c.vy = move.y * c.speed * burst.boost;

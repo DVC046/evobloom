@@ -1,8 +1,9 @@
 // The player's creature (docs/systems/creature.md): made from its body's data, moved by the input.
 import { datan2 } from '@eb/shared';
-import { type Body, type FoodTag, MODULE_SIZE, type Mutation } from '@eb/shared/schemas';
+import { type Body, type FoodTag, MODULE_SIZE, type Mutation, type Synergy } from '@eb/shared/schemas';
 import { type Living, PLAYER } from '../damage';
 import { burstSpeed } from '../effects/burst';
+import type { Charge } from '../effects/charge';
 import { derive, type EffectOf, type Grown } from '../effects/stats';
 import { emit } from '../events';
 import { moveVector } from '../input';
@@ -15,6 +16,8 @@ export interface Creature extends Mover, Living {
   sizeClass: number;
   /** What it grew, in the order it did; changed only by `mutate`. */
   readonly mutations: Grown[];
+  /** The synergies that are on, in the order they turned on; changed only by `mutate`. */
+  readonly synergies: Synergy[];
   // What follows from the body, the size class and the mutations, `armor` too: set by `derive` only.
   /** Top speed in u per second. */
   speed: number;
@@ -36,6 +39,11 @@ export interface Creature extends Mover, Living {
   /** With the id of the mutation it comes from: what its hits are by. */
   pulse: (EffectOf<'pulse'> & { readonly id: string }) | null;
   camouflage: EffectOf<'camouflage'> | null;
+  /** With the id of the synergy it comes from. */
+  burstCharge: (EffectOf<'burst_charge'> & { readonly id: string }) | null;
+  pulseFood: FoodTag | null;
+  /** What its bursts left in the water, the oldest first. */
+  charges: Charge[];
   /** The step the next pulse goes off; 0 before it is grown. */
   pulseAt: number;
   /** Seen in full before this step: it fed. */
@@ -82,10 +90,12 @@ export function createCreature(body: Body, map: WorldMap, adaptation: Mutation |
     sizeClass: body.sizeClass,
     radius: 0,
     mutations: adaptation ? [{ mutation: adaptation, rank: 1 }] : [],
+    synergies: [],
     ...{ speed: 0, accel: 0, maxHealth: 0, feedRadius: 0, growth: 1, armor: 0 },
     ...{ noticedAt: 0, detection: 0 },
     ...{ burst: null, magnet: null, heading: 0, burstUntil: 0, burstReady: 0 },
     ...{ regen: null, pulse: null, camouflage: null, pulseAt: 0, revealUntil: 0 },
+    ...{ burstCharge: null, pulseFood: null, charges: [] },
     biomass: 0,
     energy: 0,
     diet: body.diet,

@@ -1,6 +1,7 @@
 // Evolution (docs/systems/creature.md#evolution): energy crosses a threshold, the run waits, a card is taken.
 import { derive, type Grown } from '../effects/stats';
 import { emit } from '../events';
+import { newlyOn } from '../synergy';
 import type { World } from '../world';
 import { drawOffer, noteOffer } from './offer';
 
@@ -25,10 +26,13 @@ export function mutate(world: World, grown: Grown): void {
   const at = c.mutations.findIndex((g) => g.mutation === grown.mutation);
   if (at < 0) c.mutations.push(grown);
   else c.mutations[at] = grown;
+  const on = newlyOn(world);
+  c.synergies.push(...on);
   const before = c.maxHealth;
   derive(c, body);
   c.health = Math.min(c.maxHealth, c.health + Math.max(0, c.maxHealth - before));
   emit(world, { type: 'mutated', x: c.x, y: c.y, id: grown.mutation.id, rank: grown.rank });
+  for (const { id } of on) emit(world, { type: 'synergy_on', x: c.x, y: c.y, id });
 }
 
 /** Takes a card of the open offer; false when there is no such card, and the offer stays. */

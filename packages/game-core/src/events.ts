@@ -57,6 +57,8 @@ export type SimEvent = At &
       }
     /** The creature grew a mutation, or this rank of one it had, at its own place. */
     | { readonly type: 'mutated'; readonly id: string; readonly rank: number }
+    /** A synergy of the creature's mutations turned on, after the `mutated` that completed it, at its own place. */
+    | { readonly type: 'synergy_on'; readonly id: string }
     /**
      * An attack warns, at the biter's place: its circle (`radius`) will lunge `reach` u along `angle` after
      * `steps`. `who` is an organism's index; in the next two it may be `PLAYER`.
@@ -91,6 +93,15 @@ export type SimEvent = At &
       }
     /** The pulse went off at the creature's place, `radius` u round its centre; `touched` organisms took it. */
     | { readonly type: 'pulse_fired'; readonly id: string; readonly radius: number; readonly touched: number }
+    /** A burst left a charge (`id` its synergy) at this place, `radius` u round it, for `steps`. */
+    | {
+        readonly type: 'charge_left';
+        readonly id: string;
+        readonly radius: number;
+        readonly steps: number;
+      }
+    /** A charge went off at its place, on the organism `who`. */
+    | { readonly type: 'charge_fired'; readonly id: string; readonly radius: number; readonly who: number }
     /** `who` has no health left; `by` and `id` as in `damaged`. */
     | { readonly type: 'died'; readonly who: number; readonly by: number; readonly id: string }
   );

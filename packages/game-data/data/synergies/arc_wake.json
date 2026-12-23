@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/synergy.json",
+  "id": "arc_wake",
+  "name": "synergy.arc_wake.name",
+  "hint": "synergy.arc_wake.hint",
+  "needs": ["propulsion_tail", "electric_membrane"],
+  "adds": [
+    {
+      "kind": "burst_charge",
+      "radius": 0.8,
+      "damage": 8,
+      "steps": 120
+    }
+  ],
+  "hidden": false
+}

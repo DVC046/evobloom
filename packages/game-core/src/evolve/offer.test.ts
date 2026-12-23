@@ -2,15 +2,16 @@
 // 100,000 seeded offers against weights worked out here from the data, the family rule, pity, bias, synergies and sockets.
 import { BIOMES, BODIES, EVENTS, MUTATIONS, OBJECTIVES, ORGANISMS, RESOURCES } from '@eb/game-data';
 import { Rng } from '@eb/shared';
-import type { Mutation } from '@eb/shared/schemas';
+import { type Mutation, Synergy } from '@eb/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import type { Grown } from '../effects/stats';
 import { MAPS } from '../golden/fixture';
 import { NEUTRAL_FRAME } from '../input';
 import { step } from '../step';
+import { completesSynergy } from '../synergy';
 import { type Content, createWorld, type RunStart, type World, type WorldMap } from '../world';
 import { mutate } from './evolve';
-import { candidates, completesSynergy, drawOffer, noteOffer } from './offer';
+import { candidates, drawOffer, noteOffer } from './offer';
 
 const [BIOME] = BIOMES;
 const [OBJECTIVE] = OBJECTIVES;
@@ -32,6 +33,12 @@ const make = (content: Partial<Content> = {}, start: RunStart = ALL): World =>
 /** The offer this world would show with another seed: only the stream differs. */
 const sample = (w: World, seed: number): Grown[] =>
   drawOffer({ ...w, rng: new Rng(seed), streams: new Map() });
+/** One synergy of these needs; what it adds plays no part here. */
+const synergy = (...needs: string[]): Synergy =>
+  Synergy.parse({
+    ...{ id: 'pair', name: 'test.pair.name', hint: 'test.pair.hint', needs },
+    adds: [{ kind: 'stat', stat: 'growth' }],
+  });
 const ids = (offer: readonly Grown[]) => offer.map((g) => g.mutation.id);
 
 /**
@@ -68,7 +75,7 @@ const RARITY = { common: 6, uncommon: 3, rare: 1 } as const;
 
 describe('the offer over 100,000 seeds', () => {
   // Everything at once: the biome's weights, a crystal's bias towards energy, and a synergy half had.
-  const w = make({ synergies: [{ needs: ['reinforced_membrane', 'regenerative_cells'] }] });
+  const w = make({ synergies: [synergy('reinforced_membrane', 'regenerative_cells')] });
   w.evolutions = 1;
   w.bias = 'energy';
   mutate(w, { mutation: byId('reinforced_membrane'), rank: 1 });
@@ -183,7 +190,7 @@ describe('what shapes the offer', () => {
   });
 
   it('a synergy boosts what would complete it, by id or by tag, only when half had', () => {
-    const w = make({ synergies: [{ needs: ['guard', 'charge'] }] });
+    const w = make({ synergies: [synergy('guard', 'charge')] });
     const membrane = byId('electric_membrane');
     expect(completesSynergy(w, membrane)).toBe(false);
     mutate(w, { mutation: byId('reinforced_membrane'), rank: 1 });
