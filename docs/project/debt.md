@@ -16,13 +16,8 @@ ship with it).
   effect" had no result within 120 s (phone): the predator did not come. Outside the card's touches, under load: `run` "end to end" stopped
   5.7 u from the goal (phone, tablet), "leaks nothing" no step within 30 s (phone), "swims, turns and stops" filmed 39 of 40 (small; the film
   now measures the canvas each frame, which may be the cause); `input` "floating stick" found no marker in 5 s (sideways).
-- [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
-  10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Not reproduced by hand; look before M2.G1.
-- [M2.D4] `pnpm e2e --all` (M3.G0, a busy machine): `input` "the marker follows a held finger" failed again (small). Why: the marker steers in
-  full (`-127,0`) only while far from the finger, then slows to `0,0` as it arrives; a page slow to be read sees only that. The finger was held.
-- [M2.D4] `pnpm e2e --all` (M3.G0): `effects` "every feedback effect" had no result within its 60 s on phone, tablet and desktop; `life` "a hurt organism
-  flashes" filmed 23 frames of 24 (small). All pass alone on those projects.
 - [M2.D4] On M3.B4's mended first pool, with M2.D4's driver fix merged: the effects spec's run with the mutations passed 1 of 2 (phone, one worker). The
   miss ended without `fx_heal` and `fx_discharge`: no bite healed, no charge met. The moved rocks may make it likelier (not measured against the old map).
+- [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver: it read a taken card's offer a step late and
   pressed again (fixed in M2.D4); look again before M2.G1.
