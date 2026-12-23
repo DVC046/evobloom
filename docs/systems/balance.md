@@ -27,9 +27,11 @@ gets a row for every run. 1,002 runs took 25 and 49 s on a busy six-core desktop
 
 | Player | Seconds at 5 / 50 / 95 % | Won · died | Mutations, median | Size, median | Unhurt for 20 s |
 | ------ | ------------------------ | ---------- | ----------------- | ------------ | --------------- |
-| cautious | 22 / 24 / 40 | 200 · 0 | 3 | 3 | 96.5 % |
-| greedy | 26 / 33 / 38 | 200 · 0 | 5 | 4 | 87 % |
-| random | 25 / 51 / 86 | 199 · 1 (the predator) | 3 | 3 | 70 % |
+| cautious | 21 / 23 / 39 | 200 · 0 | 3 | 3 | 97 % |
+| greedy | 28 / 33 / 41 | 200 · 0 | 5 | 5 | 87.5 % |
+| random | 22 / 39 / 65 | 200 · 0 | 3 | 3 | 73.5 % |
+
+Since rules 12 nutrient cells divide (M3.A1): the random player finds food sooner (its median was 51 s), and its band moved from 40–65 to 30–50 s.
 
 **The runs are shorter than the design's 1–3 minutes.** The choice of mutations does not set their length: with the
 start pool's four alone the medians are 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and

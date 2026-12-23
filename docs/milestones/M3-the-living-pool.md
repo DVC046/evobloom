@@ -75,7 +75,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: M · needs: M3.D3, M3.A8
 - touches: packages/game-data/data/objectives/**, packages/game-core/src/players/**, packages/game-core/src/golden/**, e2e/specs/**
 - read: docs/systems/balance.md · docs/game/02-core-loop.md#the-objective
-- do: Runs of 24–51 s end before most events may come (from 20–40 s). A 4 × 3 pool alone hardly helps. M3.G0 tried, on 12 such
+- do: Runs of 23–39 s (dividing cells made the random player's shorter, M3.A1) end before most events may come (from 20–40 s). A 4 × 3 pool alone hardly helps. M3.G0 tried, on 12 such
   pools, 36 runs a player (cautious / greedy / random): 40 energy and two evolutions 29 / 34 / 62 s; with M3.A8's rule **100 and
   three 74 / 63 / 113 s**, 140 and five 96 / 80 s (random not measured). **The director's choice, open (M3.G1);**
   recommended: 100 and three, since people are slower than these players. Build that as the default, in data only; measure
@@ -133,8 +133,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: C · size: M · needs: M3.B2, M3.A2
 - touches: apps/client/src/game/organisms/**
 - read: docs/systems/pool-scene.md#organisms-and-food · docs/systems/client.md#what-a-frame-costs
-- do: The herds are instanced already, but sized to who lives when a run begins: let them take who is born later. The four
-  new kinds with their clips; the spore cloud's swelling; who is only stunned flashes too (debt.md); what is out of view
+- do: The herds are instanced already, but sized to who lives when a run begins and what divides (`mostAlive`, M3.A1): let them take spawns too. The four
+  new kinds with their clips; a cell's `divide` at a `divided` event (it only appears today); the spore cloud's swelling; who is only stunned flashes too (debt.md); what is out of view
   costs nothing. No level of detail: the camera looks from above, all in view is about equally far.
 - done when: Screenshots of a crowded pool on all projects, within the draw budget; the phone's look is on M3.G1.
 

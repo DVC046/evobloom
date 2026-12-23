@@ -1,13 +1,14 @@
 # The ecosystem
 
-Who lives in a pool, what each does, how it moves and bites. Respawns, the other organisms and behaviours, the director and events
-follow (M3.A1–A3, A6); until then: docs/architecture/technical-design.md#the-ecosystem.
+Who lives in a pool, what each does, how it moves and bites. Respawns, the other organisms, the director and events
+follow (M3.A2, A3, A6); until then: docs/architecture/technical-design.md#the-ecosystem.
 
 ## Organisms
 
 `organisms/organism.ts`. `world.organisms` holds a `Dweller` for each; its `who` is its index for the whole run, and the dead stay in
 the list at no health. `kind` is its data; as food it is `nutrient` when its role is, else `organism`. A `Dweller` with an `attack`
-in its data is a `Biter` (`isBiter`). `livingAt(world, who)` gives the creature or an organism, null when it is dead.
+in its data is a `Biter` (`isBiter`). Who is born comes last (`mostAlive(world)`: how
+many of each kind there can be, for whoever makes room). `livingAt(world, who)` gives the creature or an organism, null when it is dead.
 
 ## Who lives in a pool
 
@@ -17,19 +18,28 @@ homes in turn, clear of rock. Each draws from its own fork.
 - By role: `nutrient` at `organism` homes, `hunter` and `predator` at dens of their kind. The other roles wait for M3.A2 (`HOMES`).
 - **A map without such dens** (the first pool): biters take `organism` homes at least `CLEAR_OF_BITERS` (12 u) from the start and the
   goal. Without one, none lives there.
-- Nobody comes back yet: an eaten organism is gone.
+- Nobody comes back yet: an eaten organism is gone, but what divides fills its place.
 
 ## Behaviours
 
 `behaviours/behaviours.ts`. In `behave`, each organism does the first behaviour of its data that applies: it sets `wantX`, `wantY`.
-Stunned or attacking, it chooses nothing. A new kind is one entry in `BEHAVIOURS`; `flee`, `school` and `divide` are null and never apply.
+Stunned or attacking, it chooses nothing. A new kind is one entry in `BEHAVIOURS`. Biters choose every step, the others every sixth
+(`isTurnOf`) and keep to it in between. Who looks for organisms asks `world.crowd` (simulation.md#what-is-near).
 
 | Kind | Applies | Does |
 | ---- | ------- | ---- |
 | `hunt` | with a prey it `mayEat`, in the radius (the creature also within its `detection`, less when camouflaged: creature.md#camouflage), in its territory, water between when first seen | chases; attacks from half its reach. Not while it rests from a bite; after `giveUp` steps it leaves off as long |
 | `territory` | from 0.8 of the radius until back within 0.4 | returns to its den |
-| `seek_food` | with a resource of its diet in the radius, in sight | swims there and stays; `forage` (feed.ts) takes the bites |
+| `flee` | with anything in the radius that `mayEat` it, in sight (the creature: within its `detection` too) | top speed away from all of them, the nearest counting most; along rock, not into it (`openWay`) |
+| `seek_food` | with food of its diet in the radius, in sight: a resource, or an organism if it does not bite | swims there and keeps to that one (`aim`) while it lasts; stays at a resource |
+| `school` | with others of its kind in the radius, no rock before their middle | half speed: their way, toward their middle, 4 radii apart. It heeds some 8 of them a step |
+| `divide` | every `every` steps (the first at random within them), under `cap` alive of its kind, with room beside | a new organism two radii away, `divided`; the halves part |
 | `wander`, `drift` | always | swims on along `heading`, turning now and then: half speed, or `speed` |
+
+## Eating each other
+
+`forage` (feed.ts), by the player's rule (`mayEat`: a smaller class, a matching diet): what does not bite absorbs whole what it touches,
+with `eaten { by }`, looking every sixth step; a biter kills by its attack only. Who has `seek_food` also takes bites of resources.
 
 ## Moving
 
@@ -64,5 +74,6 @@ Stunned or attacking, it chooses nothing. A new kind is one entry in `BEHAVIOURS
 `attack/attack.test.ts`: the phases, the sideways escape, rock, stuns, `hurt`; 120 random chases × 1,500 steps with three biters: no
 hit without its own warning, outside the lane shown or in the mercy steps; equal seeds give equal hashes.
 
-`organisms/organisms.test.ts`: homes, each behaviour, meals; 40 random pools (`random-pool.ts`) where nobody is stuck, in rock or out of its
-territory. `organisms.slow.test.ts`: 500 of a minute each. The golden run `living_pool_wander` has all three kinds.
+`behaviours/behaviours.test.ts`: `flee`, `school`, `divide`, eating each other, the crowd. `organisms/organisms.test.ts`: homes, each behaviour, meals; 40 random pools (`random-pool.ts`) where nobody is stuck, in rock or out of its
+territory. `organisms.slow.test.ts`: 1,000 of a minute each, every second one with
+cells, swimmers and grazers as well. The golden run `living_pool_wander` has all three kinds.

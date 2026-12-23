@@ -78,6 +78,8 @@ biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the fir
 `food/grid.ts`. `NearGrid` sorts places into cells of 4 u: `fill(xs, ys, count)` after anything moved, then
 `near(x, y, reach, out)` gives the indices whose centres lie within the reach, its edge included. The order is fixed: cells row
 by row, then by index. It measures to centres: add the largest radius to the reach, then test each.
+The food has one (`world.food.grid`); the living organisms another, `world.crowd` (`organisms/crowd.ts`), filled before the behaviours
+choose and before they absorb: it answers with their `who`. It is derived, so not hashed.
 
 ## Input
 
@@ -118,7 +120,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 11: synergies) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 12: all behaviours) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
@@ -155,7 +157,9 @@ slowdown under about 1.5 times (read the printed line), nor pauses that move fro
 **Rules 8 did not slow the living pool** (M1.A6 suspected it). The old test on both commits, in turn, 15 runs each: rules 7 failed 4
 times, rules 8 once. The new measure, 8 runs each: 12.0 and 12.1 µs; the first pool 1.32 and 1.40. Rules 9, 5 runs: costs 11.3–12.4 and 91–98.
 
-A full pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
+**A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
+32.1, on a bundle in plain Node on a busy i5-10400: under the 62.5. With 120 organisms 81.6 and 104.7: over it. Vitest wraps every import and
+makes this pool about five times dearer (146 µs), so there only its cost is held (`usual` 640), not the aim. A real phone: M0.G1, M3.D1.
 
 ## Scripted players
 

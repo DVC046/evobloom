@@ -119,4 +119,6 @@ For people to check: marked `CHECK`.
   ratio had dropped). `pnpm e2e --all` once, busy machine: 274 passed, 8 failed (debt.md); the second run was stopped.
 - 2026-12-23 M3.A4, 1,000 pools from seeds (worldgen's slow test, 88 s): all fair; 5.6 % needed a second try, 0.7 % a third; 12.9 % have no crystal
   module (card M3.A3). No e2e: nothing plays them yet (M3.D3).
+- 2026-12-24 M3.A1, busy machine: on the phone `pnpm e2e` life, run, choice, hud, effects, dev and swim all passed. 3,000 random runs of a minute, no one
+  stuck or outside; before a grazer kept to one food, 2 of 1,000 swung for ever between two. `pnpm balance`: the random player 51 → 39 s (dividing cells).
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.
