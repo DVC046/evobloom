@@ -75,6 +75,30 @@ describe('the parts', () => {
     part.dispose();
   });
 
+  it('draws what grows at rank II and III only from that rank', () => {
+    const { scene, animations } = pores();
+    const shell = new THREE.Group();
+    shell.name = 'rank_3';
+    shell.position.set(0, 0.5, 0);
+    shell.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), named('shell')));
+    scene.add(shell);
+    const part = createPart('absorption_pores', 'front', { scene, animations, entry }, { slots, skin });
+    const mesh = part.root.children.find((m) => (m as THREE.Mesh).material === slots.shell) as THREE.Mesh;
+    const height = () =>
+      new THREE.Box3()
+        .setFromBufferAttribute(mesh.geometry.getAttribute('position') as THREE.BufferAttribute)
+        .getSize(new THREE.Vector3()).y;
+    part.pose(0.3, false);
+    expect(height()).toBeLessThan(0.001);
+    part.rank(2);
+    expect(height()).toBeLessThan(0.001);
+    part.rank(3);
+    expect(height()).toBeCloseTo(0.4);
+    part.pose(0.3, false);
+    expect(height()).toBeCloseTo(0.4);
+    part.dispose();
+  });
+
   it('stands in a placeholder for a model not made yet, grown at once with reduced motion', () => {
     const part = createPart('camouflage_skin', 'skin', null, { slots, skin });
     expect(part.placeholder).toBe(true);

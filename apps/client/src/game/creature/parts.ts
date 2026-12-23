@@ -3,10 +3,11 @@
 // material, one draw call each however many nodes move: the glb stays a template, posed by its clips and
 // motions, and once a frame its few hundred vertices are written where its nodes put them. Membrane meshes
 // wear the creature's own `skin`, so they flash with it. A part whose model is not made yet is a placeholder.
+// Its `rank_<n>` nodes (docs/systems/assets.md#ranks) are shrunk to nothing until the mutation reaches rank n.
 import type { Grown } from '@eb/game-core';
 import type { AssetManifest, ManifestEntry } from '@eb/pipeline/manifest';
 import { MODELS_URL } from '@eb/pipeline/manifest';
-import type { MaterialSlot } from '@eb/shared/rules/assets';
+import { type MaterialSlot, nodeRank } from '@eb/shared/rules/assets';
 import type { Socket } from '@eb/shared/schemas';
 import * as THREE from 'three/webgpu';
 import type { MaterialLibrary } from '../../rendering/materials/library';
@@ -19,6 +20,8 @@ export const PART_LOOPS: Readonly<Record<string, number>> = { beat: 0.9, drink: 
 export const PART_HURT = { clip: 'brace', seconds: 0.45 } as const;
 /** How long a new part takes to grow in. */
 export const GROW_SECONDS = 0.6;
+/** How small a node grown above the part's rank is drawn. */
+const HIDDEN_SCALE = 1e-4;
 /** The placeholder's radius, in the body's units. */
 const PLACEHOLDER_RADIUS = 0.12;
 
@@ -145,6 +148,8 @@ export interface Part {
   pose(seconds: number, still: boolean): void;
   /** Plays a one-off clip it may have (`PART_HURT`). */
   play(clip: string): void;
+  /** Shows what grows up to its mutation's `rank`, and hides what grows above it. */
+  rank(rank: number): void;
   dispose(): void;
 }
 
@@ -169,6 +174,17 @@ export function createPart(
 ): Part {
   const template =
     gltf?.scene ?? new THREE.Mesh(new THREE.IcosahedronGeometry(PLACEHOLDER_RADIUS, 0), dress.slots.flesh);
+  const ranked: { node: THREE.Object3D; from: number }[] = [];
+  template.traverse((node) => {
+    const from = nodeRank(node.name);
+    if (from > 1) ranked.push({ node, from });
+  });
+  let shownRank = 1;
+  /** After the clips have posed the nodes: a node above the rank is a point (not 0, so normals stay sound). */
+  const hideAbove = () => {
+    for (const { node, from } of ranked) if (from > shownRank) node.scale.setScalar(HIDDEN_SCALE);
+  };
+  hideAbove();
   const animations = gltf?.animations ?? [];
   const originals = new Set<THREE.Material>();
   const merged = mergeByMaterial(template, (mesh) => {
@@ -226,6 +242,15 @@ export function createPart(
         at(once, Math.min(played, 0.999));
       }
       mixer.update(0);
+      hideAbove();
+      merged.write();
+    },
+    rank(rank) {
+      if (rank === shownRank) return;
+      shownRank = rank;
+      for (const { node, from } of ranked) node.scale.setScalar(from > rank ? HIDDEN_SCALE : 1);
+      mixer.update(0);
+      hideAbove();
       merged.write();
     },
     play(name) {
@@ -283,8 +308,10 @@ export function createParts(root: THREE.Object3D, dress: Dress): Parts {
   return {
     grown,
     update(mutations, seconds, still) {
-      for (const { mutation } of mutations) {
+      for (const { mutation, rank } of mutations) {
         const { asset, socket } = mutation.part;
+        const part = grown.find((p) => p.asset === asset);
+        if (part) part.rank(rank);
         if (asked.has(asset)) continue;
         asked.add(asset);
         void load(asset, socket);
