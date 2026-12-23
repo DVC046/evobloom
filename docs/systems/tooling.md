@@ -31,6 +31,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm quick [files…]` | After a step: the changed files' Biome (written), `tsc -b`, the related Vitest tests per package, content and i18n when touched, the docs tests when a doc changed; one line, the log in `.logs/quick.log` |
 | `pnpm e2e <area>` | Playwright specs whose file name matches, on the upright phone; `--all` runs all five screens and WebGL 2 (`tools/scripts/e2e.mjs`, docs/systems/testing.md) |
 | `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
+| `pnpm balance [--player x] [--seeds n]` | Scripted players in worker threads: bands, pick and win rates, a CSV (docs/systems/balance.md#the-runner) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 
 `pnpm e2e` is not part of `check:fast`: it needs a browser and its own dev server.

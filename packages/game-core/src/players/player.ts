@@ -8,7 +8,7 @@ import { objectiveProgress } from '../objective';
 import { type Dweller, isBiter } from '../organisms/organism';
 import { sees } from '../organisms/sight';
 import type { World } from '../world';
-import { lengthOf, type Room, roomFor, Ways } from './way';
+import { lengthOf, roomFor, Ways } from './way';
 
 export interface Player {
   /** The frame for the world's next step. */
@@ -70,9 +70,10 @@ interface Target {
 class Scripted implements Player {
   private readonly profile: Profile;
   private readonly rng: Rng;
-  private readonly rooms = new Map<number, Room>();
   private readonly left = new Map<string, number>();
-  private ways: { readonly key: string; readonly ways: Ways } | null = null;
+  /** Its ways by its radius, and where the last asked for start. */
+  private readonly ways = new Map<number, Ways>();
+  private from = '';
   private last: InputFrame = NEUTRAL_FRAME;
   private target: Target | null = null;
   private since = 0;
@@ -100,14 +101,12 @@ class Scripted implements Player {
   /** The ways from the cell it is in, found anew only in another cell or size. */
   private waysFrom({ creature: c, map }: World): Ways {
     const key = `${Math.floor(c.x)},${Math.floor(c.y)},${c.radius}`;
-    if (this.ways?.key === key) return this.ways.ways;
-    let room = this.rooms.get(c.radius);
-    if (!room) {
-      room = roomFor(map, c.radius);
-      this.rooms.set(c.radius, room);
-    }
-    const ways = new Ways(map, room, c);
-    this.ways = { key, ways };
+    let ways = this.ways.get(c.radius);
+    if (!ways) {
+      ways = new Ways(map, roomFor(map, c.radius), c);
+      this.ways.set(c.radius, ways);
+    } else if (key !== this.from) ways.startFrom(c);
+    this.from = key;
     return ways;
   }
 
@@ -167,27 +166,32 @@ class Scripted implements Player {
     const { creature: c, food, organisms, step } = world;
     const { fear } = this.profile;
     const feared = fear > 0 ? hunters(world) : [];
-    let best: Target | null = null;
-    let least = most;
-    const look = (key: string, x: number, y: number, radius: number) => {
-      if ((this.left.get(key) ?? 0) > step) return;
+    const all: (Target & { readonly straight: number })[] = [];
+    const add = (key: string, x: number, y: number, radius: number) => {
       const straight = lengthOf(x - c.x, y - c.y);
-      if (straight >= least) return;
-      const reach = c.radius + c.feedRadius + radius;
-      const way = ways.near({ x, y }, reach);
-      if (!way) return;
-      const length = Math.max(straight, way.length);
-      if (length >= least) return;
-      if (feared.some((o) => gap(o, x, y, c.radius) < fear)) return;
-      least = length;
-      best = { key, x, y, reach };
+      if (straight < most && (this.left.get(key) ?? 0) <= step)
+        all.push({ key, x, y, reach: c.radius + c.feedRadius + radius, straight });
     };
     for (const [i, kind] of food.kinds.entries())
       if (food.left[i] !== 0 && mayEat(c, kind))
-        look(`food:${i}`, food.x[i] as number, food.y[i] as number, kind.radius);
-    for (const o of organisms)
-      if (o.health > 0 && mayEat(c, o)) look(`organism:${o.who}`, o.x, o.y, o.radius);
-    return best;
+        add(`food:${i}`, food.x[i] as number, food.y[i] as number, kind.radius);
+    for (const o of organisms) if (o.health > 0 && mayEat(c, o)) add(`organism:${o.who}`, o.x, o.y, o.radius);
+    // From the nearest in a straight line on: no way is shorter than that, so the search for ways ends early.
+    const order = [...all.entries()].sort(([i, a], [j, b]) => a.straight - b.straight || i - j);
+    let best = -1;
+    let least = most;
+    for (const [i, { x, y, reach, straight }] of order) {
+      if (straight > least) break;
+      const way = ways.near({ x, y }, reach, least);
+      if (!way) continue;
+      const length = Math.max(straight, way.length);
+      // Of equals the first in the world.
+      if (length > least || (length === least && i > best)) continue;
+      if (feared.some((o) => gap(o, x, y, c.radius) < fear)) continue;
+      least = length;
+      best = i;
+    }
+    return all[best] ?? null;
   }
 
   private anywhere({ map }: World, ways: Ways): Target | null {

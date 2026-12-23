@@ -37,6 +37,28 @@ describe('ways', () => {
     const ways = new Ways(MAP, roomFor(MAP, 0.5), body);
     expect(ways.near({ x: 0.5, y: 0.5 }, 0.5)).toBeNull();
   });
+
+  it('are the same however little was searched, also from a second start, and none longer than asked', () => {
+    const room = roomFor(MAP, 0.5);
+    const whole = new Ways(MAP, room, body);
+    // In rock: it searches everything before it gives up.
+    whole.near({ x: 0.5, y: 0.5 }, 0.5);
+    const again = new Ways(MAP, room, goal);
+    again.near(body, 1);
+    again.startFrom(body);
+    let found = 0;
+    for (let i = 0; i < MAP.width * MAP.height; i += 7) {
+      const place = { x: (i % MAP.width) + 0.5, y: Math.floor(i / MAP.width) + 0.5 };
+      const way = whole.near(place, 0.5);
+      expect(new Ways(MAP, room, body).near(place, 0.5)).toEqual(way);
+      expect(again.near(place, 0.5)).toEqual(way);
+      if (!way) continue;
+      found += 1;
+      expect(new Ways(MAP, room, body).near(place, 0.5, way.length)).toEqual(way);
+      expect(new Ways(MAP, room, body).near(place, 0.5, way.length - 0.25)).toBeNull();
+    }
+    expect(found).toBeGreaterThan(10);
+  });
 });
 
 describe('scripted players', () => {

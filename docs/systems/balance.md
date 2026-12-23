@@ -1,6 +1,7 @@
 # Balance
 
-What scripted players find on the real data (`packages/game-core/src/players`). Tune the data, run the two slow tests, write the new numbers here.
+What scripted players find on the real data (`packages/game-core/src/players`). Tune the data, look with
+`pnpm balance`, run the two slow tests, write the new numbers here.
 
 ## The players
 
@@ -12,6 +13,13 @@ What scripted players find on the real data (`packages/game-core/src/players`). 
 | cautious | for the nearest food away from hunters, then straight to the goal | keeps 3 u off, dodges 12 steps into a warning | defence first |
 | greedy | for the nearest food, also when the goal is open | dodges 24 steps into a warning | absorption first |
 | random | anywhere, then to the goal | none | any card |
+
+## The runner
+
+`pnpm balance [--player cautious|greedy|random] [--seeds 200]` (`tools/scripts/balance.mjs`) plays seeds 1 to n with all six unlocked, in a
+worker thread per core but one. For each player it prints the bands (`players/bands.ts`, which the slow test holds too; ✖ marks a broken one,
+the exit code stays 0), and by mutation the pick rate (taken of the cards shown) and the wins of the runs that had it. `.logs/balance.csv`
+gets a row for every run. 1,002 runs took 25 and 49 s on a busy six-core desktop.
 
 ## Whole runs
 
@@ -47,4 +55,4 @@ nearly every creature. Arc Wake stays as first guessed: a run's 66 charges hit 6
 36 %, at 15 by 46 %, but then two charges kill a small hunter, and it is meant to hurt a follower, not to kill it. Who never turns from a
 hunter (random) gains nothing from it at any of these numbers.
 
-Both tests take 9–15 minutes on a busy machine: `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.
+Both tests take about 5 minutes on a busy machine (13 before the search for ways ended early, M2.D1): `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.

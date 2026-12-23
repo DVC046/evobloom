@@ -103,3 +103,5 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M2.D3: `pnpm e2e --all` with other sessions holding the CPU at 100 %: 274 passed, 2 failed (`hud` and `input` on the
   tablet, debt.md → M2.D4), 37 min. M2.G0's three flakes (`feedUntil` without a way, the effects log after the result, the hidden tab)
   passed; the thumb's swim met an offer on the way under load (now taken) and the swims ran late (now led by the look's lag).
+- 2026-12-23 M2.D1: `pnpm balance --seeds 334`: 1,002 runs in 25 and 49 s on a busy six-core desktop, every band holds; 1,001 won, one random player
+  died (the predator). Both slow balance tests green in 4 min 47 s with the numbers of M2.A5, which took 13 min before the last change to the search.

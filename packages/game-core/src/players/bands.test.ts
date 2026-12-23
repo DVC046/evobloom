@@ -1,0 +1,40 @@
+import { STEPS_PER_SECOND } from '@eb/shared/schemas';
+import { expect, it } from 'vitest';
+import type { RunSummary } from '../summary';
+import { BANDS, measure, outside } from './bands';
+import type { Played } from './play';
+
+const played = (seconds: number, outcome: 'goal' | 'died' | null, taken: string[], hurt: number | null) =>
+  ({
+    summary: {
+      ...{ steps: seconds * STEPS_PER_SECOND, outcome, sizeClass: 3 },
+      killedBy: outcome === 'died' ? 'hunter' : null,
+    } as RunSummary,
+    firstHurt: hurt === null ? null : hurt * STEPS_PER_SECOND,
+    offered: ['fin', 'shell', 'pore'],
+    taken,
+    synergies: [],
+  }) satisfies Played;
+
+it('measures medians, shares and what each mutation led to', () => {
+  const m = measure([
+    played(20, 'goal', ['fin', 'fin', 'shell'], null),
+    played(30, 'goal', ['shell', 'shell', 'shell'], 25),
+    played(40, 'died', ['fin'], 5),
+    // Left when its time was up: neither won nor died.
+    played(600, null, [], 20),
+  ]);
+  expect(m).toMatchObject({ runs: 4, length: [20, 40, 600], size: 3, won: 0.5, died: 0.25, calm: 0.75 });
+  expect(m.killedBy).toEqual({ hunter: 1 });
+  expect(m.shown).toEqual({ fin: 4, shell: 4, pore: 4 });
+  expect(m.taken).toEqual({ fin: 3, shell: 4 });
+  expect(m.had).toEqual({ fin: 2, shell: 2 });
+  expect(m.wonWith).toEqual({ fin: 1, shell: 2 });
+});
+
+it('names the bands that break', () => {
+  const good = measure(Array.from({ length: 10 }, () => played(24, 'goal', ['fin', 'fin', 'shell'], null)));
+  expect(outside(good, BANDS.cautious)).toEqual([]);
+  const bad = measure([played(90, 'died', ['fin', 'fin', 'shell'], 3)]);
+  expect(outside(bad, BANDS.cautious)).toEqual(['length', 'won', 'died', 'calm']);
+});
