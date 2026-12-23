@@ -9,6 +9,7 @@ What lasts between runs, and where it is kept (ADR 0006, 0023). The client asks 
 | `base.ts` | the ops as changes to the profile, one after the other |
 | `browser-host.ts`, `memory-host.ts` | `BrowserHost` over `KeyStore`s; `MemoryHost` for tests and `/?fresh` |
 | `migrate.ts` | the migration chain |
+| `start.ts` | `runStartOf`: what a run starts from |
 | `apps/client/src/platform/host.ts`, `storage.ts` | the host of this visit, `useSaves`; IndexedDB and localStorage as `KeyStore`s |
 
 ## The ops
@@ -18,6 +19,14 @@ typed and answer `{ ok: false, reason: 'not_yet' }` until M4.D1. No op rejects. 
 answer's `saved` and `problem` say whether it reached the device.
 
 `main.tsx` awaits `openProfile()` before the first render, so that it is already in the player's language.
+
+## A run starts from the profile
+
+`runStartOf(profile, mutations, { unlockAll })` gives the run's start: the body, the `research` mutations unlocked on top of the
+`start` ones, the starting adaptation (game-core's `RunStart`, by shape: the host does not import game-core). Research widens the
+pool, never the creature's numbers (ADR 0021). The profile keeps no research before M4.D1, so a fresh profile and every other one
+unlock nothing and start bare; `unlockAll` (`?unlock=all` in development) unlocks every `research` mutation. The client's
+`runOptions` (`apps/client/src/game/samples.ts`) starts every run through it, with `currentProfile()` (`platform/host.ts`).
 
 ## The profile
 

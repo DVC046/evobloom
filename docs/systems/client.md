@@ -100,15 +100,15 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   closes. `pace` (1 to 0) is how fast all that keeps its own time is drawn: 0 while paused, slowing to 0 over `SLOW_SECONDS`
   (0.3 s, `--eb-slow`) while an offer waits.
 - `organismAt(who, out)` is an organism between the last two steps, like `view` (`share`: how far, 0 to 1).
-- `rate`, `pace` and `nudge()` are for the dev panel (testing.md#the-dev-panel); whatever moves in the picture alone counts its time by `pace`, 0 while paused.
+- `rate`, `pace` and `nudge()` are for the dev panel (testing.md#the-dev-panel); whatever moves in the picture alone counts its time by `pace`.
 - `quit()` gives the run up in one frame with `BUTTON.quit`, taken and logged at once, also while paused or choosing.
   `subscribe` also tells when the run ends. A `RunTally` takes every step; `summary()` is its `RunSummary`.
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
 `RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
-middle. `samples.ts` names the fixed maps (`first_pool`), with the biome's organisms; `seedOf(search, run)` is `?seed` (or 1) for a visit's
-first run and one more for each run after it.
+middle. `samples.ts` names the fixed maps (`first_pool`); `runOptions` gives every run its map, its seed (`?seed` or 1, then one
+more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 
 **Title, run, result.** The flow store (`app/flow.ts`) counts the runs of a visit (`runs`, the run screen's key: a new run is a new
 session) and keeps the last `RunResult`. Title's Play and the result's Play again call `play()`; the pause menu's Restart quits the

@@ -96,3 +96,5 @@ For people to check: marked `CHECK`.
   each part alone over one round) and `pnpm e2e run` green (8). In the film the tail's burst stretches the body clearly; the
   plates' stiffer stretch and the breath's depth read only faintly at 50 px a creature; lean and turn lag are not in the film (the
   sheet does not turn): unit tests hold them.
+- 2026-12-23 M2.D2: `pnpm e2e run -g "unlock=all|the creature swims"` green (2): `/?play&fresh` has no Camouflage Skin or Electric
+  Membrane in `world().pool`, `&unlock=all` has both; the new `samples.test.ts` and `start.test.ts` hold the same in Node.
