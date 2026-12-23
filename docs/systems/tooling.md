@@ -19,6 +19,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | Command | Does |
 | ------- | ---- |
 | `pnpm dev` | `pnpm gen`, then the client (Vite); there is no server before the MVP |
+| `pnpm dev:phone ["?page"]` | The client on the local network, a QR code of its address, what the firewall blocks (it only reads the rules), a line when a phone gets through (docs/project/setup.md#a-phone) |
 | `pnpm gen` | Writes every generated file; `--check` fails on a stale committed one; `--local` writes only gitignored ones (postinstall) |
 | `pnpm typecheck` · `pnpm lint` · `pnpm fix` | `tsc -b` · `biome check .` · `biome check --write .` |
 | `pnpm test` · `pnpm test:slow` | Vitest through Turborepo (cached per package) · the `*.slow.test.ts` tier, one package at a time |
@@ -60,6 +61,7 @@ In `tools/validation/src/`, run by `pnpm -F @eb/validation test` (never cached):
 | `source-rules.test.ts` | No `Math.random` and no DOM globals in `packages/` and `tools/assetkit`; no content id in `game-core` or `worldgen`; no file over 800 lines; no text literals in client `.tsx` |
 | `context-budget.test.ts` | The byte budgets of docs/project/context-budgets.md; `CLAUDE.md` imports exactly the always-loaded docs |
 | `docs.test.ts` | Cards well formed, needs known and acyclic, **read sets exist**, records name known cards, MVP milestones before full ones, ADRs on the template |
+| `dev-phone.test.ts` | The addresses and the firewall advice of `pnpm dev:phone` |
 | `content.test.ts` | Content validates; generated files are current |
 | `compendium.test.ts` | Every body, mutation part, organism and resource has a Compendium entry with its facts, now, redesign, image prompt and 3D prompt (≤ 2,000 characters) |
 

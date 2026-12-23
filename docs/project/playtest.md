@@ -24,4 +24,6 @@ For people to check: marked `CHECK`.
   turn, short after a stop. Found and fixed: the core's lamp burned a hard patch on the flattened skin.
 - 2026-12-23 M0.D1: `pnpm e2e smoke --all`: 36 passed; the language survives a reload, a profile broken in both stores is set
   aside. The notice on the title looked at in the pseudo-locale on the small phone and sideways: it fits.
+- 2026-12-23 M0.D2: `pnpm dev:phone` on Windows: the printed code decodes to the address; the title and the first pool opened from it in
+  Chrome at 390 × 844 on the same machine (plain http, WebGL 2). No real phone yet, nor macOS (M0.G1); this machine's firewall blocks Node.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.
