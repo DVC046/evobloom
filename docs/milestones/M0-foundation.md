@@ -92,7 +92,7 @@ real simulation, with a recorded log that replays to the same result.
 
 ### M0.B2 · The asset pipeline, ported: build, sheet, manifest
 - lane: B · size: M · needs: M0.B1
-- touches: tools/pipeline/**, apps/client/vite.config.ts, package.json, tools/validation/src/generate.ts
+- touches: tools/pipeline/**, tools/assetkit/src/**, apps/client/vite.config.ts, package.json, tools/validation/src/generate.ts
 - read: docs/architecture/technical-design.md#assets · docs/systems/tooling.md#commands
 - do: Port underkeep's `tools/pipeline`: `pnpm assets` (all to `.build/assets` with hashes and a typed manifest, unchanged ones
   skipped), `pnpm asset <id>` (one sheet: game view at the game's angle, front, wireframe, numbers; `--diff`), assets served by
