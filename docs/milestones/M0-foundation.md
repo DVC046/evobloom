@@ -200,7 +200,13 @@ real simulation, with a recorded log that replays to the same result.
 - lane: G · size: S · needs: M0.A4, M0.C4, M0.D1, M0.D2, M0.D3
 - touches: docs/project/**
 - read: docs/roadmap.md · docs/project/playable.md
-- do: `pnpm check` and `pnpm e2e --all`; scan the code of `pnpm dev:phone` with a real iPhone and Android, from Windows and from
-  macOS (M0.D2 proved it only from Windows, in a browser on the machine itself); swim the sample pool (`/?play=first_pool&perf`, 208k triangles) on a real phone and a desktop, tuning the stick (`CONTROLS`); record frame times; look at every
-  screenshot once; rotate the logs; correct the next cards.
+- do: **The machine half ran on 2026-12-23** (playtest.md; frame times: client.md#what-a-frame-costs): every picture looked at, logs
+  rotated, two tests that fail on a busy machine went to M1.D3. **Left, for the director on real phones:**
+  (1) On this computer stop `pnpm dev`, then `pnpm dev:phone "?play=first_pool&perf"`; scan the code with an iPhone and an Android phone on
+  the same Wi-Fi. If the page does not open: setup.md#a-phone (this PC's firewall blocks Node; Android by USB needs no change to it).
+  (2) Swim from the start to the green light and back for two minutes. Note the phone's model, browser, and the top line's fps, ms and
+  renderer: at rest, swimming, and near the predator.
+  (3) Say whether the stick follows the thumb: too slow, too twitchy, in the way? (`CONTROLS` is then tuned.) Swim it on a desktop too.
+  (4) Name the reference phone (playable.md). Then the `CHECK` lines of playtest.md, and step 1 once from a Mac.
+  Whoever holds the card writes it all in playtest.md and in client.md's table, and makes a card if it is under 60 a second.
 - done when: All green, 60 frames a second on the reference phone (or a card that gets there), the director has swum it.

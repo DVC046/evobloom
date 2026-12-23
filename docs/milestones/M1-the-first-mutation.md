@@ -161,10 +161,20 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   scripted route; one that dies to the predator.
 - done when: Both pass on all six projects with the same hash as Node.
 
+### M1.D3 · Checks that hold on a busy machine
+- lane: D · size: S · needs: M1.D2
+- touches: packages/game-core/src/cost.slow.test.ts, e2e/specs/run.spec.ts, docs/systems/**
+- read: docs/systems/simulation.md#the-cost · docs/systems/testing.md#three-tiers
+- do: `pnpm check` failed in both runs of M0.G1 at `cost.slow.test.ts` (99th percentile 222–288 µs against 62.5, on a processor 70–90 % busy
+  with other work): measure in a way that other programs do not decide (the best of several rounds, or the median with a wider limit) and
+  that still fails when a step gets twice as dear. In `e2e --all`, "a hidden tab pauses the run" saw no new frame
+  in 5 s, once: find out whether the canvas only stood still under load (then wait as long as the run's start does) or stopped.
+- done when: Both pass five times in a row beside a busy machine; a step made twice as dear on purpose fails the cost test.
+
 ## Gate
 
 ### M1.G1 · Gate: is it fun?
-- lane: G · size: S · needs: M1.B2, M1.B3, M1.C1, M1.C4, M1.D1, M1.D2
+- lane: G · size: S · needs: M1.B2, M1.B3, M1.C1, M1.C4, M1.D1, M1.D2, M1.D3
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: The director and two other people play ten runs each on phones and desktops; a run with 60 things holds 60 fps on the
