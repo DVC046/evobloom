@@ -79,7 +79,7 @@ biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the fir
 `near(x, y, reach, out)` gives the indices whose centres lie within the reach, its edge included. The order is fixed: cells row
 by row, then by index. It measures to centres: add the largest radius to the reach, then test each.
 The food has one (`world.food.grid`); the living organisms another, `world.crowd` (`organisms/crowd.ts`), filled before the behaviours
-choose and before they absorb: it answers with their `who`. It is derived, so not hashed.
+choose and before they absorb: it answers with their `who`.
 
 ## Input
 
@@ -137,7 +137,6 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | ----------------- | ------ | --------------- |
 | the creature and food, rules 3 | 1.1 µs | 2.8 µs |
 | the same pool with some 16 organisms, rules 6 | 13.7 µs | 28.5 µs |
-| the same with the effects' line, no mutation grown, rules 9 | 17.1 µs | 36.2 µs |
 
 These (2026-12-23, a desktop i5-10400, Node) are over all batches of 100 steps, other programs included. Since M1.D3 the test plays one
 run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
@@ -154,12 +153,9 @@ run 40 times and takes each batch's fastest time: others only make a step look d
 The times are of a processor 40–70 % busy; at 100 % they nearly double, the costs stay in the range given. It does not see a
 slowdown under about 1.5 times (read the printed line), nor pauses that move from round to round (garbage collection).
 
-**Rules 8 did not slow the living pool** (M1.A6 suspected it). The old test on both commits, in turn, 15 runs each: rules 7 failed 4
-times, rules 8 once. The new measure, 8 runs each: 12.0 and 12.1 µs; the first pool 1.32 and 1.40. Rules 9, 5 runs: costs 11.3–12.4 and 91–98.
-
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
-32.1, on a bundle in plain Node on a busy i5-10400: under the 62.5. With 120 organisms 81.6 and 104.7: over it. Vitest wraps every import and
-makes this pool about five times dearer (146 µs), so there only its cost is held (`usual` 640), not the aim. A real phone: M0.G1, M3.D1.
+32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. With 120 organisms 81.6 and 104.7: over it. Vitest makes it some five
+times dearer (it wraps every import), so the test holds only its cost. A real phone: M0.G1, M3.D1.
 
 ## Scripted players
 
