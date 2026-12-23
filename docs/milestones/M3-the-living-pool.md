@@ -4,7 +4,7 @@
 warnings, maps assembled from modules by a seed, fairness proven over thousands of seeds, and pressure that rises.
 
 ### M3.G0 · Re-read the plan after evolution
-- lane: G · size: S · needs: M2.C2, M2.C3, M2.B3, M2.D1, M2.D2
+- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2
 - touches: docs/milestones/**, docs/game/**
 - read: docs/roadmap.md · docs/project/playtest.md
 - do: Run the machine half of M2.G1 (`pnpm check`, `pnpm e2e --all`), then go through these cards with what it and any

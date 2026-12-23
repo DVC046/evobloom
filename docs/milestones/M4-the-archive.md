@@ -28,7 +28,8 @@ possibilities, and a successful run records a species the player can name and ke
   tools/validation/src/kinds.ts
 - read: docs/game/09-progression.md#2-research · docs/adr/0021-one-research-currency-unlocks-not-power.md
 - do: The rule `insightFor(summary, archive)` by the table; the kind `research` (cost, unlocks: a mutation, the starting
-  adaptation, a reroll, deep ranks, precise clues) with the six nodes as data.
+  adaptation, a reroll, deep ranks, precise clues) with the six nodes as data. The reroll itself (a `reroll` input frame, the
+  cards' button; M2.C2 left it out) gets a card of its own at M4.G0.
 - done when: Tests for each row of the table and the failed-run rule; `pnpm balance` reports Insight per run in 12–18 for a first win.
 
 ### M4.A3 · Species and naming
