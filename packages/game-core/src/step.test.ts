@@ -15,6 +15,8 @@ const MAP: WorldMap = {
   cells: [...ROWS.join('')].map(Number),
   start: { x: 1, y: 1 },
   goal: { x: 6, y: 3 },
+  cols: 1,
+  modules: [null],
 };
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
 const mutation = (id: string, unlock: 'start' | 'research') =>
@@ -91,7 +93,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 1, hash: 'd467ad923068fb4e' };
+const GOLDEN = { rules: 2, hash: '9f8b5ceb1ed5ef1f' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {
@@ -118,7 +120,7 @@ describe('step and hashWorld', () => {
 
   it('the hash names the map and the start', () => {
     const base = hashWorld(world());
-    const cells = Array.from(MAP.cells).with(9, 1);
+    const cells = Array.from(MAP.cells).with(10, 1);
     expect(hashWorld(world(7, undefined, { ...MAP, cells }))).not.toBe(base);
     expect(hashWorld(world(7, undefined, { ...MAP, goal: { x: 5, y: 3 } }))).not.toBe(base);
     expect(hashWorld(world(7, { unlocked: ['gill'] }))).not.toBe(base);
@@ -172,6 +174,8 @@ describe('createWorld', () => {
     for (const seed of [-1, 0.5, 2 ** 32, Number.NaN]) expect(() => world(seed)).toThrow(/seed/);
     expect(() => world(7, undefined, { ...MAP, cells: [0] })).toThrow(/1 cells/);
     expect(() => world(7, undefined, { ...MAP, start: { x: 8, y: 0 } })).toThrow(/start/);
+    expect(() => world(7, undefined, { ...MAP, start: { x: 3, y: 2 } })).toThrow(/does not fit at the start/);
+    expect(() => world(7, undefined, { ...MAP, modules: [] })).toThrow(/0 modules/);
     expect(() => world(7, { body: 'nobody' })).toThrow(/no body "nobody"/);
     expect(() => world(7, { unlocked: ['nothing'] })).toThrow(/no mutation "nothing"/);
     expect(() => world(7, { adaptation: 'nothing' })).toThrow(/no mutation "nothing"/);

@@ -2,7 +2,18 @@
 // small objects in a stable order. Made only by `createWorld` from (map, content, seed, start); changed
 // only by `step`. No clock and no Math.random: randomness is a named fork of the seed (`stream`).
 import { type Cell, type GridSize, inBounds, Rng } from '@eb/shared';
-import type { Biome, Body, EcoEvent, Mutation, Objective, Organism, Resource } from '@eb/shared/schemas';
+import {
+  type Biome,
+  type Body,
+  type EcoEvent,
+  MODULE_SIZE,
+  type ModuleRole,
+  type Mutation,
+  type Objective,
+  type Organism,
+  type Resource,
+} from '@eb/shared/schemas';
+import { type Creature, createCreature } from './creature/creature';
 import type { EndReason, SimEvent } from './events';
 import { Hasher } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
@@ -11,7 +22,7 @@ import { type InputFrame, NEUTRAL_FRAME } from './input';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -24,6 +35,10 @@ export interface WorldMap extends GridSize {
   readonly start: Cell;
   /** The cell of the Genesis Node. */
   readonly goal: Cell;
+  /** Modules in a row of the map. */
+  readonly cols: number;
+  /** Row-major, one for every `MODULE_SIZE` square of cells; null is a place without a module. */
+  readonly modules: readonly ({ readonly id: string; readonly role: ModuleRole } | null)[];
 }
 
 /** The definitions the simulation needs, as `@eb/game-data` lists them; passed in, never imported. */
@@ -71,6 +86,7 @@ export interface World {
   readonly pool: readonly Mutation[];
   /** The starting adaptation, or null. */
   readonly adaptation: Mutation | null;
+  readonly creature: Creature;
   /** Steps taken so far; during a step, the index of the one being taken. */
   step: number;
   /** The frame of the current step, in range (`clampFrame`). */
@@ -111,6 +127,12 @@ function checkMap(map: WorldMap): void {
     throw new RangeError(`createWorld: the map is ${width}×${height}`);
   if (cells.length !== width * height)
     throw new RangeError(`createWorld: ${cells.length} cells for a ${width}×${height} map`);
+  const cols = Math.ceil(width / MODULE_SIZE);
+  const rows = Math.ceil(height / MODULE_SIZE);
+  if (map.cols !== cols || map.modules.length !== cols * rows)
+    throw new RangeError(
+      `createWorld: ${map.modules.length} modules in ${map.cols} columns, not ${cols}×${rows}`,
+    );
   for (const name of ['start', 'goal'] as const) {
     const { x, y } = map[name];
     if (!inBounds(map, x, y)) throw new RangeError(`createWorld: the ${name} (${x}, ${y}) is off the map`);
@@ -164,6 +186,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     body,
     pool,
     adaptation,
+    creature: createCreature(body, map),
     step: 0,
     input: NEUTRAL_FRAME,
     pressed: 0,

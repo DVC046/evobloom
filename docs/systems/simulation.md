@@ -15,7 +15,7 @@ hashWorld(world); // 16 hex characters
 `world.ts`. Made only by `createWorld`, changed only by `step`.
 
 - **`WorldMap`** is the part of worldgen's `PoolMap` the simulation reads: `width`, `height`, `cells` (row-major codes),
-  `start` and `goal` as cells. It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
+  `start` and `goal` as cells, `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
 - **`Content`** is passed in, never imported: bodies, mutations, organisms, resources and events as `@eb/game-data` lists
   them, the map's one `biome`, the run's one `objective`. The world holds it by id (`ContentIndex`); look things up there,
   never iterate a `Map`.
@@ -31,7 +31,8 @@ hashWorld(world); // 16 hex characters
 → `world.step + 1`. During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → effects → growth → director → spawns →
-objective. All are empty (`none`) until their cards come; a card replaces the `none` in its line. A world with `ended` set no
+objective. So far only the creature's is there (creature.md); the others are empty (`none`) until their cards come, which
+replace the `none` in their line. A world with `ended` set no
 longer changes; a further step only empties the events.
 
 ## Input
@@ -47,13 +48,13 @@ strength), `buttons` a mask of `BUTTON` (`pause`), `choose` 0..2 only in the fra
 ## Events
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
-takes several steps in a frame reads it after each. So far there is only `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once. A new kind is one entry in `SimEvent`, added by the system that emits it.
+takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
+once, and `module_entered` (creature.md#modules). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
 `hash.ts`. `hashWorld` covers the origin (rules version, seed, map, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail) and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+hash of every frame (the trail), the creature and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -61,7 +62,7 @@ hash of every frame (the trail) and the end. Numbers count by their 64 bits, unr
 
 ## The rules version
 
-`RULES_VERSION` (now 1) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts` and
+`RULES_VERSION` (now 2: the creature swims) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts` and
 say why in the commit. A hash that changes by accident is a bug.
 
 ## Tests

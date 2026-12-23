@@ -68,6 +68,8 @@ export function hashWorld(world: World): string {
   const h = new Hasher().str('world').str(world.origin).u32(world.step);
   h.u32(packFrame(world.input)).u32(world.pressed);
   h.str(world.trail.digest());
+  const c = world.creature;
+  h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module]);
   h.str(world.ended ?? '');
   return h.digest();
 }
