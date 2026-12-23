@@ -5,8 +5,6 @@ when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if th
 ship with it).
 
 
-- [M2.C1] `e2e/specs/choice.spec.ts` fails on the upright phone and WebGL 2: the part taken there draws in 4 calls, over the
-  spec's 3; so since M2.B1 (the same at its last commit, seen in M2.B2). The spec or the part's merge must change.
 - [M2.C2] On 360 × 640 the choice's title sits under the energy chip (`screenshots/e2e-choice-offer-small.png`, M2.B2; the cards'
   height did not change with the picture).
 - [M3.C1] Organisms only stunned by the pulse (not hurt) do not flash (compendium/effects.md#mutations); the hurt ones show `fx_hurt`.

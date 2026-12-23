@@ -95,7 +95,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 
 ## Verifying visually
 
-e2e screenshots (`screenshots/e2e-*.png`), `/?gallery` (the kit), `?lang=qps` (long text), `?gl=webgl2`
+e2e screenshots (`screenshots/e2e-*.png`), `/?gallery` (the kit), `/?creatures` (every set of the parts), `?lang=qps` (long text), `?gl=webgl2`
 (the fallback), the dev handle `window.__game`.
 
 ## Conventions

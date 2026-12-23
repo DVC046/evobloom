@@ -14,9 +14,20 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
   `GROW_SECONDS`; a model not made yet (or one that fails to load) is a placeholder, a small ball in `flesh`. `mergeByMaterial`
   makes one mesh per material of the glb: the glb stays a template posed by its clips and motions, and its few hundred vertices are
   written where the nodes put them once a frame. So the pores cost 2 draw calls, not 13. Membrane meshes wear the creature's `skin`
-  (they flash with it) and alone cast a shadow. `PART_LOOPS` loop for ever (`beat`, `drink`); `brace` plays when the creature is
-  hurt. A part's `rank_<n>` nodes (assets.md#ranks) are shrunk to a point until its mutation reaches rank n (`Part.rank`, from
-  `Grown.rank`). `shown.ts` gives the dev handle `creature()`: the draw calls of the body and of each part.
+  (they flash with it) and alone cast a shadow. Two skin parts (the plates, camouflage's patches) hang on `socket_skin` together. A
+  part's `rank_<n>` nodes (assets.md#ranks) are shrunk to a point until its mutation reaches rank n (`Part.rank`, from
+  `Grown.rank`). Budgets: `PART_CALLS` (4: three slots and the skin's shadow) a part, `CREATURE_CALLS` (24) with all six; the
+  Blob costs 7 and the six parts 16. `shown.ts` gives the dev handle `creature()`: the draw calls of the body, of each part, and
+  both budgets.
+- `drive.ts`: the parts' clips follow the creature by the contract's clip names, never a mutation's id. `PART_LOOPS` loop at a
+  pace the `Drive` sets: `beat` (the tail) with the share of top speed, `drink` (the pores) fast for `FED_SECONDS` after a meal,
+  `fade` (camouflage's patches) only as the veil rises. `PART_ONCE` play on cues: `brace` when hurt, `mend` on a heal, `charge`
+  over the pulse's charging steps (held until `discharge` on `pulse_fired`), `burst` for as long as a burst lasts (`burstWatch`:
+  a burst has no event). A one-off sets the part's loops aside while it plays.
+- `/?creatures=<page>&rank=<1–3>` (development; `CreatureSheet.tsx`, `sheet.ts`): every set of the six parts on the body, eight a
+  page (8 pages, the fewest parts first), at that rank, swimming in place through a scripted round of `SCRIPT` (a meal, a hit, a
+  heal, the pulse, a burst; speed and veil rise and fall). The creature with the most parts tells the dev handle its cost; the
+  stage's `data-ready` is true once every part is on. `pnpm e2e creature` shoots each page at rank I and III, and still.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models

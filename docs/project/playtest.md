@@ -83,3 +83,8 @@ For people to check: marked `CHECK`.
   round the swimmer read (the pulse's ring is thin at the field's small radius; its charging glow is soft beside the core's lamp). A
   Node run with all six grown cues the pulse, heals, synergies, bursts and charges. The first-bite run failed once with "no run on
   screen" and passed again (debt, M2.D3).
+- 2026-12-23 M2.C1: `pnpm e2e creature` green (3, upright phone): the 64 sets of the six parts at rank I and III on `/?creatures`
+  look right (each part on its socket, the plates and camouflage's patches together on the skin, the spines clear of the plates);
+  the six-part creature costs 23 calls (body 7, parts 16) within 24. `pnpm e2e choice` green on the phone and WebGL 2 (the debt
+  closed: a part's bound is now its budget, 4). The clips' pace (tail with speed, pores after a meal) was checked in unit tests,
+  not by eye in a run.
