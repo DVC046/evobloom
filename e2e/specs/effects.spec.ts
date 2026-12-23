@@ -15,6 +15,17 @@ const FEEDBACK = [
   'fx_dissolve',
 ];
 
+/** The mutations' (M2.B3): until `?unlock=all` (M2.D2) a run cannot grow all six, so the field films them. */
+const MUTATIONS = [
+  'fx_pulse_charge',
+  'fx_pulse',
+  'fx_heal',
+  'fx_synergy',
+  'fx_burst',
+  'fx_charge',
+  'fx_discharge',
+];
+
 /** With this seed the first offer opens with Absorption Pores. */
 const SEED = 29;
 /** What grows round the start: algae, two nutrients, and algae again to absorb with the pores. */
@@ -81,4 +92,19 @@ for (const motion of ['no-preference', 'reduce'] as const)
     expect(calls).toBeLessThanOrEqual(budget);
     // One batch, however many play.
     expect(calls - without).toBeLessThanOrEqual(1);
+  });
+
+for (const motion of ['no-preference', 'reduce'] as const)
+  test(`the mutations' effects show round the field's swimmer (motion: ${motion})`, async ({
+    game,
+    page,
+    shot,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await game.open({ query: `field&fx=${MUTATIONS.join(',')}` });
+    await game.renderer();
+    const cut = await filmEffects(page, MUTATIONS);
+    const strip = await cut();
+    await shot(`effects-mutations-${motion}`, strip);
+    expect(strip.drawn).toBe(MUTATIONS.length);
   });

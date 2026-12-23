@@ -159,7 +159,7 @@ export const MUTATION_DRAW: Record<MutationEffectId, Draw> = {
     const tail = end * smooth(t);
     for (let i = 0; i < 8; i++) {
       const f = tail + (end - tail) * (i / 7);
-      const size = (0.05 + 0.12 * c.radius) * (0.5 + 0.5 * (i / 7));
+      const size = (0.08 + 0.14 * c.radius) * (0.5 + 0.5 * (i / 7));
       const alpha = 0.7 * fade * (0.3 + 0.7 * (i / 7));
       to.disc(p.x + dx * f, c.radius * 0.45, p.z + dz * f, size, p.color, alpha);
     }
