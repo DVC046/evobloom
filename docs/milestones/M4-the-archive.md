@@ -95,7 +95,8 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: apps/client/src/rendering/portrait/**
 - read: docs/adr/0015-one-modular-creature.md
 - do: One offscreen renderer that draws a creature (body, parts, colour, size) or an organism into a cached image; used by the
-  Archive, Collection, cards and results.
+  Archive, Collection, cards and results. The mutation card shows its part on the creature (docs/game/13-ui-ux.md#the-mutation-choice;
+  M1.C3 left it out).
 - done when: 50 portraits render in under a second on the reference phone; the cache is bounded.
 
 ## Lane D
