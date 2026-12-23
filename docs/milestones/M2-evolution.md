@@ -63,13 +63,14 @@ runs (docs/systems/simulation.md#the-rules-version).
 
 ### M2.A5 · Scripted players and tuning
 - lane: A · size: M · needs: M2.A3, M2.A4
-- touches: packages/game-core/src/players/**, packages/game-core/src/balance.slow.test.ts, packages/game-data/data/mutations/**
+- touches: packages/game-core/src/players/**, packages/game-core/src/balance.slow.test.ts, packages/game-data/data/mutations/**,
+  packages/game-data/data/synergies/**
 - read: docs/game/10-design-guidance.md#what-we-measure · docs/systems/testing.md#the-gamedriver ·
   docs/systems/simulation.md#golden-runs
 - do: Players as input sources: cautious, greedy, random; they steer by the world's state, choose by a profile (the e2e
   GameDriver always takes the first card and feeds by the nearest food: a greedy start). Bands for run length (1–3 minutes;
   the driver's greedy seed 1 woke the Node at 1:09 in M1.D2), deaths by cause, mutations per run, size at the end, with all
-  six played (`unlocked` all). Tune the data until the bands hold; the golden runs' content is frozen, so tuning moves no hash.
+  six played (`unlocked` all). Measure the synergies too (Arc Wake's numbers are a first guess). Tune the data until the bands hold; the golden runs' content is frozen, so tuning moves no hash.
 - done when: The slow tier asserts the bands on 200 seeds per player; the numbers are in docs/systems/simulation.md.
 
 ## Lane B
