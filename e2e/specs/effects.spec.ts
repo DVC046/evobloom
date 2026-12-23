@@ -40,7 +40,7 @@ const MEALS = [
 const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   await game.play('first_pool', SEED);
   // The cells heal between the predator's hunts and the membrane softens its bites: either may outlast the wait.
   game.prefer(['absorption_pores', 'propulsion_tail']);
@@ -64,8 +64,8 @@ test('a run from the first bite to its end shows every feedback effect', async (
         if (state?.offer) await game.choose(game.cardOf(state.offer));
         return state?.ended ?? null;
       },
-      // The predator comes in its own time, slower on a busy machine.
-      { timeout: 120_000 },
+      // The predator comes in its own time, slower on a busy machine and slower still on WebGL 2.
+      { timeout: 240_000 },
     )
     .toBe('result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');
@@ -104,23 +104,21 @@ for (const motion of ['no-preference', 'reduce'] as const)
 
 /**
  * With this seed and every mutation in the pool (`?unlock=all`, M2.D2) the offers bring these, in this order: the
- * tail bursts on a turn, the membrane pulses, the two together open Arc Wake (a charge left where a burst ends),
+ * tail bursts on a turn, the membrane pulses, the two together open Arc Wake (a charge left where a burst starts),
  * and the cells heal what a bite took.
  */
 const GROWN_SEED = 51;
 const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
 /**
- * By the predator's den (the small hunters leave a creature this big alone) and back to its territory's edge: a turn
- * at each end bursts, and the predator that follows runs into the charge; a bite heals over on the way back.
+ * Within sight of the predator's den (29.5, 3.5; the small hunters leave a creature this big alone), a dodge a few
+ * cells west still inside its territory (10 u), and a rest west of the gap between the rocks, out of its reach.
  */
 const NEAR_DEN = { x: 24, y: 5 };
-/** In the gap between the rocks west of the den, where the grown creature (a radius of 0.95 u) still fits. */
-const AWAY = { x: 18, y: 7 };
-/** A few cells west of the den, still inside the predator's territory. */
-const DODGE = { x: 21, y: 6 };
-/** Legs between the two, then bites on purpose, before it gives up. */
-const LEGS = 8;
-const BITES = 3;
+const DODGE = { x: 21, y: 4 };
+const AWAY = { x: 13, y: 7 };
+/** Rounds of a bite on purpose, and dodges in each, before it gives up. */
+const ROUNDS = 6;
+const DODGES = 8;
 
 /**
  * Waits until `holds` for the run, an offer meanwhile taking the preferred card; null once the run ends or after
@@ -129,7 +127,7 @@ const BITES = 3;
 async function until(
   game: GameDriver,
   holds: (state: RunState) => boolean,
-  ms = 60_000,
+  ms = 90_000,
 ): Promise<RunState | null> {
   for (const end = Date.now() + ms; Date.now() < end; ) {
     const state = await game.state().catch(() => null);
@@ -156,28 +154,22 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
     const { shown } = await game.effects();
     return MUTATIONS.filter((id) => !shown[id]);
   };
-  for (let leg = 0; leg < LEGS && (await missing()).length > 0; leg++) {
-    const ended = await game.swimTo(leg % 2 === 0 ? NEAR_DEN : AWAY).then(
-      () => false,
-      (e: Error) => {
-        if (!e.message.includes('the run ended')) throw e;
-        return true;
-      },
-    );
-    if (ended) break;
-  }
-  // The cells heal only what a bite took, 3 s after it, and a charge goes off only on what hunts the creature: so a
-  // bite on purpose, resting by the den until the predator lands one, a dodge with the predator on its heels (the
-  // turn that stops it there bursts), and away out of its territory until the cells close the wound.
-  const full = (await game.state()).creature.health;
-  const wanted = () => missing().then((ids) => ids.some((id) => id === 'fx_heal' || id === 'fx_discharge'));
-  for (let bite = 0; bite < BITES && (await wanted()); bite++) {
-    // Never into the den with less than two bites' worth.
-    if (!(await until(game, (s) => s.creature.health >= full * 0.7))) break;
+  // The cells heal only what a bite took, 3 s after it, and a charge goes off only on what hunts the creature (a
+  // predator at rest after its bite does not): so a bite on purpose, resting by the den until the predator lands one;
+  // dodges to and fro while it hunts again (the turn at each end bursts and leaves a charge in its way), until a
+  // charge goes off or a second bite lands; then away out of its territory until the cells close the wound. The
+  // membrane pulses meanwhile. Each round starts whole, so two bites never end it.
+  const full = state.creature.health;
+  const shown = async (id: string) => !(await missing()).includes(id);
+  for (let round = 0; round < ROUNDS && (await missing()).length > 0; round++) {
+    if (!(await until(game, (s) => s.creature.health >= full, 180_000))) break;
     const before = await game.swimTo(NEAR_DEN).catch(() => null);
     const bitten = before && (await until(game, (s) => s.creature.health < before.creature.health));
     if (!bitten) break;
-    if (!(await game.swimTo(DODGE).catch(() => null))) break;
+    for (let leg = 0; leg < DODGES && !(await shown('fx_discharge')); leg++) {
+      const now = await game.swimTo(leg % 2 === 0 ? DODGE : NEAR_DEN).catch(() => null);
+      if (!now || now.creature.health < bitten.creature.health) break;
+    }
     if (!(await game.swimTo(AWAY).catch(() => null))) break;
     await until(game, (s) => (s.events.healed ?? 0) > (bitten.events.healed ?? 0));
   }

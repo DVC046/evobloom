@@ -227,6 +227,8 @@ export class GameDriver {
   async feedUntil(enough: (state: RunState) => boolean, { stopAtOffer = false } = {}): Promise<RunState> {
     let state = await this.state();
     const passed: Place[] = [];
+    // Food passed over by where the creature stood may be reached from elsewhere: the list starts afresh a few times.
+    let afresh = 3;
     const same = (a: Place, b: Place) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
     for (;;) {
       if (enough(state) || (stopAtOffer && state.offer !== null)) return state;
@@ -235,6 +237,11 @@ export class GameDriver {
       const food = state.food
         .filter((f) => !passed.some((p) => same(p, f)))
         .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+      if (!food && passed.length > 0 && afresh-- > 0) {
+        passed.length = 0;
+        state = await this.past(state.step + SWIM.second);
+        continue;
+      }
       if (!food) throw new Error('feedUntil: no food left to swim for');
       // Food by a rock may have no way that fits the creature; it only grows, so it never will.
       if (!hasWay(sampleMap(this.sample), c, { x: Math.floor(food.x), y: Math.floor(food.y) })) {
@@ -355,7 +362,8 @@ export class GameDriver {
   async choose(card: number, by: ChooseBy = this.touch ? 'tap' : 'keys'): Promise<RunState> {
     const { step } = await this.state();
     const target = this.page.getByTestId(`card-${card}`).getByRole('button');
-    await expect(target).toBeVisible();
+    // Under load the choice comes on screen seconds after the run stopped for it.
+    await expect(target).toBeVisible({ timeout: 15_000 });
     // The first press selects, the second takes it; under load the second may come before the page knows of
     // the first and select again, so it waits for the card to show it is selected (or the choice to be gone).
     const choice = this.page.getByTestId('choice');
