@@ -3,31 +3,7 @@
 What was run or played, and what was found; newest last, one line each. Rotated to archive/ at each milestone gate.
 For people to check: marked `CHECK`.
 
-- 2026-12-23 M0.D0c: `pnpm e2e smoke --all` and `pnpm e2e ui-gallery --all` on the title, settings and the gallery; screenshots
-  looked at for the upright phone and the desktop.
 - CHECK the title on a real phone: does the pool move smoothly, is the text comfortable (setup.md#a-phone).
-- 2026-12-23 M0.A3: a throwaway headless test, 60,000 random steps of the Blob in the first pool: all four modules visited, never
-  outside what `reachFrom` calls reachable.
-- 2026-12-23 M0.A4: `pnpm -F @eb/game-core test:slow`: a step with the creature alone is 0.8 µs on a desktop (simulation.md#the-cost).
-- 2026-12-23 M0.B2: the kit's sample as a temporary asset: the dev server built, served and rebuilt it on a change, `vite build`
-  shipped it in `/models/`; its sheet looked at (core and eyes read through the membrane at 64 px).
-- 2026-12-23 M0.B4: the sheets of the Blob, the pool kit and a 16 × 16 module looked at: the Blob reads at 64 px by its round
-  outline, core and eyes; silt showed between neighbouring rocks, fixed, and a test now holds it.
-- 2026-12-23 M0.C1: `pnpm e2e canvas --all` and `smoke --all`: the field looked at on the phone, the desktop and WebGL 2, the title on
-  the phone and the desktop: both backends alike; the glows washed out to pastel at first, now half as strong and in their colours.
-- 2026-12-23 M0.C2: `pnpm e2e input --all`: 28 passed on the six projects (touch specs skip the desktop); the stick looked at on the phone:
-  it stands centred under the touch, the marker clear of it. Not yet under a real thumb (M0.G1).
-- 2026-12-23 M0.C3: `pnpm e2e run --all`: the first pool swum from start to goal by touch and keys on the six projects; start, stick
-  and goal looked at on the phone, sideways and the desktop. Found and fixed: every canvas left stayed in memory (three's shared
-  lighting texture). 1.3 ms a frame on a desktop.
-- 2026-12-23 M0.C4: `pnpm e2e run`: the Blob filmed as 40 moments (`screenshots/e2e-run-alive.png`): long at speed, round through a
-  turn, short after a stop. Found and fixed: the core's lamp burned a hard patch on the flattened skin.
-- 2026-12-23 M0.D1: `pnpm e2e smoke --all`: 36 passed; the language survives a reload, a profile broken in both stores is set
-  aside. The notice on the title looked at in the pseudo-locale on the small phone and sideways: it fits.
-- 2026-12-23 M0.D2: `pnpm dev:phone` on Windows: the printed code decodes to the address; the title and the first pool opened from it in
-  Chrome at 390 × 844 on the same machine (plain http, WebGL 2). No real phone yet, nor macOS (M0.G1); this machine's firewall blocks Node.
-- 2026-12-23 M0.D3: `pnpm e2e swim --all`: the GameDriver crossed the first pool on the six projects, by thumb on five and by keys on the
-  desktop; Node replayed each log to the browser's hash.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.
 - 2026-12-23 M1.A1: `pnpm e2e swim` (upright phone): the first pool crossed with its food in the simulation; Node replayed the log to the
   browser's hash. `test:slow`: 1.1 µs a step on a desktop. Food is not drawn yet (M1.C1).
@@ -82,3 +58,8 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M2.G0: the machine half of M1.G1: `pnpm check` green (154 s, slow tests included); `pnpm e2e --all` 226 passed, 6 skipped,
   2 failed on the small project (`run` evolves twice: the driver's food had no way for its radius; `effects`: the log read after the
   result took the run), both green alone twice (debt.md, M2.D3). No director's verdict yet on M1.G1 or M0.G1.
+- 2026-12-23 M0.G1, the machine half, before M1.C4 landed: `pnpm e2e --all` 203 passed, 6 skipped, 1 failed ("a hidden tab pauses the run" on the
+  upright phone; 5 of 5 alone). `pnpm check` failed twice, the second time with M1.C4 in: only the step cost test, on a busy machine
+  (both: M1.D3). All pictures of that run looked at once, as sheets of the six projects: nothing broken or cut off, WebGPU and WebGL 2 alike.
+  Seen: on 360 × 640 and sideways the choice hides the creature; sideways shows no "tap again" hint. Desktop frame times: client.md.
+  Not done: any real phone, a Mac, the director's swim.

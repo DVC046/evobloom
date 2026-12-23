@@ -29,7 +29,7 @@ controlled offer), B1–B2 (parts, icons), C3 (feel), D2–D3 (the run from the 
 
 ## Waits on the director
 
-Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone, M1.G1 is it fun. Later: a static host and a
+Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone (its machine half ran; the steps are on the card), M1.G1 is it fun. Later: a static host and a
 domain (M5.G1).
 
 ## Top risks

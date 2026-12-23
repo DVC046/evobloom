@@ -1,0 +1,28 @@
+# Playtest log, M0
+
+Rotated from `../playtest.md` for M0.G1 on 2026-12-23; read by grep, nothing is added here. The open `CHECK` lines stayed there.
+
+- 2026-12-23 M0.D0c: `pnpm e2e smoke --all` and `pnpm e2e ui-gallery --all` on the title, settings and the gallery; screenshots
+  looked at for the upright phone and the desktop.
+- 2026-12-23 M0.A3: a throwaway headless test, 60,000 random steps of the Blob in the first pool: all four modules visited, never
+  outside what `reachFrom` calls reachable.
+- 2026-12-23 M0.A4: `pnpm -F @eb/game-core test:slow`: a step with the creature alone is 0.8 µs on a desktop (simulation.md#the-cost).
+- 2026-12-23 M0.B2: the kit's sample as a temporary asset: the dev server built, served and rebuilt it on a change, `vite build`
+  shipped it in `/models/`; its sheet looked at (core and eyes read through the membrane at 64 px).
+- 2026-12-23 M0.B4: the sheets of the Blob, the pool kit and a 16 × 16 module looked at: the Blob reads at 64 px by its round
+  outline, core and eyes; silt showed between neighbouring rocks, fixed, and a test now holds it.
+- 2026-12-23 M0.C1: `pnpm e2e canvas --all` and `smoke --all`: the field looked at on the phone, the desktop and WebGL 2, the title on
+  the phone and the desktop: both backends alike; the glows washed out to pastel at first, now half as strong and in their colours.
+- 2026-12-23 M0.C2: `pnpm e2e input --all`: 28 passed on the six projects (touch specs skip the desktop); the stick looked at on the phone:
+  it stands centred under the touch, the marker clear of it. Not yet under a real thumb (M0.G1).
+- 2026-12-23 M0.C3: `pnpm e2e run --all`: the first pool swum from start to goal by touch and keys on the six projects; start, stick
+  and goal looked at on the phone, sideways and the desktop. Found and fixed: every canvas left stayed in memory (three's shared
+  lighting texture). 1.3 ms a frame on a desktop.
+- 2026-12-23 M0.C4: `pnpm e2e run`: the Blob filmed as 40 moments (`screenshots/e2e-run-alive.png`): long at speed, round through a
+  turn, short after a stop. Found and fixed: the core's lamp burned a hard patch on the flattened skin.
+- 2026-12-23 M0.D1: `pnpm e2e smoke --all`: 36 passed; the language survives a reload, a profile broken in both stores is set
+  aside. The notice on the title looked at in the pseudo-locale on the small phone and sideways: it fits.
+- 2026-12-23 M0.D2: `pnpm dev:phone` on Windows: the printed code decodes to the address; the title and the first pool opened from it in
+  Chrome at 390 × 844 on the same machine (plain http, WebGL 2). No real phone yet, nor macOS (M0.G1); this machine's firewall blocks Node.
+- 2026-12-23 M0.D3: `pnpm e2e swim --all`: the GameDriver crossed the first pool on the six projects, by thumb on five and by keys on the
+  desktop; Node replayed each log to the browser's hash.

@@ -141,6 +141,8 @@ half; the other layouts side by side. It only calls `session.choose`. Not yet: t
 | The first pool, the same windows: 208k triangles | 26 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
 | The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | holds the display's 75 Hz, as without it; WebGL 2 the same |
 | The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
+| The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |
+| The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |
 | The reference phone | | not measured yet (M0.G1, M1.G1) |
 
 ## The dev handle
