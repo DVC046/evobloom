@@ -14,6 +14,8 @@ export interface Living {
   y: number;
   radius: number;
   health: number;
+  /** What it takes off every hit. */
+  armor: number;
   /** Steps without further damage after a hit. */
   readonly mercy: number;
   /** The first step it can be hurt again. */
@@ -33,7 +35,7 @@ export interface Hit {
 }
 
 /**
- * Takes a hit's damage, at most `MAX_HIT_DAMAGE`, unless the victim is in its mercy steps or dead; returns
+ * Takes a hit's damage, at most `MAX_HIT_DAMAGE` and less the victim's armour, unless the victim is in its mercy steps or dead; returns
  * what it took. The player's death ends the run. Throws on a hit on the player that did not warn for
  * `MIN_WARNING_STEPS`: that is a bug in the rules, never a turn of the game.
  */
@@ -42,7 +44,7 @@ export function hurt(world: World, victim: Living, hit: Hit): number {
   if (victim.who === PLAYER && step - hit.warned < MIN_WARNING_STEPS)
     throw new Error(`hurt: "${hit.id}" warned only ${step - hit.warned} steps`);
   if (victim.health <= 0 || step < victim.safeUntil) return 0;
-  const amount = Math.min(hit.damage, MAX_HIT_DAMAGE, victim.health);
+  const amount = Math.min(Math.min(hit.damage, MAX_HIT_DAMAGE) - victim.armor, victim.health);
   if (amount <= 0) return 0;
 
   victim.health -= amount;

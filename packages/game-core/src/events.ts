@@ -46,6 +46,14 @@ export type SimEvent = At &
     | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
     /** The creature reached a size class, at its own place. */
     | { readonly type: 'grew'; readonly sizeClass: number }
+    /** An offer opened, at the creature's place: the `evolution`th, from 1. The run waits for a frame that chooses. */
+    | {
+        readonly type: 'evolution_ready';
+        readonly evolution: number;
+        readonly cards: readonly { readonly id: string; readonly rank: number }[];
+      }
+    /** The creature grew a mutation, or this rank of one it had, at its own place. */
+    | { readonly type: 'mutated'; readonly id: string; readonly rank: number }
     /**
      * An attack warns, at the biter's place: its circle (`radius`) will lunge `reach` u along `angle` after
      * `steps`. `who` is an organism's index; in the next two it may be `PLAYER`.

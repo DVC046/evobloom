@@ -20,14 +20,15 @@ different with every mutation, and scripted players that tell us the balance. St
 - read: docs/game/04-mutations.md#the-six-of-the-mvp · docs/systems/simulation.md ·
   docs/adr/0013-effects-and-behaviours-by-primitive.md
 - do: The primitives `regen` (after steps without a hit), `pulse` (charge, radius, stun, damage to the small; `pulse_fired`) and
-  `camouflage` (detection falls while still, feeding reveals for steps). Organisms' detection reads the creature's.
+  `camouflage` (detection falls while still, feeding reveals for steps). Organisms' detection reads the creature's. Add each
+  kind to `PLAYED` (docs/systems/creature.md#stats): until then the offer leaves out the mutations that carry it.
 - done when: Tests for each number at its edges; a hunter loses a still, camouflaged creature at the documented distance.
 
 ### M2.A2 · Ranks
 - lane: A · size: S · needs: M2.G0
 - touches: packages/game-core/src/evolve/**
 - read: docs/game/04-mutations.md#ranks
-- do: A taken mutation may be offered again up to its ranks; a rank replaces the effect's numbers with the next rank's; the
+- do: The offer and the effects know ranks since M1.A5 (docs/systems/creature.md#the-offer): test every rank of the real data; the
   part's look gains a rank attribute the client reads.
 - done when: Rank III is never exceeded; derived stats at each rank equal the data.
 

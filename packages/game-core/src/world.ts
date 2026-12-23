@@ -14,6 +14,7 @@ import {
   type Resource,
 } from '@eb/shared/schemas';
 import { type Creature, createCreature } from './creature/creature';
+import type { Grown } from './effects/stats';
 import type { EndReason, SimEvent } from './events';
 import { createFood, type Food } from './food/food';
 import { Hasher } from './hash';
@@ -25,7 +26,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -94,6 +95,10 @@ export interface World {
   /** The starting adaptation, or null. */
   readonly adaptation: Mutation | null;
   readonly creature: Creature;
+  /** Thresholds of evolution energy passed so far. */
+  evolutions: number;
+  /** The cards to choose from; while there are any, only a frame that takes one is a step. */
+  offer: readonly Grown[] | null;
   readonly food: Food;
   /** Everything else that lives here; an organism's `who` is its index. */
   readonly organisms: readonly Dweller[];
@@ -201,7 +206,9 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     body,
     pool,
     adaptation,
-    creature: createCreature(body, map),
+    creature: createCreature(body, map, adaptation),
+    evolutions: 0,
+    offer: null,
     food: createFood(map, content.biome, index.resources),
     organisms: populate(map, content.biome, index.organisms, rng.fork('populations')),
     step: 0,

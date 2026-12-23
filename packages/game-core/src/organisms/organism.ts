@@ -51,7 +51,7 @@ export function createDweller(who: number, kind: Organism, x: number, y: number)
   for (const b of kind.behaviours) if (b.kind === 'territory') range = Math.min(range, b.radius);
   return {
     ...{ who, id: kind.id, kind, x, y, vx: 0, vy: 0, facing: 0, radius: kind.radius },
-    ...{ health: kind.health, mercy: 0, safeUntil: 0, stunnedUntil: 0 },
+    ...{ health: kind.health, armor: 0, mercy: 0, safeUntil: 0, stunnedUntil: 0 },
     food: kind.role === 'nutrient' ? 'nutrient' : 'organism',
     sizeClass: kind.sizeClass,
     bite: kind.attack ?? null,

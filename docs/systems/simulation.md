@@ -31,11 +31,11 @@ run({ map, content, seed, start, log }); // the same world again
 ## The step
 
 `step.ts`: events emptied → the frame clamped, its newly pressed buttons (`world.pressed`), the trail → `SYSTEMS` in order
-→ `world.step + 1`. During a step `world.step` is the index of the one being taken.
+→ `world.step + 1`. With an open offer only a frame that chooses is a step (creature.md#evolution). During a step `world.step` is the index of the one being taken.
 
-`SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → effects → growth → director → spawns →
+`SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → foraging → effects → growth → evolution → director → spawns →
 objective. So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
-`feed` in the contacts, `grow` in the growth and `regrow` in the spawns; the others are
+`feed` in the contacts, `attract` in the effects, `grow`, `evolve` and `regrow` in the spawns; the others are
 empty (`none`) until their cards come, which replace the `none` in their line. A world with `ended` set no
 longer changes; a further step only empties the events.
 
@@ -50,8 +50,8 @@ biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the fir
   `biteEvery` steps later. Half eaten stays half eaten.
 - Eaten whole at step s, it can be eaten again at step s + `regrow`; without `regrow` never (`NEVER`). `left` is full again
   after the step before, so a picture shows it in time.
-- Food does not move and none is added: whoever moves it (the magnet) or adds some (a bloom) fills `food.grid` again and hashes
-  the places.
+- The magnet moves food (creature.md#the-magnet); eaten, it grows back at its spot (`homeX`, `homeY`). Whoever moves it fills
+  `food.grid` again. None is added yet: a bloom will do so too.
 
 ## What is near
 
@@ -85,13 +85,13 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal` or `died`), sent by `endRun`, which ends a run
-once, `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `damaged` and `died`
+once, `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `damaged` and `died`
 (creature.md#health), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
 `hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature, the food's bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+hash of every frame (the trail), the creature with its mutations, the thresholds passed and the open offer, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -99,7 +99,7 @@ hash of every frame (the trail), the creature, the food's bites and returns, the
 
 ## The rules version
 
-`RULES_VERSION` (now 6: organisms live in the pool and are hashed) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 7: evolution, and food that moves) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
@@ -117,7 +117,9 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | 2026-12-23 | the creature alone, rules 2 | desktop, i5-10400, Node | 0.8 µs | 2.4 µs |
 | 2026-12-23 | the creature and the first pool's food, rules 3 | the same | 1.1 µs | 2.8 µs |
 | 2026-12-23 | the same pool with some 16 organisms, rules 6 | the same | 13.7 µs | 28.5 µs |
+| 2026-12-23 | the same with evolution, no mutation grown, rules 7 | the same, busy | 15.5–27.1 µs | 47.9–101 µs |
 
+The last row is no slowdown shown: rules 6 beside it, in turn, gave 14.4–25.7 and 42.9–173 µs.
 The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). A full
 pool of some 300 things is not measured yet (M3.D1); each hunter still looks at every organism (M3.A1).
 

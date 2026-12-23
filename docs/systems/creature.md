@@ -1,7 +1,6 @@
 # The creature
 
-`packages/game-core/src/creature` and `move`. The design: docs/game/03-creature.md. Why a circle: ADR 0014. Still to come:
-evolution and the offer, stats from mutations (docs/architecture/technical-design.md#the-creature).
+`packages/game-core/src/creature`, `move`, `effects` and `evolve`. The design: docs/game/03-creature.md. Why a circle: ADR 0014.
 
 ## State
 
@@ -9,9 +8,10 @@ evolution and the offer, stats from mutations (docs/architecture/technical-desig
 `createWorld` throws if the body does not fit there.
 
 - `x`, `y` (u), `vx`, `vy` (u per second), `facing` (radians: 0 east, π/2 south), `health`, `mercy`, `safeUntil`, `sizeClass`.
-- `biomass` and `energy`: what it ate so far. `diet` and `feedRadius` (u beyond its radius) come from the body.
-- `radius`, `speed` (top speed) and `accel` (the most the velocity changes in one step) follow from the size class: change it
-  only through `setSizeClass`, which throws on a class the body has not. It does not look at rock: `grow` does.
+- `biomass` and `energy`: what it ate so far. `diet` comes from the body.
+- `mutations`: what it grew (`Grown`: the mutation and its rank), changed only by `mutate`.
+- `radius` follows from the size class, the numbers of #stats from that and the mutations: change the class only
+  through `setSizeClass`, which throws on a class the body has not. It does not look at rock: `grow` does.
 
 ## Swimming
 
@@ -40,6 +40,44 @@ evolution and the offer, stats from mutations (docs/architecture/technical-desig
 | 3 u | 1–4 |
 | 4 u | 1–5 |
 
+## Stats
+
+`effects/stats.ts`. `derive` sets every number that follows from the body, the size class and the mutations, when one of them
+changes and never every step: `speed` (top speed), `accel` (the most the velocity changes in one step), `maxHealth`,
+`feedRadius` (u beyond its radius), `detection`, `growth` (biomass gained for each one eaten), `armor`; and the `burst` and
+`magnet` it plays, of two of a kind the one grown last.
+
+- `stat` effects: everything added first, then everything multiplied, never below 0. More `speed` leaves `accel` as it is.
+- A rank replaces the effects of the one before (`effectsOf`). A `maxHealth` that rises gives the difference as health.
+- `PLAYED` lists the effect kinds that do something so far. A new kind joins it with its system.
+
+## The burst
+
+`effects/burst.ts`, in `swim`. A move wanted at least `angle` away from `heading` throws the creature that way at `boost` × its top
+speed at once, and that stays its top speed for `steps`; the next burst starts `cooldown` steps after this one did.
+
+`heading` follows the wanted direction by 1.5° a step, so a turn spread over a few steps counts and a slow curve does not. Under a
+quarter of its top speed the creature sets off, it does not turn.
+
+## The magnet
+
+`effects/magnet.ts`, in the effects. What the creature may eat, within `radius` of its edge and with open water between, drifts
+to it at `pull` u/s, along rock and never into it, until it is in reach. That is the pool's food and organisms whose food tag is
+not `organism` (the Nutrient Cell), these not out of their territory.
+
+## Evolution
+
+`evolve/evolve.ts`, after the growth. With `energy` at the body's next `evolveAt` an offer opens: `world.offer` holds its cards
+and `evolution_ready { evolution, cards }` is sent. The run then waits: `step` changes nothing but empties the events, until a
+frame's `choose` names a card. That frame is a step of its own: `mutated { id, rank }`, then the systems. Frames that only waited
+may be in the log or not, the run is the same. Two thresholds crossed at once are two offers in a row.
+
+## The offer
+
+`evolve/offer.ts`. Up to three different mutations from `world.pool` by rarity (6, 3, 1), from the stream `offer`, each at the rank
+it would reach; never one at its highest rank or with an effect not in `PLAYED`. The run's first is of commons. Fewer than three
+when no more are left; with none the threshold passes. Families, weights of the biome, bias and pity: M2.A3.
+
 ## Feeding
 
 `feed.ts`, in the contacts. Each step the creature takes one bite of every food whose circle meets its reach (`radius +
@@ -65,7 +103,7 @@ sends `grew { sizeClass }` at its place: one class a step, so a great meal grows
 `damage.ts`. `hurt(world, victim, hit)` is the only way anything (`Living`: the creature, an organism) loses health; it returns
 what it took.
 
-- One hit takes at most `MAX_HIT_DAMAGE`, whoever the victim is. After it the victim is safe for its `mercy` steps (the body's
+- One hit takes at most `MAX_HIT_DAMAGE` less the victim's `armor`, whoever the victim is. After it the victim is safe for its `mercy` steps (the body's
   `invulnerable`): `safeUntil` is the first step it can be hurt again. A hit of 0 does nothing and gives no mercy.
 - A hit names the step its warning started (`warned`); one on the player with less than `MIN_WARNING_STEPS` since then throws.
 - It sends `damaged { who, by, id, amount, left, angle }` at the victim's place, then `died { who, by, id }` at no health; the
@@ -83,3 +121,4 @@ what it took.
 `creature.test.ts`: 20 random maps × 5,000 steps never inside rock (all sizes, every other run at the schema's top speed),
 the slide's speed, the table above, top speed and rest, facing, modules.
 `grow.test.ts`: the thresholds, the ceiling, waiting in a tunnel, 30 random tunnel maps × 2,000 steps never inside rock.
+`evolve/evolve.test.ts`: the wait, a choice replayed, the offer's rules and weights, each stat alone, the burst's edges, the magnet.

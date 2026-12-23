@@ -4,6 +4,8 @@
 import { behave } from './behaviours/behaviours';
 import { swim } from './creature/creature';
 import { grow } from './creature/grow';
+import { attract } from './effects/magnet';
+import { evolve, takeCard } from './evolve/evolve';
 import { feed, forage } from './feed';
 import { regrow } from './food/food';
 import { clampFrame, type InputFrame, packFrame } from './input';
@@ -30,17 +32,22 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['organisms', moveOrganisms], // organisms move, and attacks go on
   ['contacts', feed], // the creature feeds
   ['foraging', forage], // organisms graze
-  ['effects', none], // the mutations' effects
-  ['growth', grow], // size classes, and evolution when it is ready
+  ['effects', attract], // the mutations' effects on the pool
+  ['growth', grow], // size classes
+  ['evolution', evolve], // an offer when it is ready
   ['director', none], // the pool's events: warned, started, ended
   ['spawns', regrow], // populations and regrowth
   ['objective', none], // its steps, and the run's end
 ];
 
-/** Advances the world by one step. A world that has ended does not change; its events are over. */
+/**
+ * Advances the world by one step. A world that has ended does not change; its events are over. Nor does one
+ * with an open offer, until a frame takes one of its cards.
+ */
 export function step(world: World, frame: InputFrame): void {
   world.events.length = 0;
   if (world.ended !== null) return;
+  if (world.offer !== null && !takeCard(world, clampFrame(frame).choose)) return;
   takeInput(world, frame);
   for (const [, system] of SYSTEMS) system(world);
   world.step += 1;

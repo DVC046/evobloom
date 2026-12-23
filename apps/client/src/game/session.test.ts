@@ -64,6 +64,23 @@ describe('the session', () => {
     expect(session.projection()).toMatchObject({ step: session.world.step, seed: 1, hash, ended: null });
   });
 
+  it('takes the first card of an offer by itself, and the log replays it', () => {
+    const { bodies, ...content } = sampleContent();
+    const eager = bodies.map((body) => ({ ...body, evolveAt: [1] }));
+    const quick = { ...options, content: { ...content, bodies: eager } };
+    const session = new Session(quick, new InputState('keys'));
+    const keys = ['KeyD', 'KeyS', 'KeyA', 'KeyW'];
+    for (let i = 0; i < 1200; i++) {
+      if (i % 90 === 0) {
+        session.input.release();
+        session.input.press(keys[(i / 90) % 4] as string);
+      }
+      session.advance(STEP_SECONDS, nowhere);
+    }
+    expect(session.world.creature.mutations).toHaveLength(1);
+    expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
+  });
+
   it('knows its samples by name', () => {
     expect(sampleOf('?play')).toBe('first_pool');
     expect(sampleOf('?play=other')).toBe('other');

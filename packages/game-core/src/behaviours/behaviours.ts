@@ -56,9 +56,9 @@ function roam(world: World, d: Dweller, speed: number, every: number, most: numb
   return true;
 }
 
-/** How far away it notices this prey: the player's creature by its body's detection too. */
+/** How far away it notices this prey: the player's creature by its detection too. */
 function notices(world: World, d: Dweller, prey: Living, radius: number): number {
-  const reach = prey.who === PLAYER ? Math.min(radius, world.body.detection) : radius;
+  const reach = prey.who === PLAYER ? Math.min(radius, world.creature.detection) : radius;
   const dx = prey.x - d.x;
   const dy = prey.y - d.y;
   const d2 = dx * dx + dy * dy;

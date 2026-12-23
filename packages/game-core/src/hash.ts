@@ -2,6 +2,7 @@
 // engine: numbers are hashed by their IEEE-754 bits in a fixed byte order, so floats count exactly and
 // nothing is rounded away. Two FNV-1a lanes with different seeds give 64 bits, as `hashValue` does. Not
 // cryptographic: it detects difference, it does not resist forgery.
+import type { Grown } from './effects/stats';
 import { packFrame } from './input';
 import { hashOrganisms } from './organisms/organism';
 import type { World } from './world';
@@ -60,6 +61,11 @@ export class Hasher {
   }
 }
 
+function hashGrown(h: Hasher, list: readonly Grown[]): void {
+  h.u32(list.length);
+  for (const { mutation, rank } of list) h.str(mutation.id).u32(rank);
+}
+
 /**
  * The world's state as 16 hex characters. Every part of the state that a later step reads is hashed here
  * in a fixed order; a system that adds state adds its line. The step's events are output, not state, and
@@ -71,8 +77,12 @@ export function hashWorld(world: World): string {
   h.str(world.trail.digest());
   const c = world.creature;
   h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module, c.biomass, c.energy]);
-  h.u32(c.safeUntil);
-  h.nums(world.food.left).nums(world.food.ready);
+  h.u32(c.safeUntil).num(c.heading).u32(c.burstUntil).u32(c.burstReady);
+  hashGrown(h, c.mutations);
+  h.u32(world.evolutions);
+  hashGrown(h, world.offer ?? []);
+  const { x, y, left, ready } = world.food;
+  h.nums(x).nums(y).nums(left).nums(ready);
   hashOrganisms(h, world.organisms);
   h.str(world.ended ?? '');
   return h.digest();

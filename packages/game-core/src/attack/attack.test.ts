@@ -40,7 +40,14 @@ function worldOf(rock: readonly [number, number][] = [], seed = 1): World {
 function biterAt(x: number, y: number, bite: Partial<AttackData> = {}, who = 0): Biter {
   return {
     ...{ who, id: 'biter', x, y, vx: 0, vy: 0, radius: 0.6, facing: 0, health: 30 },
-    ...{ mercy: 0, safeUntil: 0, stunnedUntil: 0, bite: { ...BITE, ...bite }, attack: createAttack() },
+    ...{
+      armor: 0,
+      mercy: 0,
+      safeUntil: 0,
+      stunnedUntil: 0,
+      bite: { ...BITE, ...bite },
+      attack: createAttack(),
+    },
   };
 }
 

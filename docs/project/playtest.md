@@ -37,3 +37,5 @@ For people to check: marked `CHECK`.
   `test:slow` passes, 1.15 µs a step. Nothing attacks in the running game until M1.A4, so no warning or bite was seen on screen.
 - 2026-12-23 M1.A4: `pnpm e2e swim` (upright phone) passes under rules 6; the client's pool has no organisms until M1.C1 draws them, so none was
   seen on screen. `test:slow`: 500 random runs of a minute, nobody stuck or out of its territory; 13.7 µs a step with some 16 organisms.
+- 2026-12-23 M1.A5: `pnpm e2e swim` (upright phone) passes under rules 7, Node replays the log to the browser's hash. How a burst or the magnet
+  feels was not looked at. `test:slow`: 500 random runs pass; the cost test failed in some runs on a busy machine, with rules 6 as well (debt.md).

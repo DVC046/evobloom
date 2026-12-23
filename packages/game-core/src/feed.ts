@@ -32,7 +32,8 @@ function feedOnFood(world: World): void {
     const touch = reach + kind.radius;
     if (dx * dx + dy * dy > touch * touch) continue;
 
-    const { energy, biomass } = bite(food, i, step);
+    const { energy, biomass: eaten } = bite(food, i, step);
+    const biomass = eaten * c.growth;
     c.biomass += biomass;
     c.energy += energy;
     const left = food.left[i] as number;
@@ -52,7 +53,8 @@ function feedOnOrganisms(world: World): void {
     const touch = c.radius + c.feedRadius + o.radius;
     if (dx * dx + dy * dy > touch * touch) continue;
 
-    const { energy, biomass } = o.kind.yields;
+    const { energy } = o.kind.yields;
+    const biomass = o.kind.yields.biomass * c.growth;
     o.health = 0;
     c.biomass += biomass;
     c.energy += energy;

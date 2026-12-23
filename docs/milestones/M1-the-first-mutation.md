@@ -118,7 +118,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - touches: apps/client/src/ui/choice/**, apps/client/src/game/creature/parts.ts
 - read: docs/game/13-ui-ux.md#the-mutation-choice · docs/adr/0015-one-modular-creature.md
 - do: The pool slows and dims; three `MutationCard`s rise; tap, click or 1–3 chooses; the choice enters the log; the part grows on
-  its socket. Parts load by the manifest; a missing model shows a placeholder.
+  its socket. It replaces the stopgap in `game/session.ts` that takes the first card. Parts load by the manifest; a missing model shows a placeholder.
 - done when: The choice works by touch, mouse and keys on all projects; a replay shows the same parts.
 
 ### M1.C4 · Title, run, result

@@ -12,9 +12,12 @@ export interface Food {
   readonly count: number;
   /** What grows at each spot. */
   readonly kinds: readonly Resource[];
-  /** The centres (u). They do not change. */
+  /** The centres (u). Whoever moves one fills `grid` again. */
   readonly x: Float64Array;
   readonly y: Float64Array;
+  /** Where each grows (u). */
+  readonly homeX: Float64Array;
+  readonly homeY: Float64Array;
   /** Bites left; 0 is eaten. */
   readonly left: Uint8Array;
   /** The first step it can be bitten (again): after a bite, or once grown back; `NEVER` when it does not. */
@@ -47,7 +50,8 @@ export function createFood(map: WorldMap, biome: Biome, resources: ReadonlyMap<s
   const grid = new NearGrid(map);
   grid.fill(x, y);
   const largest = kinds.reduce((most, kind) => Math.max(most, kind.radius), 0);
-  return { count, kinds, x, y, left, ready: new Int32Array(count), grid, largest };
+  const home = { homeX: x.slice(), homeY: y.slice() };
+  return { count, kinds, x, y, ...home, left, ready: new Int32Array(count), grid, largest };
 }
 
 /** A bite's part of a whole amount: whole numbers that add up to it over all bites. `bite` counts from 0. */
@@ -71,9 +75,17 @@ export function bite(food: Food, i: number, step: number): { energy: number; bio
 
 /** Food's line in the spawns: what is due by the next step is whole again at its spot. */
 export function regrow({ food, step }: World): void {
+  let moved = false;
   for (let i = 0; i < food.count; i++) {
     const ready = food.ready[i] as number;
-    if (food.left[i] === 0 && ready !== NEVER && ready <= step + 1)
-      food.left[i] = (food.kinds[i] as Resource).bites;
+    if (food.left[i] !== 0 || ready === NEVER || ready > step + 1) continue;
+    food.left[i] = (food.kinds[i] as Resource).bites;
+    const x = food.homeX[i] as number;
+    const y = food.homeY[i] as number;
+    if (food.x[i] === x && food.y[i] === y) continue;
+    food.x[i] = x;
+    food.y[i] = y;
+    moved = true;
   }
+  if (moved) food.grid.fill(food.x, food.y);
 }

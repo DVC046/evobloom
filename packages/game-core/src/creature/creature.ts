@@ -1,7 +1,9 @@
 // The player's creature (docs/systems/creature.md): made from its body's data, moved by the input.
 import { datan2 } from '@eb/shared';
-import { type Body, type FoodTag, MODULE_SIZE } from '@eb/shared/schemas';
+import { type Body, type FoodTag, MODULE_SIZE, type Mutation } from '@eb/shared/schemas';
 import { type Living, PLAYER } from '../damage';
+import { burstSpeed } from '../effects/burst';
+import { derive, type EffectOf, type Grown } from '../effects/stats';
 import { emit } from '../events';
 import { moveVector } from '../input';
 import { fitsAt, type Mover, moveCircle, steer } from '../move/circle';
@@ -11,16 +13,32 @@ export interface Creature extends Mover, Living {
   /** Where it looks, in radians: 0 is east, π/2 is south. */
   facing: number;
   sizeClass: number;
-  /** From the body at this size class (`setSizeClass`): top speed in u per second. */
+  /** What it grew, in the order it did; changed only by `mutate`. */
+  readonly mutations: Grown[];
+  // What follows from the body, the size class and the mutations, `armor` too: set by `derive` only.
+  /** Top speed in u per second. */
   speed: number;
   /** The most the velocity changes in one step (u per second). */
   accel: number;
+  maxHealth: number;
+  /** How far beyond its radius it absorbs food (u). */
+  feedRadius: number;
+  /** How far a hunter notices it (u). */
+  detection: number;
+  /** Biomass it gains for each one it eats. */
+  growth: number;
+  /** The effects it plays; of two of a kind the one grown last. */
+  burst: EffectOf<'burst_on_turn'> | null;
+  magnet: EffectOf<'magnet'> | null;
+  /** Where it was going, which a sharp turn is measured from (radians); a burst's end; when the next may start. */
+  heading: number;
+  burstUntil: number;
+  burstReady: number;
   /** What it ate so far: biomass grows the body, energy fills evolution. */
   biomass: number;
   energy: number;
-  /** What it can absorb, and how far beyond its radius (u). */
+  /** What it can absorb. */
   diet: readonly FoodTag[];
-  feedRadius: number;
   /** The place in `map.modules` it is in; −1 before the first step. */
   module: number;
 }
@@ -28,21 +46,19 @@ export interface Creature extends Mover, Living {
 /** Slower than this (u per second) it keeps looking where it looked. */
 const FACING_SPEED = 0.05;
 
-/** Radius and speed for a size class the body can reach; throws on any other. */
+/** The radius and all that follows for a size class the body can reach; throws on any other. */
 export function setSizeClass(creature: Creature, body: Body, sizeClass: number): void {
   const i = sizeClass - body.sizeClass;
   const radius = body.radius[i];
-  const bySize = body.speedBySize[i];
-  if (radius === undefined || bySize === undefined)
+  if (radius === undefined || body.speedBySize[i] === undefined)
     throw new RangeError(`the body "${body.id}" has no size class ${sizeClass}`);
   creature.sizeClass = sizeClass;
   creature.radius = radius;
-  creature.speed = body.speed * bySize;
-  creature.accel = creature.speed / body.accel;
+  derive(creature, body);
 }
 
-/** The creature at rest in the centre of the start cell; throws where it does not fit. */
-export function createCreature(body: Body, map: WorldMap): Creature {
+/** The creature at rest in the centre of the start cell, with its starting adaptation; throws where it does not fit. */
+export function createCreature(body: Body, map: WorldMap, adaptation: Mutation | null = null): Creature {
   const creature: Creature = {
     who: PLAYER,
     x: map.start.x + 0.5,
@@ -55,15 +71,16 @@ export function createCreature(body: Body, map: WorldMap): Creature {
     safeUntil: 0,
     sizeClass: body.sizeClass,
     radius: 0,
-    speed: 0,
-    accel: 0,
+    mutations: adaptation ? [{ mutation: adaptation, rank: 1 }] : [],
+    ...{ speed: 0, accel: 0, maxHealth: 0, feedRadius: 0, detection: 0, growth: 1, armor: 0 },
+    ...{ burst: null, magnet: null, heading: 0, burstUntil: 0, burstReady: 0 },
     biomass: 0,
     energy: 0,
     diet: body.diet,
-    feedRadius: body.feedRadius,
     module: -1,
   };
   setSizeClass(creature, body, body.sizeClass);
+  creature.health = creature.maxHealth;
   if (!fitsAt(map, creature.x, creature.y, creature.radius))
     throw new RangeError(
       `createWorld: "${body.id}" does not fit at the start (${map.start.x}, ${map.start.y})`,
@@ -85,7 +102,8 @@ function enterModule(world: World): void {
 export function swim(world: World): void {
   const c = world.creature;
   const move = moveVector(world.input);
-  steer(c, move.x * c.speed, move.y * c.speed, c.accel);
+  const speed = burstSpeed(world, move);
+  steer(c, move.x * speed, move.y * speed, c.accel);
   moveCircle(world.map, c);
   if (c.vx * c.vx + c.vy * c.vy > FACING_SPEED * FACING_SPEED) c.facing = datan2(c.vy, c.vx);
   enterModule(world);

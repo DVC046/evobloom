@@ -85,7 +85,9 @@ export class Session {
       this.owed = Math.max(0, this.owed - STEP_SECONDS);
       const { x, y, vx, vy, facing } = this.world.creature;
       Object.assign(this.before, { x, y, vx, vy, facing });
-      const frame = this.input.takeFrame(aim);
+      const taken = this.input.takeFrame(aim);
+      // Until there are cards to choose from (M1.C3) an open offer takes its first: the run would wait for ever.
+      const frame = this.world.offer ? { ...taken, choose: 0 } : taken;
       this.frames.push(frame);
       step(this.world, frame);
       steps++;
