@@ -11,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
 import { platform } from './platform/platform';
-import { probeFrames, useProbe } from './rendering/probe/probe-store';
+import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents drive (docs/systems/testing.md#the-dev-handle). It grows
@@ -19,8 +19,13 @@ if (import.meta.env.DEV) {
   window.__game = {
     platform,
     flow: useFlow,
-    /** The title's renderer probe: its backend (`pending` until the first frame) and frames drawn. */
-    renderer: () => ({ backend: useProbe.getState().backend, frames: probeFrames() }),
+    /** The renderer's probe: its backend (`pending` until it starts), frames drawn and what one costs. */
+    renderer: () => ({
+      backend: useProbe.getState().backend,
+      frames: probeFrames(),
+      ...probeStats(),
+      budget: DRAW_BUDGET,
+    }),
   };
 }
 

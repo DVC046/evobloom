@@ -482,12 +482,13 @@ p {
   justify-content: space-between;
 }
 
+.eb-stage,
 .eb-title-stage {
   position: absolute;
   inset: 0;
 }
 
-.eb-title-stage canvas {
+:is(.eb-stage, .eb-title-stage) canvas {
   display: block;
 }
 
@@ -608,4 +609,18 @@ p {
   border: 1px solid var(--eb-line);
   border-radius: var(--eb-radius-sm);
   background: var(--eb-panel);
+}
+
+/* `?perf`: the frame's numbers over the canvas. */
+.eb-perf {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top) + var(--eb-gap-1));
+  inset-inline-start: calc(env(safe-area-inset-left) + var(--eb-gap-1));
+  z-index: 10;
+  padding-inline: var(--eb-gap-1);
+  background: var(--eb-backdrop);
+  color: var(--eb-text);
+  font-size: var(--eb-text-xs);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }

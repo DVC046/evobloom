@@ -13,3 +13,5 @@ For people to check: marked `CHECK`.
   shipped it in `/models/`; its sheet looked at (core and eyes read through the membrane at 64 px).
 - 2026-12-23 M0.B4: the sheets of the Blob, the pool kit and a 16 × 16 module looked at: the Blob reads at 64 px by its round
   outline, core and eyes; silt showed between neighbouring rocks, fixed, and a test now holds it.
+- 2026-12-23 M0.C1: `pnpm e2e canvas --all` and `smoke --all`: the field looked at on the phone, the desktop and WebGL 2, the title on
+  the phone and the desktop: both backends alike; the glows washed out to pastel at first, now half as strong and in their colours.

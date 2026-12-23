@@ -23,7 +23,7 @@ lights for glows that matter (the node, a pulse).
 ## The material slots
 
 Every part names a slot, never a colour (`MATERIAL_SLOTS`, packages/shared/src/rules/assets.ts). The client owns one
-material per slot (card M0.C1).
+material per slot (docs/systems/client.md#rendering).
 
 | Slot | Is | Notes |
 | ---- | -- | ----- |

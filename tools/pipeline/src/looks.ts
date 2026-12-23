@@ -1,9 +1,9 @@
-// The sheet's colours (docs/systems/assets.md#the-sheet): one flat look per material slot, from the client's
-// scene palette. They stand in for the client's material library, which card M0.C1 builds: what a sheet
-// judges is shape, size and light, not the final material.
+// The sheet's colours (docs/systems/assets.md#the-sheet): one flat look per material slot, from the
+// client's material library (its numbers, rendering/materials/looks.ts): what a sheet judges is shape,
+// size and light, so it leaves out roughness, the membrane's rim and the glows' levels.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { MaterialSlot } from '@eb/shared/rules/assets';
+import { MATERIAL_SLOTS, type MaterialSlot } from '@eb/shared/rules/assets';
 import { mix, type Rgb } from './image';
 import { REPO } from './paths';
 
@@ -21,35 +21,32 @@ export interface SheetLooks {
   >;
 }
 
-const PALETTE = join(REPO, 'apps', 'client', 'src', 'rendering', 'palette.ts');
+const RENDERING = join(REPO, 'apps', 'client', 'src', 'rendering');
+const load = (...path: string[]) => import(pathToFileURL(join(RENDERING, ...path)).href);
+
+/** What the sheet reads of the client's `Look`. */
+interface ClientLook {
+  color: Rgb;
+  emissive?: { strength: number };
+}
+
+/** The strength of light at which a slot would shine fully on a sheet; the client's strongest is 0.9. */
+const FULL_GLOW = 1.5;
 
 export async function loadSheetLooks(): Promise<SheetLooks> {
-  const { SCENE } = (await import(pathToFileURL(PALETTE).href)) as { SCENE: Record<string, Rgb> };
+  const { SCENE } = (await load('palette.ts')) as { SCENE: Record<string, Rgb> };
+  const { LOOKS } = (await load('materials', 'looks.ts')) as { LOOKS: Record<MaterialSlot, ClientLook> };
   const c = (name: string): Rgb => {
     const v = SCENE[name];
     if (v === undefined) throw new Error(`the palette has no '${name}'`);
     return v;
   };
+  const slot = ({ color, emissive }: ClientLook): SlotLook => ({
+    color,
+    ...(emissive && { glow: Math.min(1, emissive.strength / FULL_GLOW) }),
+  });
   return {
-    slots: {
-      membrane: { color: c('membrane') },
-      core: { color: c('core'), glow: 0.4 },
-      shell: { color: mix(c('surface'), c('silt'), 0.35) },
-      flesh: { color: mix(c('membrane'), c('danger'), 0.55) },
-      eye: { color: c('surface') },
-      eye_dark: { color: c('eye') },
-      silt: { color: c('silt') },
-      rock: { color: c('rock') },
-      rock_dark: { color: c('rockDark') },
-      algae: { color: c('algae') },
-      crystal: { color: mix(c('surface'), c('energy'), 0.45), glow: 0.2 },
-      spore: { color: mix(c('energy'), c('siltDark'), 0.5) },
-      biomech: { color: mix(c('rock'), c('glowBio'), 0.3) },
-      glow_bio: { color: c('glowBio'), glow: 0.6 },
-      glow_energy: { color: c('energy'), glow: 0.6 },
-      glow_danger: { color: c('danger'), glow: 0.6 },
-      glow_rare: { color: c('rare'), glow: 0.6 },
-    },
+    slots: Object.fromEntries(MATERIAL_SLOTS.map((s) => [s, slot(LOOKS[s])])) as SheetLooks['slots'],
     ui: {
       background: c('deep'),
       panel: mix(c('deep'), c('water'), 0.6),

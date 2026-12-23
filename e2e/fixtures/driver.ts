@@ -9,10 +9,15 @@ export interface RendererInfo {
   /** `webgpu`, `webgl2`, or `none` when no context could be made. */
   backend: string;
   frames: number;
+  /** The last frame's draw calls (the shadow pass included), and the most a frame may cost. */
+  calls: number;
+  budget: number;
+  /** Mean time from frame to frame, in ms; 0 until half a second was drawn. */
+  frameMs: number;
 }
 
 export interface OpenOptions {
-  /** Development screens and switches: `gallery`, `lang=qps`, `gl=webgl2`. */
+  /** Development screens and switches: `gallery`, `field`, `lang=qps`, `gl=webgl2`. */
   query?: string;
 }
 
@@ -38,7 +43,7 @@ export class GameDriver {
   }
 
   /**
-   * The title's renderer probe, once it has drawn a few frames (so a screenshot taken next shows the
+   * The renderer's probe, once it has drawn a few frames (so a screenshot taken next shows the
    * scene), or once it has found no 3D context at all. With reduced motion the scene renders on
    * demand and draws once: one frame is all there will be.
    */

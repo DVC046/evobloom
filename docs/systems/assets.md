@@ -124,8 +124,8 @@ against the budget with every problem in red, a 64 px thumbnail, and each clip a
 and white. Yellow dashes: the declared size; crosses: sockets; squares: pivots. `kit_sample` works too.
 
 `--variant b` another look · `--view game|front|side|top|wire` one view alone, larger · `--baseline` keeps the picture,
-`--diff` compares with it. A software renderer: the same model is the same pixels. Colours are flat stand-ins from the
-client's palette (`looks.ts`) until M0.C1's materials; `glow_danger` is lit only in `warn`, `swell`, `lunge`, `bite`, `burst`.
+`--diff` compares with it. A software renderer: the same model is the same pixels. Colours are flat, from the
+client's material table (client.md#rendering); `glow_danger` is lit only in `warn`, `swell`, `lunge`, `bite`, `burst`.
 
 **A scene**, `assets/scenes/<id>.ts`, is one `defineAsset` that places several assets together by calling their `build`:
 `pnpm asset pool_module` draws a 16 × 16 module of the pool kit from the game's angle and the top, with nothing drawn over

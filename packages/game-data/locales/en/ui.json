@@ -14,6 +14,7 @@
   "ui.status.renderer.webgl2": "WebGL 2",
   "ui.status.renderer.none": "No 3D support",
   "ui.status.saves": "Saved on this device",
+  "ui.perf.line": "{fps} fps · {ms} ms · {calls} draws · {triangles}k triangles · ×{ratio} · {backend}",
   "ui.rarity.common": "Common",
   "ui.rarity.uncommon": "Uncommon",
   "ui.rarity.rare": "Rare",
