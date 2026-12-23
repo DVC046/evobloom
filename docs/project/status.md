@@ -12,13 +12,14 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   e2e on five screens and WebGL 2.
 - **The design is written:** the GDD, the Compendium with redesigns and prompts for every asset, 23 ADRs,
   all cards up to the MVP, an outline of what follows.
+- **The first assets stand** (M0.B1–B4): the kit, the pipeline and its sheets; the Blob, silt, rocks and fronds as models.
 - **Nothing to play yet:** the Blob swims only headless: `game-core` moves it against the rock (the other systems are empty),
   `worldgen` joins a first pool by hand; no canvas shows it, `host` is empty; Play and Archive are closed.
 
 ## Next
 
-M0 is open in all four lanes: B3 (sockets), C1, C2 (canvas, input), D1, D2 (host and
-profile, a phone on the desk). Shortest way to the fun: B3, B4, C1, C2 → C3, then M1.
+M0 is left in two lanes: C1, C2 (canvas, input), D1, D2 (host and profile, a phone on the desk); lanes A and B go on in M1.
+Shortest way to the fun: C1, C2 → C3 → C4, then M1.
 
 ## Waits on the director
 
