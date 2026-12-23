@@ -14,6 +14,9 @@ interface WorldView {
   map: { start: { x: number; y: number }; goal: { x: number; y: number } };
   /** The mutation ids the offer draws from. */
   pool: string[];
+  /** The open offer: the run waits for its card. */
+  offer: { id: string }[] | null;
+  ended: string | null;
 }
 
 const world = (page: Page) =>
@@ -26,16 +29,24 @@ const world = (page: Page) =>
 const started = (page: Page, step = 5) =>
   expect.poll(async () => (await world(page))?.step ?? 0, { timeout: 30_000 }).toBeGreaterThan(step);
 
-/** Waits in the page, frame by frame, until the creature's `axis` has passed `value`. */
-const passes = (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number) =>
-  page.waitForFunction(
-    ({ axis, sign, value }) => {
-      const w = (window as unknown as { __game: { world(): WorldView | null } }).__game.world();
-      return w !== null && (w.creature[axis] - value) * sign >= 0;
-    },
-    { axis, sign, value },
-    { timeout: 30_000 },
-  );
+/**
+ * Waits in the page, frame by frame, until the creature's `axis` has passed `value` (true), or an offer
+ * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve.
+ */
+const passes = async (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number) =>
+  (
+    await page.waitForFunction(
+      ({ axis, sign, value }) => {
+        const w = (window as unknown as { __game: { world(): WorldView | null } }).__game.world();
+        if (w?.offer || w?.ended) return 'stopped';
+        return w !== null && (w.creature[axis] - value) * sign >= 0 ? 'passed' : null;
+      },
+      { axis, sign, value },
+      { timeout: 30_000 },
+    )
+  )
+    .jsonValue()
+    .then((v) => v === 'passed');
 
 /** From the start east through the basin, south through its door, back west to the goal. */
 const WAY = [
@@ -52,6 +63,8 @@ async function atGoal(page: Page) {
 
 test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTouch }) => {
   test.skip(!hasTouch, 'a touch screen');
+  // Under load the page takes half a minute to start, and the swim as long.
+  test.setTimeout(120_000);
   await game.open({ query: 'play=first_pool' });
   const { calls, budget } = await game.renderer();
   expect(calls).toBeLessThanOrEqual(budget);
@@ -63,13 +76,26 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
   const { width, height } = page.viewportSize() as { width: number; height: number };
   const from = { x: Math.round(width / 2), y: Math.round(height * 0.7) };
-  await touch('touchStart', from);
   for (const leg of WAY) {
-    await touch('touchMove', { ...from, [leg.axis]: from[leg.axis] + 60 * leg.sign });
-    if (leg.axis === 'y') await shot('run-stick');
-    await passes(page, leg.axis, leg.sign, leg.value);
+    for (let shown = false; ; ) {
+      await touch('touchStart', from);
+      await touch('touchMove', { ...from, [leg.axis]: from[leg.axis] + 60 * leg.sign });
+      if (leg.axis === 'y' && !shown) await shot('run-stick');
+      shown = true;
+      const passed = await passes(page, leg.axis, leg.sign, leg.value);
+      await touch('touchEnd');
+      if (passed) break;
+      expect((await world(page))?.ended ?? null, 'the run goes on').toBeNull();
+      // Not the tail: its burst after the turn would carry the creature past the goal.
+      const offer = (await world(page))?.offer ?? [];
+      await game.choose(
+        Math.max(
+          0,
+          offer.findIndex((card) => card.id !== 'propulsion_tail'),
+        ),
+      );
+    }
   }
-  await touch('touchEnd');
   await atGoal(page);
   await shot('run-goal');
 });
@@ -139,10 +165,13 @@ test('a hidden tab pauses the run', async ({ page, game }) => {
   const before = await world(page);
   expect(before?.paused).toBe(true);
   const { frames } = await game.renderer();
-  await expect.poll(async () => (await game.renderer()).frames).toBeGreaterThan(frames + 10);
+  // The scene draws on while the run stands, but under load one frame may take seconds (its shaders compile on
+  // screen, debt.md): it is given as long as a run's start (`GameDriver.past`).
+  const patient = { timeout: 30_000 };
+  await expect.poll(async () => (await game.renderer()).frames, patient).toBeGreaterThan(frames + 10);
   expect((await world(page))?.step).toBe(before?.step);
   await hide(false);
-  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(before?.step ?? 0);
+  await expect.poll(async () => (await world(page))?.step ?? 0, patient).toBeGreaterThan(before?.step ?? 0);
 });
 
 test('leaving and coming back leaks nothing', async ({ page, game }) => {

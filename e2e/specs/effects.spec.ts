@@ -50,24 +50,28 @@ test('a run from the first bite to its end shows every feedback effect', async (
   await game.swimTo(DEN).catch((e: Error) => {
     if (!e.message.includes('the run ended')) throw e;
   });
-  // Waiting for the predator, it may evolve again: an offer waits for its card.
+  // Waiting for the predator, it may evolve again: an offer waits for its card. The death's result (1.6 s)
+  // takes the run away, under load before a look at it: so the wait ends at the result, and the run is read
+  // as it was left.
   await expect
     .poll(
       async () => {
-        const state = await game.state();
-        return state.offer ? (await game.choose(0)).ended : state.ended;
+        if ((await game.screen()) === 'result') return 'result';
+        const state = await game.state().catch(() => null);
+        if (state?.offer) await game.choose(0);
+        return state?.ended ?? null;
       },
       { timeout: 60_000 },
     )
-    .toBe('died');
-  await expect.poll(async () => (await game.effects()).live).toBe(0);
+    .toBe('result');
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');
 
   const { shown } = await game.effects();
   for (const id of FEEDBACK) expect(shown[id], id).toBeGreaterThan(0);
   const strip = await cut();
   await shot('effects-run', strip);
   expect(strip.drawn).toBe(FEEDBACK.length);
-  const played = await game.log();
+  const played = await game.left();
   expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
 });
 

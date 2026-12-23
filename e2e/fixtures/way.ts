@@ -12,11 +12,15 @@ export interface Way {
 
 const ROOM = 0.5;
 
-/** From a body's place in u to a cell; throws when it cannot get there. */
+/** From a body's place in u to a cell; throws when it cannot get there (`hasWay` asks first). */
 export function wayTo(map: PoolMap, body: { x: number; y: number; radius: number }, to: Cell): Way {
   const at = { x: Math.floor(body.x), y: Math.floor(body.y) };
+  // A body by a rock may be where its cell's middle has no room for it: then it starts from the nearest
+  // neighbour that has, which it overlaps.
+  const middle = (c: Cell) => Math.hypot(c.x + 0.5 - body.x, c.y + 0.5 - body.y);
+  const starts = [at, ...neighbors(map, at.x, at.y).sort((a, b) => middle(a) - middle(b))];
   for (const radius of [body.radius + ROOM, body.radius]) {
-    const cells = shortest(map, at, to, radius);
+    const cells = starts.reduce<Cell[] | null>((way, from) => way ?? shortest(map, from, to, radius), null);
     if (!cells) continue;
     const turns = cells.filter((c, i) => {
       const [before, after] = [cells[i - 1], cells[i + 1]];
@@ -27,6 +31,16 @@ export function wayTo(map: PoolMap, body: { x: number; y: number; radius: number
   throw new Error(
     `wayTo: no way from (${at.x}, ${at.y}) to (${to.x}, ${to.y}) for a radius of ${body.radius}`,
   );
+}
+
+/** Whether `wayTo` finds a way. */
+export function hasWay(map: PoolMap, body: { x: number; y: number; radius: number }, to: Cell): boolean {
+  try {
+    wayTo(map, body, to);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Every cell of the way, both ends included; null when there is none for that radius. */

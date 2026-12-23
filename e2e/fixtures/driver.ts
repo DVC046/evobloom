@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { type Hands, keyHands, thumbHands } from './hands';
 import type { Recording } from './replay';
-import { wayTo } from './way';
+import { hasWay, wayTo } from './way';
 
 export interface RendererInfo {
   /** `webgpu`, `webgl2`, or `none` when no context could be made. */
@@ -104,8 +104,13 @@ export interface SwimOptions {
 const SWIM = {
   /** Steps between two looks at the creature. */
   look: 3,
-  /** It steers for where the creature will be in this many seconds: letting go does not stop it at once. */
+  /**
+   * It steers for where the creature will be in this many seconds: letting go does not stop it at once. Under
+   * load a look comes late, and the run has gone on meanwhile: then it looks as far ahead as the last look took.
+   */
   lead: 0.15,
+  /** Steps in a second (the simulation's fixed step). */
+  second: 60,
   /** Closer than this to a line, in u, it does not steer across it. */
   dead: 0.25,
   /** A turn of the way counts as reached from here, in u on each axis. */
@@ -113,7 +118,10 @@ const SWIM = {
   /** There: this close to the cell's middle in u, and this slow in u per second. */
   there: 0.5,
   rest: 0.3,
-  /** Steps it may take: so many for each cell of the way, and some to settle. */
+  /**
+   * Steps it may take: so many for each cell of the way, and some to settle. Counted in looks of `look` steps:
+   * a late look, under load, does not use up the swim.
+   */
   perCell: 60,
   settle: 300,
 } as const;
@@ -193,7 +201,7 @@ export class GameDriver {
   /**
    * Feeds until `enough` holds for the run: swims for the nearest food that can be bitten, through it
    * without resting, and on to the next. An offer on the way is taken as in `swimTo`. Food it reached and
-   * could not bite is passed over, so the scripted route always moves on.
+   * could not bite, and food with no way that fits the creature, is passed over, so the route always moves on.
    */
   async feedUntil(enough: (state: RunState) => boolean, { stopAtOffer = false } = {}): Promise<RunState> {
     let state = await this.state();
@@ -207,6 +215,11 @@ export class GameDriver {
         .filter((f) => !passed.some((p) => same(p, f)))
         .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
       if (!food) throw new Error('feedUntil: no food left to swim for');
+      // Food by a rock may have no way that fits the creature; it only grows, so it never will.
+      if (!hasWay(sampleMap(this.sample), c, { x: Math.floor(food.x), y: Math.floor(food.y) })) {
+        passed.push(food);
+        continue;
+      }
       const there = (s: RunState) => !s.food.some((f) => same(f, food));
       state = await this.swim(food, false, { stopAtOffer, until: (s) => enough(s) || there(s) });
       if (!there(state) && !enough(state) && state.offer === null) passed.push(food);
@@ -259,7 +272,8 @@ export class GameDriver {
     const way = wayTo(sampleMap(this.sample), state.creature, cell);
     way.turns[way.turns.length - 1] = { ...place };
     const { length } = way;
-    const last = state.step + length * SWIM.perCell + SWIM.settle;
+    let looks = Math.ceil((length * SWIM.perCell + SWIM.settle) / SWIM.look);
+    let lead: number = SWIM.lead;
     const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
     let hands = await grab();
     try {
@@ -274,9 +288,9 @@ export class GameDriver {
         }
         const { x, y, vx, vy } = state.creature;
         if (state.ended !== null) throw new Error(`swimTo: the run ended (${state.ended})`);
-        if (state.step > last)
+        if (looks-- <= 0)
           throw new Error(`swimTo: not at (${cell.x}, ${cell.y}) in time, but at (${x}, ${y})`);
-        const ahead = { x: x + vx * SWIM.lead, y: y + vy * SWIM.lead };
+        const ahead = { x: x + vx * lead, y: y + vy * lead };
         while (way.turns.length > 1) {
           const [next] = way.turns as [Cell];
           if (Math.abs(next.x - ahead.x) > SWIM.turn || Math.abs(next.y - ahead.y) > SWIM.turn) break;
@@ -291,7 +305,9 @@ export class GameDriver {
           return state;
         const steer = (off: number) => (Math.abs(off) > SWIM.dead ? off : 0);
         await hands.steer(steer(to.x - ahead.x), steer(to.y - ahead.y));
+        const before = state.step;
         state = await this.past(state.step + SWIM.look - 1);
+        lead = Math.max(SWIM.lead, (state.step - before) / SWIM.second);
       }
     } finally {
       await hands.letGo();
