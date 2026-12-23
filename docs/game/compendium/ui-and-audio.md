@@ -1,0 +1,66 @@
+# Compendium · UI pictures and sounds
+
+The interface's look is docs/game/13-ui-ux.md and ADR 0011 (membrane and abyss); this file holds what is drawn or heard
+for it, with a redesign and a prompt for each, so a detailed pass can start from here.
+
+## Icons
+
+- **Now:** line icons drawn as SVG in `apps/client/src/ui/kit/icons.tsx`: 24 × 24, a 2 px rounded stroke, `currentColor`;
+  families: mobility, defense, absorption, sensory, energy, symbiosis; the HUD's health, evolution, insight, discovery,
+  warning, objective; menus: archive, research, biomes, collection, play, pause, settings, back, info. One icon per meaning;
+  a family's icon is the same on its cards, in the Archive and in research.
+- **Redesign:** the same shapes as soft filled glyphs with an inner glow in the family colour, like cells under a
+  microscope: rounded, a little organic, never mechanical except the energy family.
+- **Image prompt:** A set of soft rounded game icons that look like glowing cells under a microscope, one per category:
+  a tail for movement, a shell for defence, pores for absorption, an eye for senses, a spark for energy, two linked cells
+  for symbiosis; dark teal background, consistent style, no text.
+
+## Mutation cards
+
+- **Now:** the kit's `MutationCard`: a rounded panel, a family-coloured edge, the family icon, the name, one line, a rarity
+  chip, the rank as dots. No picture of the part until M2.B2.
+- **Redesign (M2.B2 starts it):** each card gets a small picture of the part on a silhouette of the Blob, rendered from the
+  part's model by the portrait renderer (M4.C5), framed like a microscope slide.
+- **Image prompt:** A collectible card design for an evolution game, a rounded translucent frame like a microscope slide, a
+  glowing family colour along its edge, a small illustration of a creature part in the centre, dark teal background.
+
+## Pictures
+
+| Id | Where | Now | Card |
+| -- | ----- | --- | ---- |
+| `pic_title` | Title background | the live pool diorama (`TitleCanvas`) | bootstrap |
+| `pic_biome_pools` | Biomes, results | a render of a pool module from above | M4.B2 |
+| `pic_biome_locked` | Biomes (×4) | silhouettes of the four later biomes | M4.B2 |
+| `pic_genesis_awake` | Results on success | the Genesis Node's `awake` clip, rendered | M4.B1 |
+| `pic_archive_empty` | Archive, an undiscovered entry | the organism's silhouette, `--eb-abyss` filled | M4.B2 |
+
+- **Redesign:** painted keyframes in the style of the image style line, one per biome with its mood: the Primordial Pools
+  warm and shallow; Crystal Reaches cold and faceted; Mycelium Depths dim with glowing threads; Thermal Veins orange and
+  steaming; Mechanical Bloom teal metal grown with moss.
+- **Image prompt (pools):** A wide view of a warm shallow alien pool from above, soft sandy silt, rounded porous rocks, glowing
+  algae gardens, tiny creatures, honey-yellow crystals, an ancient shell-and-machine structure half buried at the far end,
+  soft light from the surface.
+
+## Sounds
+
+Recipes are data (`packages/game-data/data/sounds`, card M5.B1), synthesised in the browser (docs/game/12-audio.md).
+
+| Id | When | Now (recipe) | Redesign |
+| -- | ---- | ------------ | -------- |
+| `sfx_feed` | `fed` | a short sine blip, pitch by size class, a little random per bite | a wet soft "plip" with a bubble |
+| `sfx_grow` | `grew` | a rising filtered swell, 0.4 s | a warm organic stretch and a breath |
+| `sfx_mutation` | `mutated` | a bell-like FM chime, 3 notes, timbre by family | the signature: a glassy bloom with a heartbeat under it |
+| `sfx_energy` | `energy_collected` | a bright pluck through a short delay | a crystal ting with a soft electric tail |
+| `sfx_hurt` | `damaged` | a low thump with noise | a muffled squelch, never gory |
+| `sfx_warn` | `warning_started` | a rising two-tone, panned to its source | a creature's hiss with a rising pitch |
+| `sfx_discovery` | `discovered` | an arpeggio of four soft notes | a choir-like shimmer |
+| `sfx_event` | `event_warned` | a slow horn-like pad | a distant whale-like call |
+| `sfx_pulse` | `pulse_fired` | a filtered noise zap | a crackle and a deep pop |
+| `sfx_ui_tap` | any button | a soft click | a bubble pop |
+| `amb_pools` | in a run | brown noise through a slow filter, random soft clicks | a recorded bed of water and small life |
+| `mus_pools` | title, run | two generative pads in a calm mode, ducking under `sfx_mutation` | a composed ambient piece |
+
+- **Prompt for a sound tool (mutation):** A short magical evolution chime for a cute underwater creature game: a glassy,
+  organic bloom of three rising bell-like notes over a soft heartbeat, warm and satisfying, 1.2 seconds, no voice.
+- **Prompt for music:** Calm ambient underwater music for a creature evolution game: warm pads, slow gentle arpeggios like
+  bubbles, a sense of curiosity and early life, loopable, 2 minutes, no drums, no vocals.

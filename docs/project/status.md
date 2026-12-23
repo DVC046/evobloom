@@ -1,0 +1,30 @@
+# Status
+
+Counts and free cards: the board (`pnpm work`), never copied here. Updated 2026-12-23.
+
+A card edits this file only when it moves the picture (workflow.md, step 5).
+
+## Where we are
+
+- **The base is laid** (M0.D0a–c): the workspace and the board; content schemas with the MVP's body, six
+  mutations, seven organisms, four resources, three events, the biome, nine modules and the objective as
+  validated data; the client shell with its kit and four layouts; the title pool on WebGPU and WebGL 2;
+  e2e on five screens and WebGL 2.
+- **The design is written:** the GDD, the Compendium with redesigns and prompts for every asset, 23 ADRs,
+  all cards up to the MVP, an outline of what follows.
+- **No game yet:** `game-core`, `worldgen` and `host` are empty; Play and Archive are closed.
+
+## Next
+
+M0 is open in all four lanes: A1, A2 (simulation, map), B1 (asset kit), C1 (canvas), D1, D2 (host and
+profile, a phone on the desk). Shortest way to the fun: A1 + A2 → A3 → C3, then M1.
+
+## Waits on the director
+
+The GitHub repository, before a second person starts (collaboration.md#the-remote).
+
+## Top risks
+
+- Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
+- A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
+- Generated maps that are fair and varied at once (M3.A4, A5).

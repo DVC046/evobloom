@@ -1,0 +1,8 @@
+# Playtest log
+
+What was run or played, and what was found; newest last, one line each. Rotated to archive/ at each milestone gate.
+For people to check: marked `CHECK`.
+
+- 2026-12-23 M0.D0c: `pnpm e2e smoke --all` and `pnpm e2e ui-gallery --all` on the title, settings and the gallery; screenshots
+  looked at for the upright phone and the desktop.
+- CHECK the title on a real phone: does the pool move smoothly, is the text comfortable (setup.md#a-phone).
