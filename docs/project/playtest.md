@@ -8,3 +8,4 @@ For people to check: marked `CHECK`.
 - CHECK the title on a real phone: does the pool move smoothly, is the text comfortable (setup.md#a-phone).
 - 2026-12-23 M0.A3: a throwaway headless test, 60,000 random steps of the Blob in the first pool: all four modules visited, never
   outside what `reachFrom` calls reachable.
+- 2026-12-23 M0.A4: `pnpm -F @eb/game-core test:slow`: a step with the creature alone is 0.8 µs on a desktop (simulation.md#the-cost).

@@ -8,6 +8,9 @@ of what is still to come: docs/architecture/technical-design.md#the-simulation.
 const world = createWorld({ map, content, seed, start }); // throws on a bad seed, map, start or a duplicate id
 step(world, frame); // one InputFrame; read world.events before the next step
 hashWorld(world); // 16 hex characters
+
+const log = encodeLog(frames); // one line of text
+run({ map, content, seed, start, log }); // the same world again
 ```
 
 ## The world
@@ -45,6 +48,18 @@ strength), `buttons` a mask of `BUTTON` (`pause`), `choose` 0..2 only in the fra
 - `isInputFrame` is the strict check for stored frames; `packFrame` and `unpackFrame` make one 32-bit word for the log.
 - `pause` is only recorded: no system reads it, and whoever drives the steps stops calling `step`.
 
+## The log
+
+`log.ts`, `run.ts`. A log is text, `eb1.<rules version>.<run>,<run>…`; a run of equal frames is the frame's word in base 36,
+then `*<count>` when there is more than one. Two minutes of a stick that changes twice a second are 1.5 kB.
+
+- `encodeLog(frames)` takes the frames given to `step`, in order, and brings them into range as `step` does.
+- `decodeLog(text)` throws on anything `encodeLog` does not write (each log has one spelling) and on more than
+  `MAX_LOG_STEPS` (an hour) or `MAX_LOG_CHARS`, checked before the frames are made.
+- `run` replays a log to its end or the run's, whichever is first, and returns the world. `onStep` sees the world after each
+  step, for whoever needs the events. A log of another `RULES_VERSION` is refused. The log holds neither seed, map nor
+  start: whoever stores a run stores them beside it.
+
 ## Events
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
@@ -62,13 +77,29 @@ hash of every frame (the trail), the creature and the end. Numbers count by thei
 
 ## The rules version
 
-`RULES_VERSION` (now 2: the creature swims) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts` and
-say why in the commit. A hash that changes by accident is a bug.
+`RULES_VERSION` (now 2: the creature swims) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
+
+## Golden runs
+
+`src/golden/<name>.json`: a map sample, a seed, a log and the hash it ends on, played by `run.test.ts`. The samples and the
+content are frozen in `golden/fixture.ts`, so tuning a content file moves no hash. A new one is a file and its line in `GOLDEN`.
+After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run src/run.test.ts -u` pins them again; run it once more without `-u`.
+
+## The cost
+
+`cost.slow.test.ts` prints it (`pnpm -F @eb/game-core test:slow`). The aim: under 0.5 ms a step, a full pool, a mid phone.
+
+| Date | What a step holds | Machine | Median | 99th percentile |
+| ---- | ----------------- | ------- | ------ | --------------- |
+| 2026-12-23 | the creature alone, rules 2 | desktop, i5-10400, Node | 0.8 µs | 2.4 µs |
+
+The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). The pool
+is still empty, so this says what the frame and the creature cost, not that a full pool meets the aim (M3.D1).
 
 ## Tests
 
 `input.test.ts`, `step.test.ts` (10,000 steps, a changed frame, the golden hash, on a hand-written map and content, so data
-changes do not move it). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
+changes do not move it), `log.test.ts`, `run.test.ts` (a run played equals its replay). `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
 math (`Math.sin`, `**` …) in the rules.
 
-The log, the runner and the measured cost of a step: card M0.A4.

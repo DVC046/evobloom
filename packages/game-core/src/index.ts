@@ -4,6 +4,8 @@ export * from './creature/creature';
 export * from './events';
 export * from './hash';
 export * from './input';
+export * from './log';
 export * from './move/circle';
+export * from './run';
 export * from './step';
 export * from './world';
