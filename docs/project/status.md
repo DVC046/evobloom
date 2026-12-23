@@ -17,7 +17,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M0 is open in all four lanes: A4 (log, runner), B1 (asset kit), C1, C2 (canvas, input), D1, D2 (host and
+M0 is open in all four lanes: B1 (asset kit), C1, C2 (canvas, input), D1, D2 (host and
 profile, a phone on the desk). Shortest way to the fun: B1 to B4, C1, C2 → C3, then M1.
 
 ## Waits on the director

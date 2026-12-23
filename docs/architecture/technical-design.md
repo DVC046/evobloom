@@ -65,7 +65,7 @@ hashWorld(world);                                       // equal runs have equal
   `pulse_fired`, `spore_burst`, `discovered`, `module_entered`, `event_warned`, `event_started`, `event_ended`,
   `objective_step`, `died`, `run_ended`, each with its step and place. Rendering, sound, the HUD and the results read events
   and state; they never write.
-- **The cost:** a step of a full pool takes under 0.5 ms on a mid phone (measured by M0.A4, kept by M3.D1).
+- **The cost:** a step of a full pool is to take under 0.5 ms on a mid phone (measured so far: docs/systems/simulation.md#the-cost; M3.D1 measures a full pool).
 
 ## The map
 
