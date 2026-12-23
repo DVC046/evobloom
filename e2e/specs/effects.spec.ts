@@ -29,7 +29,7 @@ const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
   test.setTimeout(150_000);
-  await game.play('first_pool', SEED, true);
+  await game.play('first_pool', SEED);
   const cut = await filmEffects(page, FEEDBACK);
   for (const meal of MEALS) await game.swimTo(meal);
   await expect

@@ -5,8 +5,6 @@ import { hashWorld, run } from '@eb/game-core';
 /** What `GameDriver.log` took from the page. */
 export interface Recording {
   sample: string;
-  /** With the sample's organisms. */
-  wild: boolean;
   seed: number;
   /** What `encodeLog` wrote, and the step and the world's hash it led to. */
   log: string;
@@ -15,7 +13,7 @@ export interface Recording {
 }
 
 /** Where the log leads in Node. */
-export function replay({ sample, wild, seed, log }: Recording): { step: number; hash: string } {
-  const world = run({ map: sampleMap(sample), content: sampleContent(wild), seed, log });
+export function replay({ sample, seed, log }: Recording): { step: number; hash: string } {
+  const world = run({ map: sampleMap(sample), content: sampleContent(), seed, log });
   return { step: world.step, hash: hashWorld(world) };
 }

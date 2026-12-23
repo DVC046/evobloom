@@ -12,6 +12,10 @@ import { type Lamp, Lights } from '../rendering/scene/Lights';
 import { poolPoint } from './aim';
 import { Creature } from './creature/Creature';
 import { useCreatureModel } from './creature/model';
+import { FoodSpots } from './food/Food';
+import { GenesisNode } from './organisms/GenesisNode';
+import { useLife } from './organisms/life';
+import { Organisms } from './organisms/Organisms';
 import type { Session } from './session';
 
 /** Before everything that reads the view: frame callbacks run in the order they are mounted. */
@@ -42,6 +46,7 @@ function Drive({ session, followed, focus }: { session: Session; followed: Follo
 export function RunScene({ session, layout }: { session: Session; layout: PoolLayout }) {
   const kit = usePoolKit();
   const model = useCreatureModel(session.world.body.asset);
+  const life = useLife(session.world);
   const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const focus = useMemo<Focus>(() => ({ x: 0, z: 0, reach: 0 }), []);
   const followed = useMemo<Followed>(() => ({ x: 0, z: 0, vx: 0, vz: 0 }), []);
@@ -57,8 +62,8 @@ export function RunScene({ session, layout }: { session: Session; layout: PoolLa
     <>
       <color attach="background" args={[SCENE.water]} />
       <fog attach="fog" args={[SCENE.water, 1, 200]} />
-      {/* The run starts when its pool and its creature can be seen. */}
-      {kit && model ? (
+      {/* The run starts when its pool, its creature and all that lives there can be seen. */}
+      {kit && model && life ? (
         <>
           <Drive session={session} followed={followed} focus={focus} />
           <Creature session={session} model={model} lamp={lamps[0]} still={still} />
@@ -71,6 +76,9 @@ export function RunScene({ session, layout }: { session: Session; layout: PoolLa
           />
           <Lights focus={focus} lamps={lamps} />
           <Pool kit={kit} layout={layout} still={still} />
+          <FoodSpots session={session} life={life} still={still} />
+          <Organisms session={session} life={life} still={still} />
+          <GenesisNode session={session} life={life} still={still} />
         </>
       ) : null}
     </>

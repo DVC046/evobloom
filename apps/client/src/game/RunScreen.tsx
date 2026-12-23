@@ -12,7 +12,7 @@ import { setCurrentSession } from './current';
 import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
 import './run.css';
-import { sampleContent, sampleMap, sampleOf, seedOf, wildOf } from './samples';
+import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
 import { Session } from './session';
 
 export default function RunScreen() {
@@ -20,7 +20,7 @@ export default function RunScreen() {
   const go = useFlow((s) => s.go);
   const { session, layout } = useMemo(() => {
     const map = sampleMap(sampleOf(location.search));
-    const content = sampleContent(wildOf(location.search));
+    const content = sampleContent();
     const options = { map, content, seed: seedOf(location.search) };
     return { session: new Session(options, new InputState(likelyDevice())), layout: poolLayout(map) };
   }, []);

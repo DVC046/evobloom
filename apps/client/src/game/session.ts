@@ -45,8 +45,12 @@ export class Session {
   readonly view: CreatureView;
   /** What happened in the steps of the last `advance`, in order: for effects and sound. */
   readonly heard: SimEvent[] = [];
+  /** How far the picture is from the step before the last (0) to the last (1). */
+  share = 1;
   private readonly frames: InputFrame[] = [];
   private readonly before: CreatureView;
+  /** Where each organism was before the last step: x, y and facing, three numbers per `who`. */
+  private readonly others: Float64Array;
   /** Time not yet stepped, in seconds. */
   private owed = 0;
   private stopped = false;
@@ -59,6 +63,8 @@ export class Session {
     const { x, y, vx, vy, facing } = this.world.creature;
     this.before = { x, y, vx, vy, facing };
     this.view = { ...this.before };
+    this.others = new Float64Array(this.world.organisms.length * 3);
+    this.remember();
   }
 
   get paused(): boolean {
@@ -89,6 +95,7 @@ export class Session {
       this.owed = Math.max(0, this.owed - STEP_SECONDS);
       const { x, y, vx, vy, facing } = this.world.creature;
       Object.assign(this.before, { x, y, vx, vy, facing });
+      this.remember();
       const taken = this.input.takeFrame(aim);
       // Until there are cards to choose from (M1.C3) an open offer takes its first: the run would wait for ever.
       const frame = this.world.offer ? { ...taken, choose: 0 } : taken;
@@ -101,11 +108,31 @@ export class Session {
     return steps;
   }
 
+  private remember(): void {
+    const { others } = this;
+    this.world.organisms.forEach(({ x, y, facing }, who) => {
+      others[who * 3] = x;
+      others[who * 3 + 1] = y;
+      others[who * 3 + 2] = facing;
+    });
+  }
+
+  /** Organism `who` as this frame draws it, between the last two steps. */
+  organismAt(who: number, out: { x: number; y: number; facing: number }): void {
+    const { others, share } = this;
+    const d = this.world.organisms[who];
+    if (!d) return;
+    out.x = between(others[who * 3] as number, d.x, share);
+    out.y = between(others[who * 3 + 1] as number, d.y, share);
+    out.facing = betweenAngles(others[who * 3 + 2] as number, d.facing, share);
+  }
+
   private look(): void {
     const { view, before, world } = this;
     const now = world.creature;
     // An ended run takes no more steps: it rests on its last one.
     const share = world.ended === null ? this.owed / STEP_SECONDS : 1;
+    this.share = share;
     view.x = between(before.x, now.x, share);
     view.y = between(before.y, now.y, share);
     view.vx = between(before.vx, now.vx, share);
@@ -132,6 +159,13 @@ export class Session {
       device: this.input.device,
       creature: { x, y, vx, vy, facing, health, sizeClass, radius, module },
       map: { width, height, start: { ...start }, goal: { ...goal } },
+      organisms: world.organisms.map(({ id, x, y, health, attack }) => ({
+        id,
+        x,
+        y,
+        health,
+        phase: attack.phase,
+      })),
     };
   }
 }
