@@ -20,4 +20,6 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M0.C3: `pnpm e2e run --all`: the first pool swum from start to goal by touch and keys on the six projects; start, stick
   and goal looked at on the phone, sideways and the desktop. Found and fixed: every canvas left stayed in memory (three's shared
   lighting texture). 1.3 ms a frame on a desktop.
+- 2026-12-23 M0.C4: `pnpm e2e run`: the Blob filmed as 40 moments (`screenshots/e2e-run-alive.png`): long at speed, round through a
+  turn, short after a stop. Found and fixed: the core's lamp burned a hard patch on the flattened skin.
 - CHECK `/?play=first_pool` on a real phone (M0.G1): the stick's feel, the frame time with `&perf`, 208k triangles.

@@ -1,6 +1,7 @@
 // The run on the sample pool: swum from the start to the goal by touch and by keys, steered by the mouse
 // through the camera, paused by a hidden tab, and gone without a trace when it is left.
 import type { Page } from '@playwright/test';
+import { film } from '../fixtures/film';
 import { expect, test } from '../fixtures/test';
 
 interface WorldView {
@@ -73,6 +74,20 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
   }
   await atGoal(page);
   if (!hasTouch) await shot('run-goal');
+});
+
+test('the creature swims, turns and stops alive', async ({ page, game, shot }) => {
+  await game.open({ query: 'play=first_pool' });
+  await expect.poll(async () => (await world(page))?.step ?? 0).toBeGreaterThan(30);
+  const strip = await film(page, 40, 3, async () => {
+    for (const key of ['KeyD', 'KeyS', 'KeyA']) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(400);
+      await page.keyboard.up(key);
+    }
+  });
+  await shot('run-alive', strip);
+  expect(strip.drawn).toBe(40);
 });
 
 test('the held mouse steers to a place in the pool', async ({ page, game }) => {

@@ -78,13 +78,20 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   only in the frame until the pause menu (M1.C4).
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
-`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit is loaded, its `Drive` mounted
+`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit is and the creature's model are loaded, its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
-middle. `samples.ts` names the fixed maps (`first_pool`). `creature/` is a sphere until M0.C4.
+middle. `samples.ts` names the fixed maps (`first_pool`).
+
+**The creature**, `src/game/creature/` (ADR 0016): drawn only, it reads `view` and never writes to the world.
+
+- `feel.ts`: `FEEL` is the one table to tune (turn, stretch, lean, breath, stroke, blend); `feelStep` moves the numbers once a
+  frame, the same at any frame rate; `shapeOf` keeps the volume. Reduced motion only turns and fades between clips.
+- `model.ts` loads the body's `asset`, dresses its nodes in the material slots and poses the clips. `stateOf` picks the clip:
+  `idle`, `swim`, `dissolve` when the run ended `died`. A new state (`feed`, `hurt`, `evolve`) is an entry in `STATES`.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
-same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads the models by the
-manifest, `Pool.tsx` draws one instanced mesh per look and slot. The goal has only a light until the Genesis Node's model.
+same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
+(`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot. The goal has only a light until the Genesis Node's model.
 
 **Leaving frees everything.** A canvas owns its geometries; `createRenderer` also disposes the textures its renderer uploaded,
 because three keeps a listener per renderer on its shared lighting table. `pnpm e2e run` counts the canvases still alive after

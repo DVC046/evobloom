@@ -10,6 +10,7 @@ import { Pool } from '../rendering/pool/Pool';
 import { type Lamp, Lights } from '../rendering/scene/Lights';
 import { poolPoint } from './aim';
 import { Creature } from './creature/Creature';
+import { useCreatureModel } from './creature/model';
 import type { Session } from './session';
 
 /** Before everything that reads the view: frame callbacks run in the order they are mounted. */
@@ -39,13 +40,14 @@ function Drive({ session, followed, focus }: { session: Session; followed: Follo
 
 export function RunScene({ session, layout }: { session: Session; layout: PoolLayout }) {
   const kit = usePoolKit();
+  const model = useCreatureModel(session.world.body.asset);
   const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const focus = useMemo<Focus>(() => ({ x: 0, z: 0, reach: 0 }), []);
   const followed = useMemo<Followed>(() => ({ x: 0, z: 0, vx: 0, vz: 0 }), []);
   const lamps = useMemo<[Lamp, Lamp]>(() => {
     const { goal } = session.world.map;
     return [
-      { x: 0, y: 0, z: 0, color: SCENE.energy, intensity: 4, distance: 3.5 },
+      { x: 0, y: 0, z: 0, color: SCENE.energy, intensity: 3, distance: 3.5 },
       // Where the Genesis Node will stand: its light is there first.
       { x: goal.x + 0.5, y: 1, z: goal.y + 0.5, color: SCENE.glowBio, intensity: 8, distance: 5 },
     ];
@@ -54,11 +56,11 @@ export function RunScene({ session, layout }: { session: Session; layout: PoolLa
     <>
       <color attach="background" args={[SCENE.water]} />
       <fog attach="fog" args={[SCENE.water, 1, 200]} />
-      {/* The run starts when its pool can be seen. */}
-      {kit ? (
+      {/* The run starts when its pool and its creature can be seen. */}
+      {kit && model ? (
         <>
           <Drive session={session} followed={followed} focus={focus} />
-          <Creature session={session} lamp={lamps[0]} />
+          <Creature session={session} model={model} lamp={lamps[0]} still={still} />
           <CameraRig
             target={() => followed}
             sizeClass={() => session.world.creature.sizeClass}
