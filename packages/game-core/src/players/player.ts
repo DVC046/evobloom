@@ -8,7 +8,7 @@ import { objectiveProgress } from '../objective';
 import { type Dweller, isBiter } from '../organisms/organism';
 import { sees } from '../organisms/sight';
 import type { World } from '../world';
-import { type Room, roomFor, Ways } from './way';
+import { lengthOf, type Room, roomFor, Ways } from './way';
 
 export interface Player {
   /** The frame for the world's next step. */
@@ -120,7 +120,7 @@ class Scripted implements Player {
       const { x, y, reach } = target;
       const way = ways.near(target, reach);
       // In reach of it the last bit is straight: the way ends on a point beside it.
-      const near = Math.sqrt((x - c.x) ** 2 + (y - c.y) ** 2) <= reach + 0.5;
+      const near = lengthOf(x - c.x, y - c.y) <= reach + 0.5;
       // Wedged between two rocks no way is found: it wriggles until it is out.
       if (!way && !near) {
         const angle = this.rng.range(-PI, PI);
@@ -133,7 +133,7 @@ class Scripted implements Player {
         : target.key === 'goal'
           ? SETTLE
           : 0.01;
-      const length = Math.max(slow, Math.sqrt((to.x - c.x) ** 2 + (to.y - c.y) ** 2));
+      const length = Math.max(slow, lengthOf(to.x - c.x, to.y - c.y));
       want = { x: (to.x - c.x) / length, y: (to.y - c.y) / length };
     }
     const move = this.avoid(world, want);
@@ -154,7 +154,7 @@ class Scripted implements Player {
     if (feeds) next = this.food(world, ways, toGoal ? strays : Number.POSITIVE_INFINITY) ?? goal;
     else if (toGoal) next = goal;
     else {
-      const there = this.target && Math.sqrt((this.target.x - c.x) ** 2 + (this.target.y - c.y) ** 2) < 1;
+      const there = this.target && lengthOf(this.target.x - c.x, this.target.y - c.y) < 1;
       next = this.target && !there ? this.target : this.anywhere(world, ways);
     }
     if (next?.key !== this.target?.key) this.since = step;
@@ -171,7 +171,7 @@ class Scripted implements Player {
     let least = most;
     const look = (key: string, x: number, y: number, radius: number) => {
       if ((this.left.get(key) ?? 0) > step) return;
-      const straight = Math.sqrt((x - c.x) ** 2 + (y - c.y) ** 2);
+      const straight = lengthOf(x - c.x, y - c.y);
       if (straight >= least) return;
       const reach = c.radius + c.feedRadius + radius;
       const way = ways.near({ x, y }, reach);
@@ -247,7 +247,7 @@ function hunters({ organisms, creature }: World): Dweller[] {
 
 /** From edge to edge (u). */
 function gap(o: Dweller, x: number, y: number, radius: number): number {
-  return Math.sqrt((o.x - x) ** 2 + (o.y - y) ** 2) - o.radius - radius;
+  return lengthOf(o.x - x, o.y - y) - o.radius - radius;
 }
 
 /** How bad a place is: in the lane that is shown 1 and more, nearer than it likes up to 1. */
@@ -257,7 +257,7 @@ function threat(o: Dweller, x: number, y: number, radius: number, fear: number):
   if (o.bite && (phase === 'warn' || phase === 'lunge')) {
     const [dx, dy] = [dcos(angle), dsin(angle)];
     const along = Math.min(Math.max((x - ax) * dx + (y - ay) * dy, 0), o.bite.reach);
-    const off = Math.sqrt((x - ax - dx * along) ** 2 + (y - ay - dy * along) ** 2);
+    const off = lengthOf(x - ax - dx * along, y - ay - dy * along);
     const clearance = o.radius + radius + CLEARANCE;
     if (off < clearance) sum += 2 - off / clearance;
   }

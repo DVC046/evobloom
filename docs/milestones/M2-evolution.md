@@ -141,7 +141,8 @@ runs (docs/systems/simulation.md#the-rules-version).
 - touches: tools/scripts/balance.mjs, package.json
 - read: docs/systems/testing.md · docs/lanes/D-platform.md · docs/systems/balance.md
 - do: `pnpm balance [--player x] [--seeds n]`: runs scripted players in worker threads, prints the bands and a table of mutation
-  pick rates and win rates, writes a CSV in `.logs/`.
+  pick rates and win rates, writes a CSV in `.logs/`. Make the two balance slow tests quicker too (9–15 minutes on a
+  busy machine): three quarters of a run's time is the players' search for ways (`players/way.ts`).
 - done when: 1,000 runs finish in under a minute on a laptop.
 
 ### M2.D2 · A run starts from the profile

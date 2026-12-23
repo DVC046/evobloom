@@ -13,6 +13,9 @@ const ROUND = 4;
 /** How many points of a way it looks ahead. */
 const FAR = 24;
 
+/** Of a vector (u). */
+export const lengthOf = (dx: number, dy: number): number => Math.sqrt(dx * dx + dy * dy);
+
 interface Place {
   readonly x: number;
   readonly y: number;
@@ -37,7 +40,7 @@ export function roomFor(map: WorldMap, radius: number): Room {
 /** Does a body fit all along the straight line? */
 function clearLine(map: WorldMap, body: Place & { readonly radius: number }, to: Place): boolean {
   const { x, y, radius } = body;
-  const looks = Math.ceil(Math.sqrt((to.x - x) ** 2 + (to.y - y) ** 2) / LOOK);
+  const looks = Math.ceil(lengthOf(to.x - x, to.y - y) / LOOK);
   for (let i = 1; i <= looks; i++)
     if (!fitsAt(map, x + ((to.x - x) * i) / looks, y + ((to.y - y) * i) / looks, radius)) return false;
   return true;
@@ -91,7 +94,7 @@ export class Ways {
     const bottom = Math.min(height - 1, Math.floor((y + reach) * PER_CELL));
     for (let py = Math.max(0, Math.ceil((y - reach) * PER_CELL)); py <= bottom; py++)
       for (let px = Math.max(0, Math.ceil((x - reach) * PER_CELL)); px <= right; px++) {
-        const off = Math.sqrt((px / PER_CELL - x) ** 2 + (py / PER_CELL - y) ** 2);
+        const off = lengthOf(px / PER_CELL - x, py / PER_CELL - y);
         if (off > reach) continue;
         const found = cost(py * width + px, off);
         if (found >= least) continue;

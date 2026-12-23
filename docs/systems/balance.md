@@ -47,4 +47,4 @@ nearly every creature. Arc Wake stays as first guessed: a run's 66 charges hit 6
 36 %, at 15 by 46 %, but then two charges kill a small hunter, and it is meant to hurt a follower, not to kill it. Who never turns from a
 hunter (random) gains nothing from it at any of these numbers.
 
-Both tests take 8–12 minutes on a busy machine: `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.
+Both tests take 9–15 minutes on a busy machine: `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.
