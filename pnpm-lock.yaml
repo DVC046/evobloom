@@ -193,6 +193,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@eb/game-core':
+        specifier: workspace:*
+        version: link:../../packages/game-core
       '@eb/game-data':
         specifier: workspace:*
         version: link:../../packages/game-data
