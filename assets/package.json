@@ -6,7 +6,8 @@
   "description": "The asset specs: assets/<category>/<id>/asset.ts, built by tools/pipeline (docs/systems/assets.md).",
   "scripts": {
     "test": "vitest run",
-    "test:slow": "vitest run --mode slow"
+    "test:slow": "vitest run --mode slow",
+    "stills": "vitest run stills --mode stills"
   },
   "dependencies": {
     "@eb/assetkit": "workspace:*",

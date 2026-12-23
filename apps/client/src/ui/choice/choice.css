@@ -64,6 +64,25 @@
   justify-content: center;
 }
 
+/* Upright, the slide stands beside the words: three cards still fit the small phone. */
+[data-layout="column"] .eb-choice-card .eb-card--pictured {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: var(--eb-gap-3);
+  align-content: center;
+}
+
+[data-layout="column"] .eb-choice-card .eb-card--pictured > :not(.eb-card-slide) {
+  grid-column: 2;
+}
+
+[data-layout="column"] .eb-choice-card .eb-card-slide {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: center;
+  inline-size: 64px;
+}
+
 /* A phone on its side has little height: the hint goes, the cards stay. */
 [data-layout="sideways"] .eb-choice-hint {
   display: none;

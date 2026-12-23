@@ -486,6 +486,25 @@ p {
   font-weight: 700;
 }
 
+/* The part's picture, framed like a microscope slide lit in the family's colour. */
+.eb-card-slide {
+  display: grid;
+  place-items: center;
+  block-size: 64px;
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--eb-family) 28%, transparent), transparent),
+    var(--eb-abyss-900);
+}
+
+.eb-card-slide img {
+  display: block;
+  inline-size: 64px;
+  block-size: 64px;
+  pointer-events: none;
+}
+
 .eb-card-name {
   font-family: var(--eb-font-display);
   font-size: var(--eb-text-lg);

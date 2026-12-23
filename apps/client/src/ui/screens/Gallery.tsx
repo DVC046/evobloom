@@ -7,6 +7,7 @@ import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon } from '../kit/icons';
 import { Button, Chip, IconButton, Meter, MutationCard, Panel, Ring, Toggle } from '../kit/kit';
+import { partPicture } from '../kit/pictures';
 
 export default function Gallery() {
   const t = useT();
@@ -71,6 +72,7 @@ export default function Gallery() {
                 name={t(m.name)}
                 blurb={t(m.blurb)}
                 {...(i === 1 ? { rank: 'II' } : {})}
+                picture={partPicture(m.id)}
                 selected={selected === m.id}
                 onSelect={() => setSelected(m.id)}
               />

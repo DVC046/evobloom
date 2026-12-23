@@ -1,5 +1,6 @@
 // The in-house line icons (docs/game/compendium/ui-and-audio.md#icons): a 24 px grid, a 1.75 px
-// stroke, round joins, `currentColor`. The set grows with the interface.
+// stroke, round joins, `currentColor`. The set grows with the interface: a family's icon is the same
+// wherever the family shows; a mutation's is named by its id.
 import type { ReactNode } from 'react';
 
 const ICONS = {
@@ -38,6 +39,48 @@ const ICONS = {
     <>
       <circle cx="9" cy="12" r="5" />
       <circle cx="15" cy="12" r="5" />
+    </>
+  ),
+  // The mutations, by id: the part on a body (pictures/index.ts names them; a test holds one per mutation)
+  propulsion_tail: (
+    <>
+      <circle cx="15.5" cy="12" r="5" />
+      <path d="M10.5 12c-1.5-2.5-3-2.5-4.25 0S3.5 14.5 2 12" />
+    </>
+  ),
+  reinforced_membrane: (
+    <>
+      <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" />
+      <path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z" />
+    </>
+  ),
+  absorption_pores: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="9" cy="10" r="1.5" />
+      <circle cx="15" cy="9.5" r="1.25" />
+      <circle cx="12.5" cy="15" r="1.75" />
+    </>
+  ),
+  regenerative_cells: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 8v8" />
+      <path d="M8 12h8" />
+    </>
+  ),
+  electric_membrane: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M13 6.5L9 12.5h4l-2 5" />
+    </>
+  ),
+  camouflage_skin: (
+    <>
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17" />
+      <path d="M12 20.5a8.5 8.5 0 0 1 0-17" strokeDasharray="2 3" />
+      <circle cx="14.5" cy="9.5" r="1.25" />
+      <circle cx="10" cy="14.5" r="1.25" />
     </>
   ),
   // Counts

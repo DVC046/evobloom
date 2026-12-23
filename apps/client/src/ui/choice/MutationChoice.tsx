@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n/i18n';
 import type { Device } from '../../input/state';
 import { Button, MutationCard } from '../kit/kit';
+import { partPicture } from '../kit/pictures';
 import './choice.css';
 
 interface Props {
@@ -84,6 +85,7 @@ export function MutationChoice({ offer, device, onChoose }: Props) {
                 name={t(mutation.name)}
                 blurb={t(mutation.blurb)}
                 {...(rank > 1 ? { rank: t(`ui.rank.${rank}`) } : {})}
+                picture={partPicture(mutation.id)}
                 selected={selected === i}
                 onSelect={() => pick(i)}
               />

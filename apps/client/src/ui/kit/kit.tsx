@@ -187,6 +187,8 @@ interface MutationCardProps {
   blurb: string;
   /** The rank it would reach (I, II, III); absent for a new mutation. */
   rank?: string;
+  /** The picture of its part on the Blob (pictures/index.ts), framed like a microscope slide. */
+  picture?: string | undefined;
   selected: boolean;
   onSelect(): void;
 }
@@ -199,13 +201,14 @@ export function MutationCard({
   name,
   blurb,
   rank,
+  picture,
   selected,
   onSelect,
 }: MutationCardProps) {
   return (
     <button
       type="button"
-      className={cx('eb-card', `eb-card--${family}`, `eb-card--${rarity}`)}
+      className={cx('eb-card', `eb-card--${family}`, `eb-card--${rarity}`, picture && 'eb-card--pictured')}
       aria-pressed={selected}
       onClick={onSelect}
     >
@@ -214,6 +217,11 @@ export function MutationCard({
         <span className="eb-card-rarity">{rarityLabel}</span>
         {rank ? <span className="eb-card-rank">{rank}</span> : null}
       </span>
+      {picture ? (
+        <span className="eb-card-slide">
+          <img src={picture} alt="" width={64} height={64} draggable={false} />
+        </span>
+      ) : null}
       <span className="eb-card-name">{name}</span>
       <span className="eb-card-hint">{blurb}</span>
     </button>
