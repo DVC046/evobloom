@@ -202,6 +202,12 @@ importers:
       '@eb/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@eb/pipeline':
+        specifier: workspace:*
+        version: link:../../tools/pipeline
+      '@eb/worldgen':
+        specifier: workspace:*
+        version: link:../../packages/worldgen
       '@fontsource/baloo-2':
         specifier: ^5.2.0
         version: 5.3.1
