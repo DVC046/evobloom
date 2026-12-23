@@ -110,7 +110,8 @@ const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
  * at each end bursts, and the predator that follows runs into the charge; a bite heals over on the way back.
  */
 const NEAR_DEN = { x: 24, y: 5 };
-const AWAY = { x: 17, y: 6 };
+/** In the gap between the rocks west of the den, where the grown creature (a radius of 0.95 u) still fits. */
+const AWAY = { x: 18, y: 7 };
 /** Legs between the two before it gives up. */
 const LEGS = 16;
 

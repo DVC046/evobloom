@@ -366,7 +366,17 @@ export class GameDriver {
       if ((await choice.count()) > 0) await press();
     }
     await expect(choice).toHaveCount(0);
-    return this.past(step);
+    // The page closes the choice at once, the run takes the card at its next step: until then its offer
+    // stands, and a look at it then would take the card again.
+    const handle = await this.page.waitForFunction(
+      (step) => {
+        const state = (window as unknown as { __game?: Handle }).__game?.world();
+        return state && (state.offer === null || state.step > step || state.ended !== null) ? state : null;
+      },
+      step,
+      { timeout: 30_000 },
+    );
+    return (await handle.jsonValue()) as RunState;
   }
 
   /** Opens the client and waits for the shell to be on screen. */
