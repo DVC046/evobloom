@@ -138,7 +138,7 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | the creature and food, rules 3 | 1.1 µs | 2.8 µs |
 | the same pool with some 16 organisms, rules 6 | 13.7 µs | 28.5 µs |
 
-These (2026-12-23, a desktop i5-10400, Node) are over all batches of 100 steps, other programs included. Since M1.D3 the test plays one
+These (a desktop i5-10400, Node) are over all batches of 100 steps. Since M1.D3 the test plays one
 run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
 
 - **the dearest 100 steps** pass 62.5 µs a step, the aim for a phone taken as 8 times slower (a guess until M0.G1);
@@ -150,11 +150,11 @@ run 40 times and takes each batch's fastest time: others only make a step look d
 | first pool | 1.3–1.5 µs | 1.6–1.9 µs | 9.8–12.3 | 11, 16.5 | 20.8–23.7 |
 | living pool | 11.0–13.3 µs | 14.2–16.5 µs | 83–101 | 91, 136.5 | 168–196 |
 
-The times are of a processor 40–70 % busy; at 100 % they nearly double, the costs stay in the range given. It does not see a
-slowdown under about 1.5 times (read the printed line), nor pauses that move from round to round (garbage collection).
+The processor was 40–70 % busy; at 100 % the times nearly double, the costs hold. It does not see a slowdown under about
+1.5 times (read the printed line), nor pauses that move between rounds (garbage collection).
 
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
-32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. With 120 organisms 81.6 and 104.7: over it. Vitest makes it some five
+32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. 120 organisms: 81.6 and 104.7, over it. Vitest makes it some five
 times dearer (it wraps every import), so the test holds only its cost. A real phone: M0.G1, M3.D1.
 
 ## Scripted players
