@@ -26,7 +26,7 @@ Stunned or attacking, it chooses nothing. A new kind is one entry in `BEHAVIOURS
 
 | Kind | Applies | Does |
 | ---- | ------- | ---- |
-| `hunt` | with a prey it `mayEat`, in the radius (the creature also within its body's `detection`), in its territory, water between when first seen | chases; attacks from half its reach. Not while it rests from a bite; after `giveUp` steps it leaves off as long |
+| `hunt` | with a prey it `mayEat`, in the radius (the creature also within its `detection`, less when camouflaged: creature.md#camouflage), in its territory, water between when first seen | chases; attacks from half its reach. Not while it rests from a bite; after `giveUp` steps it leaves off as long |
 | `territory` | from 0.8 of the radius until back within 0.4 | returns to its den |
 | `seek_food` | with a resource of its diet in the radius, in sight | swims there and stays; `forage` (feed.ts) takes the bites |
 | `wander`, `drift` | always | swims on along `heading`, turning now and then: half speed, or `speed` |

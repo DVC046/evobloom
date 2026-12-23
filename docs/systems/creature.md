@@ -44,12 +44,14 @@
 
 `effects/stats.ts`. `derive` sets every number that follows from the body, the size class and the mutations, when one of them
 changes and never every step: `speed` (top speed), `accel` (the most the velocity changes in one step), `maxHealth`,
-`feedRadius` (u beyond its radius), `detection`, `growth` (biomass gained for each one eaten), `armor`; and the `burst` and
-`magnet` it plays, of two of a kind the one grown last.
+`feedRadius` (u beyond its radius), `noticedAt` (the `detection` stat: how far a hunter notices it in plain sight), `growth`
+(biomass gained for each one eaten), `armor`; and the `burst`, `magnet`, `regen`, `pulse` (with its mutation's id) and `camouflage`
+it plays, of two of a kind the one grown last.
 
 - `stat` effects: everything added first, then everything multiplied, never below 0. More `speed` leaves `accel` as it is.
 - A rank replaces the effects of the one before (`effectsOf`). A `maxHealth` that rises gives the difference as health.
-- `PLAYED` lists the effect kinds that do something so far. A new kind joins it with its system.
+- `PLAYED` lists the effect kinds that do something so far (all but `diet`). A new kind joins it with its system.
+- `detection`, what the hunt reads (ecosystem.md#behaviours), is `noticedAt` as it swims; camouflage changes it by the step.
 
 ## The burst
 
@@ -64,6 +66,30 @@ quarter of its top speed the creature sets off, it does not turn.
 `effects/magnet.ts`, in the effects. What the creature may eat, within `radius` of its edge and with open water between, drifts
 to it at `pull` u/s, along rock and never into it, until it is in reach. That is the pool's food and organisms whose food tag is
 not `organism` (the Nutrient Cell), these not out of their territory.
+
+## The effects' line
+
+`effects/effects.ts`, `playEffects` in the effects, after the contacts: the magnet, the pulse, regeneration, camouflage, in that order.
+
+## Regeneration
+
+`effects/regen.ts`. From `after` steps since the last hit (the step `safeUntil − 1 − mercy`), then every `every` steps, the
+creature gets `amount` health, never past `maxHealth`, and sends `healed { amount, left }`. A new hit starts the count again;
+nothing comes to the dead.
+
+## The pulse
+
+`effects/pulse.ts`. The first pulse goes off `every` steps after the effects' line first sees it (`pulseAt`, 0 until then), the
+next `every` steps after each. `charge` steps before, it sends `pulse_charging { id, radius, steps }`; then `pulse_fired { id,
+radius, touched }`, `radius` counted from its centre (its own and the effect's). Every living organism that circle touches, with
+open water between, is stunned for `stun` steps (`stun`, which breaks its attack off: ecosystem.md#attacks); one of a smaller size
+class is also hurt by `damage` (`hurt`, by `PLAYER` and the mutation's id, its warning the charge). A rank keeps the rhythm.
+
+## Camouflage
+
+`effects/camouflage.ts`, `conceal`, the last of the line: it sets `detection` for the hunts of the next step. Swimming it is
+`noticedAt × detection`; still (under `STILL`, a tenth of its top speed) `noticedAt × still`; for `revealOnFeed` steps from one in
+which it fed (`fed`, or `eaten` by it) `noticedAt` in full (`revealUntil`). A hunter whose prey is no longer within it lets go.
 
 ## Evolution
 
@@ -122,3 +148,6 @@ what it took.
 the slide's speed, the table above, top speed and rest, facing, modules.
 `grow.test.ts`: the thresholds, the ceiling, waiting in a tunnel, 30 random tunnel maps × 2,000 steps never inside rock.
 `evolve/evolve.test.ts`: the wait, a choice replayed, the offer's rules and weights, each stat alone, the burst's edges, the magnet.
+`effects/effects.test.ts`: regeneration's first step, rhythm, reset and ceiling; the pulse's charge, rhythm, reach on either
+side, rock, stun for all and damage for the smaller; camouflage's three distances, the reveal's steps, a hunter that notices and
+loses a still creature at its share.

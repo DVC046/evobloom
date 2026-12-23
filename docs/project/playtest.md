@@ -63,3 +63,5 @@ For people to check: marked `CHECK`.
   (the tab: M2.D3; the cost: M1.D3). All pictures of that run looked at once, as sheets of the six projects: nothing broken or cut off, WebGPU and WebGL 2 alike.
   Seen: on 360 × 640 and sideways the choice hides the creature; sideways shows no "tap again" hint. Desktop frame times: client.md.
   Not done: any real phone, a Mac, the director's swim.
+- 2026-12-23 M2.A1: game-core 161 tests green (effects.test.ts new: regen, pulse, camouflage at their edges), the slow tests 3 passed
+  (living pool 17.1 µs median, rules 9); `pnpm e2e run` 8 passed on the upright phone with Regenerative Cells in the offer.

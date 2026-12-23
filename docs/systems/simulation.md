@@ -35,7 +35,7 @@ run({ map, content, seed, start, log }); // the same world again
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → foraging → effects → growth → evolution → director → spawns →
 objective. So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
-`feed` in the contacts, `attract` in the effects, `grow`, `evolve`, `regrow` in the spawns and `pursue` for the objective; the director is
+`feed` in the contacts, `playEffects` in the effects (creature.md#the-effects-line), `grow`, `evolve`, `regrow` in the spawns and `pursue` for the objective; the director is
 empty (`none`) until its card comes. A world with `ended` set no
 longer changes; a further step only empties the events.
 
@@ -106,7 +106,7 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step, so a reader that
 takes several steps in a frame reads it after each. So far: `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
 once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `damaged` and `died`
-(creature.md#health), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
+(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
@@ -119,7 +119,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 8: the objective, and giving up) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 9: regeneration, the pulse and camouflage) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
@@ -139,6 +139,7 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 | 2026-12-23 | the same pool with some 16 organisms, rules 6 | the same | 13.7 µs | 28.5 µs |
 | 2026-12-23 | the same with evolution, no mutation grown, rules 7 | the same, busy | 15.5–27.1 µs | 47.9–101 µs |
 | 2026-12-23 | the same with the objective, rules 8 | the same | 15.7–20.0 µs | 36.8–123 µs |
+| 2026-12-23 | the same with the effects' line, no mutation grown, rules 9 | the same | 17.1 µs | 36.2 µs |
 
 Rules 7 beside rules 8, in turn, gave 15.9–16.6 and 37.7–46.4 µs. The row of rules 7 is no slowdown shown either: rules 6 beside it, in turn, gave 14.4–25.7 and 42.9–173 µs.
 The test fails over 62.5 µs, the aim for a phone taken as 8 times slower: a guess, no phone is measured yet (M0.G1). A full

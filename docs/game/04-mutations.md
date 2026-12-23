@@ -45,8 +45,8 @@ each rank), and the part grows larger or gains a feature. A card shows the rank 
 | **Reinforced Membrane** | defense · common | Health +25 → +70; bites −4 → −10; speed ×0.97 / ×0.94 at II / III | plates in the skin | start |
 | **Absorption Pores** | absorption · common | Food within 1.5 → 3 u drifts in at 3 → 4 u/s; feed radius +0.25 → +0.55 | a ring of pores at the front | start |
 | **Regenerative Cells** | defense · uncommon | After 180 → 120 steps unharmed, +2 → +4 health every 30 steps | a cluster in the core | start |
-| **Electric Membrane** | energy · rare | Every 300 → 220 steps a pulse charges for 45 → 36 steps, then hurts (12 → 25) and stuns (45 → 75 steps) all within 2.2 → 3 u | nodes along the top | research |
-| **Camouflage Skin** | defense · uncommon | Hunters notice it at 60 % → 40 % of the distance, 35 % → 15 % when still; feeding reveals it for 60 → 30 steps | a mottled pattern | research |
+| **Electric Membrane** | energy · rare | Every 300 → 220 steps a pulse charges for 45 → 36 steps, then stuns (45 → 75 steps) all within 2.2 → 3 u of its edge and hurts (12 → 25) the smaller | nodes along the top | research |
+| **Camouflage Skin** | defense · uncommon | Hunters notice it at 60 % → 40 % of the distance, 35 % → 15 % when still (under a tenth of its top speed); feeding reveals it for 60 → 30 steps | a mottled pattern | research |
 
 Behaviours, not numbers: the tail rewards sharp turning, the membrane lets the creature push past a hunter, the pores
 make it a vacuum through a bloom, the cells reward retreating, the pulse lets it fight back on a rhythm, the skin
