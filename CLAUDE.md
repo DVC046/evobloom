@@ -78,6 +78,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm -F <pkg> exec vitest run <file>` | iterate on one test file (from PowerShell on Windows) |
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |
+| `pnpm play <file>` | replay a run saved from `/?play&dev`: its summary and hash |
 | `pnpm assets` · `pnpm asset <id>` | build assets · one review sheet (from M0.B2) |
 
 ## Where things live

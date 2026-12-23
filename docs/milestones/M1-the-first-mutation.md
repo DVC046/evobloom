@@ -171,4 +171,5 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   reference phone (M1.C1); write what they felt in playtest.md; decide:
   go, change and retest, or stop. Correct M2's cards.
   On a phone too: is the HUD read at a glance, does the arrow toward a hunter out of view come early enough (M1.C2)?
+  Save a run on the real phone (`/?play&dev`, Save run) and `pnpm play` it: the same hash (M1.D1)?
 - done when: The director says "fun", or the cards that get there are written and the open cards of M2 need them.

@@ -97,6 +97,7 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   closes. `pace` (1 to 0) is how fast all that keeps its own time is drawn: 0 while paused, slowing to 0 over `SLOW_SECONDS`
   (0.3 s, `--eb-slow`) while an offer waits.
 - `organismAt(who, out)` is an organism between the last two steps, like `view` (`share`: how far, 0 to 1).
+- `rate`, `pace` and `nudge()` are for the dev panel (testing.md#the-dev-panel); whatever moves in the picture alone counts its time by `pace`, 0 while paused.
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
 `RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted

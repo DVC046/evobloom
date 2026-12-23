@@ -12,7 +12,8 @@ test('a run saved from the page replays in Node to the same hash', async ({ page
     .poll(async () => (await game.state().catch(() => null))?.step ?? 0, { timeout: 30_000 })
     .toBeGreaterThan(5);
   await page.keyboard.down('KeyD');
-  await expect.poll(async () => (await game.state()).step).toBeGreaterThan(120);
+  // Six pages side by side step slowly.
+  await expect.poll(async () => (await game.state()).step, { timeout: 30_000 }).toBeGreaterThan(120);
   await page.keyboard.up('KeyD');
 
   await page.getByTestId('dev-step').click();

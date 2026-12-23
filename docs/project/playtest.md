@@ -67,3 +67,7 @@ For people to check: marked `CHECK`.
   another part, the log replayed in Node. The creature: Blob 7 draw calls, pores +2, tail +3, plates +3. `effects` on desktop takes its
   cards by keys; it met a second offer while waiting for the predator. Once, `hud` read the dev handle before it was there (fixed).
 - CHECK on a phone: is "tap, then tap again" found without the hint, and does the pool's dim and stop read as a moment of evolution?
+- 2026-12-23 M1.D1: `pnpm e2e dev --all` passes: on each project a run saved from the panel replays with `pnpm play` to the same hash. Pictures looked
+  at on small and sideways: on 360 × 640 the open panel covers part of the creature (it folds). Alone on the upright phone project the lines
+  cost one draw call and no steps (61 a second with or without). `dev --all` first failed on a 5 s wait: pages side by side step slowly.
+- CHECK on a phone: does Save run (`/?play&dev`) give a file that `pnpm play` takes to the same hash?

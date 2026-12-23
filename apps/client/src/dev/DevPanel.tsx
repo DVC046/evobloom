@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '../game/session';
 import { useT } from '../i18n/i18n';
-import { Button, Panel } from '../ui/kit/kit';
+import { cx } from '../ui/kit/format';
+import { Button } from '../ui/kit/kit';
 import './dev.css';
 import { download, keptRuns, runFileOf } from './recorder';
 import { useDevView } from './view';
@@ -42,12 +43,12 @@ export default function DevPanel({ session, sample }: { session: Session; sample
   };
 
   return (
-    <div className="eb-dev" data-testid="dev">
+    <div className={cx('eb-dev', open && 'eb-panel')} data-testid="dev">
       <Button aria-expanded={open} data-testid="dev-open" onClick={() => setOpen(!open)}>
         {t('ui.dev.title')}
       </Button>
       {open ? (
-        <Panel className="eb-dev-panel">
+        <>
           <div ref={line} className="eb-dev-line" data-testid="dev-line" />
           <Button aria-pressed={held} data-testid="dev-hold" onClick={() => setHeld(!held)}>
             {t('ui.dev.hold')}
@@ -80,7 +81,7 @@ export default function DevPanel({ session, sample }: { session: Session; sample
               {t('ui.dev.save_last')}
             </Button>
           ) : null}
-        </Panel>
+        </>
       ) : null}
     </div>
   );

@@ -62,6 +62,7 @@ In `tools/validation/src/`, run by `pnpm -F @eb/validation test` (never cached):
 | `context-budget.test.ts` | The byte budgets of docs/project/context-budgets.md; `CLAUDE.md` imports exactly the always-loaded docs |
 | `docs.test.ts` | Cards well formed, needs known and acyclic, **read sets exist**, records name known cards, MVP milestones before full ones, ADRs on the template |
 | `dev-phone.test.ts` | The addresses and the firewall advice of `pnpm dev:phone` |
+| `play.test.ts` | `pnpm play` replays a file to its hash, and refuses in one line what it cannot play |
 | `content.test.ts` | Content validates; generated files are current |
 | `compendium.test.ts` | Every body, mutation part, organism and resource has a Compendium entry with its facts, now, redesign, image prompt and 3D prompt (≤ 2,000 characters) |
 
