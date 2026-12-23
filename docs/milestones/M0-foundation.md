@@ -62,9 +62,10 @@ real simulation, with a recorded log that replays to the same result.
   docs/adr/0014-circles-on-a-cell-grid.md
 - do: The creature from the body's data (health, speed, acceleration in steps, radius by class). Circle against rock cells
   with sliding and a maximum move per step; acceleration toward the input; facing from velocity. `module_entered` events.
-  A passage narrower than the radius is not passed.
+  A passage narrower than the body is not passed.
 - done when: Property tests: never inside rock from any start and any input for 5,000 steps; diagonal into a wall slides at the
-  right speed; a two-cell gap is passed by class 1 and refused at class 3; the golden hash is updated.
+  right speed; a two-cell gap is passed up to class 3 (1.9 u wide) and refused from class 4; the golden
+  hash is updated.
 
 ### M0.A4 · The input log, the runner and the cost
 - lane: A · size: S · needs: M0.A1, M0.A2
