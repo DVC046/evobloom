@@ -201,7 +201,7 @@ real simulation, with a recorded log that replays to the same result.
 - touches: docs/project/**
 - read: docs/roadmap.md · docs/project/playable.md
 - do: **The machine half ran on 2026-12-23** (playtest.md; frame times: client.md#what-a-frame-costs): every picture looked at, logs
-  rotated, two tests that fail on a busy machine went to M1.D3. **Left, for the director on real phones:**
+  rotated, two tests that failed on a busy machine went to M1.D3 and M2.D3. **Left, for the director on real phones:**
   (1) On this computer stop `pnpm dev`, then `pnpm dev:phone "?play=first_pool&perf"`; scan the code with an iPhone and an Android phone on
   the same Wi-Fi. If the page does not open: setup.md#a-phone (this PC's firewall blocks Node; Android by USB needs no change to it).
   (2) Swim from the start to the green light and back for two minutes. Note the phone's model, browser, and the top line's fps, ms and

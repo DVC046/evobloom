@@ -60,6 +60,6 @@ For people to check: marked `CHECK`.
   result took the run), both green alone twice (debt.md, M2.D3). No director's verdict yet on M1.G1 or M0.G1.
 - 2026-12-23 M0.G1, the machine half, before M1.C4 landed: `pnpm e2e --all` 203 passed, 6 skipped, 1 failed ("a hidden tab pauses the run" on the
   upright phone; 5 of 5 alone). `pnpm check` failed twice, the second time with M1.C4 in: only the step cost test, on a busy machine
-  (both: M1.D3). All pictures of that run looked at once, as sheets of the six projects: nothing broken or cut off, WebGPU and WebGL 2 alike.
+  (the tab: M2.D3; the cost: M1.D3). All pictures of that run looked at once, as sheets of the six projects: nothing broken or cut off, WebGPU and WebGL 2 alike.
   Seen: on 360 × 640 and sideways the choice hides the creature; sideways shows no "tap again" hint. Desktop frame times: client.md.
   Not done: any real phone, a Mac, the director's swim.
