@@ -1,7 +1,10 @@
 // The run on the sample pool: swum from the start to the goal by touch and by keys, steered by the mouse
-// through the camera, paused by a hidden tab, and gone without a trace when it is left.
+// through the camera, paused by a hidden tab, gone without a trace when it is left; and played to its end, won
+// at the Genesis Node and lost in the den, each replayed in Node to the same hash.
 import type { Page } from '@playwright/test';
+import type { RunState } from '../fixtures/driver';
 import { film } from '../fixtures/film';
+import { replay } from '../fixtures/replay';
 import { expect, test } from '../fixtures/test';
 
 interface WorldView {
@@ -178,4 +181,52 @@ test('leaving and coming back leaks nothing', async ({ page, game }) => {
   for (let i = 0; i < 5; i++) await visit();
   await expect.poll(async () => (await alive()).canvases).toBeLessThanOrEqual(settled.canvases);
   await expect.poll(async () => (await alive()).listeners).toBeLessThanOrEqual(settled.listeners);
+});
+
+/** With this seed a greedy feeder grows, evolves twice and wakes the Node in about 2,000 steps (Node's bot). */
+const WIN = 1;
+/** Where the predator lives, and a seed where it takes a creature that waits there in about 1,000 steps. */
+const DEN = { x: 8, y: 24, seed: 1 };
+const ended = (state: RunState) => state.ended !== null;
+
+test('a run grows, evolves twice and wakes the Genesis Node', async ({ game, page, shot }) => {
+  test.setTimeout(240_000);
+  const { map } = await game.play('first_pool', WIN);
+  // Food first: enough energy and two evolutions bring the Node's step.
+  let state = await game.feedUntil((s) => s.objective?.kind === 'reach_goal');
+  expect(state.creature.energy).toBeGreaterThanOrEqual(40);
+  expect(state.events.mutated ?? 0).toBeGreaterThanOrEqual(2);
+  expect(state.creature.sizeClass).toBeGreaterThan(1);
+  expect(state.events.grew ?? 0).toBeGreaterThan(0);
+  await shot('run-grown');
+  // Then into the Node's light, to stay until it wakes.
+  state = await game.swimTo(map.goal, { until: ended });
+  state = await game.waitFor('run_ended');
+  expect(state.ended).toBe('goal');
+  expect(state.events.objective_step).toBe(3);
+
+  await expect.poll(() => game.screen(), { timeout: 10_000 }).toBe('result');
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'goal');
+  await expect(page.getByTestId('result-mutations').locator('li')).not.toHaveCount(0);
+  await shot('run-won');
+  const played = await game.left();
+  expect(played).toMatchObject({ seed: WIN, step: state.step, hash: state.hash });
+  expect(replay(played)).toEqual({ step: state.step, hash: state.hash });
+});
+
+test('a run that waits in the den dies to the predator', async ({ game, page, shot }) => {
+  test.setTimeout(120_000);
+  await game.play('first_pool', DEN.seed);
+  await game.swimTo(DEN, { until: ended });
+  const state = await game.waitFor('run_ended');
+  expect(state.ended).toBe('died');
+  expect(state.creature.health).toBe(0);
+  expect(state.events.damaged ?? 0).toBeGreaterThan(0);
+
+  await expect.poll(() => game.screen(), { timeout: 10_000 }).toBe('result');
+  await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');
+  await shot('run-died');
+  const played = await game.left();
+  expect(played).toMatchObject({ seed: DEN.seed, step: state.step, hash: state.hash });
+  expect(replay(played)).toEqual({ step: state.step, hash: state.hash });
 });

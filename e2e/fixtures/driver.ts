@@ -40,11 +40,27 @@ export interface RunState {
     vx: number;
     vy: number;
     radius: number;
+    health: number;
+    sizeClass: number;
+    /** Evolution energy gathered so far. */
+    energy: number;
     mutations: { id: string; rank: number }[];
   };
   map: { start: Cell; goal: Cell };
   /** The open offer's cards: the run waits until one is chosen. */
   offer: { id: string; rank: number }[] | null;
+  /** The objective's current step (its index and kind) and how far it is; null once all are done. */
+  objective: { index: number; kind: string; now: number; of: number } | null;
+  /** How many events of each type (game-core's `SimEvent['type']`) the run has had. */
+  events: Partial<Record<string, number>>;
+  /** The food that can be bitten now, in u. */
+  food: { x: number; y: number }[];
+}
+
+/** A place in u. */
+interface Place {
+  x: number;
+  y: number;
 }
 
 /** How a card of the mutation choice is taken: tapped twice, clicked twice, or its number and Enter. */
@@ -69,6 +85,14 @@ interface Handle {
   creature(): CreatureStats | null;
   world(): RunState | null;
   log(): string | null;
+  runs(): readonly (Recording & { version: number })[];
+}
+
+export interface SwimOptions {
+  /** An offer on the way ends the swim, instead of taking its first card. */
+  stopAtOffer?: boolean;
+  /** The swim also ends once this holds for the run. */
+  until?: (state: RunState) => boolean;
 }
 
 /** How `swimTo` steers. */
@@ -155,17 +179,87 @@ export class GameDriver {
   /**
    * Swims to a cell of the sample and comes to rest there, by thumb or keys as the project has them. It
    * finds the way on the map and steers by looking at the creature every few steps. An offer on the way
-   * takes its first card, the project's way, or with `stopAtOffer` ends the swim there. Needs `play` first.
+   * takes its first card, the project's way, or with `stopAtOffer` ends the swim there; `until` ends it once it holds. Needs `play` first.
    */
-  async swimTo(cell: Cell, { stopAtOffer = false } = {}): Promise<RunState> {
+  swimTo(cell: Cell, options: SwimOptions = {}): Promise<RunState> {
+    return this.swim({ x: cell.x + 0.5, y: cell.y + 0.5 }, true, options);
+  }
+
+  /**
+   * Feeds until `enough` holds for the run: swims for the nearest food that can be bitten, through it
+   * without resting, and on to the next. An offer on the way is taken as in `swimTo`. Food it reached and
+   * could not bite is passed over, so the scripted route always moves on.
+   */
+  async feedUntil(enough: (state: RunState) => boolean, { stopAtOffer = false } = {}): Promise<RunState> {
     let state = await this.state();
+    const passed: Place[] = [];
+    const same = (a: Place, b: Place) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
+    for (;;) {
+      if (enough(state) || (stopAtOffer && state.offer !== null)) return state;
+      if (state.ended !== null) throw new Error(`feedUntil: the run ended (${state.ended})`);
+      const { creature: c } = state;
+      const food = state.food
+        .filter((f) => !passed.some((p) => same(p, f)))
+        .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+      if (!food) throw new Error('feedUntil: no food left to swim for');
+      const there = (s: RunState) => !s.food.some((f) => same(f, food));
+      state = await this.swim(food, false, { stopAtOffer, until: (s) => enough(s) || there(s) });
+      if (!there(state) && !enough(state) && state.offer === null) passed.push(food);
+    }
+  }
+
+  /**
+   * Waits until the run has had `count` events of `type` in all (game-core's `SimEvent['type']`: `fed`,
+   * `grew`, `mutated`, `objective_step`, `damaged`, `died`, `run_ended` …). An offer meanwhile takes its
+   * first card, or with `stopAtOffer` ends the wait; a run that ends without them throws.
+   */
+  async waitFor(type: string, { count = 1, stopAtOffer = false } = {}): Promise<RunState> {
+    for (;;) {
+      const handle = await this.page.waitForFunction(
+        ({ type, count }) => {
+          const state = (window as unknown as { __game?: Handle }).__game?.world();
+          if (!state) return null;
+          return (state.events[type] ?? 0) >= count || state.ended !== null || state.offer !== null
+            ? state
+            : null;
+        },
+        { type, count },
+        { timeout: 60_000 },
+      );
+      const state = (await handle.jsonValue()) as RunState;
+      if ((state.events[type] ?? 0) >= count) return state;
+      if (state.ended !== null)
+        throw new Error(`waitFor: the run ended (${state.ended}) before ${count} ${type}`);
+      if (stopAtOffer) return state;
+      await this.choose(0);
+    }
+  }
+
+  /** The last run that was left, as the recorder kept it (`window.__game.runs()`): what `replay` takes. */
+  async left(): Promise<Recording> {
+    const kept = await this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.runs()[0]);
+    if (!kept) throw new Error('GameDriver: no run was left');
+    const { sample, seed, step, hash, log } = kept;
+    return { sample, seed, step, hash, log };
+  }
+
+  /** Swims to a place: to rest there, or through it. */
+  private async swim(
+    place: Place,
+    rest: boolean,
+    { stopAtOffer = false, until }: SwimOptions,
+  ): Promise<RunState> {
+    let state = await this.state();
+    const cell = { x: Math.floor(place.x), y: Math.floor(place.y) };
     const way = wayTo(sampleMap(this.sample), state.creature, cell);
+    way.turns[way.turns.length - 1] = { ...place };
     const { length } = way;
     const last = state.step + length * SWIM.perCell + SWIM.settle;
     const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
     let hands = await grab();
     try {
       for (;;) {
+        if (until?.(state)) return state;
         if (state.offer !== null) {
           if (stopAtOffer) return state;
           await hands.letGo();
@@ -187,7 +281,7 @@ export class GameDriver {
         if (
           way.turns.length === 1 &&
           Math.hypot(to.x - x, to.y - y) <= SWIM.there &&
-          Math.hypot(vx, vy) <= SWIM.rest
+          (!rest || Math.hypot(vx, vy) <= SWIM.rest)
         )
           return state;
         const steer = (off: number) => (Math.abs(off) > SWIM.dead ? off : 0);

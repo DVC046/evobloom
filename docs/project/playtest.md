@@ -75,3 +75,7 @@ For people to check: marked `CHECK`.
   result (Run given up, 0:01, class 1, no mutations) fits every project, Play again opens seed 2; restart from seed 4 opens 5. `smoke hud
   --all` green (63) with the three-button pause menu and the title without its "opens soon" line.
 - CHECK on a phone: does the result after a death or the goal come at the right moment (1.6 s), and is a quit worth a result at all?
+- 2026-12-23 M1.D2: `pnpm e2e run --all -g "evolves twice|dies to the predator"` (12 passed, 4.1 min): seed 1 fed by the nearest
+  food first wakes the Node at 1:09 game time, class 3, Reinforced Membrane rank III (the driver always takes the first card); left
+  at the den the Blob dies to the predator; both replay in Node to the page's hash on every project. Shots `run-grown`, `run-won`,
+  `run-died`.

@@ -9,6 +9,7 @@ import {
   type Grown,
   hashWorld,
   type InputFrame,
+  objectiveProgress,
   type RunSummary,
   RunTally,
   type SimEvent,
@@ -56,6 +57,8 @@ export class Session {
   readonly heard: SimEvent[] = [];
   /** Fed after every step, for the result (docs/systems/simulation.md#the-summary). */
   private readonly tally = new RunTally();
+  /** How many events of each type the run has had, for the dev handle. */
+  private readonly seen: Partial<Record<SimEvent['type'], number>> = {};
   /** How far the picture is from the step before the last (0) to the last (1). */
   share = 1;
   /** How fast its time runs: 1 but for the dev panel, whose slow motion slows it and 0 holds it. The steps are the same. */
@@ -192,6 +195,7 @@ export class Session {
     this.frames.push(frame);
     step(this.world, frame);
     this.heard.push(...this.world.events);
+    for (const { type } of this.world.events) this.seen[type] = (this.seen[type] ?? 0) + 1;
     this.tally.take(this.world);
   }
 
@@ -248,8 +252,13 @@ export class Session {
   /** The world as a little plain data, for the dev handle. */
   projection() {
     const { world } = this;
-    const { x, y, vx, vy, facing, health, sizeClass, radius, module, mutations } = world.creature;
+    const { x, y, vx, vy, facing, health, sizeClass, radius, module, mutations, energy } = world.creature;
     const { width, height, start, goal } = world.map;
+    const { food } = world;
+    const bitable: { x: number; y: number }[] = [];
+    for (let i = 0; i < food.count; i++)
+      if ((food.left[i] ?? 0) > 0 && (food.ready[i] ?? 0) <= world.step)
+        bitable.push({ x: food.x[i] ?? 0, y: food.y[i] ?? 0 });
     return {
       seed: world.seed,
       step: world.step,
@@ -257,7 +266,16 @@ export class Session {
       paused: this.stopped,
       ended: world.ended,
       device: this.input.device,
-      creature: { x, y, vx, vy, facing, health, sizeClass, radius, module, mutations: grownOf(mutations) },
+      creature: {
+        ...{ x, y, vx, vy, facing, health, sizeClass, radius, module, energy },
+        mutations: grownOf(mutations),
+      },
+      /** The objective's current step and how far it is, or null once all are done. */
+      objective: objectiveProgress(world),
+      /** How many events of each type the run has had. */
+      events: { ...this.seen },
+      /** The food that can be bitten now, in u. */
+      food: bitable,
       /** The open offer's cards, or null. */
       offer: world.offer && grownOf(world.offer),
       map: { width, height, start: { ...start }, goal: { ...goal } },

@@ -69,17 +69,21 @@ start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, n
 
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`; `play(sample, seed)` opens a run and waits until it
 steps; `swimTo(cell)` finds the way on the map (`way.ts`) and swims it with a thumb, or keys without a touch screen (`hands.ts`),
-until the creature rests there, taking the first card of an offer on the way (`stopAtOffer` ends the swim there instead);
+until the creature rests there, taking the first card of an offer on the way (`stopAtOffer` ends the swim there instead,
+`until` once it holds); `feedUntil(enough)` swims through the nearest food that can be bitten, one after the other, until
+`enough` holds for the run; `waitFor(type, { count })` waits until the run has had so many events of a type (`mutated`,
+`run_ended` …), taking offers on the way;
 `choose(card, by)` takes a card through the choice on screen (`tap`, `click`, or `keys`: its number and Enter; the project's way by
-default); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, which
-`replay` (`replay.ts`) plays again in Node: equal hashes, equal runs.
+default); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, and `left()` the same of
+the last run that was left (once the result shows), which `replay` (`replay.ts`) plays again in Node: equal hashes, equal
+runs. `run.spec.ts` plays a run to each end this way: fed, evolved twice and won at the Node, and lost in the predator's den.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
 
 ## The dev handle
 
 `window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, and of the run on
-screen `world()` (seed, step, hash, paused, ended, creature, the map's size, start and goal, each organism's id, place, health, attack phase and its start) and `log()`, both null without one; `effects()` counts the effects shown, `renders()` how often React rendered the run's page, `creature()` the creature's draw calls, its body's and each part's. `world()` also has the creature's `mutations` and the open `offer`. Reading only: whatever changes the game goes through the interface.
+screen `world()` (seed, step, hash, paused, ended, creature, the map's size, start and goal, each organism's id, place, health, attack phase and its start) and `log()`, both null without one; `effects()` counts the effects shown, `renders()` how often React rendered the run's page, `creature()` the creature's draw calls, its body's and each part's. `world()` also has the creature's `mutations`, `energy`, `sizeClass` and `health`, the open `offer`, the `objective`'s current step and progress, the `events` the run has had by type, and the `food` that can be bitten now. Reading only: whatever changes the game goes through the interface.
 
 `runs()` has the last five runs that were left, as recorded runs.
 
