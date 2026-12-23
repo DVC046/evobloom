@@ -100,9 +100,20 @@ may be in the log or not, the run is the same. Two thresholds crossed at once ar
 
 ## The offer
 
-`evolve/offer.ts`. Up to three different mutations from `world.pool` by rarity (6, 3, 1), from the stream `offer`, each at the rank
-it would reach; never one at its highest rank or with an effect not in `PLAYED`. The run's first is of commons. Fewer than three
-when no more are left; with none the threshold passes. Families, weights of the biome, bias and pity: M2.A3.
+`evolve/offer.ts`, its numbers in `@eb/shared/rules/offer`. Up to three different mutations from `world.pool` (`candidates`), from the
+stream `offer`, each at the rank it would reach; never one at its highest rank, with an effect not in `PLAYED`, of weight 0 or
+whose part's socket holds another's (the skin holds several, ADR 0015). The run's first is of the start pool's commons.
+
+- **Weight** (`offerWeight`): rarity (6, 3, 1) × the biome's `familyWeights` (1 when left out) × 2 for the family of `world.bias`
+  × 2 for one that would complete a synergy the creature half has (`completesSynergy`; `content.synergies`, needs by id or tag,
+  none until M2.A4).
+- **Families:** the last card is never of the one family the others share; two cards when nothing else is left.
+- **Pity:** `world.pity` counts offers in a row without an uncommon or rare; at 4 the next draws one of those first (when one is
+  left) and puts it at a place the stream picks.
+- **Bias:** feeding on a food or organism with `bias` sets `world.bias`; `noteOffer` spends it and counts pity when an offer opens.
+
+Fewer than three when no more are left; with none the threshold passes. `offer.test.ts` checks 100,000 seeded offers on the real
+data against odds worked out apart (within 1 %) and that pity fires by the fifth offer.
 
 ## Feeding
 

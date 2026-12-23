@@ -111,7 +111,7 @@ once, `objective_step` (#the-objective), `module_entered` (creature.md#modules),
 ## Hashing
 
 `hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature with its mutations, the thresholds passed and the open offer, the objective, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+hash of every frame (the trail), the creature with its mutations, the thresholds passed, the pity counter, the bias and the open offer, the objective, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -119,7 +119,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 9: regeneration, the pulse and camouflage) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 10: the controlled offer) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

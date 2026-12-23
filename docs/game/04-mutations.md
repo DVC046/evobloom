@@ -12,9 +12,10 @@ appear (13-ui-ux.md#the-mutation-choice). The player picks one; the part grows i
 is controlled, not dice (ADR 0022):
 
 - Three different mutations, never three of one family.
-- From the **unlocked pool** (research, 09-progression.md) and among mutations below their highest rank.
-- **Weights:** rarity (common 6, uncommon 3, rare 1), the biome's family weights, a boost for a mutation that would
-  complete a synergy the creature half has, and the creature's recent food (`bias`: an energy crystal leans towards
+- From the **unlocked pool** (research, 09-progression.md) and among mutations below their highest rank, never a part for a
+  socket that holds another (ADR 0015).
+- **Weights:** rarity (common 6, uncommon 3, rare 1), the biome's family weights, a boost (×2) for a mutation that would
+  complete a synergy the creature half has, and the creature's recent food (×2, `bias`: an energy crystal leans towards
   the energy family for the next offer).
 - **Pity:** after four offers without an uncommon or rare, one is guaranteed.
 - All of it from the run's named random fork: the same seed and the same choices give the same offers.

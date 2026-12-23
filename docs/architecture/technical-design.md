@@ -97,7 +97,7 @@ ADR 0015 (one modular creature), docs/game/03-creature.md.
   a maximum move per step that never tunnels. Facing follows velocity. No physics engine.
 - **Feeding:** contact with food smaller than the creature's class that matches its diet; a bite takes a step count; biomass
   grows the size class, energy fills evolution. **The offer** (ADR 0022) is computed when evolution is ready, from
-  `rng.fork('offer')`, the creature's state, the biome's weights and the pity counter.
+  `rng.fork('offer')`, the creature's state, the biome's weights, the last food's bias and the pity counter.
 
 ## The ecosystem
 
