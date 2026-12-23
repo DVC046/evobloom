@@ -83,8 +83,8 @@ different with every mutation, and scripted players that tell us the balance. St
 - lane: B · size: M · needs: M2.A1
 - touches: apps/client/src/rendering/effects/**
 - read: docs/game/compendium/effects.md
-- do: `fx_pulse`, the camouflage shimmer (a material uniform), the synergy flare, the burst's wake; the family colour in
-  `fx_mutation`.
+- do: `fx_pulse`, the camouflage shimmer (a material uniform), the synergy flare, the burst's wake (`fx_mutation`
+  has its family's colour since M1.B3).
 - done when: A recorded run with all six shows each; reduced motion turns them to fades.
 
 ## Lane C

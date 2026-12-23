@@ -45,3 +45,8 @@ For people to check: marked `CHECK`.
   white the hunter's `warn` reads by its fins (twice as wide), the predator's by its jaw. The 14 asset tests pass; no e2e run.
 - 2026-12-23 M1.B2: three part sheets and the Blob with each and all (`pnpm asset blob_parts`) looked at, none in the game yet. From above at 64 px
   each part changes the outline (the asset tests hold it, over 4 % of the Blob); the shell is the faintest. The 19 asset tests pass; no e2e run.
+- 2026-12-23 M1.B3: `pnpm e2e effects` on the six projects: a run with organisms from the first bite to its death shows all eight feedback effects
+  (`screenshots/e2e-effects-run.png` looked at), more than ten at once cost one draw call; `run`, `swim` and `canvas` on the phone pass. Found and
+  fixed: the lane was a plain rectangle (a TSL `select`), buffers were used after their disposal. Once the desktop run timed out, with the
+  machine short of memory; four further desktop runs passed.
+- CHECK on a phone: does a warning's lane read in time, and does growing feel good (`/?play=first_pool&wild`)?

@@ -1,8 +1,8 @@
 # Compendium · Effects
 
 Effects read events and steps from the simulation and never decide anything (docs/game/11-art-direction.md#effects). In
-the MVP they are built in the client from simple pieces: sprites of soft discs, rings, short trails, instanced motes, all
-using the material slots' glow uniforms. Each entry: **when** (the event), **now** (the simple build), **redesign**, and an
+the MVP they are built in the client from simple pieces: sprites of soft discs, rings, streaks and lanes in one instanced
+draw, in the glow slots' colours (docs/systems/client.md#effects). With reduced motion they fade in their place. Each entry: **when** (the event), **now** (the simple build), **redesign**, and an
 image prompt for the look. Cards: M1.B3 (feedback), M2.B3 (mutations), M3.B3 (ambience and events). A detailed rework may
 swap any of them for a particle or shader effect behind the same id.
 
@@ -71,8 +71,8 @@ swap any of them for a particle or shader effect behind the same id.
 
 ## Warnings: `fx_warn`
 
-- **Now:** the organism's own `warn` clip, plus a thin `glow_danger` arc on the floor in front of it showing the reach of the
-  lunge, filling from back to front over the warning's steps. Off screen: an edge arrow (HUD).
+- **Now:** the organism's own `warn` clip, plus the lane of its lunge on the floor in the colour of `glow_danger`: a thin outline round
+  everything the bite can touch, filling from back to front over the warning's steps. A warning broken off fades at once. Off screen: an edge arrow (HUD).
 - **Redesign:** the water darkens slightly in the arc, sand lifts along its edge; the arc is still the readable shape.
 - **Image prompt:** A small predator creature flaring its fins, a soft red arc glowing on the sand in front of it showing where
   it will lunge, a tiny creature beside it, seen from above.

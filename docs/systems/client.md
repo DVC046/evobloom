@@ -52,8 +52,8 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
   the renderer (`rendering/renderer.tsx`: WebGPU, WebGL 2 with `?gl=webgl2`, instance matrices as attributes so that one
   material is one program), the material library and the frame probe. `onDemand` draws only on a change (reduced motion).
 - **Materials**, `rendering/materials/`: `looks.ts` is the table (colour, roughness, light per slot; plain numbers, also read by
-  the asset sheets), `library.ts` makes one TSL material per slot. In a scene: `useMaterials().slots.<slot>`. The creature's
-  colour is `slots.membrane.color`; a glow is `glow.<slot>.value`, 0 to 1, set from a frame; `glow_danger` rests at 0. A level
+  the asset sheets), `library.ts` makes one TSL material per slot. In a scene: `useMaterials().slots.<slot>`. The creature wears
+  its own copy of the membrane (`CreatureModel.skin`), whose `color` is its colour; a glow is `glow.<slot>.value`, 0 to 1, set from a frame; `glow_danger` rests at 0. A level
   is shared by all that wear the slot.
 - **Camera**, `rendering/camera/`: `view.ts` holds the numbers (the span shown per layout, the zoom per size class, lag and
   lead), `CameraRig.tsx` follows a target read by reference and writes `focus`; it also sets the scene's fog by its distance.
@@ -66,6 +66,19 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
 
 **The field**, `/?field` (development; `/?field=5`: seen by size class 5): 306 boxes and spheres in every slot, with a follower.
 Change a material, a light or the camera there first; `pnpm e2e canvas --all` takes its pictures.
+
+## Effects
+
+`rendering/effects/` draws the Compendium's effects (compendium/effects.md) from `session.heard`, the events of the last `advance`.
+
+- `cues.ts` turns an event into an effect, by kind only; `show.ts` holds the table (`EFFECTS`: seconds, priority), 24 places and how
+  each looks; with all places taken the least important gives way, a warning never. A new effect: a line in `EFFECTS`, one in `DRAW`, its cue.
+- `sprites.ts` and `Effects.tsx`: discs, streaks, rings and lanes in **one** instanced mesh, one draw call however many play. No `select` in
+  its shader: what the branches share came out as 0 in one of them.
+- `body.ts`: the creature swells 8 % past a new size and settles, flashes (a hit, a family's colour) and is squashed away from a hit.
+- Reduced motion: nothing flies, swells or squashes; it fades in its place. A warning's lane fills all the same.
+
+`/?field&fx` (development) plays all of them round the swimmer; `pnpm e2e effects` films a run that shows each.
 
 ## The session
 
@@ -86,7 +99,7 @@ middle. `samples.ts` names the fixed maps (`first_pool`).
 - `feel.ts`: `FEEL` is the one table to tune (turn, stretch, lean, breath, stroke, blend); `feelStep` moves the numbers once a
   frame, the same at any frame rate; `shapeOf` keeps the volume. Reduced motion only turns and fades between clips.
 - `model.ts` loads the body's `asset`, dresses its nodes in the material slots and poses the clips. `stateOf` picks the clip:
-  `idle`, `swim`, `dissolve` when the run ended `died`. A new state (`feed`, `hurt`, `evolve`) is an entry in `STATES`.
+  `idle`, `swim`, `dissolve` when the run ended `died`. `startAct` plays `feed`, `hurt` or `evolve` once.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
@@ -110,7 +123,7 @@ seven visits, with React's hot reload off: in development that keeps every root 
 ## The dev handle
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the
-run's `world()` and its `log()` (testing.md#the-dev-handle).
+run's `world()` and its `log()`, `effects()` (testing.md#the-dev-handle).
 
 ## Ports
 

@@ -102,7 +102,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - read: docs/architecture/technical-design.md#client · docs/game/11-art-direction.md#motion
 - do: Instances by kind from the world's arrays; a glow level per instance, so that one hunter's warning does not light every
   `glow_danger` (the library's level is one per slot: client.md#rendering); clips by state stretched to the data's steps; bitten algae lose fronds; the
-  Genesis Node's clips follow the objective. `sampleContent` leaves the pool without organisms until they are drawn: take that line out.
+  Genesis Node's clips follow the objective. `sampleContent` leaves the pool without organisms until they are drawn: take that line and its
+  `&wild` switch out (`samples.ts`, the driver's `play`, `replay.ts`). Effects start from events already; a hurt organism does not flash yet.
 - done when: A run with 60 things holds 60 fps on the reference phone; a warning is visible on screen and in a screenshot.
 
 ### M1.C2 · The HUD
@@ -119,6 +120,9 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - read: docs/game/13-ui-ux.md#the-mutation-choice · docs/adr/0015-one-modular-creature.md
 - do: The pool slows and dims; three `MutationCard`s rise; tap, click or 1–3 chooses; the choice enters the log; the part grows on
   its socket. It replaces the stopgap in `game/session.ts` that takes the first card. Parts load by the manifest; a missing model shows a placeholder.
+  Membrane nodes of a part wear the creature's own `skin` (`creature/model.ts`), so they flash with it. `absorption_pores` costs 13 draw
+  calls as it is built (the ring, and two slots on each of six moving pores; twice that if it throws a shadow), of the 150 a frame may cost
+  (`DRAW_BUDGET`): draw its pores instanced or merged, their ripple kept, and count the calls of the Blob with all three parts.
 - done when: The choice works by touch, mouse and keys on all projects; a replay shows the same parts.
 
 ### M1.C4 · Title, run, result

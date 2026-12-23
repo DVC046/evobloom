@@ -7,13 +7,13 @@ mutation, screen or dev parameter).
 motes and the Blob breathing), the version, the renderer and where saves live. **Play** and **Archive** are closed (M1.C4,
 M4.C2). **Settings** sets the language, kept over a reload; `?fresh` starts on a new profile that is not saved. `/?gallery` shows the kit (buttons, chips, meters, panels, mutation cards, toggles,
 icons); `?lang=qps` stretches every text; `?gl=webgl2` forces the fallback renderer;
-`?perf` shows what a frame costs. `/?field` (development) shows every material under the game's light, followed by its camera. `/?input` (development) is a
+`?perf` shows what a frame costs. `/?field` (development) shows every material under the game's light, followed by its camera; `/?field&fx` plays every feedback effect round it. `/?input` (development) is a
 marker to swim by thumb, mouse or keys (`/?input=follow`: it follows the finger).
 
 **`/?play=first_pool`** (development) is the first pool to swim, from the start (north-west) to the green light where the Genesis
 Node will stand (south-east), by thumb, held mouse or WASD and arrows. The creature is the Primitive Blob: it stretches as
 it swims, wobbles after a turn, squashes when it stops and breathes at rest; it eats the pool's food, not drawn
-yet (M1.C1), and grows through its size classes, the camera easing out; at each threshold of energy it takes the first card
-of its offer by itself, unseen, until there are cards (M1.C3): a tail's burst after a sharp turn, more health, or food drifting in; nothing hunts; the run is won after 40 energy, two evolutions and 3 seconds in the green light: then the creature just stops, without a word, until there is a result (M1.C4); `&seed=7` gives it another seed (1 without; nothing in the pool depends on it yet); the arrow at the top left goes back to the title.
+yet (M1.C1), but each bite and spark of energy flies into it; it swells through its size classes, the camera easing out; at each threshold of energy it takes the first card
+of its offer by itself, unseen, until there are cards (M1.C3): a tail's burst after a sharp turn, more health, or food drifting in; nothing hunts (with `&wild` the organisms live there, unseen: their lunges warn on the floor, bite and kill); the run is won after 40 energy, two evolutions and 3 seconds in the green light: then the creature just stops, without a word, until there is a result (M1.C4); `&seed=7` gives it another seed (1 without; nothing in the pool depends on it yet); the arrow at the top left goes back to the title.
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).
