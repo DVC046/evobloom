@@ -29,7 +29,7 @@ the tokens.
   evolution, warning, danger, rare) and a colour per mutation family. Reduced motion sets the durations to zero. A test
   refuses colour literals elsewhere in the client.
 - `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `MutationCard` (family, rarity, name, one line,
-  rank, picture, what it changes, the synergy it opens). Pieces take translated strings; they hold no text and no state of the game.
+  rank, picture, change, synergy). Pieces take translated strings; they hold no text and no state of the game.
 - `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons), per family and per mutation id.
 - `pictures/`: each mutation's card still, `partPicture(id)` (assets.md#the-stills); a test wants an icon and a still each.
 - `format.ts`: numbers and class names.
@@ -116,12 +116,8 @@ run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_
 outcome, time, size class and the mutations taken; Play again has the focus, Escape goes to the title. M4.C1 makes it the full results.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
-the HUD, gone while paused: the pool dims (`--eb-scrim`), the cards rise; a tap or click selects, a second one on the same card or
-the Evolve button takes it; 1, 2, 3 select and Enter takes. A hint by the device used last. Upright phone: one card a row in the lower
-half; the other layouts side by side. Each card says what it changes in one line (`choice/change.ts`: its rank's first effect by
-kind, the rank before it on a rank up, `Speed +12% → +20%`; upright, between the icon and the rarity, so the card grows no taller)
-and the synergies it would open (`newlyOn`, never a `hidden` one). On a window under 700 px high (a container query) the upright
-title steps aside for the cards, kept for screen readers. It only calls `session.choose`. Not yet: the preview of the part on the card (M4.C5).
+the HUD, gone while paused; it only calls `session.choose`. `change.ts`: a card's line by effect kind, the synergies it opens.
+Upright, the line is beside the icon; under 700 px high (a container query) the title is for screen readers only. Not yet: the preview of the part on the card (M4.C5).
 
 ## The HUD
 
@@ -134,8 +130,7 @@ title steps aside for the cards, kept for screen readers. It only calls `session
   safe area, above the thumb's 40 % in `column`); the HUD measures it into `feed.edge`.
 - An arrow is for whatever hunts the player's creature from out of view (amber, an eye), and turns to danger once it attacks (red, a warning
   sign, pulsing): a lunge is so short that its warning alone is nearly always in view.
-- A synergy that turns on (`creature.synergies` grows; a hidden one too, it is the moment it is found): its name under the bar for
-  three seconds, read out once, moving nothing.
+- A synergy turned on (hidden ones too): its name under the bar for 3 s.
 
 ## What a frame costs
 
