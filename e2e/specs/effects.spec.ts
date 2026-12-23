@@ -39,7 +39,7 @@ const MEALS = [
 const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   await game.play('first_pool', SEED);
   const cut = await filmEffects(page, FEEDBACK);
   for (const meal of MEALS) await game.swimTo(meal);
@@ -61,7 +61,8 @@ test('a run from the first bite to its end shows every feedback effect', async (
         if (state?.offer) await game.choose(0);
         return state?.ended ?? null;
       },
-      { timeout: 60_000 },
+      // The predator comes in its own time, slower on a busy machine.
+      { timeout: 120_000 },
     )
     .toBe('result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');

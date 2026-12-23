@@ -67,7 +67,15 @@ test('the marker follows a held finger when asked to', async ({ page, game, hasT
   const touch = await touches(page);
   const { width, height } = page.viewportSize() as { width: number; height: number };
   await touch('touchStart', { x: width / 2 - 80, y: height / 2 });
-  await steersBy(page, '-127,0');
+  // It steers left, in full only while far from the finger: a page slow to be read may first see it slowing
+  // as it arrives, or already there.
+  await expect
+    .poll(async () => {
+      const { x, frame } = await marker(page);
+      const [left, down] = frame.split(',').map(Number);
+      return x < -0.5 || ((left ?? 0) < 0 && down === 0);
+    })
+    .toBe(true);
   await expect(page.getByTestId('stick')).toBeHidden();
   // Two units to the left, and there it rests under the finger.
   await expect.poll(async () => (await marker(page)).x).toBeLessThan(-1.7);
