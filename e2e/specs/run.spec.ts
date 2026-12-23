@@ -31,17 +31,21 @@ const started = (page: Page, step = 5) =>
 
 /**
  * Waits in the page, frame by frame, until the creature's `axis` has passed `value` (true), or an offer
- * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve.
+ * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve. A held
+ * `key` is let go in the page in that same frame: under load Playwright's own key-up came late and the
+ * creature swam 2 u past the goal.
  */
-const passes = async (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number) =>
+const passes = async (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number, key?: string) =>
   (
     await page.waitForFunction(
-      ({ axis, sign, value }) => {
+      ({ axis, sign, value, key }) => {
         const w = (window as unknown as { __game: { world(): WorldView | null } }).__game.world();
         if (w?.offer || w?.ended) return 'stopped';
-        return w !== null && (w.creature[axis] - value) * sign >= 0 ? 'passed' : null;
+        if (w === null || (w.creature[axis] - value) * sign < 0) return null;
+        if (key) window.dispatchEvent(new KeyboardEvent('keyup', { code: key }));
+        return 'passed';
       },
-      { axis, sign, value },
+      { axis, sign, value, key },
       { timeout: 30_000 },
     )
   )
@@ -107,7 +111,7 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
   for (const leg of WAY) {
     const key = leg.axis === 'y' ? 'KeyS' : leg.sign > 0 ? 'KeyD' : 'ArrowLeft';
     await page.keyboard.down(key);
-    await passes(page, leg.axis, leg.sign, leg.value);
+    await passes(page, leg.axis, leg.sign, leg.value, key);
     await page.keyboard.up(key);
   }
   await atGoal(page);
@@ -258,7 +262,8 @@ test('a run grows, evolves twice and wakes the Genesis Node', async ({ game, pag
 });
 
 test('a run that waits in the den dies to the predator', async ({ game, page, shot }) => {
-  test.setTimeout(120_000);
+  // WebGL 2 steps slower under load: the predator's hunt took past two minutes (as in the effects spec).
+  test.setTimeout(240_000);
   await game.play('first_pool', DEN.seed);
   await game.swimTo(DEN, { until: ended });
   const state = await game.waitFor('run_ended');
