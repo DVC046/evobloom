@@ -49,4 +49,9 @@ For people to check: marked `CHECK`.
   (`screenshots/e2e-effects-run.png` looked at), more than ten at once cost one draw call; `run`, `swim` and `canvas` on the phone pass. Found and
   fixed: the lane was a plain rectangle (a TSL `select`), buffers were used after their disposal. Once the desktop run timed out, with the
   machine short of memory; four further desktop runs passed.
-- CHECK on a phone: does a warning's lane read in time, and does growing feel good (`/?play=first_pool&wild`)?
+- 2026-12-23 M1.C1: `pnpm e2e life`, `run`, `effects` and `swim` (upright phone) pass with the organisms in the sample. Looked at: the pool's food, cells,
+  hunters and predator drawn (`e2e-life-start`), the predator halfway through its warning, jaw out and lit, in its lane (`e2e-life-warning`).
+  97 draw calls of 150 on the phone, WebGPU and WebGL 2; 75 frames a second on the desktop's 75 Hz screen with or without them. Found and fixed:
+  nothing drew, a herd list was an iterator that a second (strict mode) render found empty. Seen: at the goal the closed node hides the
+  creature (M1.C5). No phone yet: 60 fps with 60 things is on M1.G1.
+- CHECK on a phone: does a warning's lane read in time, and does growing feel good (`/?play=first_pool`)?

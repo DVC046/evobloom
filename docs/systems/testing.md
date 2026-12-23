@@ -63,11 +63,11 @@ spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<pr
 `fixtures/film.ts`: `shot(name, await film(page, count, every, act))` writes many moments of the canvas as one strip, to judge motion. Specs
 today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, the settings after a
 reload, a corrupt profile, settings in the pseudo-locale), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
-start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving), `effects` (a run that shows every feedback effect, filmed; more than ten at once in budget), `swim` (the GameDriver crosses it, and Node replays the log to the browser's hash) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
+start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving), `effects` (a run that shows every feedback effect, filmed; more than ten at once in budget), `life` (food and organisms within the budget, a warning on screen), `swim` (the GameDriver crosses it, and Node replays the log to the browser's hash) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px).
 
 ## The GameDriver
 
-`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`; `play(sample, seed, wild)` opens a run (`wild`: with its organisms) and waits until it
+`e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`; `play(sample, seed)` opens a run and waits until it
 steps; `swimTo(cell)` finds the way on the map (`way.ts`) and swims it with a thumb, or keys without a touch screen (`hands.ts`),
 until the creature rests there; `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, which
 `replay` (`replay.ts`) plays again in Node: equal hashes, equal runs. Feeding and choosing come with their cards.
@@ -77,7 +77,7 @@ Wait on steps or states, never on time.
 ## The dev handle
 
 `window.__game` in development builds (`apps/client/src/main.tsx`): `platform`, `flow`, `renderer()`, and of the run on
-screen `world()` (seed, step, hash, paused, ended, creature, the map's size, start and goal) and `log()`, both null without one; `effects()` counts the effects shown. Reading only: whatever changes the game goes through the interface.
+screen `world()` (seed, step, hash, paused, ended, creature, the map's size, start and goal, each organism's id, place, health, attack phase and its start) and `log()`, both null without one; `effects()` counts the effects shown. Reading only: whatever changes the game goes through the interface.
 
 ## CI
 

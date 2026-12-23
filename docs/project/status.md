@@ -15,13 +15,14 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **The first assets stand** (M0.B1–B4): the kit, the pipeline and its sheets; the Blob, silt, rocks and fronds as models.
 - **The Blob swims the first pool** in the browser (M0's work is done, `/?play=first_pool`); the rules of M1 run headless:
   feeding, growth, attacks with warnings, organisms, the offer, the objective and the endings (A1–A6).
-- **The models of M1's food, organisms, Genesis Node and first three parts exist** (M1.B1, B2) but the client does not draw
-  them yet; Play and Archive are closed.
+- **The first pool lives on screen** (M1.B1, B3, C1): food, nutrient cells, hunters and the predator that warn with their own
+  light, the Genesis Node that wakes with the objective, the feedback effects; the three parts exist as models (B2). Play and
+  Archive are closed.
 - **A profile on the device** (M0.D1): versioned, never silently reset; it holds the settings so far.
 
 ## Next
 
-M1 on screen: the pool's things in the client (C1), effects (B3), the HUD and the mutation choice (C2, C3),
+M1 on screen: the HUD and the mutation choice (C2, C3),
 the recorder (D1); then the title, run and result (C4) and the gate.
 
 ## Waits on the director

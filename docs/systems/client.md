@@ -54,7 +54,7 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
 - **Materials**, `rendering/materials/`: `looks.ts` is the table (colour, roughness, light per slot; plain numbers, also read by
   the asset sheets), `library.ts` makes one TSL material per slot. In a scene: `useMaterials().slots.<slot>`. The creature wears
   its own copy of the membrane (`CreatureModel.skin`), whose `color` is its colour; a glow is `glow.<slot>.value`, 0 to 1, set from a frame; `glow_danger` rests at 0. A level
-  is shared by all that wear the slot.
+  is shared by all that wear the slot; organisms and food light each instance on its own instead ([below](#organisms-and-food)).
 - **Camera**, `rendering/camera/`: `view.ts` holds the numbers (the span shown per layout, the zoom per size class, lag and
   lead), `CameraRig.tsx` follows a target read by reference and writes `focus`; it also sets the scene's fog by its distance.
 - **Light**, `rendering/scene/Lights.tsx`: the key with shadows over what `focus` sees, the blue fill, four lamps always there.
@@ -88,11 +88,12 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
   `view` holds the creature between the last two steps: read it by reference, never `world.creature`'s place, for a picture.
 - `pause()` and `resume()` let the input go; the pause is no time of the run. `RunScreen` calls them for a hidden tab. Escape is
   only in the frame until the pause menu (M1.C4).
+- `organismAt(who, out)` is an organism between the last two steps, like `view` (`share`: how far, 0 to 1).
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
-`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit and the creature's model are loaded, its `Drive` mounted
+`RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
-middle. `samples.ts` names the fixed maps (`first_pool`).
+middle. `samples.ts` names the fixed maps (`first_pool`), with the biome's organisms.
 
 **The creature**, `src/game/creature/` (ADR 0016): drawn only, it reads `view` and never writes to the world.
 
@@ -103,7 +104,27 @@ middle. `samples.ts` names the fixed maps (`first_pool`).
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
-(`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot. The goal has only a light until the Genesis Node's model.
+(`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot.
+
+## Organisms and food
+
+`src/game/organisms/` and `src/game/food/` draw what lives and grows in the pool, read from the world by reference once a frame.
+
+- `life.ts`: `useLife(world)` loads one **herd** per organism kind and per resource, sized to how many the world holds, and the
+  Genesis Node on the map's goal (`GOAL_ASSET`). A model not made yet is a placeholder: a low ball in `flesh`.
+- `herd.ts`: one instanced mesh per node and slot of a model, so draw calls grow with the kinds, never the numbers. The glb stays a
+  template: posed for each instance by its clips and motions, each mesh's place written into the instance. Eyes and lights cast no shadow.
+- `glow.ts`: the glow slots again, lit by the instance's own `instanceGlow` attribute instead of the library's one level per slot:
+  one hunter's warning lights that hunter only.
+- `states.ts` picks the clip by the world's state, by the contract's names, never by id: `swim` (or `drift`) at ease; `warn` stretched
+  to the data's `warn` steps, its `glow_danger` from 0.45 to full; `lunge` by how far along its reach; `bite` over `BITE_STEPS`; the danger
+  dark again over `COOL_SECONDS`; `stunned`; the dead `dissolve`, then go. Loops last `LOOP_SECONDS`; reduced motion holds them, never a warning.
+- Food: a bite plays `bitten` and hides its share of the model's nodes (the algae's fronds, in order); eaten food keeps its stump, or
+  is gone until it grows back when it has no nodes.
+- The Genesis Node (`GenesisNode.tsx`): `dormant`; `waking` by the hold's share once the last step comes up, eased, closing when the
+  creature leaves the light; `awake` once the run is won.
+
+`pnpm e2e life` shoots the pool with its life (`e2e-life-start`) and a predator halfway through its warning (`e2e-life-warning`).
 
 **Leaving frees everything.** A canvas owns its geometries; `createRenderer` also disposes the textures its renderer uploaded,
 because three keeps a listener per renderer on its shared lighting table. `pnpm e2e run` counts the canvases still alive after
@@ -118,7 +139,8 @@ seven visits, with React's hot reload off: in development that keeps every root 
 | ----------------------------------- | ----- | ---------- |
 | Desktop (Radeon RX 580), 390 × 844 at ×2 and 1440 × 900 | 73 | 1.2–1.4 ms, WebGPU and WebGL 2 alike |
 | The first pool, the same windows: 208k triangles | 26 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
-| The reference phone | | not measured yet (M0.G1) |
+| The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | holds the display's 75 Hz, as without it; WebGL 2 the same |
+| The reference phone | | not measured yet (M0.G1, M1.G1) |
 
 ## The dev handle
 
