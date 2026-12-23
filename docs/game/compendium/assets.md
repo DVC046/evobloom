@@ -7,3 +7,7 @@ entry in this folder.
 
 | Asset | Category | Triangles | Slots | Nodes | Clips | Motion | Variants |
 | ----- | -------- | --------- | ----- | ----- | ----- | ------ | -------- |
+| `algae_frond` | prop | 8 / 200 | `algae` | `stem` | — | `stem` sway 3.4 s | — |
+| `primitive_blob` | body | 480 / 800 | `membrane`, `core`, `eye`, `eye_dark` | `body`, `core`, `eye_l`, `eye_r` | `idle`, `swim`, `feed`, `hurt`, `evolve`, `dissolve` | — | — |
+| `rock_block` | terrain | 124 / 200 | `rock`, `rock_dark` | — | — | — | `a`, `b`, `c` |
+| `silt_floor` | terrain | 32 / 200 | `silt` | — | — | — | `a`, `b`, `c` |

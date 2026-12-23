@@ -11,3 +11,5 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M0.A4: `pnpm -F @eb/game-core test:slow`: a step with the creature alone is 0.8 µs on a desktop (simulation.md#the-cost).
 - 2026-12-23 M0.B2: the kit's sample as a temporary asset: the dev server built, served and rebuilt it on a change, `vite build`
   shipped it in `/models/`; its sheet looked at (core and eyes read through the membrane at 64 px).
+- 2026-12-23 M0.B4: the sheets of the Blob, the pool kit and a 16 × 16 module looked at: the Blob reads at 64 px by its round
+  outline, core and eyes; silt showed between neighbouring rocks, fixed, and a test now holds it.

@@ -1,5 +1,6 @@
 // Finding and loading the specs: `assets/<category>/<id>/asset.ts`, one asset each, its id the
-// folder's name and its category the parent's. `assets/lib/` may hold helpers several specs share.
+// folder's name and its category the parent's. `assets/lib/` may hold helpers several specs share;
+// `assets/scenes/<id>.ts` places several assets together for a sheet (never built, never served).
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,7 +17,7 @@ export interface AssetSource {
 }
 
 /** Folders under `assets/` that are not categories. */
-const NOT_CATEGORIES = new Set(['lib', 'node_modules']);
+const NOT_CATEGORIES = new Set(['lib', 'scenes', 'node_modules']);
 
 const dirs = (at: string): string[] =>
   existsSync(at)
@@ -54,6 +55,21 @@ const isAsset = (value: unknown): value is Asset =>
   value !== null &&
   typeof (value as Asset).id === 'string' &&
   typeof (value as Asset).build === 'function';
+
+/** A scene's file, `assets/scenes/<id>.ts`, or null when there is none. */
+export function findScene(root: string, id: string): string | null {
+  const file = join(root, 'scenes', `${id}.ts`);
+  return existsSync(file) ? file : null;
+}
+
+/** Imports a scene: like a spec, one `defineAsset(...)` named by its file, built only for its sheet. */
+export async function loadScene(file: string, id: string): Promise<Asset> {
+  const module = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+  const found = Object.values(module).filter(isAsset);
+  if (found.length !== 1 || found[0]?.id !== id)
+    throw new Error(`assets/scenes/${id}.ts exports exactly one defineAsset(...) with the id '${id}'`);
+  return found[0] as Asset;
+}
 
 /** Imports the spec (the pipeline runs under tsx) and checks it is the one its folder names. */
 export async function loadAsset(source: AssetSource): Promise<Asset> {

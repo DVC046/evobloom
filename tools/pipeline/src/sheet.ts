@@ -98,3 +98,22 @@ export function drawSheet(data: SheetData, looks: SheetLooks): Image {
   if (states) sheet.blit(drawStates(data.built, looks, 2 * PANEL + GAP), GAP, views);
   return sheet;
 }
+
+/**
+ * A scene's sheet (`assets/scenes`): several assets placed together, to see that they join, from the game's
+ * angle and from the top. Nothing is drawn over it, so the panel's colour inside it is a gap. A scene has no
+ * budget of its own: each piece has its sheet.
+ */
+export function drawSceneSheet(built: BuiltAsset, looks: SheetLooks): Image {
+  const { ui } = looks;
+  const sheet = new Image(2 * PANEL + 3 * GAP, HEADER + PANEL + 2 * GAP, ui.background);
+  drawText(sheet, GAP + 4, 10, built.info.id, ui.text, 3);
+  const tag = `evobloom scene · ${built.info.stats.triangles} triangles`;
+  drawText(sheet, sheet.width - GAP - 4 - tag.length * ADVANCE * 2, 14, tag, ui.label, 2);
+  [VIEWS.game, VIEWS.top].forEach((view, col) => {
+    const x = GAP + col * (PANEL + GAP);
+    sheet.blit(renderView(built, view, PANEL, looks, 'solid', false), x, HEADER + GAP);
+    drawText(sheet, x + 8, HEADER + GAP + 8, view.label, ui.label, 2);
+  });
+  return sheet;
+}

@@ -5,8 +5,7 @@ detailed rework keeps (ADR 0005). Headless and isomorphic: no three.js, no `fs`;
 contract's numbers live in `packages/shared/src/rules/assets.ts`; what a model must respect, in
 [the Compendium](../game/compendium/README.md#the-contract-of-every-model).
 
-Not here yet: a sheet of several assets together (M0.B4); a rework's source glb
-(`import:`, with the first rework).
+Not here yet: a rework's source glb (`import:`, with the first rework).
 
 ## The kernel
 
@@ -127,6 +126,10 @@ and white. Yellow dashes: the declared size; crosses: sockets; squares: pivots. 
 `--variant b` another look · `--view game|front|side|top|wire` one view alone, larger · `--baseline` keeps the picture,
 `--diff` compares with it. A software renderer: the same model is the same pixels. Colours are flat stand-ins from the
 client's palette (`looks.ts`) until M0.C1's materials; `glow_danger` is lit only in `warn`, `swell`, `lunge`, `bite`, `burst`.
+
+**A scene**, `assets/scenes/<id>.ts`, is one `defineAsset` that places several assets together by calling their `build`:
+`pnpm asset pool_module` draws a 16 × 16 module of the pool kit from the game's angle and the top, with nothing drawn over
+it, so the panel's colour inside it is a gap. A scene has no budget and is never built or served.
 
 ## The table
 

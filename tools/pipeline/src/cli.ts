@@ -1,18 +1,19 @@
 // The pipeline's commands (docs/systems/assets.md#the-pipeline):
 //   pnpm assets [--force]                    every asset to .build/assets and manifest.json
 //   pnpm asset <id> [--variant <name>] [--view <name>] [--baseline] [--diff]   one sheet in .build/sheets
+//   pnpm asset <scene> [the same]            a scene of assets/scenes: several assets placed together
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { type Asset, buildAsset, toGlb } from '@eb/assetkit';
 import { buildAssets, shortHash } from './build';
-import { discoverAssets, loadAsset } from './discover';
+import { discoverAssets, findScene, loadAsset, loadScene } from './discover';
 import { decodePng, diffImages, encodePng, type Image } from './image';
 import { loadSheetLooks } from './looks';
 import { pipelinePaths, REPO } from './paths';
 import { VIEWS, type ViewName } from './raster';
-import { drawSheet } from './sheet';
+import { drawSceneSheet, drawSheet } from './sheet';
 import { renderView } from './view';
 
 const paths = pipelinePaths();
@@ -36,15 +37,17 @@ async function assets(force: boolean) {
   console.log(`✔ ${line}`);
 }
 
-/** A spec by id; the kit's own sample answers to `kit_sample`, so the pipeline can be tried on it. */
-async function findAsset(id: string): Promise<Asset> {
+/** A spec by id, or a scene; the kit's own sample answers to `kit_sample`, so the pipeline can be tried on it. */
+async function findAsset(id: string): Promise<{ asset: Asset; scene: boolean }> {
   const source = discoverAssets(paths.assets).sources.find((s) => s.id === id);
-  if (source) return loadAsset(source);
+  if (source) return { asset: await loadAsset(source), scene: false };
+  const scene = findScene(paths.assets, id);
+  if (scene) return { asset: await loadScene(scene, id), scene: true };
   if (id === 'kit_sample') {
     const file = pathToFileURL(join(REPO, 'tools', 'assetkit', 'src', 'sample.ts')).href;
-    return ((await import(file)) as { sample: Asset }).sample;
+    return { asset: ((await import(file)) as { sample: Asset }).sample, scene: false };
   }
-  return fail(`no asset '${id}': assets/<category>/${id}/asset.ts is not there`);
+  return fail(`no asset '${id}': assets/<category>/${id}/asset.ts is not there, nor assets/scenes/${id}.ts`);
 }
 
 interface SheetArgs {
@@ -56,14 +59,15 @@ interface SheetArgs {
 
 async function sheet(id: string, { variant, view, baseline: keep, diff }: SheetArgs) {
   if (view !== undefined && !VIEW_NAMES.includes(view)) fail(`--view takes one of ${VIEW_NAMES.join(', ')}`);
-  const asset = await findAsset(id);
+  const { asset, scene } = await findAsset(id);
   const built = buildAsset(asset, { strict: false, ...(variant !== undefined && { variant }) });
   const looks = await loadSheetLooks();
   let img: Image;
   if (view) {
     const spec = view === 'wire' ? VIEWS.game : VIEWS[view as ViewName];
     img = renderView(built, spec, 960, looks, view === 'wire' ? 'wire' : 'solid');
-  } else {
+  } else if (scene) img = drawSceneSheet(built, looks);
+  else {
     // A broken build is drawn with its problems; it has no glb to speak of.
     const bytes = built.problems.length ? null : await toGlb(built);
     img = drawSheet({ built, ...(bytes && { glb: { bytes: bytes.length, hash: shortHash(bytes) } }) }, looks);
@@ -74,7 +78,8 @@ async function sheet(id: string, { variant, view, baseline: keep, diff }: SheetA
   const file = join(paths.sheets, `${name}.png`);
   writeFileSync(file, encodePng(img));
   console.log(`✔ sheet → ${show(file)}`);
-  for (const problem of built.problems) console.log(`  ! ${problem}`);
+  // A scene is held to no budget.
+  if (!scene) for (const problem of built.problems) console.log(`  ! ${problem}`);
 
   const baseline = join(paths.baselines, `${name}.png`);
   if (diff) {

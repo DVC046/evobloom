@@ -55,6 +55,7 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 `silt_floor` · terrain · 4 × 4 u tile · slots: `silt` · nodes: `root` · clips: — · variants: `a`, `b`, `c`
 
 - **Now:** a 4 × 4 grid plane with a low random undulation (a named fork per variant), `silt`, flat-shaded.
+  Up to 0.08 high inside, level at 0 along the edges: any variant joins any other, turned any way.
 - **Redesign:** soft organic silt with ripples left by currents, small pebbles and the faint tracks of tiny things.
 - **Image prompt:** Soft sandy organic silt with gentle current ripples, small pebbles and faint tracks, under shallow glowing
   water, seen from above.
@@ -65,8 +66,9 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 
 `rock_block` · terrain · 1 × 1 u footprint, 1.2 high · slots: `rock`, `rock_dark` · nodes: `root` · clips: — · variants: `a`, `b`, `c`
 
-- **Now:** a lumpy boulder from a squashed, jittered icosphere filling its cell, darker at the bottom (`rock_dark`); three
-  variants so a wall of them never repeats.
+- **Now:** a lumpy boulder from a squashed, jittered icosphere filling its cell, darker at the bottom (`rock_dark`): a
+  foot that covers the whole cell, upright to 0.1, so no silt shows between neighbours; three variants so a wall of them
+  never repeats.
 - **Redesign:** porous volcanic-looking rock with soft rounded edges, small holes where little things hide, patches of moss
   on the tops.
 - **Image prompt:** Rounded porous rock boulders with small holes and moss on top forming the walls of a shallow glowing
