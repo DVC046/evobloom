@@ -129,7 +129,7 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
 - lane: C · size: S · needs: M1.C2, M1.C3
 - touches: apps/client/src/ui/screens/**, apps/client/src/app/flow.ts
 - read: docs/game/13-ui-ux.md#screens · docs/game/13-ui-ux.md#results
-- do: Play opens a run on the sample; pause (resume, restart, quit); a simple result: outcome, time, size, the mutations taken;
+- do: Play opens a run on the sample; pause (resume and leave are in `ui/hud/Hud.tsx`; add restart, and make leaving a quit); a simple result: outcome, time, size, the mutations taken;
   play again. The session feeds a `RunTally` after every step for the result; quit is one frame with `BUTTON.quit`, taken and logged
   although the session is paused (docs/systems/simulation.md#the-summary).
 - done when: Title → run → result → run again works by touch and by keys; e2e covers it.

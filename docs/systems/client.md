@@ -86,14 +86,28 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
 
 - `advance(seconds, aim)`, once a drawn frame, takes the 60 Hz steps owed, at most 5 (`MAX_CATCH_UP`), and drops the rest. Then
   `view` holds the creature between the last two steps: read it by reference, never `world.creature`'s place, for a picture.
-- `pause()` and `resume()` let the input go; the pause is no time of the run. `RunScreen` calls them for a hidden tab. Escape is
-  only in the frame until the pause menu (M1.C4).
+- `pause()` and `resume()` let the input go; the pause is no time of the run. `RunScreen` calls them for a hidden tab, the pause
+  button and Escape; a tab that comes back does not end the player's own pause.
 - `organismAt(who, out)` is an organism between the last two steps, like `view` (`share`: how far, 0 to 1).
 - `log()` is what game-core's `run` replays; `projection()` is the plain data of the dev handle.
 
 `RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
 middle. `samples.ts` names the fixed maps (`first_pool`), with the biome's organisms.
+
+## The HUD
+
+`src/ui/hud/` (docs/game/13-ui-ux.md#the-hud). React never reads the world:
+
+- `projection.ts`: `hudOf(world, sight)` is what the HUD shows as rounded plain data; `edge.ts` puts an arrow on the edge of a box.
+- `feed.ts`: `HudDrive` (in the canvas, after the camera) ticks the `HudFeed` every frame; it writes its store at most ten times a
+  second and keeps every part that did not change, so only the pieces whose numbers changed render. `window.__game.renders()` counts them.
+- `Hud.tsx`: the bar, the arrows, the paused panel. The arrows keep to `.eb-hud-edge`, a box that only the CSS places (under the bar, in the
+  safe area, above the thumb's 40 % in `column`); the HUD measures it into `feed.edge`.
+- An arrow is for whatever hunts the player's creature from out of view (amber, an eye), and turns to danger once it attacks (red, a warning
+  sign, pulsing): a lunge is so short that its warning alone is nearly always in view.
+
+## The creature and the pool
 
 **The creature**, `src/game/creature/` (ADR 0016): drawn only, it reads `view` and never writes to the world.
 

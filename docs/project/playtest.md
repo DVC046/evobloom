@@ -55,3 +55,8 @@ For people to check: marked `CHECK`.
   nothing drew, a herd list was an iterator that a second (strict mode) render found empty. Seen: at the goal the closed node hides the
   creature (M1.C5). No phone yet: 60 fps with 60 things is on M1.G1.
 - CHECK on a phone: does a warning's lane read in time, and does growing feel good (`/?play=first_pool`)?
+- CHECK on a phone: does a warning's lane read in time, and does growing feel good (`/?play=first_pool&wild`)?
+- 2026-12-23 M1.C2: `pnpm e2e hud --all`, `run --all` and `ui-gallery --all` pass on the six projects; the HUD's pictures looked at on phone, small,
+  sideways, tablet and desktop. The hunter's arrow was seen on the small phone and WebGL 2; on the phone project the chase had ended before the picture. Not seen
+  in a browser: the red arrow of an attack, the ring's flash, the lines after the first objective step (unit tests or none).
+- CHECK on a phone: is the HUD read at a glance, and does the arrow (`/?play=first_pool&seed=4&wild`) come early enough?

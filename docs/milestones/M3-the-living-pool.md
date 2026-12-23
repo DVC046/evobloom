@@ -111,7 +111,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: apps/client/src/ui/hud/compass.tsx
 - read: docs/game/13-ui-ux.md#the-hud · docs/game/02-core-loop.md#the-objective
 - do: An arrow at the screen's edge toward the Genesis Node in the last step, toward energy when the map is unexplored; never
-  over the thumb.
+  over the thumb. `edgeOf` and the measured edge box are there (client.md#the-hud).
 - done when: Screenshots in each layout; the arrow points right in a test with a known map.
 
 ## Lane D
