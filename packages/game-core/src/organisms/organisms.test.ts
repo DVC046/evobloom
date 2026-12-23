@@ -12,7 +12,7 @@ import { step } from '../step';
 import { createWorld, type World, type WorldMap } from '../world';
 import type { Dweller } from './organism';
 import { CLEAR_OF_BITERS } from './populate';
-import { play, poolOf } from './random-pool';
+import { play, poolOf, type Seen } from './random-pool';
 
 const [MOTE, STALKER, BRUTE] = CONTENT.organisms as [Organism, Organism, Organism];
 const GRAZER = Organism.parse({
@@ -208,11 +208,11 @@ describe('food and organisms', () => {
 
 describe('random pools', () => {
   it('nobody is stuck, in rock or out of its territory, over 40 runs', () => {
-    const seen = { bites: 0, hunted: 0 };
-    for (let seed = 0; seed < 40; seed++) play(seed, 1_800, seen);
+    const seen: Seen = { bites: 0, hunted: 0, eaten: 0, born: 0 };
+    for (let seed = 0; seed < 40; seed++) play(seed, 1_800, seen, seed % 2 === 0);
     expect(seen.bites).toBeGreaterThan(5);
     expect(seen.hunted).toBeGreaterThan(5);
-  });
+  }, 60_000);
 
   it('equal seeds give equal hashes, others do not', () => {
     const end = (seed: number) => {

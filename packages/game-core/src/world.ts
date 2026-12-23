@@ -22,6 +22,7 @@ import { createFood, type Food } from './food/food';
 import { Hasher } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
 import type { ObjectiveState } from './objective';
+import { Crowd } from './organisms/crowd';
 import type { Dweller } from './organisms/organism';
 import { populate } from './organisms/populate';
 
@@ -29,7 +30,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 11;
+export const RULES_VERSION = 12;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -111,8 +112,10 @@ export interface World {
   /** The cards to choose from; while there are any, only a frame that takes one is a step. */
   offer: readonly Grown[] | null;
   readonly food: Food;
-  /** Everything else that lives here; an organism's `who` is its index. */
-  readonly organisms: readonly Dweller[];
+  /** Everything else that lives here; an organism's `who` is its index. Who is born comes last; nobody is taken out. */
+  readonly organisms: Dweller[];
+  /** Who is near whom, for the systems: filled where it is asked. */
+  readonly crowd: Crowd;
   /** How far the objective is; its steps are `content.objective`. */
   readonly objective: ObjectiveState;
   /** Steps taken so far; during a step, the index of the one being taken. */
@@ -227,6 +230,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     offer: null,
     food: createFood(map, content.biome, index.resources),
     organisms: populate(map, content.biome, index.organisms, rng.fork('populations')),
+    crowd: new Crowd(map),
     objective: { done: 0, held: 0 },
     step: 0,
     input: NEUTRAL_FRAME,

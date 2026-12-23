@@ -20,6 +20,7 @@ export * from './input';
 export * from './log';
 export * from './move/circle';
 export * from './objective';
+export * from './organisms/crowd';
 export * from './organisms/move';
 export * from './organisms/organism';
 export * from './organisms/populate';

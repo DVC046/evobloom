@@ -66,7 +66,9 @@ export class Session {
   private readonly frames: InputFrame[] = [];
   private readonly before: CreatureView;
   /** Where each organism was before the last step: x, y and facing, three numbers per `who`. */
-  private readonly others: Float64Array;
+  private others: Float64Array;
+  /** How many of them there were then: who was born since has no place before. */
+  private known = 0;
   /** Time not yet stepped, in seconds. */
   private owed = 0;
   private stopped = false;
@@ -213,6 +215,9 @@ export class Session {
   }
 
   private remember(): void {
+    const { organisms } = this.world;
+    if (this.others.length < organisms.length * 3) this.others = new Float64Array(organisms.length * 6);
+    this.known = organisms.length;
     const { others } = this;
     this.world.organisms.forEach(({ x, y, facing }, who) => {
       others[who * 3] = x;
@@ -226,6 +231,11 @@ export class Session {
     const { others, share } = this;
     const d = this.world.organisms[who];
     if (!d) return;
+    // Born in the last step: it has no place before.
+    if (who >= this.known) {
+      Object.assign(out, { x: d.x, y: d.y, facing: d.facing });
+      return;
+    }
     out.x = between(others[who * 3] as number, d.x, share);
     out.y = between(others[who * 3 + 1] as number, d.y, share);
     out.facing = betweenAngles(others[who * 3 + 2] as number, d.facing, share);

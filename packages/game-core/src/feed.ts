@@ -4,6 +4,7 @@ import type { FoodTag, Resource } from '@eb/shared/schemas';
 import { PLAYER } from './damage';
 import { emit } from './events';
 import { bite } from './food/food';
+import { type Dweller, isTurnOf } from './organisms/organism';
 import type { World } from './world';
 
 /** May an eater absorb this? By diet, and an organism only when it is of a smaller size class. */
@@ -11,8 +12,8 @@ export function mayEat(
   eater: { readonly diet: readonly FoodTag[]; readonly sizeClass: number },
   food: { readonly food: FoodTag; readonly sizeClass?: number },
 ): boolean {
-  if (!eater.diet.includes(food.food)) return false;
-  return food.sizeClass === undefined || food.sizeClass < eater.sizeClass;
+  if (food.sizeClass !== undefined && food.sizeClass >= eater.sizeClass) return false;
+  return eater.diet.includes(food.food);
 }
 
 const found: number[] = [];
@@ -72,9 +73,35 @@ export function feed(world: World): void {
   feedOnOrganisms(world);
 }
 
-/** The organisms' meal: whoever seeks food takes a bite of what it touches. */
+/** Whatever does not bite absorbs the organisms it touches, whole, by the player's rule. Biters kill by their attack. */
+function absorb(world: World): void {
+  const { organisms, crowd } = world;
+  let filled = false;
+  for (const o of organisms) {
+    if (o.health <= 0 || o.bite || o.kind.diet.length === 0 || !isTurnOf(world, o.who)) continue;
+    // They have moved since they chose; a pool where nobody absorbs need not ask.
+    if (!filled) crowd.fill(organisms);
+    filled = true;
+    const eater = { diet: o.kind.diet, sizeClass: o.sizeClass };
+    for (const who of crowd.near(o.x, o.y, o.radius + crowd.largest, found)) {
+      const prey = organisms[who] as Dweller;
+      // Another may have eaten it in this step.
+      if (prey.health <= 0 || !mayEat(eater, prey)) continue;
+      const { x, y, id, food: tag } = prey;
+      const dx = x - o.x;
+      const dy = y - o.y;
+      const touch = o.radius + prey.radius;
+      if (dx * dx + dy * dy > touch * touch) continue;
+      prey.health = 0;
+      emit(world, { type: 'eaten', x, y, who, by: o.who, id, tag, biomass: prey.kind.yields.biomass });
+    }
+  }
+}
+
+/** The organisms' meal: they absorb each other, and whoever seeks food takes a bite of what it touches. */
 export function forage(world: World): void {
   const { food, step } = world;
+  absorb(world);
   for (const o of world.organisms) {
     if (o.health <= 0 || !o.kind.behaviours.some((b) => b.kind === 'seek_food')) continue;
     const eater = { diet: o.kind.diet, sizeClass: o.sizeClass };

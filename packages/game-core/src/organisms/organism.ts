@@ -9,6 +9,8 @@ import type { World } from '../world';
 
 /** In `Dweller.prey`: it hunts nothing. */
 export const NOBODY = -2;
+/** In `Dweller.aim`: it goes for nothing. */
+export const NO_AIM = -1;
 
 /** One organism in the pool. `who` is its index in `world.organisms`, for the whole run: the dead stay, at no health. */
 export interface Dweller extends Living, Mover, Stunnable {
@@ -27,7 +29,7 @@ export interface Dweller extends Living, Mover, Stunnable {
   readonly denX: number;
   readonly denY: number;
   readonly range: number;
-  /** The velocity its behaviour asks for (u per second); set anew every step. */
+  /** The velocity its behaviour asks for (u per second); kept until it chooses again. */
   wantX: number;
   wantY: number;
   /** Where it swims when nothing draws it (radians), and the step it next turns. */
@@ -36,6 +38,8 @@ export interface Dweller extends Living, Mover, Stunnable {
   /** Whom it hunts (a `who`, or `NOBODY`), and the step it gives up. */
   prey: number;
   chaseUntil: number;
+  /** What it swims to eat: a place in `world.food`, or an organism's `who` after all of those; or `NO_AIM`. */
+  aim: number;
   /** Until this step neither prey nor food draws it: it gave up, or could not get there. */
   ignoreUntil: number;
   /** On its way back to its den. */
@@ -44,6 +48,8 @@ export interface Dweller extends Living, Mover, Stunnable {
   stalled: number;
   pace: number;
   detourUntil: number;
+  /** The step it next divides; 0 until it first asks. */
+  divideAt: number;
 }
 
 export function createDweller(who: number, kind: Organism, x: number, y: number): Dweller {
@@ -57,9 +63,17 @@ export function createDweller(who: number, kind: Organism, x: number, y: number)
     bite: kind.attack ?? null,
     attack: createAttack(),
     ...{ denX: x, denY: y, range, wantX: 0, wantY: 0, heading: 0, turnAt: 0 },
-    ...{ prey: NOBODY, chaseUntil: 0, ignoreUntil: 0, returning: false },
-    ...{ stalled: 0, pace: 0, detourUntil: 0 },
+    ...{ prey: NOBODY, chaseUntil: 0, aim: NO_AIM, ignoreUntil: 0, returning: false },
+    ...{ stalled: 0, pace: 0, detourUntil: 0, divideAt: 0 },
   };
+}
+
+/** Looking around costs the most of a step: each organism does it every so many steps, a sixth of them in each. */
+const LOOK_EVERY = 6;
+
+/** Is it this organism's turn to look around? */
+export function isTurnOf(world: World, who: number): boolean {
+  return (world.step + who) % LOOK_EVERY === 0;
 }
 
 export function isBiter(d: Dweller): d is Dweller & Biter {
@@ -70,6 +84,16 @@ export function isBiter(d: Dweller): d is Dweller & Biter {
 export function livingAt(world: World, who: number): Living | null {
   const found = who === PLAYER ? world.creature : world.organisms[who];
   return found && found.health > 0 ? found : null;
+}
+
+/** By organism id, the most of each kind there can be alive at once: as many as now, or as it divides to. */
+export function mostAlive(world: World): Map<string, number> {
+  const most = new Map<string, number>();
+  for (const d of world.organisms) most.set(d.id, (most.get(d.id) ?? 0) + 1);
+  for (const [id, now] of most)
+    for (const b of world.content.organisms.get(id)?.behaviours ?? [])
+      if (b.kind === 'divide') most.set(id, Math.max(now, b.cap));
+  return most;
 }
 
 /** Is a place at most `range` (less `margin`) from its den? */
@@ -90,11 +114,13 @@ export function hashOrganisms(h: Hasher, organisms: readonly Dweller[]): void {
       continue;
     }
     h.str(d.id).nums([d.x, d.y, d.vx, d.vy, d.facing, d.health, d.denX, d.denY, d.heading, d.pace]);
+    h.num(d.wantX).num(d.wantY).u32(d.aim);
     h.u32(d.safeUntil).u32(d.stunnedUntil).u32(d.turnAt).u32(d.prey).u32(d.chaseUntil);
     h.u32(d.ignoreUntil)
       .u32(d.returning ? 1 : 0)
       .u32(d.stalled)
-      .u32(d.detourUntil);
+      .u32(d.detourUntil)
+      .u32(d.divideAt);
     hashAttack(h, d.attack);
   }
 }

@@ -39,6 +39,25 @@ describe('the session', () => {
     expect(session.view.x).toBeLessThanOrEqual(session.world.creature.x);
   });
 
+  it('draws an organism born in the last step where it is, and follows it from there', () => {
+    const session = make();
+    const born = () => session.world.events.find((e) => e.type === 'divided');
+    // A nutrient cell divides within ten seconds.
+    for (let i = 0; i < 700 && !born(); i++) session.advance(STEP_SECONDS, nowhere);
+    const who = born()?.who as number;
+    const at = { x: 0, y: 0, facing: 0 };
+    const near = () => {
+      const { x, y } = session.world.organisms[who] as { x: number; y: number };
+      session.organismAt(who, at);
+      return Math.hypot(at.x - x, at.y - y);
+    };
+    expect(near()).toBe(0);
+    for (let i = 0; i < 5; i++) {
+      session.advance(STEP_SECONDS, nowhere);
+      expect(near()).toBeLessThan(0.02);
+    }
+  });
+
   it('stands still while paused, lets the input go, and owes nothing for the pause', () => {
     const session = make();
     session.input.press('KeyD');

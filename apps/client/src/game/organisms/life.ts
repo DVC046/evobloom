@@ -2,7 +2,7 @@
 // resource, sized to how many the world holds, and the Genesis Node on the goal. A kind whose model is not
 // made yet stands in as a placeholder, so nothing in the pool is ever unseen.
 
-import type { World } from '@eb/game-core';
+import { mostAlive, type World } from '@eb/game-core';
 import { type AssetManifest, MODELS_URL } from '@eb/pipeline/manifest';
 import { useCallback } from 'react';
 import { type MaterialLibrary, useMaterials } from '../../rendering/materials/library';
@@ -37,6 +37,9 @@ interface Want {
   glows: GlowMaterials;
   flashes?: boolean;
 }
+
+/** More of a kind than can live at once: the dead are drawn while they dissolve. */
+const DISSOLVING = 8;
 
 const tally = (ids: readonly string[]) => {
   const counts = new Map<string, number>();
@@ -73,7 +76,7 @@ async function loadLife(world: World, slots: MaterialLibrary['slots'], signal: A
   const plain = { slots, glows: glow.slots };
   const flashing = { slots: flash.slots, glows: glow.slots, flashes: true };
   const windowed = { slots: cutaway.slots, glows: cutaway.slots };
-  const organisms = tally(world.organisms.map((d) => d.id));
+  const organisms = mostAlive(world);
   const food = tally(world.food.kinds.map((k) => k.id));
   const assetOf = (map: ReadonlyMap<string, { asset: string }>, id: string) => map.get(id)?.asset ?? id;
   const herds: Herd[] = [];
@@ -91,7 +94,10 @@ async function loadLife(world: World, slots: MaterialLibrary['slots'], signal: A
     const [living, eaten, node] = await Promise.all([
       Promise.all(
         kinds.map(([id, capacity]) =>
-          load({ asset: assetOf(world.content.organisms, id), capacity, shadows: true, ...flashing }),
+          load({
+            ...{ asset: assetOf(world.content.organisms, id), capacity: capacity + DISSOLVING },
+            ...{ shadows: true, ...flashing },
+          }),
         ),
       ),
       Promise.all(

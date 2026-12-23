@@ -1,4 +1,5 @@
 // The reaches and homes over the pool, one draw call, seen through everything. Mounted after what steps the session.
+import { mostAlive } from '@eb/game-core';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
@@ -52,7 +53,7 @@ export default function DevLines({ session }: { session: Session }) {
   const drawn = useRef<ReturnType<typeof drawing>>(null);
   // Made where it is freed, as the effects are.
   useEffect(() => {
-    const made = drawing(session.world.organisms.length);
+    const made = drawing([...mostAlive(session.world).values()].reduce((sum, most) => sum + most, 0));
     made.mesh.visible = false;
     group.current?.add(made.mesh);
     drawn.current = made;

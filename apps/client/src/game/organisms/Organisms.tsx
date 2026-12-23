@@ -21,11 +21,12 @@ export function Meshes({ herds }: { herds: readonly { meshes: readonly THREE.Obj
 export function Organisms({ session, life, still }: { session: Session; life: Life; still: boolean }) {
   const frame = useMemo(
     () => ({
+      world: session.world,
       seconds: 0,
-      /** When each organism was first seen dead, in the scene's seconds; NaN while it lives. */
-      died: new Float64Array(session.world.organisms.length).fill(Number.NaN),
-      /** When each was last hurt, in the scene's seconds; NaN before its first hit. */
-      hurt: new Float64Array(session.world.organisms.length).fill(Number.NaN),
+      /** When each organism was first seen dead, in the scene's seconds; none while it lives. */
+      died: new Map<number, number>(),
+      /** When each was last hurt, in the scene's seconds; none before its first hit. */
+      hurt: new Map<number, number>(),
       shown: restShown(),
       at: { x: 0, y: 0, facing: 0 },
       place: new THREE.Object3D(),
@@ -34,19 +35,18 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
   );
   useFrame((_, dt) => {
     frame.seconds += dt * session.pace;
-    const { world } = session;
-    const { seconds, died, hurt, shown, at, place } = frame;
-    for (const e of session.heard) if (e.type === 'damaged' && e.who !== PLAYER) hurt[e.who] = seconds;
+    const { world, seconds, died, hurt, shown, at, place } = frame;
+    for (const e of session.heard) if (e.type === 'damaged' && e.who !== PLAYER) hurt.set(e.who, seconds);
     for (const d of world.organisms) {
       const herd = life.organisms.get(d.id);
       if (!herd) continue;
       const phase = phaseOf(d.who);
       if (d.health > 0) {
-        died[d.who] = Number.NaN;
         dwellerShown(d, world.step, herd.clips, seconds, phase, still, shown);
       } else {
-        if (Number.isNaN(died[d.who])) died[d.who] = seconds;
-        if (!dissolveShown(herd.clips, seconds - (died[d.who] as number), shown)) continue;
+        const since = died.get(d.who) ?? seconds;
+        died.set(d.who, since);
+        if (!dissolveShown(herd.clips, seconds - since, shown)) continue;
       }
       session.organismAt(d.who, at);
       place.position.set(at.x, 0, at.y);
@@ -58,7 +58,7 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
         shown,
         still ? 0 : seconds + phase * 10,
         0,
-        flashOf(seconds - (hurt[d.who] as number)),
+        flashOf(seconds - (hurt.get(d.who) ?? Number.NaN)),
       );
     }
     for (const herd of life.organisms.values()) herd.finish();

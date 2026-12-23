@@ -1,12 +1,14 @@
 // What a step costs here (docs/systems/simulation.md#the-cost). Other programs can only make a step look dearer,
 // never cheaper: every round plays the same run, and each batch of steps counts with its fastest round. A fixed
 // piece of work timed beside it, the yardstick, takes the machine's own speed out of the comparison.
+import type { Organism } from '@eb/shared/schemas';
 import { expect, it } from 'vitest';
 import wander from './golden/first_pool_wander.json';
 import { CONTENT, MAPS } from './golden/fixture';
 import { decodeLog } from './log';
+import { CELL, crowdIn, GRAZER, SWIMMER } from './organisms/random-pool';
 import { step } from './step';
-import { createWorld, type WorldMap } from './world';
+import { createWorld, type World, type WorldMap } from './world';
 
 // Packages compile without the DOM's and Node's types; both have these two.
 const { performance, console } = globalThis as unknown as {
@@ -43,33 +45,79 @@ function timed(work: () => void): number {
 
 const mean = (all: readonly number[]) => all.reduce((sum, one) => sum + one, 0) / all.length;
 
+const start = (name: string) => createWorld({ map: MAPS[name] as WorldMap, content: CONTENT, seed: 5 });
+
+/** Four living pools side by side of 300 things: the 52 organisms a biome holds at most, and food. */
+function fullPool(): World {
+  const { width, height, cells, homes, spots, modules, ...rest } = MAPS.living_pool as WorldMap;
+  const four = Array.from({ length: 4 }, (_, i) => ({ x: (i % 2) * width, y: Math.floor(i / 2) * height }));
+  const map: WorldMap = {
+    ...{ ...rest, width: width * 2, height: height * 2, cols: 4, homes: [] },
+    cells: Array.from({ length: width * height * 4 }, (_, i) => {
+      const x = i % (width * 2);
+      const y = Math.floor(i / (width * 2));
+      return cells[(y % height) * width + (x % width)] as number;
+    }),
+    spots: four
+      .flatMap((at) =>
+        [0, 1].flatMap((aside) => spots.map((s) => ({ ...s, x: s.x + at.x + aside, y: s.y + at.y }))),
+      )
+      .slice(0, 248),
+    modules: Array(16).fill(null),
+  };
+  const world = createWorld({ map, content: CONTENT, seed: 5 });
+  const [, stalker, brute] = CONTENT.organisms as [Organism, Organism, Organism];
+  const rng = world.rng.fork('crowd');
+  crowdIn(world, rng, CELL, 30);
+  crowdIn(world, rng, SWIMMER, 14);
+  crowdIn(world, rng, GRAZER, 3);
+  crowdIn(world, rng, stalker, 4);
+  crowdIn(world, rng, brute, 1);
+  world.creature.health = 1_000_000;
+  return world;
+}
+
+/** Whoever died lives again and whoever was born goes: a full pool stays as full as it was. */
+function refill({ organisms }: World, count: number): void {
+  organisms.length = count;
+  for (const o of organisms) if (o.health <= 0) o.health = o.kind.health;
+}
+
 // `usual`: a step's cost in thousandths of the yardstick. A step dearer on purpose gets a new one, from the printed line.
 it.each([
-  { name: 'first_pool', usual: 11 },
-  { name: 'living_pool', usual: 91 },
-])('a step in the $name costs what it did, and stays under the aim', ({ name, usual }) => {
-  const { frames } = decodeLog(wander.log);
-  const batches = Math.floor(frames.length / BATCH);
-  const steps = new Array<number>(batches).fill(Number.POSITIVE_INFINITY);
-  const yards = new Array<number>(batches).fill(Number.POSITIVE_INFINITY);
-  for (let round = 0; round < ROUNDS; round++) {
-    const world = createWorld({ map: MAPS[name] as WorldMap, content: CONTENT, seed: 5 });
-    for (let i = 0; i < batches; i++) {
-      const batch = frames.slice(i * BATCH, (i + 1) * BATCH);
-      const took = timed(() => {
-        for (const frame of batch) step(world, frame);
-      });
-      steps[i] = Math.min(steps[i] as number, took / BATCH);
-      yards[i] = Math.min(yards[i] as number, timed(yardstick));
+  { name: 'first_pool', usual: 11, rounds: ROUNDS, make: () => start('first_pool') },
+  { name: 'living_pool', usual: 91, rounds: ROUNDS, make: () => start('living_pool') },
+  { name: 'full_pool', usual: 640, rounds: 12, make: fullPool },
+])(
+  'a step in the $name costs what it did, and the small pools stay under the aim',
+  ({ name, usual, rounds, make }) => {
+    const { frames } = decodeLog(wander.log);
+    const batches = Math.floor(frames.length / BATCH);
+    const steps = new Array<number>(batches).fill(Number.POSITIVE_INFINITY);
+    const yards = new Array<number>(batches).fill(Number.POSITIVE_INFINITY);
+    for (let round = 0; round < rounds; round++) {
+      const world = make();
+      const count = world.organisms.length;
+      for (let i = 0; i < batches; i++) {
+        const batch = frames.slice(i * BATCH, (i + 1) * BATCH);
+        const took = timed(() => {
+          for (const frame of batch) step(world, frame);
+        });
+        steps[i] = Math.min(steps[i] as number, took / BATCH);
+        if (name === 'full_pool') refill(world, count);
+        yards[i] = Math.min(yards[i] as number, timed(yardstick));
+      }
     }
-  }
-  const dearest = Math.max(...steps);
-  const cost = (1000 * mean(steps)) / mean(yards);
-  const us = (ms: number) => `${(ms * 1000).toFixed(2)} µs`;
-  console.log(
-    `a step in the ${name}: ${us(mean(steps))}, dearest ${BATCH} steps ${us(dearest)}, ` +
-      `yardstick ${us(mean(yards))}, cost ${cost.toFixed(1)} (usual ${usual})`,
-  );
-  expect(dearest).toBeLessThan(AIM_MS / PHONE);
-  expect(cost).toBeLessThan(usual * SLOWER);
-});
+    const dearest = Math.max(...steps);
+    const cost = (1000 * mean(steps)) / mean(yards);
+    const us = (ms: number) => `${(ms * 1000).toFixed(2)} µs`;
+    console.log(
+      `a step in the ${name}: ${us(mean(steps))}, dearest ${BATCH} steps ${us(dearest)}, ` +
+        `yardstick ${us(mean(yards))}, cost ${cost.toFixed(1)} (usual ${usual})`,
+    );
+    // Vitest wraps every import, which makes the full pool some five times dearer than the built game: its time against the
+    // aim is measured on a bundle (docs/systems/simulation.md#the-cost), here only its cost.
+    if (name !== 'full_pool') expect(dearest).toBeLessThan(AIM_MS / PHONE);
+    expect(cost).toBeLessThan(usual * SLOWER);
+  },
+);

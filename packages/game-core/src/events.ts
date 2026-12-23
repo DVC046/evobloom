@@ -45,6 +45,8 @@ export type SimEvent = At &
         readonly tag: FoodTag;
         readonly biomass: number;
       }
+    /** `from` divided: its other half is the new organism `who`, at its own place. */
+    | { readonly type: 'divided'; readonly who: number; readonly from: number; readonly id: string }
     /** Evolution energy from a meal, at the food's place; `total` is the run's so far. */
     | { readonly type: 'energy_collected'; readonly amount: number; readonly total: number }
     /** The creature reached a size class, at its own place. */

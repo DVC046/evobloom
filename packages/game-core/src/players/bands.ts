@@ -25,7 +25,7 @@ export interface Bands {
 export const BANDS: Readonly<Record<ProfileName, Bands>> = {
   cautious: { length: [20, 35], mutations: [2, 4], size: [3, 4], won: 0.98, died: 0.01, calm: 0.93 },
   greedy: { length: [25, 45], mutations: [4, 5], size: [4, 5], won: 0.98, died: 0.02, calm: 0.8 },
-  random: { length: [40, 65], mutations: [2, 4], size: [3, 4], won: 0.95, died: 0.05, calm: 0.6 },
+  random: { length: [30, 50], mutations: [2, 4], size: [3, 4], won: 0.95, died: 0.05, calm: 0.6 },
 };
 
 export type Counts = Readonly<Record<string, number>>;
