@@ -35,7 +35,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-core/src/events/**
 - read: docs/game/05-ecosystem.md#events · docs/game/07-fairness.md#the-floors
 - do: The director picks events by weight after `earliest`, never two at once, with cooldowns; each warned ≥ 180 steps
-  (`event_warned`), then its effect (bloom, migration, surge) for its duration.
+  (`event_warned`), then its effect (bloom, migration, surge) for its duration. Bloom and surge add food beyond
+  the spots: `world.food` has one place per spot so far (docs/systems/simulation.md#food).
 - done when: A property test finds no event without its warning; the three events show in golden runs.
 
 ### M3.A4 · Maps from modules by a seed

@@ -52,7 +52,8 @@ of M2; a verdict still awaited holds nothing back (collaboration.md#gates).
   docs/game/04-mutations.md#the-six-of-the-mvp
 - do: Energy fills to the body's `evolveAt`; `evolution_ready` pauses the steps until a choice frame; a simple offer (three distinct
   from the start pool by rarity weight, `rng.fork('offer')`). Effects `stat`, `burst_on_turn`, `magnet` and the armour `stat`
-  applied to derived stats once per change. `mutated` events.
+  applied to derived stats once per change. `mutated` events. The magnet moves food: fill `world.food.grid`
+  again and hash the places (docs/systems/simulation.md#food).
 - done when: A choice in the log replays to the same creature; each effect changes the number it names and nothing else.
 
 ### M1.A6 · The run: the objective, success and failure
