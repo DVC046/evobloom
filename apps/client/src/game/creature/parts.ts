@@ -11,6 +11,7 @@ import type { Socket } from '@eb/shared/schemas';
 import * as THREE from 'three/webgpu';
 import type { MaterialLibrary } from '../../rendering/materials/library';
 import { loadGlb, loadManifest } from '../../rendering/models';
+import type { CreatureStats } from './shown';
 
 /** Clips a part loops for as long as it is grown, by the contract's names, and one loop's seconds. */
 export const PART_LOOPS: Readonly<Record<string, number>> = { beat: 0.9, drink: 1.8 };
@@ -302,4 +303,20 @@ export function createParts(root: THREE.Object3D, dress: Dress): Parts {
       grown.length = 0;
     },
   };
+}
+
+/** Draw calls of what hangs under `root`: a call a mesh, and one more for each shadow it casts. */
+export function callsOf(root: THREE.Object3D): number {
+  let calls = 0;
+  root.traverseVisible((o) => {
+    if (o instanceof THREE.Mesh) calls += o.castShadow ? 2 : 1;
+  });
+  return calls;
+}
+
+/** What the creature costs: the model under `root` with its `parts`. */
+export function statsOf(root: THREE.Object3D, parts: Parts): CreatureStats {
+  const grown = parts.grown.map(({ asset, calls, placeholder }) => ({ asset, calls, placeholder }));
+  const calls = callsOf(root);
+  return { calls, body: calls - grown.reduce((sum, p) => sum + p.calls, 0), parts: grown };
 }

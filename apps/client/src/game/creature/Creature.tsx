@@ -10,7 +10,8 @@ import type { Lamp } from '../../rendering/scene/Lights';
 import type { Session } from '../session';
 import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, yawOf } from './feel';
 import type { CreatureModel } from './model';
-import { createParts, PART_HURT, type Parts } from './parts';
+import { createParts, PART_HURT, type Parts, statsOf } from './parts';
+import { showCreature } from './shown';
 
 /** The core's lamp above the silt, in radii. */
 const LAMP_HEIGHT = 1.2;
@@ -39,7 +40,9 @@ export function Creature({ session, model, lamp, still }: Props) {
   useEffect(() => {
     const grown = createParts(model.root, { slots, skin: model.skin });
     parts.current = grown;
+    showCreature(() => statsOf(model.root, grown));
     return () => {
+      showCreature(null);
       grown.dispose();
       parts.current = null;
     };

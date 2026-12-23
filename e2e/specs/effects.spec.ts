@@ -39,7 +39,16 @@ test('a run from the first bite to its end shows every feedback effect', async (
   await game.swimTo(DEN).catch((e: Error) => {
     if (!e.message.includes('the run ended')) throw e;
   });
-  await expect.poll(async () => (await game.state()).ended, { timeout: 60_000 }).toBe('died');
+  // Waiting for the predator, it may evolve again: an offer waits for its card.
+  await expect
+    .poll(
+      async () => {
+        const state = await game.state();
+        return state.offer ? (await game.choose(0)).ended : state.ended;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe('died');
   await expect.poll(async () => (await game.effects()).live).toBe(0);
 
   const { shown } = await game.effects();

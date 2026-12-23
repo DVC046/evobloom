@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
 import { openProfile } from './platform/host';
 import { platform } from './platform/platform';
@@ -37,6 +38,8 @@ if (import.meta.env.DEV) {
     effects: effectStats,
     /** How often React rendered anything of the run's page. */
     renders: renderCount,
+    /** The creature on screen: its draw calls, its body's and each grown part's; null without a run. */
+    creature: creatureStats,
   };
 }
 

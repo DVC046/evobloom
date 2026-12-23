@@ -57,8 +57,16 @@ export interface EffectStats {
   most: number;
 }
 
+/** What `window.__game.creature()` tells: the creature's draw calls, its body's and each grown part's. */
+export interface CreatureStats {
+  calls: number;
+  body: number;
+  parts: { asset: string; calls: number; placeholder: boolean }[];
+}
+
 interface Handle {
   effects(): EffectStats;
+  creature(): CreatureStats | null;
   world(): RunState | null;
   log(): string | null;
 }
@@ -106,6 +114,13 @@ export class GameDriver {
     const state = await this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.world());
     if (!state) throw new Error('GameDriver: no run on screen');
     return state;
+  }
+
+  /** What the creature on screen costs; throws when there is none. */
+  async creature(): Promise<CreatureStats> {
+    const stats = await this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.creature());
+    if (!stats) throw new Error('GameDriver: no creature on screen');
+    return stats;
   }
 
   effects(): Promise<EffectStats> {

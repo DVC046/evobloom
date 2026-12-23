@@ -6,6 +6,15 @@ import { expect, test } from '../fixtures/test';
 /** With this seed the first offer opens with Absorption Pores (as in the effects spec). */
 const SEED = 29;
 /** What grows round the start: enough for the first evolution. */
+/** Each project takes another card: together they grow every part of the offer. */
+const CARD: Readonly<Record<string, number>> = {
+  phone: 2,
+  small: 0,
+  sideways: 1,
+  tablet: 0,
+  desktop: 1,
+  webgl2: 2,
+};
 const MEALS = [
   { x: 10, y: 2 },
   { x: 11, y: 4 },
@@ -18,7 +27,7 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   page,
   shot,
   hasTouch,
-}) => {
+}, testInfo) => {
   test.setTimeout(120_000);
   await game.play('first_pool', SEED);
   let state = await game.state();
@@ -49,11 +58,16 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   // The run waits for the choice.
   expect((await game.state()).step).toBe(state.step);
 
-  const card = offer.length - 1;
+  const card = Math.min(offer.length - 1, CARD[testInfo.project.name] ?? 0);
   state = await game.choose(card, hasTouch ? 'tap' : 'click');
   expect(state.offer).toBeNull();
   expect(state.creature.mutations.map((m) => m.id)).toContain(offer[card]?.id);
-  // The part grows in.
+  // The part grows in, merged: a draw call a material, and a shadow only where it wears the skin.
+  await expect.poll(async () => (await game.creature()).parts.length).toBe(1);
+  const creature = await game.creature();
+  testInfo.annotations.push({ type: 'creature draw calls', description: JSON.stringify(creature) });
+  expect(creature.parts[0]?.placeholder).toBe(false);
+  expect(creature.parts[0]?.calls).toBeLessThanOrEqual(3);
   await page.waitForTimeout(800);
   await shot('choice-grown');
   const { calls, budget } = await game.renderer();
