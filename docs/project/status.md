@@ -27,4 +27,4 @@ domain (M5.G1).
 - Runs of 24–51 s by scripted players, under the 1–3 minutes aimed at, and nearly nobody dies (M3.A7, A6).
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
-- Generated maps that are fair and varied at once (M3.B4, A4, A5).
+- Generated maps that are fair and varied at once (M3.A4, A5).
