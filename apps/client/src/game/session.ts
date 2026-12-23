@@ -53,6 +53,8 @@ export class Session {
   readonly heard: SimEvent[] = [];
   /** How far the picture is from the step before the last (0) to the last (1). */
   share = 1;
+  /** How fast its time runs: 1 but for the dev panel, whose slow motion slows it and 0 holds it. The steps are the same. */
+  rate = 1;
   private readonly frames: InputFrame[] = [];
   private readonly before: CreatureView;
   /** Where each organism was before the last step: x, y and facing, three numbers per `who`. */
@@ -91,13 +93,13 @@ export class Session {
 
   /**
    * How fast the picture moves, 1 to 0, for all that is drawn with its own time: 0 while paused, and slowing
-   * to 0 over `SLOW_SECONDS` while an offer waits.
+   * to 0 over `SLOW_SECONDS` while an offer waits; the dev panel's `rate` counts too.
    */
   get pace(): number {
     if (this.stopped) return 0;
-    if (!this.choosing) return 1;
+    if (!this.choosing) return this.rate;
     const left = Math.max(0, 1 - this.waited / SLOW_SECONDS);
-    return left * left;
+    return left * left * this.rate;
   }
 
   /** Picks a card of the open offer: the next step takes it. False when there is no such card, or one is picked. */
@@ -112,6 +114,11 @@ export class Session {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
+
+  /** Owes one step more, taken by the next `advance`: at `rate` 0 the run goes step by step. A choice waits for its card. */
+  nudge(): void {
+    if (!this.choosing) this.owed += STEP_SECONDS;
+  }
 
   pause(): void {
     this.stopped = true;
@@ -135,7 +142,7 @@ export class Session {
       return 0;
     }
     if (this.resumed) this.resumed = false;
-    else this.owed = Math.min(this.owed + seconds, MAX_CATCH_UP * STEP_SECONDS);
+    else this.owed = Math.min(this.owed + seconds * this.rate, MAX_CATCH_UP * STEP_SECONDS);
 
     let steps = 0;
     while (this.owed >= STEP_SECONDS - HAIR && this.world.ended === null && !this.choosing) {

@@ -1,6 +1,6 @@
 // A run's scene: the session driven by the canvas's frames, the pool, the creature, the camera on it.
 import { useFrame, useThree } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { CameraRig } from '../rendering/camera/CameraRig';
 import type { Focus, Followed } from '../rendering/camera/view';
 import { RunEffects } from '../rendering/effects/Effects';
@@ -49,9 +49,11 @@ interface Props {
   session: Session;
   layout: PoolLayout;
   hud: HudFeed;
+  /** Drawn last, over the pool. */
+  children?: ReactNode;
 }
 
-export function RunScene({ session, layout, hud }: Props) {
+export function RunScene({ session, layout, hud, children }: Props) {
   const kit = usePoolKit();
   const model = useCreatureModel(session.world.body.asset);
   const life = useLife(session.world);
@@ -88,6 +90,7 @@ export function RunScene({ session, layout, hud }: Props) {
           <FoodSpots session={session} life={life} still={still} />
           <Organisms session={session} life={life} still={still} />
           <GenesisNode session={session} life={life} still={still} />
+          {children}
         </>
       ) : null}
     </>

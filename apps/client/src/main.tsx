@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { keptRuns } from './dev/recorder';
 import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
 import { openProfile } from './platform/host';
@@ -34,6 +35,8 @@ if (import.meta.env.DEV) {
     /** The run on screen as plain data, or null; and its input log so far. */
     world: () => currentSession()?.projection() ?? null,
     log: () => currentSession()?.log() ?? null,
+    /** The last runs that were left, the newest first, each as the file `pnpm play` replays. */
+    runs: keptRuns,
     /** Which effects were shown, how many play now and the most at once. */
     effects: effectStats,
     /** How often React rendered anything of the run's page. */

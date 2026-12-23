@@ -51,6 +51,21 @@ describe('the session', () => {
     expect(session.world.input.x).toBe(0);
   });
 
+  it('runs slower, stands still and goes step by step for the dev panel', () => {
+    const session = make();
+    session.rate = 0.25;
+    let steps = 0;
+    for (let i = 0; i < 60; i++) steps += session.advance(STEP_SECONDS, nowhere);
+    expect(Math.abs(steps - 15)).toBeLessThanOrEqual(1);
+    session.rate = 0;
+    expect(session.advance(1, nowhere)).toBe(0);
+    session.nudge();
+    expect(session.advance(1, nowhere)).toBe(1);
+    expect(session.advance(1, nowhere)).toBe(0);
+    session.pause();
+    expect(session.pace).toBe(0);
+  });
+
   it('keeps a log that replays to the same world', () => {
     const session = make();
     const keys = ['KeyD', 'KeyS', 'KeyA'];

@@ -1,0 +1,39 @@
+/* The dev panel: under the HUD's bar at the start of the line, over everything; only its buttons take touches. */
+.eb-dev {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top) + 76px);
+  inset-inline-start: calc(env(safe-area-inset-left) + var(--eb-gap-3));
+  display: grid;
+  justify-items: start;
+  gap: var(--eb-gap-1);
+  pointer-events: none;
+}
+
+[data-layout="column"] .eb-dev {
+  inset-block-start: calc(env(safe-area-inset-top) + 124px);
+}
+
+.eb-dev .eb-button {
+  min-block-size: var(--eb-target);
+  padding: 0 var(--eb-gap-3);
+  font-size: var(--eb-text-sm);
+  pointer-events: auto;
+}
+
+.eb-dev .eb-button[aria-pressed="true"] {
+  border-color: var(--eb-accent);
+  color: var(--eb-accent);
+}
+
+.eb-dev-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--eb-gap-1);
+  padding: var(--eb-gap-2);
+}
+
+.eb-dev-line {
+  grid-column: 1 / -1;
+  font-size: var(--eb-text-xs);
+  font-variant-numeric: tabular-nums;
+}
