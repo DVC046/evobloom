@@ -12,8 +12,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   e2e on five screens and WebGL 2.
 - **The design is written:** the GDD, the Compendium with redesigns and prompts for every asset, 23 ADRs,
   all cards up to the MVP, an outline of what follows.
-- **No game yet:** `game-core` has its world and 60 Hz step, its systems still empty; `worldgen` and `host` are empty; Play
-  and Archive are closed.
+- **No game yet:** `game-core` has its world and 60 Hz step, its systems still empty; `worldgen` joins a first pool by hand;
+  `host` is empty; Play and Archive are closed.
 
 ## Next
 

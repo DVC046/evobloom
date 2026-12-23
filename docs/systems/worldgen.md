@@ -1,4 +1,52 @@
 # Worldgen
 
-Not written yet: card M0.A2 builds this and replaces the stub. It will hold: the map document, modules and their legend, joining doors, reachability by radius, the fairness checks, samples.
-Until then: docs/architecture/technical-design.md#the-map.
+`packages/worldgen`: hand-made modules joined into a pool. Headless; modules arrive as an argument, picked by role, never by
+id. Why: ADR 0012. The roles, the legend and the joining rules: docs/game/06-generation.md. So far a layout is fixed by hand;
+maps from a seed come with M3.A4, the fairness rules with M3.A5.
+
+```ts
+const { map, problems, sealed } = firstPool(MODULES); // or assembleMap(layout)
+if (!map) throw new Error(problems.join('\n')); // the caller decides; worldgen never throws on bad data
+const reach = reachFrom(map, map.start, 0.95);
+reach.stands(map.goal);
+```
+
+## The map
+
+`map.ts`. `PoolMap` is plain data, never changed after it is made; it fits the simulation's `WorldMap`.
+
+- `width`, `height` in cells (1 u), `cols`, `rows` in modules. `cells`: row-major codes, `CELL` = open 0, rock 1, shallow 2.
+  They are part of a run's hash: never renumber one. A spot or home lies on open water.
+- `start`, `goal`: cells; the centre of cell (x, y) is (x + 0.5, y + 0.5) u.
+- `spots` (`nutrient`, `algae`, `crystal`, `rare`) and `homes` (`organism`, `hunter`, `predator`), in row-major order. Which
+  resource or organism goes there is the biome's word, not the map's.
+- `modules`: one per place, row-major, with id, role, orientation and the doors that opened; null is a place of rock.
+  `moduleAt(map, x, y)` is the module of a cell.
+- `isRock` counts everything off the map as rock. `printMap` writes the map in the modules' legend (the test's snapshot).
+
+## Orientations
+
+`orient.ts`. `orientModule(module, { turn, mirror })`: flipped east to west first, then turned clockwise by quarters; the doors
+turn along. `ORIENTATIONS` lists all eight. Every module of the data is tested in each.
+
+## Assembling
+
+`assemble.ts`. `assembleMap(layout)` takes rows of places (`{ module, turn?, mirror? }` or null for rock).
+
+- A door that meets a door stays open; any other becomes rock and is listed in `sealed` with what it `faced`: the map's `edge`,
+  an `empty` place or a neighbour's `wall`. That is expected, not a problem. A mark on a sealed door's cells is lost.
+- `problems` are sentences, and `map` is null exactly when there are any: an empty or uneven layout, a module that breaks
+  `moduleProblems`, not exactly one start and one goal. Whether the goal can be reached is not checked here.
+
+`samples.ts`: `firstPool(modules)` is 2 × 2 modules (start, basin / garden, goal), so two ways lead to the goal. It takes the
+first module of each role.
+
+## Reachability
+
+`reach.ts`. `reachFrom(map, from, radius)` floods the places where a circle fits, from the centre of a cell.
+
+- `stands(cell)`: its centre gets to the cell's centre (the goal). `covers(cell)`: it can lie over the cell's centre (food beside
+  rock, which a wide body never stands on).
+- Centres lie a quarter of a cell apart. The answer is never too generous; it can refuse a bent gap that is less than about a
+  quarter of a cell wider than the body. Half a cell was too coarse: it refused a 3.6 u gap to the 3.2 u wide Blob.
+- A body that does not fit at `from` gets nowhere.
