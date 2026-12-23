@@ -129,16 +129,19 @@ same; fronds never on a marked cell; `RIM` rows of rock round the map, plain sla
 - `herd.ts`: one instanced mesh per node and slot of a model, so draw calls grow with the kinds, never the numbers. The glb stays a
   template: posed for each instance by its clips and motions, each mesh's place written into the instance. Eyes and lights cast no shadow.
 - `glow.ts`: the glow slots again, lit by the instance's own `instanceGlow` attribute instead of the library's one level per slot:
-  one hunter's warning lights that hunter only.
+  one hunter's warning lights that hunter only. `flash.ts` does the same for a hit: the body turns to the danger colour by its own
+  `instanceFlash` and fades over `BODY.hurt.flash`, like the creature's.
 - `states.ts` picks the clip by the world's state, by the contract's names, never by id: `swim` (or `drift`) at ease; `warn` stretched
   to the data's `warn` steps, its `glow_danger` from 0.45 to full; `lunge` by how far along its reach; `bite` over `BITE_STEPS`; the danger
   dark again over `COOL_SECONDS`; `stunned`; the dead `dissolve`, then go. Loops last `LOOP_SECONDS`; reduced motion holds them, never a warning.
 - Food: a bite plays `bitten` and hides its share of the model's nodes (the algae's fronds, in order); eaten food keeps its stump, or
   is gone until it grows back when it has no nodes.
 - The Genesis Node (`GenesisNode.tsx`): `dormant`; `waking` by the hold's share once the last step comes up, eased, closing when the
-  creature leaves the light; `awake` once the run is won.
+  creature leaves the light; `awake` once the run is won. `cutaway.ts` leaves out what of it stands between the camera and the
+  creature, in a circle a little wider than its body, whatever the model or its pose.
 
-`pnpm e2e life` shoots the pool with its life (`e2e-life-start`) and a predator halfway through its warning (`e2e-life-warning`).
+`pnpm e2e life` shoots the pool with its life (`e2e-life-start`), a predator halfway through its warning (`e2e-life-warning`), the creature
+behind the closed node (`e2e-life-node`) and a film of a bitten hunter (`e2e-life-hurt`).
 
 **Leaving frees everything.** A canvas owns its geometries; `createRenderer` also disposes the textures its renderer uploaded,
 because three keeps a listener per renderer on its shared lighting table. `pnpm e2e run` counts the canvases still alive after

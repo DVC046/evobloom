@@ -8,7 +8,12 @@ import { GLOW_SLOTS, type GlowSlot, LOOKS } from '../../rendering/materials/look
 /** The instanced attribute that holds each instance's level, 0 (dark) to 1 (full). */
 export const GLOW_ATTRIBUTE = 'instanceGlow';
 
-export type InstanceGlow = Record<GlowSlot, THREE.MeshStandardNodeMaterial> & { dispose(): void };
+export type GlowMaterials = Record<GlowSlot, THREE.MeshStandardNodeMaterial>;
+
+export interface InstanceGlow {
+  readonly slots: GlowMaterials;
+  dispose(): void;
+}
 
 export function isGlowSlot(slot: string): slot is GlowSlot {
   return (GLOW_SLOTS as readonly string[]).includes(slot);
@@ -16,7 +21,7 @@ export function isGlowSlot(slot: string): slot is GlowSlot {
 
 export function createInstanceGlow(): InstanceGlow {
   const level = attribute(GLOW_ATTRIBUTE, 'float');
-  const materials = Object.fromEntries(
+  const slots = Object.fromEntries(
     GLOW_SLOTS.map((slot) => {
       const look = LOOKS[slot];
       const material = new THREE.MeshStandardNodeMaterial({
@@ -31,10 +36,11 @@ export function createInstanceGlow(): InstanceGlow {
       if (e) material.emissiveNode = color(e.color).mul(e.strength).mul(level);
       return [slot, material];
     }),
-  ) as Record<GlowSlot, THREE.MeshStandardNodeMaterial>;
-  return Object.assign(materials, {
-    dispose: () => {
-      for (const slot of GLOW_SLOTS) materials[slot].dispose();
+  ) as GlowMaterials;
+  return {
+    slots,
+    dispose() {
+      for (const material of Object.values(slots)) material.dispose();
     },
-  });
+  };
 }

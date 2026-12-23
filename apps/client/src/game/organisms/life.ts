@@ -7,7 +7,9 @@ import { type AssetManifest, MODELS_URL } from '@eb/pipeline/manifest';
 import { useCallback } from 'react';
 import { type MaterialLibrary, useMaterials } from '../../rendering/materials/library';
 import { loadGlb, loadManifest, useLoaded } from '../../rendering/models';
-import { createInstanceGlow, type InstanceGlow } from './glow';
+import { type Cutaway, createCutaway } from './cutaway';
+import { createFlashSlots } from './flash';
+import { createInstanceGlow, type GlowMaterials } from './glow';
 import { createHerd, type Herd, placeholderScene } from './herd';
 
 /** The goal's model: the map's goal is where the Genesis Node stands. */
@@ -19,6 +21,8 @@ export interface Life {
   /** By resource id. */
   readonly food: ReadonlyMap<string, Herd>;
   readonly node: Herd;
+  /** The window through the node to the creature. */
+  readonly cutaway: Cutaway;
   /** The ids drawn as placeholders. */
   readonly placeholders: readonly string[];
   dispose(): void;
@@ -28,6 +32,10 @@ interface Want {
   asset: string;
   capacity: number;
   shadows: boolean;
+  /** Its materials: the library's, or their like with a flash or a window. */
+  slots: MaterialLibrary['slots'];
+  glows: GlowMaterials;
+  flashes?: boolean;
 }
 
 const tally = (ids: readonly string[]) => {
@@ -38,36 +46,42 @@ const tally = (ids: readonly string[]) => {
 
 async function loadHerd(
   manifest: AssetManifest,
-  { asset, capacity, shadows }: Want,
-  slots: MaterialLibrary['slots'],
-  glows: InstanceGlow,
+  { asset, ...options }: Want,
   signal: AbortSignal,
 ): Promise<{ herd: Herd; placeholder: boolean }> {
   const entry = Object.hasOwn(manifest.assets, asset) ? manifest.assets[asset] : undefined;
   const file = entry?.models[0]?.file;
   if (!entry || !file) {
-    const scene = placeholderScene(slots);
+    const scene = placeholderScene(options.slots);
     return {
-      herd: createHerd({ entry: null, scene, animations: [], capacity, slots, glows, shadows }),
+      herd: createHerd({ entry: null, scene, animations: [], ...options }),
       placeholder: true,
     };
   }
   const { scene, animations } = await loadGlb(`${MODELS_URL}${file}`, signal);
   return {
-    herd: createHerd({ entry, scene, animations, capacity, slots, glows, shadows }),
+    herd: createHerd({ entry, scene, animations, ...options }),
     placeholder: false,
   };
 }
 
 async function loadLife(world: World, slots: MaterialLibrary['slots'], signal: AbortSignal): Promise<Life> {
   const manifest = await loadManifest(signal);
-  const glows = createInstanceGlow();
+  const glow = createInstanceGlow();
+  const flash = createFlashSlots(slots);
+  const cutaway = createCutaway({ ...slots, ...glow.slots });
+  const plain = { slots, glows: glow.slots };
+  const flashing = { slots: flash.slots, glows: glow.slots, flashes: true };
+  const windowed = { slots: cutaway.slots, glows: cutaway.slots };
   const organisms = tally(world.organisms.map((d) => d.id));
   const food = tally(world.food.kinds.map((k) => k.id));
   const assetOf = (map: ReadonlyMap<string, { asset: string }>, id: string) => map.get(id)?.asset ?? id;
   const herds: Herd[] = [];
+  const free = () => {
+    for (const owned of [...herds, glow, flash, cutaway]) owned.dispose();
+  };
   const load = async (want: Want) => {
-    const loaded = await loadHerd(manifest, want, slots, glows, signal);
+    const loaded = await loadHerd(manifest, want, signal);
     herds.push(loaded.herd);
     return loaded;
   };
@@ -77,15 +91,15 @@ async function loadLife(world: World, slots: MaterialLibrary['slots'], signal: A
     const [living, eaten, node] = await Promise.all([
       Promise.all(
         kinds.map(([id, capacity]) =>
-          load({ asset: assetOf(world.content.organisms, id), capacity, shadows: true }),
+          load({ asset: assetOf(world.content.organisms, id), capacity, shadows: true, ...flashing }),
         ),
       ),
       Promise.all(
         foods.map(([id, capacity]) =>
-          load({ asset: assetOf(world.content.resources, id), capacity, shadows: false }),
+          load({ asset: assetOf(world.content.resources, id), capacity, shadows: false, ...plain }),
         ),
       ),
-      load({ asset: GOAL_ASSET, capacity: 1, shadows: true }),
+      load({ asset: GOAL_ASSET, capacity: 1, shadows: true, ...windowed }),
     ]);
     const placeholders = [
       ...kinds.filter((_, i) => living[i]?.placeholder).map(([id]) => id),
@@ -96,16 +110,13 @@ async function loadLife(world: World, slots: MaterialLibrary['slots'], signal: A
       organisms: new Map(kinds.map(([id], i) => [id, living[i]?.herd as Herd])),
       food: new Map(foods.map(([id], i) => [id, eaten[i]?.herd as Herd])),
       node: node.herd,
+      cutaway,
       placeholders,
-      dispose() {
-        for (const herd of herds) herd.dispose();
-        glows.dispose();
-      },
+      dispose: free,
     };
   } catch (error) {
     // What loaded before the failure goes with it.
-    for (const herd of herds) herd.dispose();
-    glows.dispose();
+    free();
     throw error;
   }
 }

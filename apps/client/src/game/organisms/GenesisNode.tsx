@@ -19,8 +19,8 @@ export function GenesisNode({ session, life, still }: { session: Session; life: 
     place.updateMatrix();
     return { seconds: 0, waking: 0, shown: restShown(), place };
   }, [session]);
-  useFrame((_, dt) => {
-    const { world, paused } = session;
+  useFrame(({ camera }, dt) => {
+    const { world, paused, view } = session;
     if (!paused) frame.seconds += dt;
     const target = wakingOf(world);
     frame.waking = still ? target : frame.waking + (target - frame.waking) * (1 - Math.exp(-EASE * dt));
@@ -28,6 +28,8 @@ export function GenesisNode({ session, life, still }: { session: Session; life: 
     nodeShown(frame.waking, won, frame.seconds, still, frame.shown);
     life.node.add(frame.place.matrix, frame.shown, frame.seconds);
     life.node.finish();
+    // Mounted after the camera's rig: where it stands in this frame.
+    life.cutaway.look(view.x, view.y, world.creature.radius, camera.position);
   });
   return <Meshes herds={[life.node]} />;
 }

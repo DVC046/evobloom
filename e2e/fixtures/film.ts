@@ -90,29 +90,47 @@ const save =
     await writeFile(path, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
   };
 
-/** Records the middle of the canvas while `act` runs: `count` moments, one in every `every` frames. */
+/** What `film` looks at: a square whose middle and side are shares of the canvas (the side of its short one). */
+interface Shot {
+  x: number;
+  y: number;
+  side: number;
+  /** The step of the run it starts at. */
+  from: number;
+}
+
+/**
+ * Records the canvas while `act` runs: `count` moments, one in every `every` frames, round the creature from
+ * now on unless `shot` says otherwise.
+ */
 export async function film(
   page: Page,
   count: number,
   every: number,
   act: () => Promise<void>,
+  shot: Shot | null = null,
 ): Promise<Film> {
   await page.evaluate(
-    ({ count, every, columns, cell }) => {
+    ({ count, every, columns, cell, shot }) => {
       const canvas = document.querySelector('canvas') as HTMLCanvasElement;
       const strip = document.createElement('canvas');
       strip.width = cell * columns;
       strip.height = cell * Math.ceil(count / columns);
       const to = strip.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
       // Round the creature, which stands a little above an upright window's middle.
-      const side = Math.min(canvas.width, canvas.height) * 0.3;
-      const left = (canvas.width - side) / 2;
-      const top = canvas.height * (canvas.height > canvas.width ? 0.41 : 0.5) - side / 2;
+      const side = Math.min(canvas.width, canvas.height) * (shot?.side ?? 0.3);
+      const left = canvas.width * (shot?.x ?? 0.5) - side / 2;
+      const top = canvas.height * (shot?.y ?? (canvas.height > canvas.width ? 0.41 : 0.5)) - side / 2;
+      const { world } = (window as unknown as { __game: { world(): { step: number } | null } }).__game;
       let frame = 0;
       let taken = 0;
       let drawn = 0;
       const filmed = new Promise((resolve) => {
         const take = () => {
+          if (shot && (world()?.step ?? 0) < shot.from) {
+            requestAnimationFrame(take);
+            return;
+          }
           if (frame++ % every === 0) {
             const x = (taken % columns) * cell;
             const y = Math.floor(taken / columns) * cell;
@@ -128,7 +146,7 @@ export async function film(
       });
       Object.assign(window, { __film: filmed });
     },
-    { count, every, columns: COLUMNS, cell: CELL },
+    { count, every, columns: COLUMNS, cell: CELL, shot },
   );
   await act();
   const { drawn, url } = await page.evaluate(

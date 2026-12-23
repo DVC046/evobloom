@@ -1,10 +1,12 @@
 // The organisms on screen: each kind one herd, each organism one instance, read from the world by reference
 // once a frame. Places lie between the last two steps like the creature's; the dead dissolve, then go.
+import { PLAYER } from '@eb/game-core';
 import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import * as THREE from 'three/webgpu';
 import { yawOf } from '../creature/feel';
 import type { Session } from '../session';
+import { flashOf } from './flash';
 import type { Life } from './life';
 import { dissolveShown, dwellerShown, restShown } from './states';
 
@@ -22,6 +24,8 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
       seconds: 0,
       /** When each organism was first seen dead, in the scene's seconds; NaN while it lives. */
       died: new Float64Array(session.world.organisms.length).fill(Number.NaN),
+      /** When each was last hurt, in the scene's seconds; NaN before its first hit. */
+      hurt: new Float64Array(session.world.organisms.length).fill(Number.NaN),
       shown: restShown(),
       at: { x: 0, y: 0, facing: 0 },
       place: new THREE.Object3D(),
@@ -31,7 +35,8 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
   useFrame((_, dt) => {
     if (!session.paused) frame.seconds += dt;
     const { world } = session;
-    const { seconds, died, shown, at, place } = frame;
+    const { seconds, died, hurt, shown, at, place } = frame;
+    for (const e of session.heard) if (e.type === 'damaged' && e.who !== PLAYER) hurt[e.who] = seconds;
     for (const d of world.organisms) {
       const herd = life.organisms.get(d.id);
       if (!herd) continue;
@@ -48,7 +53,13 @@ export function Organisms({ session, life, still }: { session: Session; life: Li
       place.rotation.set(0, yawOf(at.facing), 0);
       place.scale.setScalar(d.radius / herd.radius);
       place.updateMatrix();
-      herd.add(place.matrix, shown, still ? 0 : seconds + phase * 10);
+      herd.add(
+        place.matrix,
+        shown,
+        still ? 0 : seconds + phase * 10,
+        0,
+        flashOf(seconds - (hurt[d.who] as number)),
+      );
     }
     for (const herd of life.organisms.values()) herd.finish();
   });

@@ -60,3 +60,5 @@ For people to check: marked `CHECK`.
   sideways, tablet and desktop. The hunter's arrow was seen on the three upright phone projects; the wider views hardly ever have a hunter out of view. Not seen
   in a browser: the red arrow of an attack, the ring's flash, the lines after the first objective step (unit tests or none).
 - CHECK on a phone: is the HUD read at a glance, and does the arrow (`/?play=first_pool&seed=4`) come early enough?
+- 2026-12-23 M1.C5: `pnpm e2e life --all`: the creature seen through the closed node, a bitten hunter's flash on film. Two whole runs by
+  the GameDriver (seeds 29 and 4, upright phone) won in some 3,000 steps; at size class 3 the creature shows through the opening node too.

@@ -1,6 +1,7 @@
 // What lives in the pool, on screen (M1.C1): food, organisms and the Genesis Node drawn within the draw-call
 // budget, and a warning that shows on the one that warns.
 import type { Page } from '@playwright/test';
+import { film } from '../fixtures/film';
 import { expect, test } from '../fixtures/test';
 
 interface Seen {
@@ -63,4 +64,26 @@ test('a warning shows on the one that warns', async ({ game, page, shot }) => {
   await shot('life-warning');
   await hide(page, false);
   await swim;
+});
+
+test('the creature shows in the light of the closed Genesis Node', async ({ game, shot }) => {
+  test.setTimeout(90_000);
+  const { map } = await game.play('first_pool', 1);
+  // Behind the node, as the camera stands: its petals are between.
+  await game.swimTo({ x: map.goal.x, y: map.goal.y - 1 });
+  await shot('life-node');
+});
+
+/** Left alone at the start with this seed, the predator bites a small hunter south of the start at this step. */
+const BITE = { seed: 33, step: 396 };
+
+test('a hurt organism flashes', async ({ game, page, shot }) => {
+  // Upright and tall, so that the bite is in view.
+  await page.setViewportSize({ width: 390, height: 1200 });
+  await game.play('first_pool', BITE.seed);
+  const place = { x: 0.5, y: 0.78, side: 0.8, from: BITE.step - 6 };
+  const strip = await film(page, 24, 1, async () => {}, place);
+  expect(strip.drawn).toBe(24);
+  expect((await game.effects()).shown.fx_hurt).toBeGreaterThan(0);
+  await shot('life-hurt', strip);
 });

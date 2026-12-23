@@ -7,7 +7,8 @@ import type { MaterialSlot } from '@eb/shared/rules/assets';
 import * as THREE from 'three/webgpu';
 import type { MaterialLibrary } from '../../rendering/materials/library';
 import { GLOW_REST } from '../../rendering/materials/looks';
-import { GLOW_ATTRIBUTE, type InstanceGlow, isGlowSlot } from './glow';
+import { FLASH_ATTRIBUTE } from './flash';
+import { GLOW_ATTRIBUTE, type GlowMaterials, isGlowSlot } from './glow';
 import type { Shown } from './states';
 
 interface Piece {
@@ -19,6 +20,8 @@ interface Piece {
   /** Its glow slot's level at rest, and each instance's level; null when it does not glow. */
   rest: number;
   glow: THREE.InstancedBufferAttribute | null;
+  /** Each instance's flash; null on lights, and in a herd that does not flash. */
+  flash: THREE.InstancedBufferAttribute | null;
 }
 
 export interface Herd {
@@ -34,9 +37,9 @@ export interface Herd {
   count: number;
   /**
    * Draws one more instance: posed as `shown` (motions at `seconds`), placed by `place`, its first `gone`
-   * nodes hidden.
+   * nodes hidden, its body flashing by `flash` (0 to 1) if its herd `flashes`.
    */
-  add(place: THREE.Matrix4, shown: Shown, seconds: number, gone?: number): void;
+  add(place: THREE.Matrix4, shown: Shown, seconds: number, gone?: number, flash?: number): void;
   /** Ends the frame: what was not added is not drawn. */
   finish(): void;
   dispose(): void;
@@ -54,8 +57,10 @@ interface Options {
   animations: readonly THREE.AnimationClip[];
   capacity: number;
   slots: MaterialLibrary['slots'];
-  glows: InstanceGlow;
+  glows: GlowMaterials;
   shadows: boolean;
+  /** `slots` are flash slots (flash.ts): its geometries carry their attribute. */
+  flashes?: boolean;
 }
 
 /** The node a mesh hangs on: the nearest ancestor (or itself) the contract names. */
@@ -67,7 +72,8 @@ function nodeOf(mesh: THREE.Object3D, names: readonly string[]): number {
   return -1;
 }
 
-export function createHerd({ entry, scene, animations, capacity, slots, glows, shadows }: Options): Herd {
+export function createHerd(options: Options): Herd {
+  const { entry, scene, animations, capacity, slots, glows, shadows, flashes = false } = options;
   const names = entry ? Object.keys(entry.nodes) : [];
   const pieces: Piece[] = [];
   scene.traverse((o) => {
@@ -78,6 +84,9 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
     const glowing = isGlowSlot(slot);
     const glow = glowing ? new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1) : null;
     if (glow) o.geometry.setAttribute(GLOW_ATTRIBUTE, glow);
+    const flash =
+      flashes && !glowing ? new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1) : null;
+    if (flash) o.geometry.setAttribute(FLASH_ATTRIBUTE, flash);
     const drawn = new THREE.InstancedMesh(o.geometry, glowing ? glows[slot] : slots[slot], capacity);
     // Eyes and lights sit on the body: their shadows would add draw calls and nothing to see.
     drawn.castShadow = shadows && !glowing && !SHADOWLESS.has(slot);
@@ -85,7 +94,8 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
     // Its instances move every frame: a bounding sphere would be stale at once.
     drawn.frustumCulled = false;
     drawn.count = 0;
-    pieces.push({ template: o, node: nodeOf(o, names), drawn, rest: glowing ? GLOW_REST[slot] : 0, glow });
+    const rest = glowing ? GLOW_REST[slot] : 0;
+    pieces.push({ template: o, node: nodeOf(o, names), drawn, rest, glow, flash });
   });
 
   const mixer = new THREE.AnimationMixer(scene);
@@ -126,7 +136,7 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
     radius: entry ? entry.size[0] / 2 : 1,
     meshes: pieces.map((p) => p.drawn),
     count: 0,
-    add(place, shown, seconds, gone = 0) {
+    add(place, shown, seconds, gone = 0, flash = 0) {
       const i = herd.count;
       if (i >= capacity) return;
       herd.count++;
@@ -135,6 +145,7 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
         if (p.node >= 0 && p.node < gone) p.drawn.setMatrixAt(i, HIDDEN);
         else p.drawn.setMatrixAt(i, m.multiplyMatrices(place, p.template.matrixWorld));
         if (p.glow) p.glow.setX(i, p.rest + (1 - p.rest) * shown.alert);
+        if (p.flash) p.flash.setX(i, flash);
       }
     },
     finish() {
@@ -143,6 +154,7 @@ export function createHerd({ entry, scene, animations, capacity, slots, glows, s
         p.drawn.visible = herd.count > 0;
         p.drawn.instanceMatrix.needsUpdate = true;
         if (p.glow) p.glow.needsUpdate = true;
+        if (p.flash) p.flash.needsUpdate = true;
       }
       herd.count = 0;
     },

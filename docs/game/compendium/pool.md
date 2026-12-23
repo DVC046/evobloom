@@ -82,7 +82,8 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 
 - **Now:** a low `rock_dark` ring base, four curved `shell` petals closed over a `glow_energy` core, `biomech` bands round
   the petals. `dormant`: a slow pulse of the core. `waking`: over the hold's steps the petals open and the core rises.
-  `awake`: open, bright, the core turning.
+  `awake`: open, bright, the core turning. The game opens a round window through it onto a creature it would hide
+  (docs/systems/client.md#organisms-and-food): the model needs nothing for it.
 - **Redesign:** a buried seed of the Network: a flower of pearly shell and dull teal machinery, closed like a bud, with light
   leaking through its seams. It opens petal by petal as the creature waits in its light; inside, a core like a small sun
   rises on a stalk of cables and roots.
