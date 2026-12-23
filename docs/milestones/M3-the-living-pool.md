@@ -17,67 +17,100 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 ### M3.A1 · All behaviours
 - lane: A · size: M · needs: M3.G0
 - touches: packages/game-core/src/behaviours/**
-- read: docs/game/05-ecosystem.md#behaviours · docs/systems/ecosystem.md
-- do: `flee`, `school`, `divide` added to the runner (`drift` came with M1.A4); organisms eat each other by the same rule as the player; the spatial
-  hash answers in fixed order. Write or extend `docs/systems/ecosystem.md`.
+- read: docs/game/05-ecosystem.md#behaviours · docs/systems/ecosystem.md · docs/systems/simulation.md#what-is-near
+- do: `flee`, `school`, `divide` in `BEHAVIOURS` (null so far); organisms eat each other by the same rule as the player.
+  Whoever looks for others asks a `NearGrid`, in its fixed order: today each hunter looks at every organism.
+  Extend `docs/systems/ecosystem.md`.
 - done when: 1,000 random runs end without a stuck or escaped organism; cost per step within the aim with 300 things.
 
 ### M3.A2 · The other organisms and the rare one
 - lane: A · size: M · needs: M3.A1
 - touches: packages/game-data/data/organisms/**, packages/game-core/src/organisms/**
-- read: docs/game/05-ecosystem.md#the-organisms · docs/game/08-discovery.md#rare-discoveries
-- do: Floating Grazer, Tiny Swimmer, Spore Drifter (the spore cloud on touch, `spore_burst`), Prism Swimmer (appears only during its
-  event); populations kept between min and max by spawns out of sight.
+- read: docs/game/05-ecosystem.md#the-organisms · docs/game/08-discovery.md#rare-discoveries · docs/systems/ecosystem.md#who-lives-in-a-pool
+- do: Their data is there; `HOMES` leaves their roles out. Floating Grazer, Tiny Swimmer, Spore Drifter (the spore cloud on
+  touch, `spore_burst`); populations kept between min and max by spawns out of sight, which M3.A3 calls too.
+  The Prism Swimmer's behaviour; what brings it is its event (M3.A3).
 - done when: Each behaves as its row says in a golden run; populations hold their bands over 20 minutes.
 
 ### M3.A3 · Events and the director
-- lane: A · size: M · needs: M3.A1
+- lane: A · size: M · needs: M3.A2
 - touches: packages/game-core/src/events/**
-- read: docs/game/05-ecosystem.md#events · docs/game/07-fairness.md#the-floors
+- read: docs/game/05-ecosystem.md#events · docs/game/07-fairness.md#the-floors · docs/systems/ecosystem.md#moving
 - do: The director picks events by weight after `earliest`, never two at once, with cooldowns; each warned ≥ 180 steps
   (`event_warned`), then its effect (bloom, migration, surge) for its duration. Bloom and surge add food beyond
-  the spots: `world.food` has one place per spot so far (docs/systems/simulation.md#food).
+  the spots: `world.food` has one place per spot so far (docs/systems/simulation.md#food). The surge brings the Prism
+  Swimmer. Migrating predators cross the pool: they have no den, and a territory's edge is as hard as rock to its owner.
 - done when: A property test finds no event without its warning; the three events show in golden runs.
 
 ### M3.A4 · Maps from modules by a seed
-- lane: A · size: M · needs: M3.G0
+- lane: A · size: M · needs: M3.B4
 - touches: packages/worldgen/src/**
 - read: docs/game/06-generation.md · docs/systems/worldgen.md · docs/adr/0012-a-map-from-hand-made-modules.md
 - do: `generateMap({ biome, modules, seed })` chooses a `Layout` for M0.A2's `assembleMap`: `cols × rows`
-  modules by role weights, start and goal far apart, rotations and mirrors, retries with sub-seeds, a fixed safe layout
-  last. Spots and homes from the legend with the biome's populations.
-- done when: 1,000 seeds give maps that pass every check; equal seeds give equal maps; a printed map per role is in snapshots.
+  modules by role weights, start and goal far apart, retries with sub-seeds, a fixed safe layout last. Turns and mirrors
+  are chosen so that doors meet: turned at random, only 34 % of 400 pools let the smallest Blob reach the goal, and 4 %
+  the largest (M3.G0; the doors that stop it: M3.B4), too few for 32 tries.
+- done when: 1,000 seeds give maps that pass every check, the share that needed a retry printed; equal seeds give equal
+  maps; a printed map per role is in snapshots.
 
 ### M3.A5 · Fairness over thousands of seeds
-- lane: A · size: S · needs: M3.A4, M3.A2
+- lane: A · size: S · needs: M3.A4, M3.A2, M3.A8
 - touches: packages/worldgen/src/fair.slow.test.ts, packages/game-core/src/fair.slow.test.ts
 - read: docs/game/07-fairness.md · docs/game/06-generation.md#fairness
 - do: Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
-  survives the first minute on 99 % of seeds; from wherever a body can grow to its largest radius it still reaches the goal
-  (M2.A5 found a place where not); 95 % of seeds give no damage in the first 20 s (M2.A5: cautious 96.5 %, greedy 87 %, random 70 %).
+  survives the first minute on 99 % of seeds; from wherever the creature may grow it still reaches the goal (M3.A8); 95 % of seeds give no damage in the first 20 s (on the first pool: cautious 96.5 %, greedy 87 %, random 70 %).
 - done when: The slow tier is green and a failing seed is printed as a reproducible case.
 
 ### M3.A6 · Pressure over a run
-- lane: A · size: S · needs: M3.A3, M3.A2
-- touches: packages/game-core/src/pressure.ts, packages/game-data/data/biomes/**
-- read: docs/game/05-ecosystem.md#pressure · docs/game/10-design-guidance.md
+- lane: A · size: S · needs: M3.A3, M3.A7
+- touches: packages/game-core/src/pressure.ts, packages/shared/src/schemas/content.ts, packages/game-data/data/biomes/**
+- read: docs/game/05-ecosystem.md#pressure · docs/game/10-design-guidance.md#what-we-measure · docs/systems/balance.md
 - do: Pressure rises with time and size class: more hunters at their max, shorter event cooldowns, from numbers in the biome.
-  Bring the scripted players' runs to 1–3 minutes: on the first pool their medians are 24–51 s, whatever the mutations
-  (docs/systems/balance.md); the objective's numbers may change too. Measure Overcharge, once a pool has crystals.
-- done when: `pnpm balance` shows run lengths and deaths in the bands of docs/game/10-design-guidance.md.
+  Runs keep the length M3.A7 gave them. Nearly nobody dies today (1 of 600): the pool should be able to win. Measure
+  Overcharge, now that pools have crystals.
+- done when: `pnpm balance` shows medians of 1–3 minutes still, and deaths in new bands written into docs/systems/balance.md.
+
+### M3.A7 · A run of one to three minutes
+- lane: A · size: M · needs: M3.D3, M3.A8
+- touches: packages/game-data/data/objectives/**, packages/game-core/src/players/**, packages/game-core/src/golden/**, e2e/specs/**
+- read: docs/systems/balance.md · docs/game/02-core-loop.md#the-objective
+- do: Runs of 24–51 s end before most events may come (from 20–40 s). A 4 × 3 pool alone hardly helps. M3.G0 tried, on 12 such
+  pools, 36 runs a player (cautious / greedy / random): 40 energy and two evolutions 29 / 34 / 62 s; with M3.A8's rule **100 and
+  three 74 / 63 / 113 s**, 140 and five 96 / 80 s (random not measured). **The director's choice, open (M3.G1);**
+  recommended: 100 and three, since people are slower than these players. Build that as the default, in data only; measure
+  again on generated pools; new bands, the GDD's numbers, and the specs and golden runs that win a run.
+- done when: Each player's median is 1–3 minutes on 200 seeds, and no run is left unended.
+
+### M3.A8 · Grow only where there is a way out
+- lane: A · size: S · needs: M3.G0
+- touches: packages/game-core/src/creature/**, packages/game-core/src/world.ts, packages/worldgen/src/reach.ts
+- read: docs/systems/creature.md#growth · docs/systems/worldgen.md#reachability
+- do: Growth already waits where the larger body does not fit; let it wait too where that body has no way to the goal: the
+  north-east of the first pool, the inside of a chamber (its mouth is 2 u, on purpose). The map carries, per radius of the
+  body, from where the goal is reached (worked out once, not in the step); `grow` asks it. No map can then shut a
+  creature in. M3.G0 tried it with scripted players: of 72 runs a pool size to 140 energy and five evolutions (cautious
+  and greedy), 6 on the first pool and 25 on 4 × 3 pools had not ended after 5 minutes; with the rule, all had. Raise `RULES_VERSION`; the rule
+  goes into docs/game/03-creature.md. If waiting puzzles players (M3.G1), a cue is a card.
+- done when: A property test: wherever the creature grew, it reaches the goal; making the map's part is measured in ms.
 
 ## Lane B
 
 ### M3.B1 · Modules and the terrain kit
-- lane: B · size: M · needs: M3.G0
+- lane: B · size: M · needs: M3.B4
 - touches: packages/game-data/data/modules/**, assets/terrain/**, assets/prop/**
 - read: docs/game/06-generation.md#modules · docs/game/compendium/pool.md
 - do: Two or three modules per role (about 20), drawn as text grids; `bubble_vent` and terrain variants; shallow cells drawn.
-  On the first pool 23 cells in the east of `pools_basin_a`'s place hold a body of 1.6 u but have no way to the goal: who grows
-  there is shut in (M2.A5). Mend the first set: at the Blob's largest radius (1.6 u) `reachFrom` finds no way between some doors of `pools_basin_a` (its
-  south door), `pools_basin_b` (all three), `pools_garden_a` (south) and `pools_tunnels_a` (the way round is 3 u wide).
-- done when: Every module validates; a test joins all doors of each module (but `chamber`) at every body radius; a
-  sheet of each assembled map role was looked at.
+- done when: Every module validates and passes M3.B4's door test; a sheet of each assembled map role was looked at.
+
+### M3.B4 · Mend the doors of the first modules
+- lane: B · size: S · needs: M3.G0
+- touches: packages/game-data/data/modules/**, packages/worldgen/src/**
+- read: docs/game/06-generation.md#modules · docs/systems/worldgen.md#reachability
+- do: The largest Blob (1.6 u) must get from any door of a module to any other. Today it does not, alone with open water outside:
+  `pools_basin_a` (no door joins another), `pools_basin_b` (none), `pools_garden_a` (its south door), `pools_tunnels_a` (the way
+  round is 3 u wide). Move their rocks, change nothing else; every smaller radius passes already. The first pool is made of
+  two of them: its snapshot, the pictures and the specs' seeds may move. It holds M3.A4 up, so it comes before M3.B1.
+- done when: A test joins all doors of each module at every body radius (`chamber` has one door); `firstPool` still passes.
 
 ### M3.B2 · The remaining organisms, simple
 - lane: B · size: M · needs: M3.G0
@@ -98,10 +131,11 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 ### M3.C1 · The ecosystem on screen
 - lane: C · size: M · needs: M3.B2, M3.A2
 - touches: apps/client/src/game/organisms/**
-- read: docs/architecture/technical-design.md#client
-- do: All organisms by instances with their clips; schools move as one; organisms out of view are culled; a level of detail
-  for the far ones.
-- done when: 300 things at 60 fps on the reference phone; screenshots of a crowded pool on all projects.
+- read: docs/systems/pool-scene.md#organisms-and-food · docs/systems/client.md#what-a-frame-costs
+- do: The herds are instanced already, but sized to who lives when a run begins: let them take who is born later. The four
+  new kinds with their clips; the spore cloud's swelling; who is only stunned flashes too (debt.md); what is out of view
+  costs nothing. No level of detail: the camera looks from above, all in view is about equally far.
+- done when: Screenshots of a crowded pool on all projects, within the draw budget; the phone's look is on M3.G1.
 
 ### M3.C2 · Events in the HUD and the world
 - lane: C · size: S · needs: M3.A3
@@ -111,37 +145,51 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - done when: Screenshots of each event's warning on phone and desktop.
 
 ### M3.C3 · The objective compass
-- lane: C · size: S · needs: M3.A4
-- touches: apps/client/src/ui/hud/compass.tsx
-- read: docs/game/13-ui-ux.md#the-hud · docs/game/02-core-loop.md#the-objective
-- do: An arrow at the screen's edge toward the Genesis Node in the last step, toward energy when the map is unexplored; never
-  over the thumb. `edgeOf` and the measured edge box are there (client.md#the-hud).
+- lane: C · size: S · needs: M3.G0
+- touches: apps/client/src/ui/hud/**
+- read: docs/game/13-ui-ux.md#the-hud · docs/systems/client.md#the-hud
+- do: An arrow at the screen's edge toward the Genesis Node in the last step; before it, toward the nearest food that can be
+  bitten when none is in view (in a pool of 64 × 48 u that will happen). Never over the thumb; told from a hunter's arrow at a
+  glance. `edgeOf` and the measured edge box are there. The first pool is enough to build it on.
 - done when: Screenshots in each layout; the arrow points right in a test with a known map.
 
 ## Lane D
 
 ### M3.D1 · A full pool within budget
-- lane: D · size: M · needs: M3.C1
+- lane: D · size: M · needs: M3.C1, M3.A3, M3.D3
 - touches: apps/client/src/perf/**, e2e/specs/perf.spec.ts
-- read: docs/architecture/technical-design.md#client · docs/systems/client.md
-- do: Measure frame time and step cost in a full pool with events on the reference phone and a 2019 laptop; fix what is over;
-  a perf spec that fails when a scripted run passes the budget in CI's browser.
-- done when: 60 fps on the reference phone with 300 things; numbers in docs/systems/client.md.
+- read: docs/systems/client.md#what-a-frame-costs · docs/systems/simulation.md#the-cost
+- do: Measure frame time and step cost in a full generated pool with events, on the desktop, whole and with the processor
+  slowed (the browser's throttling); fix what is over; the ground of 4 × 3 modules out of view costs nothing; a full pool joins
+  the step cost test; a perf spec that fails when a scripted run passes the draw budget.
+- done when: 300 things within the budgets on the desktop; numbers in docs/systems/client.md; the phone's 60 fps is on M3.G1.
 
 ### M3.D2 · Seeds and the replay viewer
-- lane: D · size: S · needs: M3.A4, M1.D1
-- touches: apps/client/src/dev/**, tools/scripts/play.mjs
-- read: docs/systems/testing.md#the-dev-handle
-- do: `?seed=` for a run; the dev panel shows the seed and copies a bug file (seed, log, rules version); `?replay=<file>` watches a
-  run with scrubbing.
-- done when: A bug file from a phone replays in the viewer and in Node to one hash.
+- lane: D · size: S · needs: M3.G0
+- touches: apps/client/src/dev/**, packages/shared/src/schemas/run-file.ts, tools/scripts/play.mjs
+- read: docs/systems/testing.md#a-recorded-run · docs/systems/testing.md#the-dev-panel
+- do: `?seed=` and Save run are there. Left: the panel shows the seed; the run file keeps its `RunStart` (debt.md: a run with
+  `?unlock=all` diverges on replay), so its version rises; a viewer in development that opens a run file and watches it with
+  pause, speed and scrubbing (back is a replay from the start).
+- done when: A run saved with `?unlock=all` replays in the viewer and in Node to one hash.
+
+### M3.D3 · The game on pools by seed
+- lane: D · size: M · needs: M3.A4, M3.D2
+- touches: apps/client/src/game/samples.ts, packages/game-core/src/players/**, packages/shared/src/schemas/run-file.ts, tools/scripts/**, e2e/**
+- read: docs/systems/worldgen.md · docs/systems/balance.md#the-runner · docs/systems/testing.md#a-recorded-run
+- do: Nothing plays M3.A4's maps yet: the game, `pnpm balance` and `pnpm play` all use `firstPool`. Play, Play again and Restart
+  open the pool of the run's seed; `?play=first_pool` stays for the specs that know it; a run file says which it was. The
+  scripted players play a map per seed: new bands. Look at the drawing, the camera and the shadows at 64 × 48 u, and at how
+  long making a map holds the page up.
+- done when: Two seeds show two pools in screenshots; a run on one replays in Node to its hash; the balance has its bands.
 
 ## Gate
 
 ### M3.G1 · Gate: is the pool alive?
-- lane: G · size: S · needs: M3.A5, M3.A6, M3.B1, M3.B3, M3.C2, M3.C3, M3.D1, M3.D2
+- lane: G · size: S · needs: M3.A5, M3.A6, M3.A7, M3.B1, M3.B3, M3.C2, M3.C3, M3.D1, M3.D2
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Ten runs each by three people on new seeds: do runs feel different; is danger readable and fair; does the pool feel alive?
-  Correct M4's cards.
+  On a real phone: 60 fps in a full pool (`&perf`)? **To decide:** how long a run is, by its objective (M3.A7: 100 energy and three
+  evolutions by default); whether growth that waits for a way out (M3.A8) is understood. Correct M4's cards.
 - done when: The director agrees; the fairness slow tier is green.

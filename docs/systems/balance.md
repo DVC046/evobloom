@@ -33,7 +33,7 @@ gets a row for every run. 1,002 runs took 25 and 49 s on a busy six-core desktop
 
 **The runs are shorter than the design's 1–3 minutes.** The choice of mutations does not set their length: with the
 start pool's four alone the medians are 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and
-125 s, but shut some of the largest creatures in (M3.B1). M3.A6 owns it.
+125 s, but shut some of the largest creatures in (M3.A8). M3.A7 owns it.
 
 ## What a mutation is worth
 

@@ -5,7 +5,7 @@ when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if th
 ship with it).
 
 
-- [M4.D1] A run file (`packages/shared/src/schemas/run-file.ts`) keeps no `RunStart`: a run recorded with `?unlock=all` (later, with
+- [M3.D2] A run file (`packages/shared/src/schemas/run-file.ts`) keeps no `RunStart`: a run recorded with `?unlock=all` (later, with
   research) replays in `pnpm play` and e2e's `replay` on the bare pool and diverges. Fresh-profile runs are unaffected.
 - [M3.C1] Organisms only stunned by the pulse (not hurt) do not flash (compendium/effects.md#mutations); the hurt ones show `fx_hurt`.
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).

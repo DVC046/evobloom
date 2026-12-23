@@ -78,8 +78,8 @@ hashWorld(world);                                       // equal runs have equal
 - `generateMap({ biome, modules, seed })` (M3.A4) chooses a layout for `assembleMap`: `cols × rows` modules (the
   MVP: 4 × 3, 64 × 48 u), the start and the goal far apart, the rest by role weights, rotated and mirrored; doors that meet open, unmatched doors are sealed with rock.
 - **Checks, not hopes:** every floor cell that matters is reachable by the largest creature radius that must pass
-  (reachability by radius on the cell grid); the goal is reachable from the start; the start has food within 6 u and no
-  hunter home within 12 u. A failed map is retried with the next sub-seed (up to 32), then a fixed safe layout. Thousands of
+  (reachability by radius on the cell grid); the goal is reachable from the start; the start is safe
+  and has food at hand (the numbers: docs/game/06-generation.md#fairness). A failed map is retried with the next sub-seed (up to 32), then a fixed safe layout. Thousands of
   seeds are tested by a slow test (M3.A5).
 - The result is a `PoolMap`: the cell grid, spots by kind, homes, the start, the goal, the module of every cell. The client
   draws it with instances; the simulation collides against it.
