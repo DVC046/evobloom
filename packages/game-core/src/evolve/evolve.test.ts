@@ -39,7 +39,7 @@ const SHELL = mutation('shell', [
 ]);
 const PORE = mutation('pore', [[{ kind: 'magnet', radius: 2, pull: 3 }]]);
 const ODD = mutation('odd', [[{ kind: 'stat', stat: 'growth', mul: 2 }]], { rarity: 'uncommon' });
-const LATER = mutation('later', [[{ kind: 'regen', amount: 2, every: 30, after: 180 }]]);
+const LATER = mutation('later', [[{ kind: 'diet', add: ['crystal'] }]]);
 
 const [BODY] = CONTENT.bodies;
 if (!BODY) throw new Error('the fixture has a body');
@@ -187,7 +187,10 @@ describe('stats', () => {
     mutate(w, only({ kind: 'stat', stat, add: 0.5, mul: 1.5 }));
     const { mutations, health, ...after } = w.creature;
     const { mutations: _, health: full, ...was } = before;
-    expect(after).toEqual({ ...was, [field]: (before[field] + 0.5) * 1.5 });
+    const changed = (before[field] + 0.5) * 1.5;
+    // Detection is the distance in plain sight, and the one of now as long as nothing hides it.
+    const fields = field === 'detection' ? { noticedAt: changed, detection: changed } : { [field]: changed };
+    expect(after).toEqual({ ...was, ...fields });
     // A higher limit comes filled.
     expect(health).toBe(stat === 'max_health' ? (full + 0.5) * 1.5 : full);
   });

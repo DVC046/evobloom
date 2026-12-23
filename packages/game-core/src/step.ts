@@ -4,7 +4,7 @@
 import { behave } from './behaviours/behaviours';
 import { swim } from './creature/creature';
 import { grow } from './creature/grow';
-import { attract } from './effects/magnet';
+import { playEffects } from './effects/effects';
 import { endRun } from './events';
 import { evolve, takeCard } from './evolve/evolve';
 import { feed, forage } from './feed';
@@ -34,7 +34,7 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['organisms', moveOrganisms], // organisms move, and attacks go on
   ['contacts', feed], // the creature feeds
   ['foraging', forage], // organisms graze
-  ['effects', attract], // the mutations' effects on the pool
+  ['effects', playEffects], // the mutations' effects: magnet, pulse, regeneration, camouflage
   ['growth', grow], // size classes
   ['evolution', evolve], // an offer when it is ready
   ['director', none], // the pool's events: warned, started, ended

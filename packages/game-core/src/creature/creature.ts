@@ -23,13 +23,23 @@ export interface Creature extends Mover, Living {
   maxHealth: number;
   /** How far beyond its radius it absorbs food (u). */
   feedRadius: number;
-  /** How far a hunter notices it (u). */
+  /** How far a hunter notices it in plain sight (u). */
+  noticedAt: number;
+  /** How far a hunter notices it now (u): `noticedAt`, less while camouflaged; set by `derive` and `conceal`. */
   detection: number;
   /** Biomass it gains for each one it eats. */
   growth: number;
   /** The effects it plays; of two of a kind the one grown last. */
   burst: EffectOf<'burst_on_turn'> | null;
   magnet: EffectOf<'magnet'> | null;
+  regen: EffectOf<'regen'> | null;
+  /** With the id of the mutation it comes from: what its hits are by. */
+  pulse: (EffectOf<'pulse'> & { readonly id: string }) | null;
+  camouflage: EffectOf<'camouflage'> | null;
+  /** The step the next pulse goes off; 0 before it is grown. */
+  pulseAt: number;
+  /** Seen in full before this step: it fed. */
+  revealUntil: number;
   /** Where it was going, which a sharp turn is measured from (radians); a burst's end; when the next may start. */
   heading: number;
   burstUntil: number;
@@ -72,8 +82,10 @@ export function createCreature(body: Body, map: WorldMap, adaptation: Mutation |
     sizeClass: body.sizeClass,
     radius: 0,
     mutations: adaptation ? [{ mutation: adaptation, rank: 1 }] : [],
-    ...{ speed: 0, accel: 0, maxHealth: 0, feedRadius: 0, detection: 0, growth: 1, armor: 0 },
+    ...{ speed: 0, accel: 0, maxHealth: 0, feedRadius: 0, growth: 1, armor: 0 },
+    ...{ noticedAt: 0, detection: 0 },
     ...{ burst: null, magnet: null, heading: 0, burstUntil: 0, burstReady: 0 },
+    ...{ regen: null, pulse: null, camouflage: null, pulseAt: 0, revealUntil: 0 },
     biomass: 0,
     energy: 0,
     diet: body.diet,

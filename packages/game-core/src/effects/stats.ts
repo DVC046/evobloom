@@ -12,7 +12,14 @@ export interface Grown {
 export type EffectOf<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
 /** The effects some system plays so far. The offer leaves out a mutation with any other: it would do nothing. */
-const PLAYED: ReadonlySet<Effect['kind']> = new Set(['stat', 'burst_on_turn', 'magnet']);
+const PLAYED: ReadonlySet<Effect['kind']> = new Set([
+  'stat',
+  'burst_on_turn',
+  'magnet',
+  'regen',
+  'pulse',
+  'camouflage',
+]);
 
 export function isPlayed({ ranks }: Mutation): boolean {
   return ranks.every((effects) => effects.every((e) => PLAYED.has(e.kind)));
@@ -44,14 +51,23 @@ export function derive(c: Creature, body: Body): void {
   c.accel = stat('accel', speed / body.accel);
   c.maxHealth = stat('max_health', body.health);
   c.feedRadius = stat('feed_radius', body.feedRadius);
-  c.detection = stat('detection', body.detection);
+  c.noticedAt = stat('detection', body.detection);
   c.growth = stat('growth', 1);
   c.armor = stat('armor', 0);
 
   c.burst = null;
   c.magnet = null;
-  for (const e of effects) {
-    if (e.kind === 'burst_on_turn') c.burst = e;
-    else if (e.kind === 'magnet') c.magnet = e;
-  }
+  c.regen = null;
+  c.pulse = null;
+  c.camouflage = null;
+  for (const grown of c.mutations)
+    for (const e of effectsOf(grown)) {
+      if (e.kind === 'burst_on_turn') c.burst = e;
+      else if (e.kind === 'magnet') c.magnet = e;
+      else if (e.kind === 'regen') c.regen = e;
+      else if (e.kind === 'pulse') c.pulse = { ...e, id: grown.mutation.id };
+      else if (e.kind === 'camouflage') c.camouflage = e;
+    }
+  // As when it swims, until the next step's effects say whether it is still or seen feeding.
+  c.detection = c.noticedAt * (c.camouflage?.detection ?? 1);
 }

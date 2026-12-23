@@ -78,6 +78,7 @@ export function hashWorld(world: World): string {
   const c = world.creature;
   h.nums([c.x, c.y, c.vx, c.vy, c.facing, c.health, c.sizeClass, c.module, c.biomass, c.energy]);
   h.u32(c.safeUntil).num(c.heading).u32(c.burstUntil).u32(c.burstReady);
+  h.u32(c.pulseAt).u32(c.revealUntil).num(c.detection);
   hashGrown(h, c.mutations);
   h.u32(world.evolutions);
   hashGrown(h, world.offer ?? []);

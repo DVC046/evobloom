@@ -80,6 +80,17 @@ export type SimEvent = At &
         readonly left: number;
         readonly angle: number;
       }
+    /** The creature got health back (`regen`), at its own place; `left` is what it has now. */
+    | { readonly type: 'healed'; readonly amount: number; readonly left: number }
+    /** The creature's pulse (`id` its mutation) charges at its place: it goes off in `steps`, `radius` u round its centre. */
+    | {
+        readonly type: 'pulse_charging';
+        readonly id: string;
+        readonly radius: number;
+        readonly steps: number;
+      }
+    /** The pulse went off at the creature's place, `radius` u round its centre; `touched` organisms took it. */
+    | { readonly type: 'pulse_fired'; readonly id: string; readonly radius: number; readonly touched: number }
     /** `who` has no health left; `by` and `id` as in `damaged`. */
     | { readonly type: 'died'; readonly who: number; readonly by: number; readonly id: string }
   );
