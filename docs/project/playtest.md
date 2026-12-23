@@ -41,3 +41,5 @@ For people to check: marked `CHECK`.
   feels was not looked at. `test:slow`: 500 random runs pass; the cost test failed in some runs on a busy machine, with rules 6 as well (debt.md).
 - 2026-12-23 M1.A6: `pnpm e2e swim` and `pnpm e2e run` (upright phone) pass under rules 8, Node replays the log to the browser's hash. No run was
   won in the browser: the endings are golden runs in Node only. `test:slow`: the random runs pass, the cost test fails now and then (debt.md).
+- 2026-12-23 M1.B1: eight asset sheets looked at (`pnpm asset <id>`), none in the game: nothing draws them before M1.C1. At 64 px in black and
+  white the hunter's `warn` reads by its fins (twice as wide), the predator's by its jaw. The 14 asset tests pass; no e2e run.

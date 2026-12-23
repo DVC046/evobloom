@@ -5,10 +5,11 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 
 ## Nutrient Cell
 
-`nutrient_cell` · organism · radius 0.35 · slots: `membrane`, `glow_bio` · nodes: `root`, `body`, `nucleus` · clips: `drift`, `divide`
+`nutrient_cell` · organism · radius 0.35 · slots: `membrane`, `glow_bio` · nodes: `root`, `body`, `nucleus`, `bud` · clips: `drift`, `divide`
 
 - **Now:** a small low icosphere, `membrane`, with a bright `glow_bio` nucleus. `drift`: a slow wobble. `divide`: it
-  stretches into a peanut and pinches in two (the client spawns the second at the end).
+  stretches into a peanut and pinches in two: the second cell is the `bud`, hidden in the nucleus at rest, which ends full
+  size 0.74 u to +X (the client spawns the second there at the end).
 - **Redesign:** a bead of light-green jelly with a glowing seed inside and a faint ring like a halo; it slowly turns and,
   when it divides, two seeds pull apart like taffy.
 - **Image prompt:** A tiny glowing green bead of jelly with a bright seed inside, drifting in shallow teal water among

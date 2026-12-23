@@ -31,4 +31,23 @@ domain (M5.G1).
 
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
+- Generated maps that are fair and varied at once (M3.A4, A5).- **The Blob swims the first pool** in the browser (M0's work is done, `/?play=first_pool`); the rules of M1 run headless:
+  feeding, growth, attacks with warnings, organisms, the offer, the objective and the endings (A1–A6).
+- **The models of M1's food, organisms and Genesis Node exist** (M1.B1) but the client does not draw them yet; Play and
+  Archive are closed.
+
+## Next
+
+M1 on screen: the pool's things in the client (C1), the parts (B2), effects (B3), the HUD and the mutation choice (C2, C3),
+the recorder (D1); then the title, run and result (C4) and the gate.
+
+## Waits on the director
+
+Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone, M1.G1 is it fun. Later: a static host and a
+domain (M5.G1).
+
+## Top risks
+
+- Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
+- A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
 - Generated maps that are fair and varied at once (M3.A4, A5).
