@@ -7,6 +7,7 @@ entry in this folder.
 
 | Asset | Category | Triangles | Slots | Nodes | Clips | Motion | Variants |
 | ----- | -------- | --------- | ----- | ----- | ----- | ------ | -------- |
+| `absorption_pores` | part | 188 / 240 | `flesh`, `glow_bio` | `ring`, `pore_1`, `pore_2`, `pore_3`, `pore_4`, `pore_5`, `pore_6` | `drink` | — | — |
 | `algae_cluster` | resource | 104 / 120 | `algae`, `glow_bio` | `frond_1`, `frond_2`, `frond_3`, `frond_4`, `frond_5`, `frond_6` | `sway`, `bitten` | — | — |
 | `algae_frond` | prop | 8 / 200 | `algae` | `stem` | — | `stem` sway 3.4 s | — |
 | `basic_predator` | organism | 494 / 700 | `shell`, `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
@@ -15,7 +16,9 @@ entry in this folder.
 | `nutrient_cell` | organism | 320 / 700 | `membrane`, `glow_bio` | `body`, `nucleus`, `bud` | `drift`, `divide` | — | — |
 | `nutrient_particle` | resource | 20 / 120 | `glow_bio` | — | — | `root` bob 2.4 s | — |
 | `primitive_blob` | body | 480 / 800 | `membrane`, `core`, `eye`, `eye_dark` | `body`, `core`, `eye_l`, `eye_r` | `idle`, `swim`, `feed`, `hurt`, `evolve`, `dissolve` | — | — |
+| `propulsion_tail` | part | 84 / 240 | `membrane`, `flesh` | `segment_1`, `segment_2`, `fin` | `beat`, `burst` | — | — |
 | `rare_matter` | resource | 112 / 120 | `shell`, `glow_rare` | — | — | `root` spin 8 s | — |
+| `reinforced_membrane` | part | 180 / 240 | `membrane`, `shell` | `plates` | `brace` | — | — |
 | `rock_block` | terrain | 124 / 200 | `rock`, `rock_dark` | — | — | — | `a`, `b`, `c` |
 | `silt_floor` | terrain | 32 / 200 | `silt` | — | — | — | `a`, `b`, `c` |
 | `small_hunter` | organism | 408 / 700 | `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |

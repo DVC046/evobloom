@@ -2,29 +2,17 @@
 // wall cell, some fronds beside the rocks. To see that the pieces join: a gap shows the panel behind.
 // The cells are the game's own module; its other letters (food, organisms) are not drawn. Never built.
 import { readFileSync } from 'node:fs';
-import { type Asset, defineAsset, type Parts, type Vec3 } from '@eb/assetkit';
-import { Rng } from '@eb/shared';
+import { type Asset, defineAsset, type Vec3 } from '@eb/assetkit';
 import { algaeFrond } from '../prop/algae_frond/asset';
 import { rockBlock } from '../terrain/rock_block/asset';
 import { siltFloor } from '../terrain/silt_floor/asset';
+import { place } from './place';
 
 const MODULE = new URL('../../packages/game-data/data/modules/pools_basin_a.json', import.meta.url);
 const { cells } = JSON.parse(readFileSync(MODULE, 'utf8')) as { cells: string[] };
 const SIZE = cells.length;
 const TILE = siltFloor.size[0];
 const isRock = (x: number, z: number) => cells[z]?.[x] === '#';
-
-/** Adds one asset at a point, turned, at rest: a scene has no nodes of its own. */
-function place(m: Parts, asset: Asset, variant: string | null, at: Vec3, yaw: number) {
-  const placed: Parts = {
-    part(poly, { slot }) {
-      m.part(poly.rotate(yaw).translate(at), { slot });
-      return placed;
-    },
-  };
-  const stream = variant === null ? asset.id : `${asset.id}/${variant}`;
-  asset.build({ m: placed, rng: new Rng(`asset/${stream}`), variant });
-}
 
 export const poolModule = defineAsset({
   id: 'pool_module',

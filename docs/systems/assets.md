@@ -129,7 +129,8 @@ client's material table (client.md#rendering); `glow_danger` is lit only in `war
 
 **A scene**, `assets/scenes/<id>.ts`, is one `defineAsset` that places several assets together by calling their `build`:
 `pnpm asset pool_module` draws a 16 × 16 module of the pool kit from the game's angle and the top, with nothing drawn over
-it, so the panel's colour inside it is a gap. A scene has no budget and is never built or served.
+it, so the panel's colour inside it is a gap; `blob_parts`, the Blob bare, with each part and with all. `assets/scenes/place.ts`
+puts an asset, or a body with its parts, into a scene. A scene has no budget and is never built or served.
 
 ## The table
 
@@ -138,6 +139,7 @@ it, so the panel's colour inside it is a gap. A scene has no budget and is never
 ## The tests
 
 `assets/assets.test.ts` builds every asset and variant: contract, budget, equal bytes twice, reads back as built.
+It holds each part's `socket` against its mutation's data, and each part must change the Blob's outline from above at 64 px.
 `pnpm -F @eb/pipeline exec vitest run`: the build, the manifest, serving, the sheet. `pnpm -F @eb/assetkit exec vitest run`: the primitives (closed, outward, volume, byte-stable), the transforms, flat normals,
 every refusal's sentence, the variants; the sample builds twice to equal bytes (size and hash pinned: a changed pin means
 every asset's bytes change) and reads back as built.

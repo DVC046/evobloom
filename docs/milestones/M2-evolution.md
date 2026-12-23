@@ -66,7 +66,8 @@ different with every mutation, and scripted players that tell us the balance. St
 - touches: assets/part/regenerative_cells/**, assets/part/electric_membrane/**, assets/part/camouflage_skin/**
 - read: docs/game/compendium/creature.md#regenerative-cells · docs/game/compendium/creature.md#electric-membrane ·
   docs/game/compendium/creature.md#camouflage-skin
-- do: The three parts with their clips; ranks shown by the part's scale or count as the entries say; a sheet of all six on
+- do: The three parts with their clips; ranks shown by the part's scale or count as the entries say, for the first
+  three parts too (M1.B2 made their rank I); a sheet of all six on
   the Blob at every size class.
 - done when: Every combination of the six renders without overlap at 64 px; the asset tests pass.
 

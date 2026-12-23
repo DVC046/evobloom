@@ -43,3 +43,5 @@ For people to check: marked `CHECK`.
   won in the browser: the endings are golden runs in Node only. `test:slow`: the random runs pass, the cost test fails now and then (debt.md).
 - 2026-12-23 M1.B1: eight asset sheets looked at (`pnpm asset <id>`), none in the game: nothing draws them before M1.C1. At 64 px in black and
   white the hunter's `warn` reads by its fins (twice as wide), the predator's by its jaw. The 14 asset tests pass; no e2e run.
+- 2026-12-23 M1.B2: three part sheets and the Blob with each and all (`pnpm asset blob_parts`) looked at, none in the game yet. From above at 64 px
+  each part changes the outline (the asset tests hold it, over 4 % of the Blob); the shell is the faintest. The 19 asset tests pass; no e2e run.

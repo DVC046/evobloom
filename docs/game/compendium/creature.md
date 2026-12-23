@@ -34,9 +34,10 @@ are the character. Squash and stretch are the client's (ADR 0016); the clips are
 
 `propulsion_tail` · part · 0.7 long behind the body at class 1 · slots: `flesh`, `membrane` · nodes: `root`, `segment_1`, `segment_2`, `fin` · sockets: `rear` · clips: `beat`, `burst`
 
-- **Now:** three tapered segments (cones and a flat diamond fin) chained from the rear socket, `flesh` with a `membrane`
-  fin. `beat`: a side-to-side wave down the segments, its speed set by the creature's (the client scales it). `burst`: the
-  tail snaps straight and the fin flares wide for the burst's steps.
+- **Now:** a stub on the rear socket (`root`) and two tapering segments, `flesh`, then a flat diamond fin, `membrane`;
+  the clips keep the pieces joined, for their nodes are not nested. `beat`: a side-to-side wave down the
+  segments, its speed set by the creature's (the client scales it). `burst`: the tail snaps straight and the fin flares
+  wide for the burst's steps.
 - **Redesign:** a whip-like tail of three soft segments ending in a translucent fan, with fine ribs that catch the light.
   Rank II adds a second, smaller fan; rank III a ridge of glowing dots along the top. At a burst the fan opens like a
   flower.
@@ -50,9 +51,9 @@ are the character. Squash and stretch are the client's (ADR 0016); the clips are
 
 `reinforced_membrane` · part · a shell over the body at class 1, 0.52 radius · slots: `shell`, `membrane` · nodes: `root`, `plates` · sockets: `skin` · clips: `brace`
 
-- **Now:** six flat hexagonal plates on the upper body (`shell`), slightly raised, gaps between them. Rank II adds two
-  plates at the sides, rank III a ridge (the client shows the rank's node set). `brace`: on a hit the plates press in and
-  bounce out.
+- **Now:** six flat hexagonal plates on the upper body (`shell`), slightly raised, gaps between them, their bevelled edges
+  `membrane`: two at the sides, three behind, one on top, none over the eyes. Rank II adds two plates at
+  the sides, rank III a ridge (the client shows the rank's node set). `brace`: on a hit the plates press in and bounce out.
 - **Redesign:** overlapping plates like a pangolin made of mother-of-pearl, grown in the membrane, translucent at the
   edges, lighter where they overlap. Small biomechanical rivets of bone at their corners hint at the Genesis Network.
 - **Image prompt:** A round jelly creature armoured with overlapping pearly hexagonal plates grown into its skin,
@@ -65,7 +66,8 @@ are the character. Squash and stretch are the client's (ADR 0016); the clips are
 
 `absorption_pores` · part · a ring 0.6 wide at the front · slots: `flesh`, `glow_bio` · nodes: `root`, `ring`, `pore_1`, `pore_2`, `pore_3`, `pore_4`, `pore_5`, `pore_6` · sockets: `front` · clips: `drink`
 
-- **Now:** a torus segment round the front socket with six small cone pores, `flesh`, their mouths `glow_bio`. `drink`:
+- **Now:** a piece of a ring that hugs the front below the eyes, six small pores fanned out from it and wider at the mouth,
+  `flesh`, their mouths `glow_bio`. `drink`:
   the pores open and close in a ripple while food drifts in.
 - **Redesign:** a frilled collar of soft tube-like pores, each with a glowing lip, like a sea anemone around the mouth.
   When it drinks, the frill ripples and faint currents swirl inward.
