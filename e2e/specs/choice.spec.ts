@@ -108,3 +108,32 @@ test('the cards fit in the pseudo-locale, and tell what they change', async ({ g
   await page.waitForTimeout(400);
   await shot('choice-offer-qps');
 });
+
+/**
+ * With this seed and every mutation in the pool (`?unlock=all`, as in the effects spec) the first offer has the
+ * Propulsion Tail and the second the Electric Membrane, which opens Arc Wake with it.
+ */
+const SYNERGY_SEED = 51;
+
+test('a card that opens a synergy says so, and once taken the HUD names it', async ({ game, page, shot }) => {
+  test.setTimeout(240_000);
+  await game.play('first_pool', SYNERGY_SEED, 'unlock=all');
+  game.prefer(['propulsion_tail']);
+  let state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= 1);
+  expect(state.creature.mutations.map((m) => m.id)).toEqual(['propulsion_tail']);
+  state = await game.feedUntil(() => false, { stopAtOffer: true });
+  const offer = state.offer ?? [];
+  const card = offer.findIndex((c) => c.id === 'electric_membrane');
+  expect(card, 'the second offer has the membrane').toBeGreaterThanOrEqual(0);
+  const opens = page.getByTestId(`card-${card}`).locator('.eb-card-opens');
+  await expect(opens).toBeVisible();
+  await expect(opens).not.toBeEmpty();
+  await page.waitForTimeout(400);
+  await shot('choice-synergy-offer');
+
+  state = await game.choose(card);
+  expect(state.creature.mutations.map((m) => m.id)).toContain('electric_membrane');
+  // The line stands for 3 s: shot as soon as it shows.
+  await expect(page.getByTestId('hud-synergy')).toBeVisible();
+  await shot('choice-synergy-hud');
+});

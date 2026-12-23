@@ -28,9 +28,12 @@ export async function filmEffects(page: Page, ids: readonly string[]): Promise<(
       strip.width = cell * moments.length * Math.min(2, ids.length);
       strip.height = cell * Math.ceil(ids.length / 2);
       const to = strip.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-      const side = Math.min(canvas.width, canvas.height) * 0.6;
-      const left = (canvas.width - side) / 2;
-      const top = canvas.height * (canvas.height > canvas.width ? 0.41 : 0.5) - side / 2;
+      // Read at each frame: under load the renderer lowers its pixel ratio (quality/pixel-ratio.ts).
+      const crop = () => {
+        const side = Math.min(canvas.width, canvas.height) * 0.6;
+        const top = canvas.height * (canvas.height > canvas.width ? 0.41 : 0.5) - side / 2;
+        return [(canvas.width - side) / 2, top, side, side] as const;
+      };
       const seen = ids.map(() => ({ count: 0, frame: 999, drawn: false }));
       const { effects } = (window as unknown as { __game: { effects(): { shown: Record<string, number> } } })
         .__game;
@@ -57,7 +60,7 @@ export async function filmEffects(page: Page, ids: readonly string[]): Promise<(
           if (at < 0) return;
           const x = ((i % 2) * moments.length + at) * cell;
           const y = Math.floor(i / 2) * cell;
-          to.drawImage(canvas, left, top, side, side, x, y, cell, cell);
+          to.drawImage(canvas, ...crop(), x, y, cell, cell);
           const { data } = to.getImageData(x, y, cell, cell);
           if (data.some((v, k) => v !== data[k % 4])) s.drawn = true;
         });
@@ -118,9 +121,13 @@ export async function film(
       strip.height = cell * Math.ceil(count / columns);
       const to = strip.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
       // Round the creature, which stands a little above an upright window's middle.
-      const side = Math.min(canvas.width, canvas.height) * (shot?.side ?? 0.3);
-      const left = canvas.width * (shot?.x ?? 0.5) - side / 2;
-      const top = canvas.height * (shot?.y ?? (canvas.height > canvas.width ? 0.41 : 0.5)) - side / 2;
+      // Read at each frame: under load the renderer lowers its pixel ratio (quality/pixel-ratio.ts).
+      const crop = () => {
+        const side = Math.min(canvas.width, canvas.height) * (shot?.side ?? 0.3);
+        const left = canvas.width * (shot?.x ?? 0.5) - side / 2;
+        const top = canvas.height * (shot?.y ?? (canvas.height > canvas.width ? 0.41 : 0.5)) - side / 2;
+        return [left, top, side, side] as const;
+      };
       const { world } = (window as unknown as { __game: { world(): { step: number } | null } }).__game;
       let frame = 0;
       let taken = 0;
@@ -134,7 +141,7 @@ export async function film(
           if (frame++ % every === 0) {
             const x = (taken % columns) * cell;
             const y = Math.floor(taken / columns) * cell;
-            to.drawImage(canvas, left, top, side, side, x, y, cell, cell);
+            to.drawImage(canvas, ...crop(), x, y, cell, cell);
             const { data } = to.getImageData(x, y, cell, cell);
             if (data.some((v, i) => v !== data[i % 4])) drawn++;
             taken++;
