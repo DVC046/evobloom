@@ -23,7 +23,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M1 plays from the title to a result: the recorder (D1) and the gate (M1.G1, is it fun); then M2.
+M1 plays from the title to a result, with the dev panel and recorded runs (D1): the gate (M1.G1, is it fun); then M2.
 
 ## Waits on the director
 
