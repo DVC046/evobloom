@@ -1,6 +1,6 @@
 // The HUD of a run (docs/game/13-ui-ux.md#the-hud): health, the evolution ring, the objective, the arrows and
 // pause. It reads the feed's store, never the world; each part renders only when its own numbers change.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useT } from '../../i18n/i18n';
 import { PAUSE_KEY } from '../../input/controls';
@@ -12,6 +12,8 @@ import './hud.css';
 
 /** Under this share of its health the meter turns to danger. */
 const LOW_HEALTH = 0.3;
+/** How long the line of a synergy that turned on stays. */
+export const SYNERGY_SHOWN_MS = 3000;
 
 function Vitals({ feed }: { feed: HudFeed }) {
   const t = useT();
@@ -96,6 +98,33 @@ function Threats({ feed }: { feed: HudFeed }) {
   );
 }
 
+/** A synergy turned on: its name, for a few seconds, under the bar. Read out once; it moves nothing. */
+function SynergyLine({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const count = useStore(feed.store, (s) => s.synergies.length);
+  const newest = useStore(feed.store, (s) => s.synergies.at(-1));
+  const [shown, setShown] = useState<string | null>(null);
+  const seen = useRef(count);
+  useEffect(() => {
+    const grew = count > seen.current;
+    seen.current = count;
+    if (!grew || !newest) return;
+    setShown(newest);
+    const timer = setTimeout(() => setShown(null), SYNERGY_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [count, newest]);
+  return (
+    <div className="eb-hud-synergy-slot" role="status">
+      {shown ? (
+        <span key={shown} className="eb-hud-synergy" data-testid="hud-synergy">
+          <Icon name="discovery" size={18} />
+          {t('ui.hud.synergy', { name: t(shown) })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 interface PausedProps {
   onResume(): void;
   onRestart(): void;
@@ -162,6 +191,7 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
             data-testid="pause"
             onClick={() => onPause(true)}
           />
+          <SynergyLine feed={feed} />
         </div>
         <Threats feed={feed} />
       </div>

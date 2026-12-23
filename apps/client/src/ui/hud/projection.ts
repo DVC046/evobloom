@@ -19,6 +19,8 @@ export interface HudState {
   readonly evolution: { readonly now: number; readonly of: number; readonly times: number };
   readonly objective: ReturnType<typeof objectiveProgress>;
   readonly threats: readonly Threat[];
+  /** The name keys of the creature's synergies, in the order they turned on. */
+  readonly synergies: readonly string[];
 }
 
 /** What the arrows need to know of the window: all of it, the part they keep to, and where a place is drawn. */
@@ -65,5 +67,6 @@ export function hudOf(world: World, sight: Sight | null): HudState {
     evolution: evolutionOf(world),
     objective: objective && { ...objective, now: Math.floor(objective.now) },
     threats: sight ? threatsOf(world, sight) : [],
+    synergies: world.creature.synergies.map((s) => s.name),
   };
 }

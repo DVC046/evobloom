@@ -458,8 +458,20 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--eb-gap-2);
   color: var(--eb-family);
+}
+
+/* What it changes: a line of its own under the icon and the rarity; the upright choice sets it between them. */
+.eb-card-change {
+  order: 1;
+  flex-basis: 100%;
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--eb-text);
 }
 
 .eb-card-rarity {
@@ -516,6 +528,17 @@ p {
   font-size: var(--eb-text-sm);
   line-height: 1.3;
   color: var(--eb-text-dim);
+}
+
+/* The synergy it would open, in the colour of evolution. */
+.eb-card-opens {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--eb-evolution);
 }
 
 /* ── The title: the scene behind, the words and the two doors placed by the layout ─────────── */

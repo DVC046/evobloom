@@ -72,6 +72,10 @@ export default function Gallery() {
                 name={t(m.name)}
                 blurb={t(m.blurb)}
                 {...(i === 1 ? { rank: 'II' } : {})}
+                {...(i === 1 ? { change: t('ui.change.stat.speed', { value: '+12% → +20%' }) } : {})}
+                {...(i === 2
+                  ? { opens: t('ui.choice.opens', { names: t('synergy.living_fortress.name') }) }
+                  : {})}
                 picture={partPicture(m.id)}
                 selected={selected === m.id}
                 onSelect={() => setSelected(m.id)}

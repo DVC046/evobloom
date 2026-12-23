@@ -45,6 +45,15 @@ describe('the projection', () => {
     expect(now).toBe(of);
   });
 
+  it('names the synergies that are on, in the order they turned on', () => {
+    const { world } = make();
+    expect(hudOf(world, null).synergies).toEqual([]);
+    const [one, two] = world.content.synergies;
+    if (!one || !two) throw new Error('two synergies in the sample');
+    world.creature.synergies.push(two, one);
+    expect(hudOf(world, null).synergies).toEqual([two.name, one.name]);
+  });
+
   it('never shows no health while the creature lives', () => {
     const { world } = make();
     world.creature.health = 0.2;

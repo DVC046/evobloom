@@ -76,3 +76,35 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   const played = await game.log();
   expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
 });
+
+test('the cards fit in the pseudo-locale, and tell what they change', async ({ game, page, shot }) => {
+  test.setTimeout(120_000);
+  await game.play('first_pool', SEED, 'lang=qps');
+  let state = await game.state();
+  for (const meal of MEALS) {
+    state = await game.swimTo(meal, { stopAtOffer: true });
+    if (state.offer) break;
+  }
+  expect(state.offer, 'an offer opened on the way').not.toBeNull();
+  const cards = page.locator('[data-testid^="card-"] button');
+  const window = page.viewportSize() ?? { width: 0, height: 0 };
+  for (const target of [...(await cards.all()), page.getByTestId('evolve')]) {
+    const box = await target.boundingBox();
+    expect(box).not.toBeNull();
+    if (!box) continue;
+    expect(box.y + box.height).toBeLessThanOrEqual(window.height + 0.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(window.width + 0.5);
+  }
+  // Every card says what it changes, in one line.
+  for (const card of await cards.all()) {
+    const change = card.locator('.eb-card-change');
+    await expect(change).toHaveCount(1);
+    const { height, line } = await change.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      line: Number.parseFloat(getComputedStyle(el).lineHeight),
+    }));
+    expect(height).toBeLessThanOrEqual(line * 1.5);
+  }
+  await page.waitForTimeout(400);
+  await shot('choice-offer-qps');
+});

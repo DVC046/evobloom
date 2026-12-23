@@ -129,10 +129,10 @@ export class GameDriver {
     this.touch = touch;
   }
 
-  /** Opens a run on a sample map and waits until it steps. */
-  async play(sample = 'first_pool', seed = 1): Promise<RunState> {
+  /** Opens a run on a sample map and waits until it steps; `more` adds switches (`lang=qps`). */
+  async play(sample = 'first_pool', seed = 1, more = ''): Promise<RunState> {
     this.sample = sample;
-    await this.open({ query: `play=${sample}&seed=${seed}` });
+    await this.open({ query: `play=${sample}&seed=${seed}${more && `&${more}`}` });
     return this.past(5);
   }
 

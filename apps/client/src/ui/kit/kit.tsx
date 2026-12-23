@@ -189,6 +189,10 @@ interface MutationCardProps {
   rank?: string;
   /** The picture of its part on the Blob (pictures/index.ts), framed like a microscope slide. */
   picture?: string | undefined;
+  /** What it changes, in one line of numbers ("Speed +12%"). */
+  change?: string | undefined;
+  /** The synergy it would open, in words ("Opens Living Fortress"). */
+  opens?: string | undefined;
   selected: boolean;
   onSelect(): void;
 }
@@ -202,18 +206,27 @@ export function MutationCard({
   blurb,
   rank,
   picture,
+  change,
+  opens,
   selected,
   onSelect,
 }: MutationCardProps) {
   return (
     <button
       type="button"
-      className={cx('eb-card', `eb-card--${family}`, `eb-card--${rarity}`, picture && 'eb-card--pictured')}
+      className={cx(
+        'eb-card',
+        `eb-card--${family}`,
+        `eb-card--${rarity}`,
+        picture && 'eb-card--pictured',
+        opens && 'eb-card--opens',
+      )}
       aria-pressed={selected}
       onClick={onSelect}
     >
       <span className="eb-card-head">
         <Icon name={family} />
+        {change ? <span className="eb-card-change">{change}</span> : null}
         <span className="eb-card-rarity">{rarityLabel}</span>
         {rank ? <span className="eb-card-rank">{rank}</span> : null}
       </span>
@@ -224,6 +237,12 @@ export function MutationCard({
       ) : null}
       <span className="eb-card-name">{name}</span>
       <span className="eb-card-hint">{blurb}</span>
+      {opens ? (
+        <span className="eb-card-opens">
+          <Icon name="discovery" size={16} />
+          {opens}
+        </span>
+      ) : null}
     </button>
   );
 }

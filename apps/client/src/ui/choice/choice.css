@@ -13,6 +13,7 @@
   animation: eb-choice-dim var(--eb-slow) var(--eb-ease) both;
   outline: none;
   overflow-y: auto;
+  container-type: size;
 }
 
 .eb-choice-sheet {
@@ -81,6 +82,37 @@
   grid-row: 1 / span 3;
   align-self: center;
   inline-size: 64px;
+}
+
+[data-layout="column"] .eb-choice-card .eb-card--opens .eb-card-slide {
+  grid-row: 1 / span 4;
+}
+
+/* Upright, what it changes stands between the icon and the rarity: the card grows no taller for it. */
+[data-layout="column"] .eb-choice-card .eb-card-head {
+  flex-wrap: nowrap;
+}
+
+[data-layout="column"] .eb-choice-card .eb-card-change {
+  order: 0;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A short window (the small phone): the title would sit under the HUD's objective, and the cards need the room.
+   It stays for screen readers, which name the dialog by it. */
+@container (max-height: 700px) {
+  [data-layout="column"] .eb-choice-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* A phone on its side has little height: the hint goes, the cards stay. */

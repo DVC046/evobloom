@@ -108,6 +108,7 @@ export default function RunScreen() {
           <MutationChoice
             key={session.world.evolutions}
             offer={offer}
+            world={session.world}
             device={device}
             onChoose={(card) => session.choose(card)}
           />
