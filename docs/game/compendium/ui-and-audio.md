@@ -7,7 +7,9 @@ for it, with a redesign and a prompt for each, so a detailed pass can start from
 
 - **Now:** line icons drawn as SVG in `apps/client/src/ui/kit/icons.tsx`: 24 × 24, a 2 px rounded stroke, `currentColor`;
   families: mobility, defense, absorption, sensory, energy, symbiosis; the HUD's health, evolution, insight, discovery,
-  warning, objective; menus: archive, research, biomes, collection, play, pause, settings, back, info. One icon per meaning;
+  warning, objective; menus: archive, research, biomes, collection, play, pause, settings, back, info; each mutation by its id
+  (M2.B2): the tail on a body, the hexagon plates, a cell with pores, a cell with a plus, a cell with a spark, a half-dashed spotted
+  cell. One icon per meaning;
   a family's icon is the same on its cards, in the Archive and in research.
 - **Redesign:** the same shapes as soft filled glyphs with an inner glow in the family colour, like cells under a
   microscope: rounded, a little organic, never mechanical except the energy family.
@@ -18,7 +20,8 @@ for it, with a redesign and a prompt for each, so a detailed pass can start from
 ## Mutation cards
 
 - **Now:** the kit's `MutationCard`: a rounded panel, a family-coloured edge, the family icon, the name, one line, a rarity
-  chip, the rank as dots. No picture of the part until M2.B2.
+  chip, the rank as dots, and since M2.B2 a 64 px slide lit in the family's colour with a still of the part at rank III on a pale
+  Blob silhouette (rendered by the pipeline: docs/systems/assets.md#the-stills); upright, the slide stands beside the words.
 - **Redesign (M2.B2 starts it):** each card gets a small picture of the part on a silhouette of the Blob, rendered from the
   part's model by the portrait renderer (M4.C5), framed like a microscope slide.
 - **Image prompt:** A collectible card design for an evolution game, a rounded translucent frame like a microscope slide, a

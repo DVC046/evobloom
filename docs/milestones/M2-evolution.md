@@ -118,7 +118,8 @@ runs (docs/systems/simulation.md#the-rules-version).
 - touches: apps/client/src/ui/choice/**, apps/client/src/ui/kit/kit.tsx, apps/client/src/ui/kit/kit.css,
   apps/client/src/ui/hud/**
 - read: docs/game/13-ui-ux.md#the-mutation-choice · docs/systems/client.md#the-kit
-- do: Picture and family icon added to what the card shows since M1.C3 (family, rarity, rank, blurb); what it changes in one
+- do: Picture and family icon added to what the card shows since M1.C3 (family, rarity, rank, blurb; the picture is on it since
+  M2.B2, `partPicture`); what it changes in one
   line; a hint when it opens a synergy (`newlyOn`; not for a `hidden` one); a line in the HUD on `synergy_on`. On 360 × 640 the sheet already hides the creature (M1.C3): it must not grow taller. The
   reroll comes with its research (M4.A2).
 - done when: Screenshots on all six projects and in `?lang=qps`.

@@ -140,6 +140,15 @@ client's material table (client.md#rendering); `glow_danger` is lit only in `war
 it, so the panel's colour inside it is a gap; `blob_parts`, the Blob bare and with each part, all six at ranks I, II and III, and all six at every size class (its
 radii from the body's data). `assets/scenes/place.ts` puts an asset, or a body with its parts at a rank and a scale, into a scene. A scene has no budget and is never built or served.
 
+## The stills
+
+The mutation cards' pictures (compendium/ui-and-audio.md#mutation-cards), until the portrait renderer makes them live (M4.C5):
+`assets/stills.ts` puts each mutation's part at rank III on the start body, all at one scale (round the body with every part on),
+each centred on its own part, and draws it from the right and a little behind (yaw 70°, pitch 35°) at 128 px. The body is a pale
+white silhouette, what the part changes is in colour, the ground transparent. They are committed in
+`apps/client/src/ui/kit/pictures/<mutation id>.png` (about 2.5 kB each); `assets/stills.test.ts` fails when one is stale, missing or
+left over, and `pnpm -F @eb/assets stills` writes them anew after a part or the body changes.
+
 ## The table
 
 `pnpm gen` writes [compendium/assets.md](../game/compendium/assets.md), committed: every asset as it builds now.

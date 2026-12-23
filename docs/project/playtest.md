@@ -76,3 +76,6 @@ For people to check: marked `CHECK`.
 - 2026-12-23 M2.B1: `pnpm asset` on the six parts and `blob_parts` (top and game view, 384 px renders of all six at ranks I–III): every
   part builds clean; with all six on, each keeps 81–100 % of what it shows alone (lowest: the cells and the patches from the game's
   view at rank III). The first layout hid the cells under high flank plates (55 %): the plates now ring the body low.
+- 2026-12-23 M2.B2: `pnpm e2e ui-gallery --all` green on six projects: the six mutation icons read at 24 px beside the rest, the six
+  cards show their stills. `pnpm e2e choice --all`: the pictured cards fit every project (upright the slide beside the words, three
+  cards on 360 × 640 as before); the spec failed on phone and WebGL 2 at its draw-call check (4 > 3), as it does without M2.B2 (debt).
