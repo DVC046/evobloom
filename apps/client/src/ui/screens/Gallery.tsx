@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon } from '../kit/icons';
-import { Button, Chip, IconButton, Meter, MutationCard, Panel, Toggle } from '../kit/kit';
+import { Button, Chip, IconButton, Meter, MutationCard, Panel, Ring, Toggle } from '../kit/kit';
 
 export default function Gallery() {
   const t = useT();
@@ -49,6 +49,7 @@ export default function Gallery() {
           <Meter label={t('ui.gallery.meter_health')} value={72} max={100} tone="health" />
           <Meter label={t('ui.gallery.meter_evolution')} value={18} max={22} tone="evolution" />
           <Meter label={t('ui.gallery.meter_danger')} value={9} max={10} tone="danger" />
+          <Ring label={t('ui.gallery.meter_evolution')} value={18} max={22} icon="evolution" />
         </div>
 
         <div className="eb-stack" data-piece="panels">

@@ -16,6 +16,7 @@ import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/shown';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
 import { adoptSettings } from './settings/settings';
+import { renderCount } from './ui/hud/renders';
 
 if (import.meta.env.DEV) {
   // The development handle e2e and agents read (docs/systems/testing.md#the-dev-handle).
@@ -34,6 +35,8 @@ if (import.meta.env.DEV) {
     log: () => currentSession()?.log() ?? null,
     /** Which effects were shown, how many play now and the most at once. */
     effects: effectStats,
+    /** How often React rendered anything of the run's page. */
+    renders: renderCount,
   };
 }
 

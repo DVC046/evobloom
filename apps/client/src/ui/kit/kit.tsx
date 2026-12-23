@@ -100,6 +100,41 @@ export function Meter({ label, value, max, tone }: MeterProps) {
   );
 }
 
+interface RingProps {
+  label: string;
+  value: number;
+  max: number;
+  icon: IconName;
+}
+
+/** A meter as a ring round an icon, filling clockwise from the top. */
+export function Ring({ label, value, max, icon }: RingProps) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a native meter cannot be a ring
+    <div
+      className="eb-ring"
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+    >
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19" />
+        <circle
+          className="eb-ring-fill"
+          cx="22"
+          cy="22"
+          r="19"
+          pathLength="100"
+          style={{ strokeDasharray: `${Number.parseInt(percent(value, max), 10)} 100` }}
+        />
+      </svg>
+      <Icon name={icon} size={20} />
+    </div>
+  );
+}
+
 interface ToggleProps {
   label: string;
   checked: boolean;

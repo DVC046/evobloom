@@ -3,9 +3,3 @@
   position: absolute;
   inset: 0;
 }
-
-.eb-run-hud {
-  position: absolute;
-  inset-block-start: calc(env(safe-area-inset-top) + var(--eb-gap-3));
-  inset-inline-start: calc(env(safe-area-inset-left) + var(--eb-gap-3));
-}

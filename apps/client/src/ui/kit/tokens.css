@@ -89,6 +89,8 @@
   /* Motion */
   --eb-fast: 120ms;
   --eb-medium: 240ms;
+  /* From one write of the HUD to the next: it follows a place, so reduced motion keeps it. */
+  --eb-follow: 100ms;
   --eb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --eb-ease-squish: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

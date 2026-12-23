@@ -288,6 +288,34 @@ p {
   background: var(--eb-danger);
 }
 
+/* ── Ring ─────────────────────────────────────────────────────────────────────────────────── */
+
+.eb-ring {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--eb-evolution);
+}
+
+.eb-ring > * {
+  grid-area: 1 / 1;
+}
+
+.eb-ring > svg:first-child {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--eb-track);
+  stroke-width: 5;
+}
+
+.eb-ring-fill {
+  stroke: currentColor;
+  transition: stroke-dasharray var(--eb-medium) var(--eb-ease);
+}
+
 /* ── Toggle ───────────────────────────────────────────────────────────────────────────────── */
 
 .eb-toggle {

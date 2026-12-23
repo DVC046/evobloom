@@ -9,6 +9,8 @@ import { usePoolKit } from '../rendering/pool/kit';
 import type { PoolLayout } from '../rendering/pool/layout';
 import { Pool } from '../rendering/pool/Pool';
 import { type Lamp, Lights } from '../rendering/scene/Lights';
+import type { HudFeed } from '../ui/hud/feed';
+import { HudDrive } from '../ui/hud/HudDrive';
 import { poolPoint } from './aim';
 import { Creature } from './creature/Creature';
 import { useCreatureModel } from './creature/model';
@@ -43,7 +45,13 @@ function Drive({ session, followed, focus }: { session: Session; followed: Follo
   return null;
 }
 
-export function RunScene({ session, layout }: { session: Session; layout: PoolLayout }) {
+interface Props {
+  session: Session;
+  layout: PoolLayout;
+  hud: HudFeed;
+}
+
+export function RunScene({ session, layout, hud }: Props) {
   const kit = usePoolKit();
   const model = useCreatureModel(session.world.body.asset);
   const life = useLife(session.world);
@@ -74,6 +82,7 @@ export function RunScene({ session, layout }: { session: Session; layout: PoolLa
             focus={focus}
             still={still}
           />
+          <HudDrive session={session} feed={hud} />
           <Lights focus={focus} lamps={lamps} />
           <Pool kit={kit} layout={layout} still={still} />
           <FoodSpots session={session} life={life} still={still} />

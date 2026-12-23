@@ -1,0 +1,173 @@
+/* The HUD (docs/game/13-ui-ux.md#the-hud): a bar at the top, and under it the box whose edge the arrows keep to.
+   It lets every touch through but its button's. */
+
+.eb-hud {
+  position: absolute;
+  inset-block: calc(env(safe-area-inset-top) + var(--eb-gap-3))
+    calc(env(safe-area-inset-bottom) + var(--eb-gap-3));
+  inset-inline: calc(env(safe-area-inset-left) + var(--eb-gap-3))
+    calc(env(safe-area-inset-right) + var(--eb-gap-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-2);
+  pointer-events: none;
+}
+
+.eb-hud-bar {
+  display: grid;
+  grid-template: "vitals objective pause" auto / 1fr auto 1fr;
+  align-items: start;
+  gap: var(--eb-gap-2) var(--eb-gap-3);
+}
+
+.eb-hud-vitals {
+  grid-area: vitals;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-2);
+  padding: var(--eb-gap-1) var(--eb-gap-4) var(--eb-gap-1) var(--eb-gap-1);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-panel);
+}
+
+.eb-hud-vitals .eb-meter {
+  inline-size: 160px;
+}
+
+.eb-hud-vitals .eb-meter-head {
+  gap: var(--eb-gap-2);
+  color: var(--eb-text);
+  white-space: nowrap;
+}
+
+.eb-hud-ring {
+  border-radius: var(--eb-radius-pill);
+}
+
+.eb-hud-ring--flash {
+  animation: eb-hud-flash calc(var(--eb-medium) * 3) var(--eb-ease);
+}
+
+@keyframes eb-hud-flash {
+  from {
+    background: var(--eb-evolution);
+    box-shadow: 0 0 0 6px var(--eb-evolution);
+  }
+}
+
+.eb-hud-objective {
+  grid-area: objective;
+  justify-self: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-2);
+  min-block-size: 36px;
+  padding: var(--eb-gap-1) var(--eb-gap-4) var(--eb-gap-1) var(--eb-gap-3);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel);
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.eb-hud-objective .eb-icon {
+  color: var(--eb-life);
+}
+
+.eb-hud-objective-bar {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--eb-accent);
+  transition: inline-size var(--eb-medium) var(--eb-ease);
+}
+
+.eb-hud-pause {
+  grid-area: pause;
+  justify-self: end;
+  pointer-events: auto;
+}
+
+/* The upright phone: the objective under the rest, and nothing in the thumb's 40 %. */
+[data-layout="column"] .eb-hud {
+  inset-block-end: 40%;
+}
+
+[data-layout="column"] .eb-hud-bar {
+  grid-template: "vitals pause" auto "objective objective" auto / 1fr auto;
+}
+
+/* Half an arrow is kept free on every side. */
+.eb-hud-edge {
+  flex: 1;
+  min-block-size: 0;
+  margin: 24px;
+}
+
+.eb-hud-threat {
+  position: fixed;
+  inset-block-start: -24px;
+  left: -24px;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  color: var(--eb-warning);
+  transition: translate var(--eb-follow) linear;
+}
+
+.eb-hud-threat > * {
+  grid-area: 1 / 1;
+}
+
+.eb-hud-threat svg:first-child {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentColor;
+}
+
+.eb-hud-threat .eb-icon {
+  box-sizing: content-box;
+  padding: 4px;
+  border: 2px solid currentColor;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-panel-strong);
+}
+
+.eb-hud-threat--warning {
+  color: var(--eb-danger);
+  scale: 1.2;
+  animation: eb-hud-pulse var(--eb-medium) var(--eb-ease) infinite alternate;
+}
+
+@keyframes eb-hud-pulse {
+  to {
+    scale: 1.4;
+  }
+}
+
+.eb-hud-paused {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--eb-gap-4);
+  background: color-mix(in srgb, var(--eb-abyss-950) 55%, transparent);
+}
+
+.eb-hud-paused .eb-panel {
+  inline-size: min(100%, 320px);
+  text-align: center;
+}
+
+.eb-hud-paused h2 {
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-xl);
+}

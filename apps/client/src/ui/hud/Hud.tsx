@@ -1,0 +1,159 @@
+// The HUD of a run (docs/game/13-ui-ux.md#the-hud): health, the evolution ring, the objective, the arrows and
+// pause. It reads the feed's store, never the world; each part renders only when its own numbers change.
+import { useEffect, useRef } from 'react';
+import { useStore } from 'zustand';
+import { useT } from '../../i18n/i18n';
+import { PAUSE_KEY } from '../../input/controls';
+import { cx, percent } from '../kit/format';
+import { Icon } from '../kit/icons';
+import { Button, IconButton, Meter, Panel, Ring } from '../kit/kit';
+import type { HudFeed } from './feed';
+import './hud.css';
+
+/** Under this share of its health the meter turns to danger. */
+const LOW_HEALTH = 0.3;
+
+function Vitals({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const health = useStore(feed.store, (s) => s.health);
+  const { now, of, times } = useStore(feed.store, (s) => s.evolution);
+  return (
+    <div className="eb-hud-vitals" data-testid="hud-vitals">
+      {/* A new threshold passed: a new element, so its flash plays once. */}
+      <span
+        key={times}
+        className={cx('eb-hud-ring', times > 0 && 'eb-hud-ring--flash')}
+        data-evolutions={times}
+      >
+        <Ring label={t('ui.hud.evolution')} value={now} max={of} icon="evolution" />
+      </span>
+      <Meter
+        label={t('ui.hud.health')}
+        value={health.now}
+        max={health.of}
+        tone={health.now < health.of * LOW_HEALTH ? 'danger' : 'health'}
+      />
+    </div>
+  );
+}
+
+function Objective({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const objective = useStore(feed.store, (s) => s.objective);
+  if (!objective) return null;
+  const { kind, now, of } = objective;
+  // In the node's light the line says to stay.
+  const line = kind === 'reach_goal' && now > 0 ? 'hold' : kind;
+  return (
+    <div className="eb-hud-objective" data-testid="hud-objective" data-step={kind}>
+      <Icon name="objective" size={18} />
+      <span>{t(`ui.hud.objective.${line}`, { now, of })}</span>
+      <span className="eb-hud-objective-bar" style={{ inlineSize: percent(now, of) }} />
+    </div>
+  );
+}
+
+function Threats({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const threats = useStore(feed.store, (s) => s.threats);
+  const area = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    // The arrows' box follows the layout, the safe areas and the text above it.
+    const measure = () => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      feed.edge = { left, top, right, bottom };
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      feed.edge = null;
+    };
+  }, [feed]);
+  return (
+    <>
+      <div ref={area} className="eb-hud-edge" data-testid="hud-edge" />
+      {threats.map(({ who, state, x, y, angle }) => (
+        <span
+          key={who}
+          className={cx('eb-hud-threat', state === 'warning' && 'eb-hud-threat--warning')}
+          style={{ translate: `${x}px ${y}px` }}
+          role="img"
+          aria-label={t(`ui.hud.threat.${state}`)}
+          data-threat={state}
+        >
+          <svg viewBox="-24 -24 48 48" aria-hidden="true" style={{ rotate: `${angle}deg` }}>
+            <path d="M22 0L10 -9V9z" />
+          </svg>
+          <Icon name={state === 'warning' ? 'warning' : 'sensory'} size={18} />
+        </span>
+      ))}
+    </>
+  );
+}
+
+function Paused({ onResume, onLeave }: { onResume(): void; onLeave(): void }) {
+  const t = useT();
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.querySelector('button')?.focus({ preventScroll: true }), []);
+  return (
+    <div
+      className="eb-hud-paused"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('ui.hud.paused')}
+      ref={panel}
+    >
+      <Panel className="eb-stack">
+        <h2>{t('ui.hud.paused')}</h2>
+        <Button variant="primary" wide icon="play" data-testid="resume" onClick={onResume}>
+          {t('ui.hud.resume')}
+        </Button>
+        <Button wide icon="back" data-testid="leave" onClick={onLeave}>
+          {t('ui.hud.leave')}
+        </Button>
+      </Panel>
+    </div>
+  );
+}
+
+interface HudProps {
+  feed: HudFeed;
+  paused: boolean;
+  onPause(paused: boolean): void;
+  onLeave(): void;
+}
+
+export function Hud({ feed, paused, onPause, onLeave }: HudProps) {
+  const t = useT();
+  useEffect(() => {
+    const toggle = (e: KeyboardEvent) => {
+      if (e.code === PAUSE_KEY && !e.repeat) onPause(!paused);
+    };
+    window.addEventListener('keydown', toggle);
+    return () => window.removeEventListener('keydown', toggle);
+  }, [paused, onPause]);
+  return (
+    <>
+      <div className="eb-hud" inert={paused}>
+        <div className="eb-hud-bar">
+          <Vitals feed={feed} />
+          <Objective feed={feed} />
+          <IconButton
+            className="eb-hud-pause"
+            icon="pause"
+            label={t('ui.hud.pause')}
+            data-testid="pause"
+            onClick={() => onPause(true)}
+          />
+        </div>
+        <Threats feed={feed} />
+      </div>
+      {paused ? <Paused onResume={() => onPause(false)} onLeave={onLeave} /> : null}
+    </>
+  );
+}
