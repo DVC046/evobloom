@@ -67,7 +67,7 @@ test('a warning shows on the one that warns', async ({ game, page, shot }) => {
 });
 
 test('the creature shows in the light of the closed Genesis Node', async ({ game, shot }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const { map } = await game.play('first_pool', 1);
   // Behind the node, as the camera stands: its petals are between.
   await game.swimTo({ x: map.goal.x, y: map.goal.y - 1 });

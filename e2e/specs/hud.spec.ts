@@ -99,7 +99,7 @@ const ROUND = [
 test('an arrow points at a hunter out of view', async ({ page, game, shot }) => {
   const { width, height } = page.viewportSize() as { width: number; height: number };
   test.skip(width > height || width >= 600, 'only the upright phone sees less far than a hunter');
-  test.setTimeout(150_000);
+  test.setTimeout(270_000);
   await game.play('first_pool', 4);
   // Measured in the page the moment it shows: a chase may come into view, or end, soon after.
   let seen = false;
@@ -110,7 +110,7 @@ test('an arrow points at a hunter out of view', async ({ page, game, shot }) => 
         return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
       },
       undefined,
-      { timeout: 120_000 },
+      { timeout: 240_000 },
     )
     .then(async (found) => {
       await shot('hud-threat');

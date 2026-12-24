@@ -40,7 +40,7 @@ const MEALS = [
 const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(480_000);
   await game.play('first_pool', SEED);
   // The cells heal between the predator's hunts and the membrane softens its bites: either may outlast the wait.
   game.prefer(['absorption_pores', 'propulsion_tail']);
@@ -65,7 +65,7 @@ test('a run from the first bite to its end shows every feedback effect', async (
         return state?.ended ?? null;
       },
       // The predator comes in its own time, slower on a busy machine and slower still on WebGL 2.
-      { timeout: 240_000 },
+      { timeout: 360_000 },
     )
     .toBe('result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');

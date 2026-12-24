@@ -24,28 +24,37 @@ const world = (page: Page) =>
 
 /**
  * Waits until the run has passed `step`. Loading and the first frames' shaders take 2 to 5 s on an idle
- * machine, more with specs side by side.
+ * machine, more with specs side by side (other projects' e2e on the same machine: past half a minute).
  */
 const started = (page: Page, step = 5) =>
-  expect.poll(async () => (await world(page))?.step ?? 0, { timeout: 30_000 }).toBeGreaterThan(step);
+  expect.poll(async () => (await world(page))?.step ?? 0, { timeout: 60_000 }).toBeGreaterThan(step);
 
 /**
  * Waits in the page, frame by frame, until the creature's `axis` has passed `value` (true), or an offer
  * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve. A held
  * `key` is let go in the page in that same frame: under load Playwright's own key-up came late and the
- * creature swam 2 u past the goal.
+ * creature swam 2 u past the goal. A finger cannot be lifted from the page: it is lifted `lead` seconds
+ * early, where the creature's speed would carry it by the time the lift arrives.
  */
-const passes = async (page: Page, axis: 'x' | 'y', sign: 1 | -1, value: number, key?: string) =>
+const passes = async (
+  page: Page,
+  axis: 'x' | 'y',
+  sign: 1 | -1,
+  value: number,
+  { key, lead = 0 }: { key?: string; lead?: number } = {},
+) =>
   (
     await page.waitForFunction(
-      ({ axis, sign, value, key }) => {
+      ({ axis, sign, value, key, lead }) => {
         const w = (window as unknown as { __game: { world(): WorldView | null } }).__game.world();
         if (w?.offer || w?.ended) return 'stopped';
-        if (w === null || (w.creature[axis] - value) * sign < 0) return null;
+        if (w === null) return null;
+        const v = axis === 'x' ? w.creature.vx : w.creature.vy;
+        if ((w.creature[axis] + v * lead - value) * sign < 0) return null;
         if (key) window.dispatchEvent(new KeyboardEvent('keyup', { code: key }));
         return 'passed';
       },
-      { axis, sign, value, key },
+      { axis, sign, value, key, lead },
       { timeout: 30_000 },
     )
   )
@@ -83,10 +92,14 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
   for (const leg of WAY) {
     for (let shown = false; ; ) {
       await touch('touchStart', from);
+      const sent = Date.now();
       await touch('touchMove', { ...from, [leg.axis]: from[leg.axis] + 60 * leg.sign });
+      // The lift comes two round trips after the pass is seen (the wait's answer, the touch): as long as
+      // this one took, twice, within half a second.
+      const lead = Math.min(0.5, (2 * (Date.now() - sent)) / 1000);
       if (leg.axis === 'y' && !shown) await shot('run-stick');
       shown = true;
-      const passed = await passes(page, leg.axis, leg.sign, leg.value);
+      const passed = await passes(page, leg.axis, leg.sign, leg.value, { lead });
       await touch('touchEnd');
       if (passed) break;
       expect((await world(page))?.ended ?? null, 'the run goes on').toBeNull();
@@ -111,7 +124,7 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
   for (const leg of WAY) {
     const key = leg.axis === 'y' ? 'KeyS' : leg.sign > 0 ? 'KeyD' : 'ArrowLeft';
     await page.keyboard.down(key);
-    await passes(page, leg.axis, leg.sign, leg.value, key);
+    await passes(page, leg.axis, leg.sign, leg.value, { key });
     await page.keyboard.up(key);
   }
   await atGoal(page);
@@ -179,6 +192,8 @@ test('a hidden tab pauses the run', async ({ page, game }) => {
 });
 
 test('leaving and coming back leaks nothing', async ({ page, game }) => {
+  // Six starts of the run: under load each may take half a minute.
+  test.setTimeout(240_000);
   // The development server's hot reload keeps every root React ever made; without it, only what we keep is left.
   await page.addInitScript(() => {
     Object.assign(window, { __REACT_DEVTOOLS_GLOBAL_HOOK__: { isDisabled: true } });
