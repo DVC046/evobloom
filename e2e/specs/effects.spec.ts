@@ -127,9 +127,16 @@ const DODGE = { x: 21, y: 4 };
 /** The predator's size class: a creature as big is no prey to it. */
 const PREDATOR_CLASS = 4;
 const AWAY = { x: 13, y: 7 };
+/**
+ * Where it rests after a hurt while it waits to be whole: a spore cloud (what it swam through, or a drifter on it)
+ * or a migration keeps it from healing where it is (M2.D5), so it moves on, round the room west of the gap.
+ */
+const RESTS = [AWAY, { x: 11, y: 2 }, { x: 12, y: 12 }];
 /** Rounds of a bite on purpose, and dodges in each, before it gives up. */
 const ROUNDS = 6;
 const DODGES = 8;
+/** Runs played again after a death (a third bite on the way away, a migration): the effects shown so far stay counted. */
+const AGAIN = 2;
 
 /**
  * Waits until `holds` for the run, an offer meanwhile taking the preferred card; null once the run ends or after
@@ -159,7 +166,8 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   await game.play('first_pool', GROWN_SEED, `unlock=all&adapt=${ADAPTATION}`);
   game.prefer(OFFERED);
   const cut = await filmEffects(page, MUTATIONS);
-  const state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= OFFERED.length);
+  const grow = () => game.feedUntil((s) => (s.events.mutated ?? 0) >= OFFERED.length);
+  const state = await grow();
   expect(state.creature.mutations.map((m) => m.id)).toEqual(GROWN);
   const missing = async () => {
     const { shown } = await game.effects();
@@ -169,8 +177,11 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   // predator at rest after its bite does not): so a bite on purpose, resting by the den until the predator lands one;
   // dodges to and fro while it hunts again (the turn at each end bursts and leaves a charge in its way), until a
   // charge goes off or a second bite lands; then away out of its territory until the cells close the wound. The
-  // membrane pulses meanwhile. Each round starts whole, so two bites never end it.
-  const full = state.creature.health;
+  // membrane pulses meanwhile. Each round starts whole, so two bites never end it; a third on the way away may, and
+  // the next run (the next seed, the cells again from the start) goes on with what is still missing.
+  let full = state.creature.health;
+  let again = AGAIN;
+  let seed = GROWN_SEED;
   const shown = async (id: string) => !(await missing()).includes(id);
   // Where each round stopped short, so that a miss says why.
   const why: string[] = [];
@@ -188,12 +199,43 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
     const c = now.creature;
     return `class ${c.sizeClass} at ${at(c)}; predator ${p ? `at ${at(p)}, ${p.phase}` : 'none'}`;
   };
+  // Waits until `holds`, moving to the next rest whenever something hurts it meanwhile; null once the run ends.
+  let rested = 0;
+  const rest = async (holds: (state: RunState) => boolean, ms: number) => {
+    for (const by = Date.now() + ms; Date.now() < by; ) {
+      let top = 0;
+      const got = await until(
+        game,
+        (s) => {
+          const hurt = s.creature.health < top;
+          top = Math.max(top, s.creature.health);
+          return hurt || holds(s);
+        },
+        by - Date.now(),
+      );
+      if (!got || holds(got)) return got;
+      rested = (rested + 1) % RESTS.length;
+      await swim(RESTS[rested] ?? AWAY);
+    }
+    return null;
+  };
   // The rounds stop in time for the strip and the shot, so that a miss fails with its reasons, not the timeout.
   const end = Date.now() + 480_000;
   for (let round = 0; round < ROUNDS && Date.now() < end && (await missing()).length > 0; round++) {
-    if (!(await until(game, (s) => s.creature.health >= full, 180_000))) {
-      why.push(`round ${round}: not whole`);
-      break;
+    const run = await game.state().catch(() => null);
+    if (!run || run.ended !== null) {
+      why.push(`round ${round}: the run ended (${run?.ended ?? 'its result shows'})`);
+      if (again-- <= 0) break;
+      await expect.poll(() => game.screen(), { timeout: 30_000 }).toBe('result');
+      await page.getByTestId('play-again').click();
+      await expect
+        .poll(async () => (await game.state().catch(() => null))?.seed, { timeout: 30_000 })
+        .toBe(++seed);
+      full = (await grow()).creature.health;
+    }
+    if (!(await rest((s) => s.creature.health >= full, 180_000))) {
+      why.push(`round ${round}: not whole (${await seen()})`);
+      continue;
     }
     const whole = await game.state();
     if (whole.creature.sizeClass >= PREDATOR_CLASS) {
@@ -201,20 +243,20 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
       break;
     }
     const before = await swim(NEAR_DEN);
-    if (!before) break;
+    if (!before) continue;
     // The predator roams its territory between hunts: away from the den, the next round finds it home again.
     const bitten = await until(game, (s) => s.creature.health < before.creature.health, 60_000);
     if (!bitten) {
       why.push(`round ${round}: no bite by the den (${await seen()})`);
-      if (!(await swim(AWAY))) break;
+      await swim(AWAY);
       continue;
     }
     for (let leg = 0; leg < DODGES && !(await shown('fx_discharge')); leg++) {
       const now = await swim(leg % 2 === 0 ? DODGE : NEAR_DEN);
       if (!now || now.creature.health < bitten.creature.health) break;
     }
-    if (!(await swim(AWAY))) break;
-    await until(game, (s) => (s.events.healed ?? 0) > (bitten.events.healed ?? 0));
+    if (!(await swim(AWAY))) continue;
+    await rest((s) => (s.events.healed ?? 0) > (bitten.events.healed ?? 0), 90_000);
   }
   expect(await missing(), why.join('; ')).toEqual([]);
   const strip = await cut();
