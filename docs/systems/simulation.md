@@ -134,13 +134,7 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 
 `cost.slow.test.ts` prints it (`pnpm -F @eb/game-core test:slow`). The aim: under 0.5 ms a step, a full pool, a mid phone.
 
-| What a step holds | Median | 99th percentile |
-| ----------------- | ------ | --------------- |
-| the creature and food, rules 3 | 1.1 µs | 2.8 µs |
-| the same pool with some 16 organisms, rules 6 | 13.7 µs | 28.5 µs |
-
-These (a desktop i5-10400, Node) are over all batches of 100 steps. Since M1.D3 the test plays one
-run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
+The test plays one run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
 
 - **the dearest 100 steps** pass 62.5 µs a step, the aim for a phone taken as 8 times slower (a guess until M0.G1);
 - **the cost** passes 1.5 times its `usual`. The cost is the mean step in thousandths of a yardstick (fixed work timed beside it), so a slower
