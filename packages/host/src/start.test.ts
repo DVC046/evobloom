@@ -1,6 +1,6 @@
 import { newProfile } from '@eb/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { runStartOf } from './start';
+import { adaptationsOf, runStartOf } from './start';
 
 const MUTATIONS = [
   { id: 'fin', unlock: 'start', rarity: 'common' },
@@ -58,5 +58,11 @@ describe('runStartOf', () => {
     expect(start('horn', ['head_start'])).toBeUndefined();
     expect(start('horn', ['head_start', 'horns'])).toBe('horn');
     expect(start('gone', ['head_start'])).toBeUndefined();
+  });
+
+  it('tells which adaptations there are to choose from: none before the research', () => {
+    expect(adaptationsOf({ research: ['horns'] }, CONTENT)).toEqual([]);
+    expect(adaptationsOf({ research: ['head_start'] }, CONTENT)).toEqual(['fin']);
+    expect(adaptationsOf({ research: ['head_start', 'horns', 'sparks'] }, CONTENT)).toEqual(['fin', 'horn']);
   });
 });

@@ -8,6 +8,7 @@ export type Screen =
   | 'settings'
   | 'run'
   | 'result'
+  | 'research'
   | 'gallery'
   | 'field'
   | 'input'

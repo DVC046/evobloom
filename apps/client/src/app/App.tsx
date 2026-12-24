@@ -11,6 +11,8 @@ import { useScreen, watchScreen } from './screen-class';
 const Run = lazy(() => import('../game/RunScreen'));
 // Shown only after a run, which fetches it as it ends.
 const Results = lazy(() => import('../ui/screens/results/Results'));
+// Its nodes are content, which the title does without.
+const Research = lazy(() => import('../ui/screens/research/Research'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
@@ -36,6 +38,11 @@ export function App() {
         {screen === 'result' ? (
           <Suspense fallback={null}>
             <Results />
+          </Suspense>
+        ) : null}
+        {screen === 'research' ? (
+          <Suspense fallback={null}>
+            <Research />
           </Suspense>
         ) : null}
         {screen === 'gallery' && Gallery ? (

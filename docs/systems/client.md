@@ -121,6 +121,9 @@ run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_
 `finishRun` counts it (host.md#what-a-run-adds), `game/result.ts` makes its `RunResult`, and `finish` shows `ui/screens/results/`, a
 lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to title. News plays once seen.
 
+**The research**, `ui/screens/research/` (a lazy chunk: `go('research')` from the title and the results; back and Escape go to the
+title): a node is bought on a second press; the starting adaptation is chosen in its node, which comes first once bought.
+
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
 the HUD, gone while paused; it only calls `session.choose` and `session.reroll` (a frame, logged at once). `change.ts`: a card's line by effect kind, the synergies it opens.
 Upright, the line is beside the icon; on its side or under 700 px high the title is for screen readers only. Not yet: the preview of the part on the card (M4.C5).

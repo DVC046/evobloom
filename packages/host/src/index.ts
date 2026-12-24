@@ -5,4 +5,4 @@ export type { Changed, Finished, Host, Loaded, RunSummary, SaveProblem } from '.
 export { MemoryHost } from './memory-host';
 export { type Migrated, migrate } from './migrate';
 export { type Gains, NO_GAINS, type Recorded, type Refusal } from './ops';
-export { type ProfileStart, runStartOf, type StartContent, type StartOptions } from './start';
+export { adaptationsOf, type ProfileStart, runStartOf, type StartContent, type StartOptions } from './start';

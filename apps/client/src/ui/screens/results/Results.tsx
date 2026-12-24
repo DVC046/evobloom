@@ -242,11 +242,11 @@ export default function Results() {
         <Button variant="primary" icon="play" data-testid="play-again" onClick={play}>
           {t('ui.result.again')}
         </Button>
-        {/* The Archive opens with card M4.C2, the research with M4.C3. */}
+        {/* The Archive opens with card M4.C2. */}
         <Button icon="archive" data-testid="to-archive" disabled>
           {t('ui.result.archive')}
         </Button>
-        <Button icon="research" data-testid="to-research" disabled>
+        <Button icon="research" data-testid="to-research" onClick={() => go('research')}>
           {t('ui.result.research')}
         </Button>
         <Button icon="back" data-testid="to-title" onClick={() => go('title')}>

@@ -27,28 +27,48 @@ export interface StartOptions {
   readonly unlockAll?: boolean;
 }
 
-/** The run's start from the profile. `unlockAll` gives all but the adaptation, which stays the player's choice. */
-export function runStartOf(
-  profile: Profile,
+/** What the bought nodes open, and the `research` mutations unlocked, in the content's order. */
+function openedBy(
+  profile: Pick<Profile, 'research'>,
   { mutations, research }: StartContent,
-  options: StartOptions = {},
-): ProfileStart {
-  const all = options.unlockAll === true;
+  { unlockAll = false }: StartOptions,
+) {
   const open = research.filter((r) => profile.research.includes(r.id)).map((r) => r.unlocks);
   const opened = new Set(open.flatMap((u) => (u.kind === 'mutation' ? u.mutation : [])));
   const unlocked = mutations
-    .filter((m) => m.unlock === 'research' && (all || opened.has(m.id)))
+    .filter((m) => m.unlock === 'research' && (unlockAll || opened.has(m.id)))
     .map((m) => m.id);
+  return { open, unlocked };
+}
+
+/** The mutations a run may start with, in the content's order: in the pool, and of a rarity the research allows. */
+export function adaptationsOf(
+  profile: Pick<Profile, 'research'>,
+  content: StartContent,
+  options: StartOptions = {},
+): string[] {
+  const { open, unlocked } = openedBy(profile, content, options);
+  return content.mutations
+    .filter((m) => m.unlock === 'start' || unlocked.includes(m.id))
+    .filter((m) => open.some((u) => u.kind === 'starting_adaptation' && u.rarity === m.rarity))
+    .map((m) => m.id);
+}
+
+/** The run's start from the profile. `unlockAll` gives all but the adaptation, which stays the player's choice. */
+export function runStartOf(
+  profile: Profile,
+  content: StartContent,
+  options: StartOptions = {},
+): ProfileStart {
+  const all = options.unlockAll === true;
+  const { open, unlocked } = openedBy(profile, content, options);
   const rerolls = open.reduce((sum, u) => sum + (u.kind === 'reroll' ? u.perRun : 0), 0);
 
-  const chosen = mutations.find((m) => m.id === profile.adaptation);
-  const adapts =
-    chosen !== undefined &&
-    (chosen.unlock === 'start' || unlocked.includes(chosen.id)) &&
-    open.some((u) => u.kind === 'starting_adaptation' && u.rarity === chosen.rarity);
+  const { adaptation } = profile;
+  const adapts = adaptation !== null && adaptationsOf(profile, content, options).includes(adaptation);
   return {
     unlocked,
-    ...(adapts ? { adaptation: chosen.id } : {}),
+    ...(adapts ? { adaptation } : {}),
     rerolls: all ? Math.max(1, rerolls) : rerolls,
     deepRanks: all || open.some((u) => u.kind === 'deep_ranks'),
   };

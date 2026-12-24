@@ -44,6 +44,9 @@ export function Title() {
           {problem ? t(`ui.saves.${problem}`) : null}
         </p>
         <div className="eb-row">
+          <Button variant="quiet" icon="research" data-testid="open-research" onClick={() => go('research')}>
+            {t('ui.title.research')}
+          </Button>
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
             {t('ui.title.settings')}
           </Button>

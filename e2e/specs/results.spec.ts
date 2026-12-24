@@ -102,4 +102,7 @@ test('the results fit the pseudo-locale', async ({ page, game, shot }) => {
   await shot('results-qps');
   await toEnd(page);
   await shot('results-qps-end');
+  // Its Research button opens the nodes.
+  await page.getByTestId('to-research').click();
+  await expect(page.locator('[data-node]').first()).toBeVisible();
 });

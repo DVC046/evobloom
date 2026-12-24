@@ -38,7 +38,7 @@ In the client, `changeProfile((h) => h.research(node))` (`platform/host.ts`) mak
 `runStartOf(profile, { mutations, research }, { unlockAll })` gives the run's start: the body, the `research` mutations unlocked on top of the
 `start` ones, the starting adaptation, the rerolls and deep ranks (game-core's `RunStart`, by shape: the host does not import game-core). Research widens the
 pool, never the creature's numbers (ADR 0021). It matches what a node unlocks, never its id. The
-adaptation is the profile's `adaptation`, given only while the research allows its rarity and it is in the pool; `unlockAll` (`?unlock=all` in development) unlocks every `research` mutation, one reroll and deep ranks. The client's
+adaptation is the profile's `adaptation`, given only while the research allows its rarity and it is in the pool (`adaptationsOf` lists those to choose from); `unlockAll` (`?unlock=all` in development) unlocks every `research` mutation, one reroll and deep ranks. The client's
 `runOptions` (`apps/client/src/game/samples.ts`) starts every run through it, with `currentProfile()` (`platform/host.ts`);
 `?adapt=<mutation id>` in development adds a starting adaptation (rank I) without research, for specs that need a mutation
 without feeding, and growing, to its offer.

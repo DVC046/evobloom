@@ -189,3 +189,5 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M4.D1: `pnpm e2e flow`, `results` and `smoke` (phone): 10 passed; a run given up by a restart and one left are both in the saved profile.
   `pnpm balance`: every band holds, a first win pays 33, 37 and 39 Insight (medians; balance.md#insight). Not tried by hand: two real tabs, the
   browser's question about persistent storage (Firefox asks the player).
+- 2026-12-24 M4.C3: `pnpm e2e research`, `smoke` and `results`, `--all`: 60 passed. Electric Membrane bought is in the next run's pool, Second Look
+  gives its reroll, the chosen tail is grown from the start. CHECK on a phone: is the starting adaptation found again at the top of the list?

@@ -94,6 +94,7 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/game/13-ui-ux.md#the-archive · docs/game/08-discovery.md#the-genetic-archive
 - do: Tabs for organisms, mutations, synergies, events; an entry with portrait, biome, characteristics, role or family, rarity,
   relationships; undiscovered entries as silhouettes with their clue. Open the closed Archive buttons of the title and the results.
+  Field Notes (`precise_clues`) can be bought since M4.C3 and does nothing yet: with it the clues name the module and the event.
 - done when: Screenshots of a fresh and a full archive on all projects.
 
 ### M4.C3 · The research screen
@@ -111,7 +112,7 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: apps/client/src/ui/screens/main/**, apps/client/src/ui/screens/collection/**, apps/client/src/ui/screens/biomes/**
 - read: docs/game/13-ui-ux.md#screens · docs/game/08-discovery.md#species
 - do: The main screen with the favourite creature large and turning; the Collection (portrait, history, compare, rename,
-  favourite); Biomes with the Pools open and four silhouettes.
+  favourite); Biomes with the Pools open and four silhouettes. The title's Research button (M4.C3) moves to the main screen.
 - done when: Screenshots on all six projects; a renamed favourite survives a reload.
 
 ### M4.C5 · Portraits
