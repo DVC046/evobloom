@@ -3,6 +3,7 @@
   "id": "arc_wake",
   "name": "synergy.arc_wake.name",
   "hint": "synergy.arc_wake.hint",
+  "clue": "synergy.arc_wake.clue",
   "needs": ["propulsion_tail", "electric_membrane"],
   "adds": [
     {

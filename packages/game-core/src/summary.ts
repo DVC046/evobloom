@@ -1,54 +1,17 @@
 // What a run comes to (docs/systems/simulation.md#the-summary): tallied from the events of every step, live or in a
-// replay, and read with the world it ended in.
+// replay, and read with the world it ended in. The type is @eb/shared's, which the host's `finishRun` takes too.
+import type { Discovery, Harm, Meal, RunSummary } from '@eb/shared/schemas';
 import { PLAYER } from './damage';
-import type { EndReason } from './events';
 import { RULES_VERSION, type World } from './world';
 
-/** What it ate of one kind. */
-export interface Meal {
-  readonly id: string;
-  /** Eaten up whole; 0 when it only took bites. */
-  readonly count: number;
-  /** Biomass it gained, single bites included. */
-  readonly biomass: number;
-}
-
-/** What one kind did to it. */
-export interface Harm {
-  readonly id: string;
-  readonly hits: number;
-  readonly damage: number;
-}
-
-/** Plain data: equal runs give equal summaries, and JSON keeps them. */
-export interface RunSummary {
-  readonly seed: number;
-  readonly rules: number;
-  readonly body: string;
-  /** Null while the run goes on. */
-  readonly outcome: EndReason | null;
-  /** How long it took, in steps; time spent on a choice is none. */
-  readonly steps: number;
-  readonly sizeClass: number;
-  readonly energy: number;
-  readonly biomass: number;
-  /** In the order they grew, the starting adaptation first. */
-  readonly mutations: readonly { readonly id: string; readonly rank: number }[];
-  /** Steps of the objective done, of how many. */
-  readonly objective: { readonly done: number; readonly of: number };
-  /** In the order it first ate each. */
-  readonly eaten: readonly Meal[];
-  /** In the order each first hurt it. */
-  readonly hurtBy: readonly Harm[];
-  /** The content id of what killed it, or null. */
-  readonly killedBy: string | null;
-}
+export type { Discovery, Harm, Meal, RunSummary };
 
 /** Counts a run's events. `take` the world once after every `step`, then ask for the `summary`. */
 export class RunTally {
   // Maps in the order of their first entry, which the run decides.
   private readonly eaten = new Map<string, Meal>();
   private readonly harm = new Map<string, Harm>();
+  private readonly discoveries: Discovery[] = [];
   private killedBy: string | null = null;
 
   private ate(id: string, count: number, biomass: number): void {
@@ -64,6 +27,7 @@ export class RunTally {
         const so = this.harm.get(e.id);
         this.harm.set(e.id, { id: e.id, hits: (so?.hits ?? 0) + 1, damage: (so?.damage ?? 0) + e.amount });
       } else if (e.type === 'died' && e.who === PLAYER) this.killedBy = e.id;
+      else if (e.type === 'discovered') this.discoveries.push({ kind: e.kind, id: e.id });
     }
   }
 
@@ -83,6 +47,7 @@ export class RunTally {
       eaten: [...this.eaten.values()],
       hurtBy: [...this.harm.values()],
       killedBy: this.killedBy,
+      discoveries: [...this.discoveries],
     };
   }
 }

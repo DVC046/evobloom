@@ -3,6 +3,7 @@
   "id": "rare_matter",
   "name": "resource.rare_matter.name",
   "hint": "resource.rare_matter.hint",
+  "clue": "resource.rare_matter.clue",
   "food": "rare",
   "energy": 8,
   "biomass": 4,

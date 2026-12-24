@@ -108,6 +108,8 @@ export const Effect = z.discriminatedUnion('kind', [
 export type Effect = z.infer<typeof Effect>;
 
 const named = { id: ContentId, name: TextKey, hint: TextKey };
+/** What can be discovered has a clue: where or when to look (docs/game/08-discovery.md#the-genetic-archive). */
+const clued = { ...named, clue: TextKey };
 
 /** The organism the player starts a run as (docs/game/03-creature.md). */
 export const Body = z
@@ -157,7 +159,7 @@ export type Body = z.infer<typeof Body>;
 export const Mutation = z
   .object({
     $schema: z.string().optional(),
-    ...named,
+    ...clued,
     /** The one line on its card: the primary effect. */
     blurb: TextKey,
     family: Family,
@@ -180,7 +182,7 @@ export type Mutation = z.infer<typeof Mutation>;
 export const Synergy = z
   .object({
     $schema: z.string().optional(),
-    ...named,
+    ...clued,
     /** Mutation ids or tags. On once every need is met, each by another mutation, at any rank. */
     needs: z.array(ContentId).min(2).max(4),
     /** The effects it adds to those of the mutations. */
@@ -211,7 +213,7 @@ export type Role = z.infer<typeof Role>;
 export const Organism = z
   .object({
     $schema: z.string().optional(),
-    ...named,
+    ...clued,
     rarity: Rarity,
     role: Role,
     sizeClass,
@@ -279,16 +281,22 @@ export const Resource = z
     regrow: steps.optional(),
     /** Counts as a discovery when eaten. */
     discovery: z.boolean().default(false),
+    /** Its clue in the Archive; a discovery has one. */
+    clue: TextKey.optional(),
     asset: ContentId,
   })
-  .strict();
+  .strict()
+  .refine((r) => !r.discovery || r.clue !== undefined, {
+    message: 'a resource that is a discovery has a clue',
+    path: ['clue'],
+  });
 export type Resource = z.infer<typeof Resource>;
 
 /** A temporary change to the pool (docs/game/05-ecosystem.md#events). */
 export const EcoEvent = z
   .object({
     $schema: z.string().optional(),
-    ...named,
+    ...clued,
     warn: z.number().int().min(MIN_EVENT_WARNING_STEPS).max(1200),
     duration: steps,
     /** Steps before it may happen again in the same run. */

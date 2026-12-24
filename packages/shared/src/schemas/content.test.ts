@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalJson } from '../canonical';
-import { Body, type MapModule, Mutation, moduleProblems, Organism } from './index';
+import { Body, type MapModule, Mutation, moduleProblems, Organism, Resource } from './index';
 
 const hunter = {
   id: 'small_hunter',
   name: 'organism.small_hunter.name',
   hint: 'organism.small_hunter.hint',
+  clue: 'organism.small_hunter.clue',
   rarity: 'common',
   role: 'hunter',
   sizeClass: 2,
@@ -32,6 +33,22 @@ describe('the fairness floors in the organism schema', () => {
       const bad = { ...hunter, attack: { ...hunter.attack, ...attack } };
       expect(Organism.safeParse(bad).success, JSON.stringify(attack)).toBe(false);
     }
+  });
+});
+
+describe('clues', () => {
+  it('are refused missing from what can be discovered', () => {
+    const { clue: _, ...unclued } = hunter;
+    expect(Organism.safeParse(unclued).success).toBe(false);
+    const matter = {
+      ...{ id: 'rare_matter', name: 'resource.rare_matter.name', hint: 'resource.rare_matter.hint' },
+      ...{ food: 'rare', energy: 8, biomass: 4, radius: 0.3, bites: 1, asset: 'rare_matter' },
+    };
+    expect(Resource.safeParse(matter).success, 'plain food needs none').toBe(true);
+    expect(Resource.safeParse({ ...matter, discovery: true }).success).toBe(false);
+    expect(
+      Resource.safeParse({ ...matter, discovery: true, clue: 'resource.rare_matter.clue' }).success,
+    ).toBe(true);
   });
 });
 
@@ -69,6 +86,7 @@ describe('mutations', () => {
       id: 'propulsion_tail',
       name: 'mutation.propulsion_tail.name',
       hint: 'mutation.propulsion_tail.hint',
+      clue: 'mutation.propulsion_tail.clue',
       blurb: 'mutation.propulsion_tail.blurb',
       family: 'mobility',
       rarity: 'common',

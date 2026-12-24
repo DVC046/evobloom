@@ -3,6 +3,7 @@
   "id": "absorption_pores",
   "name": "mutation.absorption_pores.name",
   "hint": "mutation.absorption_pores.hint",
+  "clue": "mutation.absorption_pores.clue",
   "blurb": "mutation.absorption_pores.blurb",
   "family": "absorption",
   "rarity": "common",

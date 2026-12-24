@@ -3,6 +3,7 @@
   "id": "spore_drifter",
   "name": "organism.spore_drifter.name",
   "hint": "organism.spore_drifter.hint",
+  "clue": "organism.spore_drifter.clue",
   "rarity": "uncommon",
   "role": "drifter",
   "sizeClass": 2,

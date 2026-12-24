@@ -3,6 +3,7 @@
   "id": "small_hunter",
   "name": "organism.small_hunter.name",
   "hint": "organism.small_hunter.hint",
+  "clue": "organism.small_hunter.clue",
   "rarity": "common",
   "role": "hunter",
   "sizeClass": 2,

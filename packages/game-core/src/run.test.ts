@@ -26,6 +26,8 @@ interface Golden {
   seed: number;
   log: string;
   hash: string;
+  /** What the run met, in its order (discover.ts): `kind:id`, comma-separated (Biome keeps a string as it is). */
+  discoveries?: string;
 }
 const GOLDEN: Record<string, Golden> = {
   first_pool_crossing: crossing,
@@ -46,11 +48,17 @@ const optionsOf = (golden: Golden) => ({
 });
 
 describe.each(Object.entries(GOLDEN))('the golden run %s', (name, golden) => {
-  it('ends on its hash (after a change of the rules on purpose: docs/systems/simulation.md#golden-runs)', async () => {
-    // The log is spelled again with today's rules, so `vitest -u` pins both.
+  it('ends on its hash and lists its discoveries (a change of the rules on purpose: docs/systems/simulation.md#golden-runs)', async () => {
+    // The log is spelled again with today's rules, so `vitest -u` pins all three.
     const log = encodeLog(decodeLog(golden.log).frames);
-    const hash = hashWorld(run({ ...optionsOf(golden), log }));
-    await expect(`${JSON.stringify({ ...golden, log, hash }, null, 2)}\n`).toMatchFileSnapshot(
+    const tally = new RunTally();
+    const end = run({ ...optionsOf(golden), log, onStep: (w) => tally.take(w) });
+    const hash = hashWorld(end);
+    const discoveries = tally
+      .summary(end)
+      .discoveries.map((d) => `${d.kind}:${d.id}`)
+      .join(', ');
+    await expect(`${JSON.stringify({ ...golden, log, hash, discoveries }, null, 2)}\n`).toMatchFileSnapshot(
       `./golden/${name}.json`,
     );
   });
@@ -195,6 +203,10 @@ describe('the endings', () => {
       objective: { done: 3, of: 3 },
       // Bites of three tufts, none eaten up.
       eaten: [{ id: 'tuft', count: 0, biomass: 17 }],
+      discoveries: [
+        { kind: 'mutation', id: 'pore' },
+        { kind: 'mutation', id: 'fin' },
+      ],
       ...{ hurtBy: [], killedBy: null },
     });
   });

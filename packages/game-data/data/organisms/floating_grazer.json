@@ -3,6 +3,7 @@
   "id": "floating_grazer",
   "name": "organism.floating_grazer.name",
   "hint": "organism.floating_grazer.hint",
+  "clue": "organism.floating_grazer.clue",
   "rarity": "common",
   "role": "grazer",
   "sizeClass": 3,

@@ -3,6 +3,7 @@
   "id": "overcharge",
   "name": "synergy.overcharge.name",
   "hint": "synergy.overcharge.hint",
+  "clue": "synergy.overcharge.clue",
   "needs": ["electric_membrane", "absorption_pores"],
   "adds": [
     {

@@ -3,6 +3,7 @@
   "id": "basic_predator",
   "name": "organism.basic_predator.name",
   "hint": "organism.basic_predator.hint",
+  "clue": "organism.basic_predator.clue",
   "rarity": "uncommon",
   "role": "predator",
   "sizeClass": 4,

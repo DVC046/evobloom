@@ -4,6 +4,7 @@
 import { behave } from './behaviours/behaviours';
 import { swim } from './creature/creature';
 import { grow } from './creature/grow';
+import { discover } from './discover';
 import { playEffects } from './effects/effects';
 import { endRun } from './events';
 import { direct } from './events/director';
@@ -45,6 +46,7 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['director', direct], // the pool's events: warned, started, ended
   ['spawns', spawns], // regrowth and populations
   ['objective', pursue], // its steps, and the run's end
+  ['discoveries', discover], // what the run met first, from the step's events
 ];
 
 /**

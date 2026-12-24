@@ -17,7 +17,13 @@ import { drawOffer } from './offer';
 type EffectIn = { kind: Effect['kind'] } & Record<string, unknown>;
 const mutation = (id: string, ranks: EffectIn[][], more: object = {}) =>
   Mutation.parse({
-    ...{ id, name: `test.${id}.name`, hint: `test.${id}.hint`, blurb: `test.${id}.blurb` },
+    ...{
+      id,
+      name: `test.${id}.name`,
+      hint: `test.${id}.hint`,
+      clue: `test.${id}.clue`,
+      blurb: `test.${id}.blurb`,
+    },
     ...{ family: 'mobility', rarity: 'common', part: { asset: id, socket: 'rear' }, tags: ['test'] },
     ...{ nameRoot: 'test', unlock: 'start', ranks, ...more },
   });

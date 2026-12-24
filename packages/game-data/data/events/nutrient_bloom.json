@@ -3,6 +3,7 @@
   "id": "nutrient_bloom",
   "name": "event.nutrient_bloom.name",
   "hint": "event.nutrient_bloom.hint",
+  "clue": "event.nutrient_bloom.clue",
   "warn": 180,
   "duration": 1200,
   "cooldown": 1800,

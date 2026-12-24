@@ -4,6 +4,8 @@ import { Biome, Body, EcoEvent, Mutation, Objective, Organism, Resource } from '
 import type { Content, WorldMap } from '../world';
 
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
+/** What can be discovered has a clue too. */
+const clued = (id: string) => ({ ...named(id), clue: `test.${id}.clue` });
 
 /** `firstPool` of @eb/worldgen: `#` rock, `s` the start, `g` the goal, `n` and `a` food. */
 const FIRST_POOL = [
@@ -103,7 +105,7 @@ export const CONTENT: Content = {
   mutations: [],
   organisms: [
     Organism.parse({
-      ...named('mote'),
+      ...clued('mote'),
       ...{ rarity: 'common', role: 'nutrient', sizeClass: 0, radius: 0.35, health: 1, speed: 0.3 },
       behaviours: [{ kind: 'drift', speed: 0.3 }],
       diet: [],
@@ -111,7 +113,7 @@ export const CONTENT: Content = {
       asset: 'mote',
     }),
     Organism.parse({
-      ...named('stalker'),
+      ...clued('stalker'),
       ...{ rarity: 'common', role: 'hunter', sizeClass: 2, radius: 0.6, health: 30, speed: 3.2 },
       behaviours: [
         { kind: 'hunt', radius: 6, giveUp: 240 },
@@ -123,7 +125,7 @@ export const CONTENT: Content = {
       asset: 'stalker',
     }),
     Organism.parse({
-      ...named('brute'),
+      ...clued('brute'),
       ...{ rarity: 'uncommon', role: 'predator', sizeClass: 4, radius: 1.4, health: 160, speed: 2.6 },
       behaviours: [
         { kind: 'hunt', radius: 8, giveUp: 300 },
@@ -185,7 +187,7 @@ export const CONTENT: Content = {
 /** Each of its own family and socket, so that the offer shows all three (docs/systems/creature.md#the-offer). */
 const part = (id: string, family: string, socket: string, effect: object) =>
   Mutation.parse({
-    ...{ ...named(id), blurb: `test.${id}.blurb`, family, rarity: 'common', tags: ['test'] },
+    ...{ ...clued(id), blurb: `test.${id}.blurb`, family, rarity: 'common', tags: ['test'] },
     ...{ part: { asset: id, socket }, nameRoot: 'test', unlock: 'start', ranks: [[effect]] },
   });
 
@@ -209,7 +211,7 @@ export const WHOLE: Content = {
 };
 
 const kind = (id: string, rest: object) =>
-  Organism.parse({ ...named(id), asset: id, rarity: 'common', diet: [], ...rest });
+  Organism.parse({ ...clued(id), asset: id, rarity: 'common', diet: [], ...rest });
 
 /** The same content with every role of the MVP: what grazes, what schools and flees, what bursts on touch. */
 export const LIVING: Content = {
@@ -253,7 +255,7 @@ export const LIVING: Content = {
 
 /** Short, close together and soon, so that a run of a minute has all three. */
 const event = (id: string, effect: object) =>
-  EcoEvent.parse({ ...named(id), warn: 180, duration: 400, cooldown: 2400, earliest: 60, weight: 1, effect });
+  EcoEvent.parse({ ...clued(id), warn: 180, duration: 400, cooldown: 2400, earliest: 60, weight: 1, effect });
 
 /** The same content with the three events of the MVP, and one who comes only with the surge. */
 export const LIVELY: Content = {

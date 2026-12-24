@@ -3,6 +3,7 @@
   "id": "propulsion_tail",
   "name": "mutation.propulsion_tail.name",
   "hint": "mutation.propulsion_tail.hint",
+  "clue": "mutation.propulsion_tail.clue",
   "blurb": "mutation.propulsion_tail.blurb",
   "family": "mobility",
   "rarity": "common",

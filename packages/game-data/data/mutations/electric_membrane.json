@@ -3,6 +3,7 @@
   "id": "electric_membrane",
   "name": "mutation.electric_membrane.name",
   "hint": "mutation.electric_membrane.hint",
+  "clue": "mutation.electric_membrane.clue",
   "blurb": "mutation.electric_membrane.blurb",
   "family": "energy",
   "rarity": "rare",

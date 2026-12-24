@@ -3,6 +3,7 @@
   "id": "reinforced_membrane",
   "name": "mutation.reinforced_membrane.name",
   "hint": "mutation.reinforced_membrane.hint",
+  "clue": "mutation.reinforced_membrane.clue",
   "blurb": "mutation.reinforced_membrane.blurb",
   "family": "defense",
   "rarity": "common",

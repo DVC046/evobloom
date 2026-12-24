@@ -3,6 +3,7 @@
   "id": "camouflage_skin",
   "name": "mutation.camouflage_skin.name",
   "hint": "mutation.camouflage_skin.hint",
+  "clue": "mutation.camouflage_skin.clue",
   "blurb": "mutation.camouflage_skin.blurb",
   "family": "defense",
   "rarity": "uncommon",

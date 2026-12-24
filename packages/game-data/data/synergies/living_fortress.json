@@ -3,6 +3,7 @@
   "id": "living_fortress",
   "name": "synergy.living_fortress.name",
   "hint": "synergy.living_fortress.hint",
+  "clue": "synergy.living_fortress.clue",
   "needs": ["reinforced_membrane", "regenerative_cells"],
   "adds": [
     {

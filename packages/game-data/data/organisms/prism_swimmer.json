@@ -3,6 +3,7 @@
   "id": "prism_swimmer",
   "name": "organism.prism_swimmer.name",
   "hint": "organism.prism_swimmer.hint",
+  "clue": "organism.prism_swimmer.clue",
   "rarity": "rare",
   "role": "passive",
   "sizeClass": 1,

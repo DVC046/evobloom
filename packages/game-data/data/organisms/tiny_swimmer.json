@@ -3,6 +3,7 @@
   "id": "tiny_swimmer",
   "name": "organism.tiny_swimmer.name",
   "hint": "organism.tiny_swimmer.hint",
+  "clue": "organism.tiny_swimmer.clue",
   "rarity": "common",
   "role": "passive",
   "sizeClass": 1,

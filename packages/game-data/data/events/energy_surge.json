@@ -3,6 +3,7 @@
   "id": "energy_surge",
   "name": "event.energy_surge.name",
   "hint": "event.energy_surge.hint",
+  "clue": "event.energy_surge.clue",
   "warn": 180,
   "duration": 1500,
   "cooldown": 2400,

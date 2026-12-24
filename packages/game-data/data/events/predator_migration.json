@@ -3,6 +3,7 @@
   "id": "predator_migration",
   "name": "event.predator_migration.name",
   "hint": "event.predator_migration.hint",
+  "clue": "event.predator_migration.clue",
   "warn": 240,
   "duration": 1800,
   "cooldown": 2400,

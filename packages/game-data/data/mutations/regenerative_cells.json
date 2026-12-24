@@ -3,6 +3,7 @@
   "id": "regenerative_cells",
   "name": "mutation.regenerative_cells.name",
   "hint": "mutation.regenerative_cells.hint",
+  "clue": "mutation.regenerative_cells.clue",
   "blurb": "mutation.regenerative_cells.blurb",
   "family": "defense",
   "rarity": "uncommon",

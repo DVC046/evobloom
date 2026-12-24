@@ -16,7 +16,13 @@ import { play, poolOf, type Seen } from './random-pool';
 
 const [MOTE, STALKER, BRUTE] = CONTENT.organisms as [Organism, Organism, Organism];
 const GRAZER = Organism.parse({
-  ...{ id: 'grazer', name: 'test.grazer.name', hint: 'test.grazer.hint', asset: 'grazer' },
+  ...{
+    id: 'grazer',
+    name: 'test.grazer.name',
+    hint: 'test.grazer.hint',
+    clue: 'test.grazer.clue',
+    asset: 'grazer',
+  },
   ...{ rarity: 'common', role: 'nutrient', sizeClass: 3, radius: 1, health: 80, speed: 1.4 },
   behaviours: [
     { kind: 'seek_food', radius: 8 },
@@ -186,6 +192,7 @@ describe('food and organisms', () => {
     expect(events).toMatchObject([
       { type: 'eaten', who: 0, by: PLAYER, id: 'mote', tag: 'nutrient', biomass: 2 },
       { type: 'energy_collected', amount: 2, total: 2 },
+      { type: 'discovered', kind: 'organism', id: 'mote' },
     ]);
     expect(world.creature).toMatchObject({ biomass: 2, energy: 2 });
   });

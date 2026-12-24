@@ -112,6 +112,29 @@ describe('the cues', () => {
     expect(cueOf(events[0]?.[0] as SimEvent, w)?.[0]).toBe('fx_absorb');
   });
 
+  it('marks a rare find, and only that', () => {
+    const w = world();
+    const organisms = [...w.content.organisms.values()];
+    const rare = organisms.find((o) => o.rarity === 'rare');
+    const common = organisms.find((o) => o.rarity === 'common');
+    const matter = [...w.content.resources.values()].find((r) => r.discovery);
+    const hidden = w.content.synergies.find((s) => s.hidden);
+    const plain = w.content.synergies.find((s) => !s.hidden);
+    if (!rare || !common || !matter || !hidden || !plain)
+      throw new Error('the sample has no rare find to test');
+    const found = (kind: 'organism' | 'resource' | 'synergy' | 'event', id: string) =>
+      cueOf({ ...at, type: 'discovered', kind, id }, w);
+    expect(found('organism', rare.id)).toEqual(['fx_discovery', { x: 3, z: 4, radius: rare.radius }]);
+    expect(found('resource', matter.id)?.[0]).toBe('fx_discovery');
+    expect(found('synergy', hidden.id)?.[0]).toBe('fx_discovery');
+    for (const [kind, id] of [
+      ['organism', common.id],
+      ['synergy', plain.id],
+      ['event', 'x'],
+    ] as const)
+      expect(found(kind, id), `${kind}:${id}`).toBeNull();
+  });
+
   it('follows a warning to its lunge, and drops one that is broken off', () => {
     const w = world();
     const biter = w.organisms.find((o) => o.bite);

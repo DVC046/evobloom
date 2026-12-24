@@ -36,7 +36,7 @@ const sample = (w: World, seed: number): Grown[] =>
 /** One synergy of these needs; what it adds plays no part here. */
 const synergy = (...needs: string[]): Synergy =>
   Synergy.parse({
-    ...{ id: 'pair', name: 'test.pair.name', hint: 'test.pair.hint', needs },
+    ...{ id: 'pair', name: 'test.pair.name', hint: 'test.pair.hint', clue: 'test.pair.clue', needs },
     adds: [{ kind: 'stat', stat: 'growth' }],
   });
 const ids = (offer: readonly Grown[]) => offer.map((g) => g.mutation.id);

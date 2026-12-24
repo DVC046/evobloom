@@ -35,7 +35,14 @@ export function poolOf(rng: Rng): WorldMap {
 
 const kind = (id: string, rest: object) =>
   Organism.parse({
-    ...{ id, name: `test.${id}.name`, hint: `test.${id}.hint`, asset: id, rarity: 'common' },
+    ...{
+      id,
+      name: `test.${id}.name`,
+      hint: `test.${id}.hint`,
+      clue: `test.${id}.clue`,
+      asset: id,
+      rarity: 'common',
+    },
     ...{ diet: [], yields: { energy: 2, biomass: 2 }, ...rest },
   });
 

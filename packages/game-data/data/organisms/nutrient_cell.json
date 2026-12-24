@@ -3,6 +3,7 @@
   "id": "nutrient_cell",
   "name": "organism.nutrient_cell.name",
   "hint": "organism.nutrient_cell.hint",
+  "clue": "organism.nutrient_cell.clue",
   "rarity": "common",
   "role": "nutrient",
   "sizeClass": 0,

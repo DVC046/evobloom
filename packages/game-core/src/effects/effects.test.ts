@@ -16,7 +16,13 @@ type EffectIn = { kind: Effect['kind'] } & Record<string, unknown>;
 const grow = (world: World, effect: EffectIn) =>
   mutate(world, {
     mutation: Mutation.parse({
-      ...{ id: 'skin', name: 'test.skin.name', hint: 'test.skin.hint', blurb: 'test.skin.blurb' },
+      ...{
+        id: 'skin',
+        name: 'test.skin.name',
+        hint: 'test.skin.hint',
+        clue: 'test.skin.clue',
+        blurb: 'test.skin.blurb',
+      },
       ...{ family: 'defense', rarity: 'common', part: { asset: 'skin', socket: 'skin' }, tags: ['test'] },
       ...{ nameRoot: 'test', unlock: 'start', ranks: [[effect]] },
     }),

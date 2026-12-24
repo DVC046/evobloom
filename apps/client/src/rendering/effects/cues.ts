@@ -1,6 +1,6 @@
 // From the simulation's events to the effects they start, by kind only: no content id is read here.
 import { PLAYER, type SimEvent, UNTOUCHED, type World } from '@eb/game-core';
-import { STEPS_PER_SECOND } from '@eb/shared/schemas';
+import { type DiscoveryKind, STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { FAMILY, SCENE } from '../palette';
 import { WAKE_FADE } from './mutations';
 import type { Cue, EffectId, WarningOf } from './show';
@@ -13,6 +13,28 @@ const EVENT_COLOR: Record<string, number> = {
 };
 /** The tint covers the water this far round the event's place, in u. */
 const EVENT_RADIUS = 8;
+
+/**
+ * The radius of a rare find, or null for one that is not (docs/game/compendium/effects.md#rare-discovery-fx_discovery):
+ * a rare or ancient organism, food that is a discovery, a hidden synergy (at the creature). Everything else the run
+ * meets has its own effect already: a meal, a mutation, a synergy, an event.
+ */
+function rareFind(kind: DiscoveryKind, id: string, content: World['content']): number | null {
+  switch (kind) {
+    case 'organism': {
+      const o = content.organisms.get(id);
+      return o && (o.rarity === 'rare' || o.rarity === 'ancient') ? o.radius : null;
+    }
+    case 'resource': {
+      const r = content.resources.get(id);
+      return r?.discovery ? r.radius : null;
+    }
+    case 'synergy':
+      return content.synergies.find((s) => s.id === id)?.hidden ? 0.5 : null;
+    default:
+      return null;
+  }
+}
 
 /** The effect an event of this world starts, or null. */
 export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
@@ -57,6 +79,10 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
       return ['fx_hurt', { ...at, radius: radiusOf(e.who), angle: e.angle }];
     case 'died':
       return ['fx_dissolve', { ...at, radius: radiusOf(e.who) }];
+    case 'discovered': {
+      const radius = rareFind(e.kind, e.id, content);
+      return radius === null ? null : ['fx_discovery', { ...at, radius }];
+    }
     case 'warning_started':
       return ['fx_warn', { ...at, radius: e.radius, angle: e.angle, reach: e.reach, who: e.who }];
     case 'spore_burst':

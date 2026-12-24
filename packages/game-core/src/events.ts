@@ -1,12 +1,12 @@
 // Events out (docs/systems/simulation.md#events): what happened in one step, for rendering, sound, the HUD
 // and the results. They read events and state and never write back. The buffer is emptied at the start of
 // every step. A system that emits a new kind adds it to `SimEvent` here (one entry each).
-import type { FoodTag, ModuleRole } from '@eb/shared/schemas';
+import type { DiscoveryKind, EndReason, FoodTag, ModuleRole } from '@eb/shared/schemas';
 import type { ObjectiveStep } from './objective';
 import type { World } from './world';
 
-/** Why a run ended: the objective is done, the creature dissolved, or the player gave up. */
-export type EndReason = 'goal' | 'died' | 'quit';
+/** Why a run ended (@eb/shared's summary): the objective is done, the creature dissolved, or the player gave up. */
+export type { EndReason };
 
 /** Every event carries its step and its place (u). */
 interface At {
@@ -122,6 +122,11 @@ export type SimEvent = At &
     | { readonly type: 'event_ended'; readonly id: string }
     /** `who` has no health left; `by` and `id` as in `damaged`. */
     | { readonly type: 'died'; readonly who: number; readonly by: number; readonly id: string }
+    /**
+     * The run met something for the first time (discover.ts): an organism seen or eaten, a mutation grown, a synergy
+     * turned on, an event lived through, rare food absorbed; at what it met, or the creature's place. Once a run each.
+     */
+    | { readonly type: 'discovered'; readonly kind: DiscoveryKind; readonly id: string }
   );
 
 /** A SimEvent without its step: `emit` stamps the current one. */

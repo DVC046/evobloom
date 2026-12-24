@@ -3,6 +3,7 @@
   "id": "silent_grazer",
   "name": "synergy.silent_grazer.name",
   "hint": "synergy.silent_grazer.hint",
+  "clue": "synergy.silent_grazer.clue",
   "needs": ["camouflage_skin", "absorption_pores"],
   "adds": [
     {

@@ -24,6 +24,7 @@ const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.
 const mutation = (id: string, unlock: 'start' | 'research') =>
   Mutation.parse({
     ...named(id),
+    clue: `test.${id}.clue`,
     blurb: `test.${id}.blurb`,
     family: 'mobility',
     rarity: 'common',

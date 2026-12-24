@@ -18,6 +18,7 @@ import {
 import type { Reach } from '@eb/worldgen';
 import { type Creature, createCreature } from './creature/creature';
 import { waysOut } from './creature/way-out';
+import { createDiscovering, type Discovering } from './discover';
 import type { Grown } from './effects/stats';
 import type { EndReason, SimEvent } from './events';
 import { createDirector, type Director, FIRST_WITHIN } from './events/state';
@@ -123,6 +124,8 @@ export interface World {
   readonly crowd: Crowd;
   /** The pool's events: what happens now, and when the next may. */
   readonly director: Director;
+  /** What the run has met so far (discover.ts). */
+  readonly discovering: Discovering;
   /** How far the objective is; its steps are `content.objective`. */
   readonly objective: ObjectiveState;
   /** Steps taken so far; during a step, the index of the one being taken. */
@@ -244,6 +247,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     crowd: new Crowd(map),
     director,
     objective: { done: 0, held: 0 },
+    discovering: createDiscovering(),
     step: 0,
     input: NEUTRAL_FRAME,
     pressed: 0,
