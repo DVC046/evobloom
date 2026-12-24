@@ -30,8 +30,8 @@ export const rockBlock = defineAsset({
   category: 'terrain',
   size: [1, HEIGHT, 1],
   slots: ['rock', 'rock_dark'],
-  variants: ['a', 'b', 'c'],
-  build({ m, rng }) {
+  variants: ['a', 'b', 'c', 'd'],
+  build({ m, rng, variant }) {
     const wear = rng.fork('foot');
     const n = RING.length;
     const foot = new PolyMesh(
@@ -61,6 +61,8 @@ export const rockBlock = defineAsset({
         return [x * push * reach, BELLY + y * (y > 0 ? HEIGHT - WEAR - BELLY : BELLY), z * push * reach];
       })
       .jitter(rng.fork('lumps'), WEAR)
+      // The look `d` is split: one shoulder stands half as high as the other.
+      .map(([x, y, z]) => [x, variant === 'd' && x > 0.05 && y > BELLY ? BELLY + (y - BELLY) * 0.35 : y, z])
       // Inside its cell, and its underside inside the foot.
       .map(([x, y, z]) => [clamp(x, -HALF, HALF), clamp(y, 0.05, HEIGHT), clamp(z, -HALF, HALF)]);
     m.part(boulder, { slot: 'rock' });

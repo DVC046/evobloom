@@ -17,7 +17,13 @@ export interface KitAsset {
   looks: Piece[][];
 }
 
-const KIT = { silt: 'silt_floor', rock: 'rock_block', frond: 'algae_frond' } as const;
+const KIT = {
+  silt: 'silt_floor',
+  shoal: 'silt_shoal',
+  rock: 'rock_block',
+  frond: 'algae_frond',
+  vent: 'bubble_vent',
+} as const;
 export type PoolKit = Record<keyof typeof KIT, KitAsset>;
 
 async function loadLook(url: string, signal: AbortSignal): Promise<Piece[]> {

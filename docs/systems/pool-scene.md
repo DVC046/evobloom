@@ -42,7 +42,7 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
   stage's `data-ready` is true once every part is on. `pnpm e2e creature` shoots each page at rank I and III, and still.
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
-same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
+same; a shoal on every shallow cell; fronds beside rocks and vents in their corners, never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
 (`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot,
 filled with the pieces round the view (`patchFor`, again after 2 u): the cost does not grow with the map.
 

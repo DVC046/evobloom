@@ -17,17 +17,17 @@ A module is a hand-made 16 × 16 square (`modules/*.json`) with a **role** and i
 
 | Role | Is | Example |
 | ---- | -- | ------- |
-| `start` | Where the creature emerges: calm, food near, no dens | `pools_start_a` |
-| `basin` | Open nutrient water with a few rocks | `pools_basin_a`, `_b` |
-| `tunnels` | A wide way round and **narrow tunnels** (2 u: size class 3 and below) with food inside | `pools_tunnels_a` |
-| `garden` | Algae clusters; grazers gather | `pools_garden_a` |
-| `territory` | A predator's den and hunters' dens | `pools_territory_a` |
-| `crystal` | Crystal spots: the Energy Surge grows here | `pools_crystal_a` |
-| `chamber` | A hidden dead end through a narrow way, with rare matter | `pools_chamber_a` |
-| `goal` | The Genesis Node | `pools_goal_a` |
+| `start` | Where the creature emerges: calm, food near, no dens | `pools_start_a`, `_b`, `_c` |
+| `basin` | Open nutrient water with a few rocks | `pools_basin_a`, `_b`, `_c` |
+| `tunnels` | A wide way round and **narrow tunnels** (2 u: size class 3 and below) with food inside | `pools_tunnels_a`, `_b`, `_c` |
+| `garden` | Algae clusters; grazers gather | `pools_garden_a`, `_b` |
+| `territory` | A predator's den and hunters' dens | `pools_territory_a`, `_b`, `_c` |
+| `crystal` | Crystal spots: the Energy Surge grows here | `pools_crystal_a`, `_b` |
+| `chamber` | A hidden dead end through a narrow way, with rare matter | `pools_chamber_a`, `_b` |
+| `goal` | The Genesis Node | `pools_goal_a`, `_b` |
 
 The largest body a run can reach gets from any door of a module to any other, its other doors sealed. Only a chamber's
-mouth is narrower. The MVP's first set has one or two of each; M3.B1 brings two to three variants of each role.
+mouth is narrower. Twenty modules: two or three of each role.
 
 ## The legend
 
@@ -35,7 +35,7 @@ mouth is narrower. The MVP's first set has one or two of each; M3.B1 brings two 
 | ---- | -- |
 | `#` | rock |
 | `.` | open water |
-| `~` | shallows: open, slower (later biomes) |
+| `~` | shallows: open; slower in later biomes, in the Primordial Pools only a look |
 | `s` | the start (start modules only, exactly one) |
 | `g` | the Genesis Node (goal modules only, exactly one) |
 | `n` / `a` / `c` / `r` | a nutrient / algae / crystal / rare spot: the biome says what grows there |

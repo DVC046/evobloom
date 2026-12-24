@@ -21,8 +21,11 @@ export interface Slab {
 
 export interface PoolLayout {
   silt: Placed[];
+  /** One on every shallow cell, never turned: their ripples run on from cell to cell. */
+  shoals: Placed[];
   rock: Placed[];
   fronds: Placed[];
+  vents: Placed[];
   slabs: Slab[];
 }
 
@@ -33,10 +36,13 @@ export const RIM = 4;
 export const BEYOND = 40;
 /** The share of open cells beside a rock that hold a frond. */
 const FROND_SHARE = 0.22;
+/** The share of open corners between rocks that hold a bubble vent instead. */
+const VENT_SHARE = 0.2;
 
 export function poolLayout(map: PoolMap): PoolLayout {
   const { width, height } = map;
   const rng = new Rng('pool').fork('pieces');
+  const vent = new Rng('pool').fork('vents');
   const quarter = () => (rng.int(0, 3) * TAU) / 4;
 
   const silt: Placed[] = [];
@@ -54,19 +60,27 @@ export function poolLayout(map: PoolMap): PoolLayout {
     [...map.spots, ...map.homes, map.start, map.goal].map((c) => cellIndex(map, c.x, c.y)),
   );
   const rock: Placed[] = [];
+  const shoals: Placed[] = [];
   const fronds: Placed[] = [];
+  const vents: Placed[] = [];
   for (let y = -RIM; y < height + RIM; y++)
     for (let x = -RIM; x < width + RIM; x++) {
       const at = { x: x + 0.5, z: y + 0.5, turn: quarter(), look: rng.next() };
       const grows = rng.chance(FROND_SHARE);
-      if (isRock(map, x, y)) rock.push(at);
-      else if (
-        grows &&
-        map.cells[cellIndex(map, x, y)] === CELL.open &&
-        !marked.has(cellIndex(map, x, y)) &&
-        (isRock(map, x - 1, y) || isRock(map, x + 1, y) || isRock(map, x, y - 1))
-      )
-        fronds.push({ ...at, turn: rng.next() * TAU });
+      if (isRock(map, x, y)) {
+        rock.push(at);
+        continue;
+      }
+      if (map.cells[cellIndex(map, x, y)] === CELL.shallow) {
+        shoals.push({ ...at, turn: 0 });
+        continue;
+      }
+      if (marked.has(cellIndex(map, x, y))) continue;
+      const beside = isRock(map, x - 1, y) || isRock(map, x + 1, y);
+      const behind = isRock(map, x, y - 1);
+      // Tucked into a corner, where nobody has to swim round it.
+      if (beside && behind && vent.chance(VENT_SHARE)) vents.push(at);
+      else if (grows && (beside || behind)) fronds.push({ ...at, turn: rng.next() * TAU });
     }
 
   const w = width + 2 * RIM;
@@ -77,7 +91,7 @@ export function poolLayout(map: PoolMap): PoolLayout {
     { x: -RIM - BEYOND / 2, z: height / 2, width: BEYOND, depth: h },
     { x: width + RIM + BEYOND / 2, z: height / 2, width: BEYOND, depth: h },
   ];
-  return { silt, rock, fronds, slabs };
+  return { silt, shoals, rock, fronds, vents, slabs };
 }
 
 /** The pieces drawn: those within `reach` of a middle. */

@@ -52,23 +52,37 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 
 ## Silt Floor
 
-`silt_floor` · terrain · 4 × 4 u tile · slots: `silt` · nodes: `root` · clips: — · variants: `a`, `b`, `c`
+`silt_floor` · terrain · 4 × 4 u tile · slots: `silt` · nodes: `root` · clips: — · variants: `a`, `b`, `c`, `d`
 
 - **Now:** a 4 × 4 grid plane with a low random undulation (a named fork per variant), `silt`, flat-shaded.
-  Up to 0.08 high inside, level at 0 along the edges: any variant joins any other, turned any way.
+  Up to 0.08 high inside, level at 0 along the edges: any variant joins any other, turned any way. `d` is level
+  with three wide low humps; ripples are the shoal's alone.
 - **Redesign:** soft organic silt with ripples left by currents, small pebbles and the faint tracks of tiny things.
 - **Image prompt:** Soft sandy organic silt with gentle current ripples, small pebbles and faint tracks, under shallow glowing
   water, seen from above.
 - **3D prompt:** A stylized square ground tile 4 by 4 units of soft sandy silt with gentle ripples and a few small pebbles,
   edges level so tiles join seamlessly. Under 1,200 triangles.
 
+## Silt Shoal
+
+`silt_shoal` · terrain · 1 × 1 u footprint, 0.18 high · slots: `silt`, `rock` · nodes: `root` · clips: — · variants: `a`, `b`
+
+- **Now:** one shallow cell, laid on the silt floor: three ripples of `silt` that thin out toward its sides, three `rock`
+  pebbles. Never turned, so a bank of them has one grain.
+- **Redesign:** a bank where the current drops its sand: crisp curling ripples, polished pebbles, shell crumbs, and light
+  dancing brighter than on the deep floor.
+- **Image prompt:** A shallow sand bank with crisp curling ripples, polished pebbles and shell crumbs under bright dancing
+  water light in a glowing pool, seen from above.
+- **3D prompt:** A stylized 1 by 1 unit patch of rippled sandy silt, 0.18 units high, three soft parallel ripples that thin out
+  at the sides, a few polished pebbles. Under 1,200 triangles.
+
 ## Rock Block
 
-`rock_block` · terrain · 1 × 1 u footprint, 1.2 high · slots: `rock`, `rock_dark` · nodes: `root` · clips: — · variants: `a`, `b`, `c`
+`rock_block` · terrain · 1 × 1 u footprint, 1.2 high · slots: `rock`, `rock_dark` · nodes: `root` · clips: — · variants: `a`, `b`, `c`, `d`
 
 - **Now:** a lumpy boulder from a squashed, jittered icosphere filling its cell, darker at the bottom (`rock_dark`): a
-  foot that covers the whole cell, upright to 0.1, so no silt shows between neighbours; three variants so a wall of them
-  never repeats.
+  foot that covers the whole cell, upright to 0.1, so no silt shows between neighbours; variants so a wall of them never
+  repeats; `d` is split, one shoulder half as high as the other.
 - **Redesign:** porous volcanic-looking rock with soft rounded edges, small holes where little things hide, patches of moss
   on the tops.
 - **Image prompt:** Rounded porous rock boulders with small holes and moss on top forming the walls of a shallow glowing
@@ -108,7 +122,8 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 
 `bubble_vent` · prop · 0.6 × 0.6 u · slots: `rock_dark`, `glow_bio` · nodes: `root` · clips: —
 
-- **Now:** a small cone of rock with a dark hole; bubbles are an effect.
+- **Now:** a small chimney of rock, 0.4 high, with a dark hole and a dim light deep in it, too small to pass for food; stands
+  in corners between rocks. Bubbles are an effect.
 - **Redesign:** a little chimney of bubbly rock breathing a stream of bubbles that catch the light.
 - **Image prompt:** A tiny rock chimney releasing a stream of glowing bubbles in a shallow pool, seen from above.
 - **3D prompt:** A stylized small rock chimney 0.6 units wide with a dark opening at the top. Under 1,000 triangles.

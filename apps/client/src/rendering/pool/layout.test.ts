@@ -1,6 +1,6 @@
 import { MODULES } from '@eb/game-data';
 import { cellIndex } from '@eb/shared';
-import { firstPool, isRock, type PoolMap } from '@eb/worldgen';
+import { CELL, firstPool, isRock, type PoolMap } from '@eb/worldgen';
 import { describe, expect, it } from 'vitest';
 import { byLook, patchFor, poolLayout, RIM, TILE, within } from './layout';
 
@@ -30,10 +30,22 @@ describe('the pool on screen', () => {
     const marked = new Set(
       [...map.spots, ...map.homes, map.start, map.goal].map((c) => cellIndex(map, c.x, c.y)),
     );
-    for (const f of layout.fronds) {
+    expect(layout.vents.length).toBeGreaterThan(0);
+    for (const f of [...layout.fronds, ...layout.vents]) {
       expect(isRock(map, f.x - 0.5, f.z - 0.5)).toBe(false);
       expect(marked.has(cellIndex(map, f.x - 0.5, f.z - 0.5))).toBe(false);
     }
+  });
+
+  it('lays a shoal on every shallow cell, all one way, and grows nothing there', () => {
+    const cells = Uint8Array.from(map.cells);
+    const shallow = layout.fronds.map((f) => cellIndex(map, f.x - 0.5, f.z - 0.5));
+    for (const i of shallow) cells[i] = CELL.shallow;
+    const { shoals, fronds, vents } = poolLayout({ ...map, cells });
+    const at = (p: { x: number; z: number }) => cellIndex(map, p.x - 0.5, p.z - 0.5);
+    expect(shoals.map(at)).toEqual(shallow);
+    expect(shoals.every((s) => s.turn === 0)).toBe(true);
+    for (const p of [...fronds, ...vents]) expect(shallow).not.toContain(at(p));
   });
 
   it('draws every piece in view, also when the view has moved a little since', () => {

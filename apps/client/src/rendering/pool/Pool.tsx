@@ -116,8 +116,10 @@ export function Pool({ kit, layout, focus, still }: PoolProps) {
   return (
     <>
       <Batches asset={kit.silt} places={layout.silt} focus={focus} flat />
+      <Batches asset={kit.shoal} places={layout.shoals} focus={focus} flat />
       <Batches asset={kit.rock} places={layout.rock} focus={focus} />
       <Batches asset={kit.frond} places={layout.fronds} focus={focus} lean={sway} />
+      <Batches asset={kit.vent} places={layout.vents} focus={focus} />
       <Slabs slabs={layout.slabs} />
     </>
   );

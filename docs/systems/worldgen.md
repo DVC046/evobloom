@@ -49,7 +49,8 @@ size. Each try draws from its own fork (`map/try_<n>`):
 1. The start and the goal, at least three fifths of the longest way across apart (three modules on 4 × 3), and one territory
    that touches the start module neither at a side nor at a corner. Then one garden.
 2. Every other place: a basin, tunnels, crystal or chamber module by its `weight`, a chamber at most once. A role's weight is the
-   sum of its modules' weights: more variants of a role make it commoner unless their weights are lowered.
+   sum of its modules' weights: more variants of a role make it commoner unless their weights are lowered (a test holds basins
+   at two shares to one each of tunnels, crystal and chamber).
 3. The modules are turned one at a time to whichever orientation costs least, in rounds, until every one is joined to the start
    and no turn closes fewer doors.
 4. `poolProblems(map, radii)` (`fair.ts`) must find nothing: no hunter or predator den in or beside the start module, the goal in reach
@@ -58,7 +59,7 @@ size. Each try draws from its own fork (`map/try_<n>`):
 After `MAX_TRIES` (32) comes `safeLayout`, the same for every seed. The result adds `tries` and `safe` to an assembly. Data that cannot
 make a map (a role missing, no place for a territory: 2 × 2) comes back as `problems`.
 
-The slow test makes 1,000 pools and prints their tries: 5.6 % needed a second try, none more than three. A map takes about 30 ms on
+The slow test makes 1,000 pools and prints their tries: 1.6 % needed a second try, none a third. A map takes about 30 ms on
 a desktop, 146 ms at worst of 60 (more than one try), nearly all of it the two floods of the check; it holds the page up once, as a run
 opens. In the browser with the processor slowed six times: 370 ms at worst of 40. Not measured on a phone. New or changed modules move `generate.test.ts`'s snapshots.
 

@@ -11,6 +11,7 @@ entry in this folder.
 | `algae_cluster` | resource | 104 / 120 | `algae`, `glow_bio` | `frond_1`, `frond_2`, `frond_3`, `frond_4`, `frond_5`, `frond_6` | `sway`, `bitten` | — | — |
 | `algae_frond` | prop | 8 / 200 | `algae` | `stem` | — | `stem` sway 3.4 s | — |
 | `basic_predator` | organism | 494 / 700 | `shell`, `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
+| `bubble_vent` | prop | 82 / 200 | `rock_dark`, `glow_bio` | — | — | — | — |
 | `camouflage_skin` | part | 80 / 240 | `membrane`, `rock_dark` | `patches`, `rank_2`, `rank_3` | `fade` | — | — |
 | `electric_membrane` | part | 164 / 240 | `biomech`, `glow_energy` | `node_1`, `node_2`, `node_3`, `arc`, `rank_2`, `rank_3` | `charge`, `discharge` | — | — |
 | `energy_crystal` | resource | 42 / 120 | `crystal`, `glow_energy` | — | — | `root` pulse 1.8 s | — |
@@ -22,6 +23,7 @@ entry in this folder.
 | `rare_matter` | resource | 112 / 120 | `shell`, `glow_rare` | — | — | `root` spin 8 s | — |
 | `regenerative_cells` | part | 208 / 240 | `flesh`, `glow_bio` | `cell_1`, `cell_2`, `cell_3`, `cell_4`, `cell_5`, `rank_2`, `rank_3` | `mend` | — | — |
 | `reinforced_membrane` | part | 154 / 240 | `membrane`, `shell` | `plates`, `rank_2`, `rank_3` | `brace` | — | — |
-| `rock_block` | terrain | 124 / 200 | `rock`, `rock_dark` | — | — | — | `a`, `b`, `c` |
-| `silt_floor` | terrain | 32 / 200 | `silt` | — | — | — | `a`, `b`, `c` |
+| `rock_block` | terrain | 124 / 200 | `rock`, `rock_dark` | — | — | — | `a`, `b`, `c`, `d` |
+| `silt_floor` | terrain | 68 / 200 | `silt` | — | — | — | `a`, `b`, `c`, `d` |
+| `silt_shoal` | terrain | 84 / 200 | `silt`, `rock` | — | — | — | `a`, `b` |
 | `small_hunter` | organism | 408 / 700 | `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
