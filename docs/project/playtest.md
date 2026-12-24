@@ -201,3 +201,4 @@ For people to check: marked `CHECK`.
   archive (seven silhouettes and a dim star, each with its clue), a clue with Field Notes, a full one in its four tabs, one entry with its relations.
   Found and fixed: a clue's long word wider than its panel in long text. Found: the Spore Drifter's portrait is empty (debt.md). The profiles were
   given their discoveries, not found in runs. CHECK on a phone: does a clue cut at three lines on its card read as a teaser or as broken.
+- 2026-12-24 M4.D2: `pnpm e2e return --all`: 4 passed, sideways and tablet failed (the results' list counted before their chunk came: now waits for `data-outcome`), then 2 passed. 4 to 9 min a project beside another clone's e2e. Looked at: the won results on the phone and on its side (+38 Insight, a first win), the Archive after a reload (5/8, 3/6, 1/3, 1/3). The portraits come after the cards' icons. CHECK on a phone: a second tab open while playing.

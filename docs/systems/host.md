@@ -92,4 +92,4 @@ line.
 ## Trying it
 
 `/?fresh` plays on a new profile in memory; the one on the device is neither read nor written. `packages/host/src/host.test.ts` covers
-each row above, `ops.test.ts` the ops and two tabs; `pnpm e2e smoke` covers the real stores.
+each row above, `ops.test.ts` the ops and two tabs; `pnpm e2e smoke` covers the real stores, `pnpm e2e return` two tabs in them (one's setting changed after the other's run and research: all kept).
