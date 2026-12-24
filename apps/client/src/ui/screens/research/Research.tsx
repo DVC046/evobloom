@@ -85,6 +85,12 @@ function Adaptation({ open, chosen, onChoose }: AdaptationProps) {
   );
 }
 
+/** The button pressed goes away: the keys go on from its node. */
+function focusNode(list: HTMLElement | null, id: string): void {
+  const node = list?.querySelector<HTMLElement>(`[data-node="${id}"]`);
+  node?.focus({ preventScroll: true });
+}
+
 export default function Research() {
   const t = useT();
   const { go, play } = useFlow.getState();
@@ -93,16 +99,12 @@ export default function Research() {
   const [asking, setAsking] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  /** The button pressed goes away: the keys go on from its node. */
-  const focusNode = (id: string) =>
-    list.current?.querySelector<HTMLElement>(`[data-node="${id}"]`)?.focus({ preventScroll: true });
-
   const ask = (id: string, open: boolean) => {
     setAsking(open ? id : null);
-    if (!open) focusNode(id);
+    if (!open) focusNode(list.current, id);
   };
   const buy = async (node: Node) => {
-    focusNode(node.id);
+    focusNode(list.current, node.id);
     setAsking(null);
     // Refused (another tab spent the Insight): the profile it answers with shows why.
     setProfile((await changeProfile((h) => h.research(node))).profile);
@@ -115,7 +117,7 @@ export default function Research() {
       if (e.code !== 'Escape' || e.repeat) return;
       if (asking === null) return go('title');
       setAsking(null);
-      list.current?.querySelector<HTMLElement>(`[data-node="${asking}"]`)?.focus({ preventScroll: true });
+      focusNode(list.current, asking);
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);

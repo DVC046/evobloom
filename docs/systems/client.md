@@ -10,14 +10,14 @@ The HUD: hud.md.
 `src/app/App.tsx`: `I18nProvider` → `main.eb-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run` (until M1.C4 only by `/?play=<sample>`, development), `gallery`, `field`, `input`, `creatures` (development: `/?<screen>`). One
-line per screen.
+`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run`, `result`, `research`; in development, by `/?<screen>`,
+`gallery`, `field`, `input`, `creatures`, `watch`.
 
 ## Screen classes
 
 `src/app/screen-class.ts` (ADR 0008): the viewport gives `phone` (short side < 600), `tablet` (width < 1100) or `desktop`, and
 one of four layouts: `column`, `sideways`, `wide`, `docked`. CSS reads `[data-layout='…']`; a component reads `useScreen()`
-only when it renders something different. It follows the window live (turning a phone, resizing a desktop window).
+only when it renders something different. It follows the window live.
 
 Rules: safe areas through `env(safe-area-inset-*)`; heights in `dvh`; logical properties; no fixed pixel widths beyond
 the tokens.
@@ -116,13 +116,13 @@ middle. `samples.ts` makes the pool of the seed (`seeded`) or a fixed one (`firs
 more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 
 **Title, run, result.** The flow store (`app/flow.ts`) counts the runs of a visit (`runs`, the run screen's key: a new run is a new
-session) and keeps the last `RunResult`. Title's Play and the result's Play again call `play()`; the pause menu's Restart quits the
+session) and keeps the last `RunResult`. Play and Play again call `play()`; Restart quits the
 run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_SHOWN_MS` (1.6 s; a quit none), then
 `finishRun` counts it (host.md#what-a-run-adds), `game/result.ts` makes its `RunResult`, and `finish` shows `ui/screens/results/`, a
 lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to title. News plays once seen.
 
-**The research**, `ui/screens/research/` (a lazy chunk: `go('research')` from the title and the results; back and Escape go to the
-title): a node is bought on a second press; the starting adaptation is chosen in its node, which comes first once bought.
+**The research**, `ui/screens/research/` (lazy; from the title and the results, back to the title): a node is bought on a
+second press; the starting adaptation is chosen in its node, first once bought.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
 the HUD, gone while paused; it only calls `session.choose` and `session.reroll` (a frame, logged at once). `change.ts`: a card's line by effect kind, the synergies it opens.
@@ -141,8 +141,8 @@ Upright, the line is beside the icon; on its side or under 700 px high the title
 | The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
 | The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |
 | The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |
-| 2026-12-24, the first pool with the ambience and a nutrient bloom, `pnpm e2e effects` (headless, the local GPU) | 125 | 17.9 ms (not the reference phone: M0.G1) |
-| 2026-12-24, the first pool at step 1200 (30 alive), at its most crowded place (15), `pnpm e2e life` (headless, the local GPU), all six projects | 83 (out of view is not drawn) | 13.3 ms, the display's 75 Hz held (phone, desktop) |
+| 2026-12-24, the first pool with the ambience and a nutrient bloom, `pnpm e2e effects` (headless, the local GPU) | 125 | 17.9 ms |
+| 2026-12-24, the first pool at step 1200 (30 alive), at its most crowded place (15), `pnpm e2e life`, all six projects | 83 | 13.3 ms, 75 Hz held (phone, desktop) |
 | The reference phone | | not measured yet (M0.G1, M1.G1, M3.G1) |
 
 A full pool of 300 things, the processor slowed, and how long a run takes to open: performance.md.
