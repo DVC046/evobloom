@@ -6,8 +6,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Team } from './clones.ts';
 
 // Each test starts a dozen or more processes (git, node, the hooks), one after the other: 5 s alone, but on a busy
-// machine one took past 30.
-vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
+// machine one took past 120.
+vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
 
 const team = new Team();
 const { alice, bob } = team;

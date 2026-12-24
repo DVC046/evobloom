@@ -468,9 +468,10 @@ export class GameDriver {
     if (by === 'keys') {
       await this.page.keyboard.press(`Digit${card + 1}`);
       await selected();
-      if ((await choice.count()) > 0) await this.page.keyboard.press('Enter');
+      await this.takeSelected(() => this.page.keyboard.press('Enter'));
     } else {
-      const press = () => (by === 'tap' ? target.tap() : target.click());
+      const press = () =>
+        by === 'tap' ? target.tap({ timeout: 15_000 }) : target.click({ timeout: 15_000 });
       await press();
       // A press under load is once in a while lost (seen sideways, M2.D4): a second one selects or, if the first
       // came late, takes the card, which is what this is for.
@@ -483,9 +484,8 @@ export class GameDriver {
         await press();
         await selected();
       }
-      if ((await choice.count()) > 0) await press();
+      await this.takeSelected(press);
     }
-    await expect(choice).toHaveCount(0);
     // The page closes the choice at once, the run takes the card at its next step: until then its offer
     // stands, and a look at it then would take the card again.
     const handle = await this.page.waitForFunction(
@@ -497,6 +497,16 @@ export class GameDriver {
       { timeout: 30_000 },
     );
     return (await handle.jsonValue()) as RunState;
+  }
+
+  /** Presses until the choice is gone: under load the press that takes the card is once in a while lost as well. */
+  private async takeSelected(press: () => Promise<void>): Promise<void> {
+    const choice = this.page.getByTestId('choice');
+    await expect(async () => {
+      // One that finds the choice closing under it has nothing left to press.
+      if ((await choice.count()) > 0) await press().catch(() => undefined);
+      await expect(choice).toHaveCount(0, { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
   }
 
   /** Opens the client and waits for the shell to be on screen. */

@@ -65,7 +65,6 @@ for (const slowed of [1, 4]) {
     game,
     page,
   }) => {
-    test.setTimeout(600_000);
     if (slowed > 1) {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowed });
