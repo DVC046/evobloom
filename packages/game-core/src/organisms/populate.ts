@@ -7,14 +7,20 @@ import type { WorldMap } from '../world';
 import { createDweller, type Dweller } from './organism';
 import { sees } from './sight';
 
-/** Where each role lives. A role left out does not live in a pool yet: card M3.A2 adds them. */
-const HOMES: Partial<Record<Role, WorldMap['homes'][number]['kind']>> = {
+/** Where each role lives. */
+const HOMES: Record<Role, WorldMap['homes'][number]['kind']> = {
   nutrient: 'organism',
+  passive: 'organism',
+  grazer: 'organism',
+  drifter: 'organism',
   hunter: 'hunter',
   predator: 'predator',
 };
 
-/** A biter without a den of its own kind takes another home, at least this far from the start and the goal (u). */
+/**
+ * What hurts lives at least this far from the start and the goal (u): a biter without a den of its own kind
+ * takes another home so far away, and what bursts on touch only homes so far away.
+ */
 export const CLEAR_OF_BITERS = 12;
 /** What does not bite begins this close round its home (u). */
 const SPREAD = 1.5;
@@ -26,16 +32,28 @@ function farFrom(a: Cell, b: Cell, distance: number): boolean {
   return dx * dx + dy * dy >= distance * distance;
 }
 
-function homesOf(map: WorldMap, kind: Organism): readonly Cell[] {
+const clearOfStartAndGoal = (map: WorldMap) => (h: Cell) =>
+  farFrom(h, map.start, CLEAR_OF_BITERS) && farFrom(h, map.goal, CLEAR_OF_BITERS);
+
+/** Where a biter lives without a den of its own kind: any home far from the start and the goal. */
+export function elsewhere(map: WorldMap): readonly Cell[] {
+  return map.homes.filter(clearOfStartAndGoal(map));
+}
+
+/** The homes a kind may live at, in the map's order. */
+export function homesOf(map: WorldMap, kind: Organism): readonly Cell[] {
   const own = map.homes.filter((h) => h.kind === HOMES[kind.role]);
-  if (own.length > 0 || !kind.attack) return own;
-  return map.homes.filter(
-    (h) => farFrom(h, map.start, CLEAR_OF_BITERS) && farFrom(h, map.goal, CLEAR_OF_BITERS),
-  );
+  if ((kind.onTouch?.damage ?? 0) > 0) return own.filter(clearOfStartAndGoal(map));
+  return own.length > 0 || !kind.attack ? own : elsewhere(map);
 }
 
 /** A clear place at a home, or null when it is too narrow there. */
-function placeAt(map: WorldMap, rng: Rng, home: Cell, kind: Organism): { x: number; y: number } | null {
+export function placeAt(
+  map: WorldMap,
+  rng: Rng,
+  home: Cell,
+  kind: Organism,
+): { x: number; y: number } | null {
   const { radius } = kind;
   const x = home.x + 0.5;
   const y = home.y + 0.5;
@@ -62,7 +80,7 @@ export function populate(
   for (const { organism, min, max } of biome.populations) {
     const kind = kinds.get(organism);
     if (!kind) throw new RangeError(`createWorld: no organism "${organism}" in the content`);
-    if (!(kind.role in HOMES) || kind.appearsWhen) continue;
+    if (kind.appearsWhen) continue;
     // Its own fork: a population more or larger does not move the others.
     const own = rng.fork(organism);
     const count = own.int(min, max);

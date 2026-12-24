@@ -8,6 +8,7 @@ import { derive, type EffectOf, type Grown } from '../effects/stats';
 import { emit } from '../events';
 import { moveVector } from '../input';
 import { fitsAt, type Mover, moveCircle, steer } from '../move/circle';
+import { cloudsOf, slowIn } from '../organisms/spores';
 import type { World, WorldMap } from '../world';
 
 export interface Creature extends Mover, Living {
@@ -124,7 +125,8 @@ function enterModule(world: World): void {
 export function swim(world: World): void {
   const c = world.creature;
   const move = moveVector(world.input);
-  const speed = burstSpeed(world, move);
+  // A spore cloud it is in slows it (organisms/spores.ts).
+  const speed = burstSpeed(world, move) * slowIn(cloudsOf(world), c.x, c.y, c.radius);
   steer(c, move.x * speed, move.y * speed, c.accel);
   moveCircle(world.map, c);
   if (c.vx * c.vx + c.vy * c.vy > FACING_SPEED * FACING_SPEED) c.facing = datan2(c.vy, c.vx);

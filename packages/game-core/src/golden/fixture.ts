@@ -206,5 +206,48 @@ export const WHOLE: Content = {
   }),
 };
 
+const kind = (id: string, rest: object) =>
+  Organism.parse({ ...named(id), asset: id, rarity: 'common', diet: [], ...rest });
+
+/** The same content with every role of the MVP: what grazes, what schools and flees, what bursts on touch. */
+export const LIVING: Content = {
+  ...CONTENT,
+  organisms: [
+    ...CONTENT.organisms,
+    kind('grazer', {
+      ...{ role: 'grazer', sizeClass: 3, radius: 1, health: 80, speed: 1.4, diet: ['algae', 'nutrient'] },
+      behaviours: [
+        { kind: 'seek_food', radius: 8 },
+        { kind: 'wander', turn: 180 },
+      ],
+      yields: { energy: 12, biomass: 14 },
+    }),
+    kind('minnow', {
+      ...{ role: 'passive', sizeClass: 1, radius: 0.3, health: 5, speed: 4.2, diet: ['nutrient'] },
+      behaviours: [
+        { kind: 'flee', radius: 4 },
+        { kind: 'school', radius: 3 },
+        { kind: 'wander', turn: 60 },
+      ],
+      yields: { energy: 5, biomass: 4 },
+    }),
+    kind('puff', {
+      ...{ role: 'drifter', sizeClass: 2, radius: 0.7, health: 20, speed: 0.5 },
+      behaviours: [{ kind: 'drift', speed: 0.5 }],
+      yields: { energy: 6, biomass: 3 },
+      onTouch: { kind: 'spore_cloud', radius: 2, warn: 40, duration: 240, damage: 6, slow: 0.5 },
+    }),
+  ],
+  biome: {
+    ...CONTENT.biome,
+    populations: [
+      ...CONTENT.biome.populations,
+      { organism: 'grazer', min: 2, max: 3 },
+      { organism: 'minnow', min: 8, max: 12 },
+      { organism: 'puff', min: 2, max: 4 },
+    ],
+  },
+};
+
 /** The contents a golden file names. */
-export const CONTENTS: Readonly<Record<string, Content>> = { plain: CONTENT, whole: WHOLE };
+export const CONTENTS: Readonly<Record<string, Content>> = { plain: CONTENT, whole: WHOLE, living: LIVING };

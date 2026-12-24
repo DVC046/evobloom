@@ -32,7 +32,7 @@ territory (its centre stays inside); after a bite, hit or miss, a biter leaves e
 | **Nutrient Cell** | nutrient · 0 | 1 · 0.3 | divide (every 10 s, cap 30), drift | 2 / 2 | — |
 | **Floating Grazer** | grazer · 3 | 80 · 1.4 | seek algae (8 u), wander | 12 / 14 | — |
 | **Tiny Swimmer** | passive · 1 | 5 · 4.2 | flee (4 u), school, wander | 5 / 4 | — |
-| **Spore Drifter** | drifter · 2 | 20 · 0.5 | drift | 6 / 3 | Touched: swells for 40 steps, then a 2 u cloud for 4 s: 6 damage and half speed inside |
+| **Spore Drifter** | drifter · 2 | 20 · 0.5 | drift | 6 / 3 | Touched: swells for 40 steps, then a 2 u cloud for 4 s: 6 damage each second and half speed inside |
 | **Small Hunter** | hunter · 2 | 30 · 3.2 | hunt (6 u, gives up after 4 s), wander | 8 / 6 | Bite 15 after a 36-step flare; lunges at 7 u/s, reach 1.2 u |
 | **Basic Predator** | predator · 4 | 160 · 2.6 | hunt (8 u, 5 s), territory (10 u), wander | 30 / 30 | Bite 35 after a 48-step jaw opening; lunges at 8 u/s, reach 2 u |
 | **Prism Swimmer** (rare) | passive · 1 | 8 · 4.8 | flee (5 u), wander | 12 / 4, leans to energy | — ; appears only during an Energy Surge |
@@ -49,7 +49,8 @@ The player can exploit it: a predator chasing a hunter leaves a garden safe for 
 The biome sets how many of each live in a pool (`biomes/primordial_pools.json`: e.g. 10–14 Nutrient Cells, 8–12
 Tiny Swimmers, 2–3 Small Hunters, one Basic Predator). They spawn at their spots (06-generation.md#the-legend):
 hunters at hunter dens, the predator at its den, passive organisms at organism spots. Eaten organisms come back
-over time at spots out of the player's view, so the pool never empties, and never refills under the player's nose.
+at spots out of the player's view: every 5 s a population under its minimum is brought back to it, so the pool never
+empties, and never refills under the player's nose. What divides grows past its maximum to its own cap.
 
 ## Events
 

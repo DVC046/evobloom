@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { PLAYER } from './damage';
 import { endRun, type SimEvent } from './events';
 import crossing from './golden/first_pool_crossing.json';
 import wander from './golden/first_pool_wander.json';
 import { CONTENTS, MAPS } from './golden/fixture';
+import spores from './golden/living_pool_spores.json';
 import living from './golden/living_pool_wander.json';
+import whole from './golden/living_pool_whole.json';
 import lost from './golden/run_lost.json';
 import quit from './golden/run_quit.json';
 import won from './golden/run_won.json';
@@ -27,6 +30,8 @@ const GOLDEN: Record<string, Golden> = {
   first_pool_crossing: crossing,
   first_pool_wander: wander,
   living_pool_wander: living,
+  living_pool_whole: whole,
+  living_pool_spores: spores,
   run_won: won,
   run_lost: lost,
   run_quit: quit,
@@ -72,6 +77,32 @@ describe.each(Object.entries(GOLDEN))('the golden run %s', (name, golden) => {
 });
 
 describe('run', () => {
+  it('every role of the MVP does as its row says: the drifter swells, bursts and is escaped, the others swim', () => {
+    const events: SimEvent[] = [];
+    const world = createWorld(optionsOf(spores));
+    const from = world.organisms.map((o) => ({ x: o.x, y: o.y }));
+    for (const frame of decodeLog(spores.log).frames) {
+      step(world, frame);
+      events.push(...world.events);
+    }
+    const warned = events.find((e) => e.type === 'warning_started' && e.id === 'puff');
+    const burst = events.find((e) => e.type === 'spore_burst');
+    expect(burst?.step).toBe((warned?.step ?? 0) + 40);
+    expect(events.some((e) => e.type === 'damaged' && e.who === PLAYER)).toBe(false);
+    const moved = (id: string) =>
+      Math.max(
+        ...world.organisms
+          .filter((o) => o.id === id)
+          .map((o) => Math.hypot(o.x - (from[o.who]?.x ?? o.x), o.y - (from[o.who]?.y ?? o.y))),
+      );
+    const seconds = world.step / 60;
+    // Grazers and swimmers go where they want; a drifter no faster than its 0.5 u/s.
+    expect(moved('minnow')).toBeGreaterThan(5);
+    expect(moved('grazer')).toBeGreaterThan(1);
+    expect(moved('puff')).toBeGreaterThan(0.5);
+    expect(moved('puff')).toBeLessThanOrEqual(0.5 * seconds);
+  });
+
   it('the crossing reaches the goal cell', () => {
     const { creature, map } = run({ ...optionsOf(crossing), log: crossing.log });
     expect({ x: Math.floor(creature.x), y: Math.floor(creature.y) }).toEqual(map.goal);

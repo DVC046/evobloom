@@ -7,6 +7,7 @@ import { isStunned } from '../damage';
 import { moveCircle, steer } from '../move/circle';
 import { stream, type World } from '../world';
 import { type Dweller, inRange, isBiter, livingAt, NOBODY } from './organism';
+import { type Cloud, cloudsOf, isBursting, slowIn, stepSpores } from './spores';
 
 /** Steps from rest to top speed. */
 const ACCEL_STEPS = 20;
@@ -20,8 +21,8 @@ const DETOUR_STEPS = 60;
 const IGNORE_STEPS = 240;
 
 /** Counts the steps it got nowhere though it wanted to; at `STALL_STEPS` it turns back, more or less, and swims on. */
-function noticeStall(world: World, d: Dweller, moved: number): void {
-  const wanted = Math.sqrt(d.wantX * d.wantX + d.wantY * d.wantY);
+function noticeStall(world: World, d: Dweller, moved: number, share: number): void {
+  const wanted = Math.sqrt(d.wantX * d.wantX + d.wantY * d.wantY) * share;
   if (wanted === 0 || moved >= (wanted / STEPS_PER_SECOND) * HELD_UP) {
     d.stalled = 0;
     return;
@@ -38,9 +39,10 @@ function noticeStall(world: World, d: Dweller, moved: number): void {
   d.prey = NOBODY;
 }
 
-function swimOn(world: World, d: Dweller): void {
+/** `share`: of the speed it wants, what a cloud leaves it. */
+function swimOn(world: World, d: Dweller, share: number): void {
   const { x, y } = d;
-  steer(d, d.wantX, d.wantY, d.kind.speed / ACCEL_STEPS);
+  steer(d, d.wantX * share, d.wantY * share, d.kind.speed / ACCEL_STEPS);
   moveCircle(world.map, d);
   // The edge of its range is as hard as rock.
   if (!inRange(d, d.x, d.y)) {
@@ -52,17 +54,20 @@ function swimOn(world: World, d: Dweller): void {
   if (d.vx * d.vx + d.vy * d.vy > FACING_SPEED * FACING_SPEED) d.facing = datan2(d.vy, d.vx);
   const dx = d.x - x;
   const dy = d.y - y;
-  noticeStall(world, d, Math.sqrt(dx * dx + dy * dy));
+  noticeStall(world, d, Math.sqrt(dx * dx + dy * dy), share);
 }
 
 export function moveOrganisms(world: World): void {
+  const clouds: readonly Cloud[] = cloudsOf(world);
   for (const d of world.organisms) {
     if (d.health <= 0) continue;
     const biter = isBiter(d);
-    if (isStunned(world, d)) {
+    stepSpores(world, d);
+    if (isStunned(world, d) || isBursting(d)) {
       d.vx = 0;
       d.vy = 0;
-    } else if (!biter || !isAttacking(d)) swimOn(world, d);
+    } else if (!biter || !isAttacking(d))
+      swimOn(world, d, clouds.length === 0 ? 1 : slowIn(clouds, d.x, d.y, d.radius));
     if (biter) stepAttack(world, d, livingAt(world, d.prey));
   }
 }

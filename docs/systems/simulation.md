@@ -120,7 +120,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 13: ways out) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 14: every role lives in a pool, spore clouds, populations refilled) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

@@ -50,7 +50,13 @@ export interface Dweller extends Living, Mover, Stunnable {
   detourUntil: number;
   /** The step it next divides; 0 until it first asks. */
   divideAt: number;
+  /** What bursts on touch (organisms/spores.ts): the step its swelling began, or `UNTOUCHED`; the step its cloud is gone. */
+  swellFrom: number;
+  cloudUntil: number;
 }
+
+/** In `Dweller.swellFrom`: nothing touched it. */
+export const UNTOUCHED = -1;
 
 export function createDweller(who: number, kind: Organism, x: number, y: number): Dweller {
   let range = Number.POSITIVE_INFINITY;
@@ -64,7 +70,7 @@ export function createDweller(who: number, kind: Organism, x: number, y: number)
     attack: createAttack(),
     ...{ denX: x, denY: y, range, wantX: 0, wantY: 0, heading: 0, turnAt: 0 },
     ...{ prey: NOBODY, chaseUntil: 0, aim: NO_AIM, ignoreUntil: 0, returning: false },
-    ...{ stalled: 0, pace: 0, detourUntil: 0, divideAt: 0 },
+    ...{ stalled: 0, pace: 0, detourUntil: 0, divideAt: 0, swellFrom: UNTOUCHED, cloudUntil: 0 },
   };
 }
 
@@ -86,10 +92,15 @@ export function livingAt(world: World, who: number): Living | null {
   return found && found.health > 0 ? found : null;
 }
 
-/** By organism id, the most of each kind there can be alive at once: as many as now, or as it divides to. */
+/**
+ * By organism id, the most of each kind there can be alive at once: as many as now, its population's `max` (spawns
+ * bring no more: organisms/spawn.ts), or as it divides to.
+ */
 export function mostAlive(world: World): Map<string, number> {
   const most = new Map<string, number>();
   for (const d of world.organisms) most.set(d.id, (most.get(d.id) ?? 0) + 1);
+  for (const { organism, max } of world.content.biome.populations)
+    if (world.content.organisms.has(organism)) most.set(organism, Math.max(most.get(organism) ?? 0, max));
   for (const [id, now] of most)
     for (const b of world.content.organisms.get(id)?.behaviours ?? [])
       if (b.kind === 'divide') most.set(id, Math.max(now, b.cap));
@@ -120,7 +131,9 @@ export function hashOrganisms(h: Hasher, organisms: readonly Dweller[]): void {
       .u32(d.returning ? 1 : 0)
       .u32(d.stalled)
       .u32(d.detourUntil)
-      .u32(d.divideAt);
+      .u32(d.divideAt)
+      .num(d.swellFrom)
+      .u32(d.cloudUntil);
     hashAttack(h, d.attack);
   }
 }

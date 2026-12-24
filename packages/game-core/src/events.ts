@@ -63,7 +63,8 @@ export type SimEvent = At &
     | { readonly type: 'synergy_on'; readonly id: string }
     /**
      * An attack warns, at the biter's place: its circle (`radius`) will lunge `reach` u along `angle` after
-     * `steps`. `who` is an organism's index; in the next two it may be `PLAYER`.
+     * `steps`. `who` is an organism's index; in the next two it may be `PLAYER`. What swells to burst warns with
+     * `reach` 0 and its cloud's `radius` (organisms/spores.ts).
      */
     | {
         readonly type: 'warning_started';
@@ -72,6 +73,14 @@ export type SimEvent = At &
         readonly angle: number;
         readonly radius: number;
         readonly reach: number;
+        readonly steps: number;
+      }
+    /** What `who` (`id` its content id) swelled to burst left a cloud at its place, `radius` u round it, for `steps`. */
+    | {
+        readonly type: 'spore_burst';
+        readonly who: number;
+        readonly id: string;
+        readonly radius: number;
         readonly steps: number;
       }
     /** `who` lost health to `by` (its content id is `id`), at its own place; `angle` points away from the hit. */

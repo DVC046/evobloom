@@ -1,24 +1,49 @@
 # The ecosystem
 
-Who lives in a pool, what each does, how it moves and bites. Respawns, the other organisms, the director and events
-follow (M3.A2, A3, A6); until then: docs/architecture/technical-design.md#the-ecosystem.
+Who lives in a pool, what each does, how it moves and bites. The director and events
+follow (M3.A3, A6); until then: docs/architecture/technical-design.md#the-ecosystem.
 
 ## Organisms
 
 `organisms/organism.ts`. `world.organisms` holds a `Dweller` for each; its `who` is its index for the whole run, and the dead stay in
 the list at no health. `kind` is its data; as food it is `nutrient` when its role is, else `organism`. A `Dweller` with an `attack`
 in its data is a `Biter` (`isBiter`). Who is born comes last (`mostAlive(world)`: how
-many of each kind there can be, for whoever makes room). `livingAt(world, who)` gives the creature or an organism, null when it is dead.
+many of each kind there can be, its population's `max` or its divide cap, for whoever makes room). `livingAt(world, who)` gives the creature or an organism, null when it is dead.
 
 ## Who lives in a pool
 
 `organisms/populate.ts`, once, in `createWorld`: a number between `min` and `max` of each of the biome's populations, round their
 homes in turn, clear of rock. Each draws from its own fork.
 
-- By role: `nutrient` at `organism` homes, `hunter` and `predator` at dens of their kind. The other roles wait for M3.A2 (`HOMES`).
-- **A map without such dens** (the first pool): biters take `organism` homes at least `CLEAR_OF_BITERS` (12 u) from the start and the
-  goal. Without one, none lives there.
-- Nobody comes back yet: an eaten organism is gone, but what divides fills its place.
+- By role (`HOMES`): `hunter` and `predator` at dens of their kind, every other role at `organism` homes. What `appearsWhen` an event
+  does not begin in the pool: its event brings it (`spawnOrganism`, M3.A3).
+- **What hurts stays clear of the start and the goal:** a biter on a map without its dens (the first pool) takes any home at least
+  `CLEAR_OF_BITERS` (12 u) from both (`elsewhere`); what bursts on touch lives only at homes that far (and begins within 1.5 u of
+  one). Without one, none lives there.
+
+## Populations
+
+`organisms/spawn.ts`, in the `spawns` line of the step. Every `REFILL_EVERY` (300) steps each population under its `min` is
+brought back to it; spawns never go past it, so a population stays within its band but for what divides (to its own cap).
+
+- `spawnOrganism(world, kind)` places one at a home of its kind at least `OUT_OF_SIGHT` (22 u) from the creature, beyond the view of
+  every layout at size class 5, drawn from its stream `spawn:<id>`; a biter whose dens are all in sight takes `elsewhere`. Null when no
+  home has room: it waits for the next refill. Events call it too.
+- The new one comes last in `world.organisms`; no event: the client sees the list grow, as with `divided`.
+
+## Spore clouds
+
+`organisms/spores.ts`, in `moveOrganisms`, for whatever has an `onTouch` of kind `spore_cloud` (rules read the data, not the id):
+
+| Phase | Lasts | Does |
+| ----- | ----- | ---- |
+| ready | until the creature touches it | drifts |
+| swelling | `warn` steps (≥ `MIN_WARNING_STEPS`) | holds still; `warning_started` with `reach` 0 and the cloud's `radius` |
+| cloud | `duration` steps | holds still; `spore_burst { who, id, radius, steps }`; whoever touches the cloud swims at `slow` of its speed and takes `damage` on its first step and every `CLOUD_HURTS_EVERY` (60) after |
+
+- The creature and organisms alike are slowed and hurt (a hunter chasing into it pays too); nothing with an `onTouch` is.
+- The hit is by the drifter, warned from the touch, so `hurt` holds the warning floor. Eaten or killed while swelling: no cloud.
+- Ready again the step its cloud is gone; a creature still touching it sets it off anew.
 
 ## Behaviours
 
@@ -73,6 +98,12 @@ with `eaten { by }`, looking every sixth step; a biter kills by its attack only.
 
 `attack/attack.test.ts`: the phases, the sideways escape, rock, stuns, `hurt`; 120 random chases × 1,500 steps with three biters: no
 hit without its own warning, outside the lane shown or in the mercy steps; equal seeds give equal hashes.
+
+`organisms/spores.test.ts`: the swelling, the burst, a hit each second, the escape, half speed, organisms in the cloud.
+`organisms/spawn.test.ts`: every role's home, the refill out of sight, no home in sight. `populations.slow.test.ts`: 3 pools by seed
+× 20 minutes, a creature nobody can hurt swimming at random: every population under its `min` at most one refill at a time and
+< 5 % of the seconds, never over its `max` (or divide cap). The golden runs `living_pool_whole` (every role) and `living_pool_spores`
+(a drifter set off and escaped; `run.test.ts` checks each role) play the `living` content of `golden/fixture.ts`.
 
 `behaviours/behaviours.test.ts`: `flee`, `school`, `divide`, eating each other, the crowd. `organisms/organisms.test.ts`: homes, each behaviour, meals; 40 random pools (`random-pool.ts`) where nobody is stuck, in rock or out of its
 territory. `organisms.slow.test.ts`: 1,000 of a minute each, every second one with

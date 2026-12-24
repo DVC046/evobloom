@@ -12,6 +12,7 @@ import { regrow } from './food/food';
 import { clampFrame, type InputFrame, isHeld, packFrame } from './input';
 import { pursue } from './objective';
 import { moveOrganisms } from './organisms/move';
+import { keepPopulations } from './organisms/spawn';
 import type { World } from './world';
 
 export type System = (world: World) => void;
@@ -27,6 +28,12 @@ function takeInput(world: World, frame: InputFrame): void {
 /** A system whose card has not come yet. */
 const none: System = () => {};
 
+/** Food grows back, and populations under their `min` are refilled out of sight. */
+const spawns: System = (world) => {
+  regrow(world);
+  keepPopulations(world);
+};
+
 /** The order is the rules. Never sort, never skip. */
 export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['creature', swim], // the body swims, a circle against the rock
@@ -38,7 +45,7 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['growth', grow], // size classes
   ['evolution', evolve], // an offer when it is ready
   ['director', none], // the pool's events: warned, started, ended
-  ['spawns', regrow], // populations and regrowth
+  ['spawns', spawns], // regrowth and populations
   ['objective', pursue], // its steps, and the run's end
 ];
 

@@ -150,7 +150,9 @@ describe('hunting', () => {
       const world = worldOf(open({ s: [2, 2], h: [17, 20], p: [22, 20] }), [STALKER, BRUTE], 1, seed);
       const died = run(world, 900).filter((e) => e.type === 'died');
       if (died.length === 0) continue;
-      expect(died).toMatchObject([{ who: 0, by: 1, id: 'brute' }]);
+      // A stalker born again at its den out of sight may be eaten in turn.
+      expect(died[0]).toMatchObject({ who: 0, by: 1, id: 'brute' });
+      expect(died.every((e) => e.type === 'died' && e.by === 1)).toBe(true);
       expect(one(world, 0).health).toBe(0);
       caught++;
     }
