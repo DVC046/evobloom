@@ -173,16 +173,21 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
       why.push(e.message);
       return null;
     });
-  for (let round = 0; round < ROUNDS && (await missing()).length > 0; round++) {
+  // The rounds stop in time for the strip and the shot, so that a miss fails with its reasons, not the timeout.
+  const end = Date.now() + 480_000;
+  for (let round = 0; round < ROUNDS && Date.now() < end && (await missing()).length > 0; round++) {
     if (!(await until(game, (s) => s.creature.health >= full, 180_000))) {
       why.push(`round ${round}: not whole`);
       break;
     }
     const before = await swim(NEAR_DEN);
-    const bitten = before && (await until(game, (s) => s.creature.health < before.creature.health));
+    if (!before) break;
+    // The predator roams its territory between hunts: away from the den, the next round finds it home again.
+    const bitten = await until(game, (s) => s.creature.health < before.creature.health, 60_000);
     if (!bitten) {
       why.push(`round ${round}: no bite by the den`);
-      break;
+      if (!(await swim(AWAY))) break;
+      continue;
     }
     for (let leg = 0; leg < DODGES && !(await shown('fx_discharge')); leg++) {
       const now = await swim(leg % 2 === 0 ? DODGE : NEAR_DEN);
