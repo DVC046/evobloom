@@ -157,3 +157,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.B3, ambience and events: `pnpm e2e effects -g "event tints"` on the phone, the first pool (seed 29): a nutrient bloom's
   green tint fades in while it warns and holds at its start; the spec's two screenshots looked at (screenshots/e2e-event-*.png). Caustics read as
   bright streaks, so their opacity was lowered once. Frame 17.9 ms at 125 draws, headless. Migration and surge not seen on screen yet (debt.md).
+- 2026-12-24 M2.D5: the mutations' run begins with the cells (`?adapt=`), so it stays the predator's prey: 6 of 6 screens, then 6 of 6 again on small,
+  sideways and WebGL 2. Once on sideways a spore cloud by the rest kept it from healing until it died: it now moves its rest on when hurt, and plays
+  again after a death. The choice on desktop once found no offer on its meals (food divides): it feeds on. `pnpm e2e --all` twice in a row: 306 passed,
+  6 skipped (31 and 36 min); the arrow and the won run passed on small both times. The film looked at on small. Not played by hand.

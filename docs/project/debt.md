@@ -14,12 +14,6 @@ ship with it).
 - [M2.G1] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver (fixed in M2.D4: a late read, a thumb down on an
   open offer; a first press lost under load is now pressed again); look again before M2.G1.
-- [M2.D5] The mutations' run (effects spec, seed 51) grows the creature to the predator's class (4) by its first or second bite on purpose on
-  small, sideways and WebGL 2 (`fixme` there), once on the phone and the tablet too with a dodge off the home at (20, 5): a creature as big is no
-  prey to it, so no `fx_heal`, no `fx_discharge`. Fed to three mutations it is class 3; it swallows what lives by the den on each round.
-- [M2.D5] The hunter's arrow (hud spec, small; phone in M3.A7's `pnpm e2e`) not seen in 240 s: what the creature swims through feeds it past
-  class 1, and the hunters (class 2) hunt only smaller prey. The spec now starts a new run once it has grown (M2.D4); not yet seen in a full run.
-- [M2.D5] The won run (run spec, small, `pnpm e2e --all` of 2026-12-24 after M3.A2): `feedUntil: no food left to swim for`; it passed in the run before.
 - [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver: it read a taken card's offer a step late and
   pressed again (fixed in M2.D4); look again before M2.G1. One more way, seen in M3.A7: `swim` puts its thumb down before it looks
