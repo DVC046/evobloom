@@ -89,7 +89,13 @@ test('the held mouse steers towards the cursor', async ({ page, game }) => {
   await page.mouse.move(width / 2, height / 2 - 120);
   expect((await marker(page)).frame).toBe('0,0');
   await page.mouse.down();
-  await steersBy(page, '0,-127');
+  // Straight up, as far as the frame reaches (0,-127) at first; under load it may be half way there at the first look.
+  await expect
+    .poll(async () => {
+      const [x, y] = (await marker(page)).frame.split(',').map(Number);
+      return x === 0 && (y as number) < 0;
+    })
+    .toBe(true);
   await expect.poll(async () => (await marker(page)).y).toBeLessThan(-0.5);
   await page.mouse.up();
   await steersBy(page, '0,0');

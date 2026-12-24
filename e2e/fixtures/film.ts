@@ -132,6 +132,8 @@ export async function film(
       let frame = 0;
       let taken = 0;
       let drawn = 0;
+      // Under load a frame may be read after the canvas was cleared: it is taken again, up to `count` times in all.
+      let blanks = 0;
       const filmed = new Promise((resolve) => {
         const take = () => {
           if (shot && (world()?.step ?? 0) < shot.from) {
@@ -143,8 +145,12 @@ export async function film(
             const y = Math.floor(taken / columns) * cell;
             to.drawImage(canvas, ...crop(), x, y, cell, cell);
             const { data } = to.getImageData(x, y, cell, cell);
-            if (data.some((v, i) => v !== data[i % 4])) drawn++;
-            taken++;
+            const blank = !data.some((v, i) => v !== data[i % 4]);
+            if (blank && blanks < count) blanks++;
+            else {
+              if (!blank) drawn++;
+              taken++;
+            }
           }
           if (taken < count) requestAnimationFrame(take);
           else resolve({ drawn, url: strip.toDataURL('image/png') });

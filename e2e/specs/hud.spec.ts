@@ -124,7 +124,9 @@ test('an arrow points at a hunter out of view', async ({ page, game, shot }) => 
         // It may be eaten under way.
         await game.swimTo(cell).catch(() => null);
       }
-      if (!seen && (await game.state()).ended !== null) await game.play('first_pool', 4);
+      // Once the result shows there is no run: the loop goes on in a new one, never stops in silence.
+      const state = await game.state().catch(() => null);
+      if (!seen && (!state || state.ended !== null)) await game.play('first_pool', 4).catch(() => null);
     }
   };
   const swimming = swim().catch(() => null);
