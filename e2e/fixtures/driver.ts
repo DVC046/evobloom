@@ -321,15 +321,16 @@ export class GameDriver {
     let looks = Math.ceil((length * SWIM.perCell + SWIM.settle) / SWIM.look);
     let lead: number = SWIM.lead;
     const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
-    let hands = await grab();
+    // The thumb goes down only while no offer is open: on an upright phone it would land on the middle card.
+    let hands: Hands | null = null;
     try {
       for (;;) {
         if (until?.(state)) return state;
         if (state.offer !== null) {
           if (stopAtOffer) return state;
-          await hands.letGo();
+          await hands?.letGo();
+          hands = null;
           state = await this.choose(this.cardOf(state.offer));
-          hands = await grab();
           continue;
         }
         const { x, y, vx, vy } = state.creature;
@@ -350,6 +351,7 @@ export class GameDriver {
         )
           return state;
         const steer = (off: number) => (Math.abs(off) > SWIM.dead ? off : 0);
+        hands ??= await grab();
         await hands.steer(steer(to.x - ahead.x), steer(to.y - ahead.y));
         const before = state.step;
         state = await this.past(state.step + SWIM.look - 1);
@@ -357,7 +359,7 @@ export class GameDriver {
       }
     } finally {
       // After a failure the page may be gone: the failure tells why, not the let-go.
-      await hands.letGo().catch(() => undefined);
+      await hands?.letGo().catch(() => undefined);
     }
   }
 
