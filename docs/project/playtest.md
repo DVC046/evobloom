@@ -135,3 +135,5 @@ For people to check: marked `CHECK`.
   hunted tests green. The won run on every screen: first 3 of 6 failed (the driver's thumb tapped a card of an open offer; food ran out), 6 of 6 once
   fixed. The other specs not run whole; not played by hand.
 - CHECK at M3.G1: is a run of 100 energy the right length for people? Scripted players take one to two minutes.
+- 2026-12-24 M2.D4, busy machine: phone alone, the feedback run passed and the mutations' run 4 of 4 at once; `run` (desktop), `swim` (tablet), `hud`
+  (small) passed alone. `pnpm e2e --all` 291 passed, 3 failed (37 min; fixed), then 288 passed, 6 failed (52 min, heavier load; debt.md, M2.D4).
