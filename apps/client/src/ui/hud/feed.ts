@@ -1,5 +1,5 @@
 // The HUD's store, written at most ten times a second and only where something changed
-// (docs/systems/client.md#the-hud). The scene calls `tick` once a frame; React reads the store.
+// (docs/systems/hud.md#the-hud). The scene calls `tick` once a frame; React reads the store.
 import { createStore } from 'zustand/vanilla';
 import type { Box } from './edge';
 import type { HudState } from './projection';

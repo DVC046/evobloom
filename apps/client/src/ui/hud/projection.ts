@@ -1,4 +1,4 @@
-// What the HUD shows of a world, as a little plain data (docs/systems/client.md#the-hud). Rounded here, so what
+// What the HUD shows of a world, as a little plain data (docs/systems/hud.md#the-hud). Rounded here, so what
 // looks the same is the same and draws nothing anew.
 import {
   type Dweller,

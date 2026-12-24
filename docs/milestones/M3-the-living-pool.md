@@ -150,7 +150,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 ### M3.C3 · The objective compass
 - lane: C · size: S · needs: M3.G0
 - touches: apps/client/src/ui/hud/**
-- read: docs/game/13-ui-ux.md#the-hud · docs/systems/client.md#the-hud
+- read: docs/game/13-ui-ux.md#the-hud · docs/systems/hud.md#the-hud
 - do: An arrow at the screen's edge toward the Genesis Node in the last step; before it, toward the nearest food that can be
   bitten when none is in view (in a pool of 64 × 48 u that will happen). Never over the thumb; told from a hunter's arrow at a
   glance. `edgeOf` and the measured edge box are there. The first pool is enough to build it on.
