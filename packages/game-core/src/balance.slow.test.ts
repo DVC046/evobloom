@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 import { BANDS, MOST_STEPS, measure, outside } from './players/bands';
 import { playRun } from './players/play';
 import { createPlayer, PROFILES, type ProfileName } from './players/player';
-import { CONTENT, poolOf } from './players/real';
+import { CONTENT, FULL, poolOf } from './players/real';
 import { createWorld } from './world';
 
 const SEEDS = 200;
@@ -17,7 +17,7 @@ it.each(Object.keys(PROFILES) as ProfileName[])(
   (name) => {
     const measured = measure(
       Array.from({ length: SEEDS }, (_, i) =>
-        playRun(createWorld({ map: poolOf(i + 1), content: CONTENT, seed: i + 1, start: { unlocked } }), {
+        playRun(createWorld({ map: poolOf(i + 1), content: CONTENT, seed: i + 1, start: FULL }), {
           player: createPlayer(PROFILES[name], i + 1),
           most: MOST_STEPS,
         }),

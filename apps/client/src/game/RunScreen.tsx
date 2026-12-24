@@ -2,6 +2,7 @@
 // session per visit. A hidden tab pauses it, and so do the pause button and Escape. An offer brings the
 // mutation choice over the pool, under the HUD: a pause during a choice shows the pause menu. Leaving is a quit;
 // an ended run stays a moment, then its result shows (docs/game/13-ui-ux.md#results).
+import { canReroll } from '@eb/game-core';
 import {
   lazy,
   Profiler,
@@ -114,6 +115,7 @@ export default function RunScreen() {
             world={session.world}
             device={device}
             onChoose={(card) => session.choose(card)}
+            onReroll={canReroll(session.world) ? () => session.reroll() : undefined}
           />
         ) : null}
         <Hud feed={hud} paused={paused} onPause={setPaused} onLeave={leave} onRestart={restart} />

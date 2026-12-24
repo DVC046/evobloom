@@ -49,6 +49,9 @@ export interface RunState {
   map: { start: Cell; goal: Cell };
   /** The mutation ids the offer draws from (the profile's start, `?unlock=all`). */
   pool: string[];
+  /** The rest of the run's start: offers it may draw again, and rank III. */
+  rerolls: number;
+  deepRanks: boolean;
   /** The open offer's cards: the run waits until one is chosen. */
   offer: { id: string; rank: number }[] | null;
   /** The objective's current step (its index and kind) and how far it is; null once all are done. */
@@ -194,7 +197,8 @@ export class GameDriver {
       const [state, log] = [game.world(), game.log()];
       if (!state || log === null) return null;
       // The start's own mutations among them do no harm.
-      const start = { unlocked: state.pool };
+      const { pool: unlocked, rerolls, deepRanks } = state;
+      const start = { unlocked, rerolls, deepRanks };
       return { seed: state.seed, start, step: state.step, hash: state.hash, log };
     });
     if (!now) throw new Error('GameDriver: no run on screen');
@@ -363,6 +367,17 @@ export class GameDriver {
       // After a failure the page may be gone: the failure tells why, not the let-go.
       await hands?.letGo().catch(() => undefined);
     }
+  }
+
+  /** Draws the open offer again through the choice on screen; the state with its new cards. */
+  async reroll(by: ChooseBy = this.touch ? 'tap' : 'keys'): Promise<RunState> {
+    const before = JSON.stringify((await this.state()).offer);
+    const button = this.page.getByTestId('reroll');
+    await expect(button).toBeVisible({ timeout: 15_000 });
+    if (by === 'keys') await this.page.keyboard.press('KeyR');
+    else await (by === 'tap' ? button.tap() : button.click());
+    await expect.poll(async () => JSON.stringify((await this.state()).offer)).not.toBe(before);
+    return this.state();
   }
 
   /**

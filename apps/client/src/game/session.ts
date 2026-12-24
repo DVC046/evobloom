@@ -4,12 +4,15 @@
 // steps until `choose` names a card: the next step takes it, and the log holds no frame of the wait.
 import {
   BUTTON,
+  canReroll,
   createWorld,
   encodeLog,
   type Grown,
   hashWorld,
   type InputFrame,
+  NEUTRAL_FRAME,
   objectiveProgress,
+  REROLL,
   type RunSummary,
   RunTally,
   type SimEvent,
@@ -117,6 +120,14 @@ export class Session {
   choose(card: number): boolean {
     if (!this.choosing || !this.world.offer?.[card]) return false;
     this.picked = card;
+    return true;
+  }
+
+  /** Draws the open offer again (Second Look): a frame of its own, taken and logged at once. False when it may not. */
+  reroll(): boolean {
+    if (!this.choosing || !canReroll(this.world)) return false;
+    this.take({ ...NEUTRAL_FRAME, choose: REROLL });
+    this.tell();
     return true;
   }
 
@@ -288,6 +299,9 @@ export class Session {
       food: bitable,
       /** The ids the offer draws from: the first mutations and those the run's start unlocked. */
       pool: world.pool.map((m) => m.id),
+      /** What else research gave the run: offers it may draw again, and rank III. */
+      rerolls: world.rerolls,
+      deepRanks: world.deepRanks,
       /** The open offer's cards, or null. */
       offer: world.offer && grownOf(world.offer),
       map: { width, height, start: { ...start }, goal: { ...goal } },

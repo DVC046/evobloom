@@ -21,31 +21,32 @@ const tsx = createRequire(join(root, 'tools', 'validation', 'package.json')).res
 const load = (path) => import(pathToFileURL(join(root, 'packages/game-core/src', path)).href);
 
 async function work() {
-  const [{ createWorld, createPlayer, playRun, PROFILES }, { CONTENT, poolOf }, { MOST_STEPS }] =
+  const [{ createWorld, createPlayer, playRun, PROFILES }, { CONTENT, FULL, poolOf }, { MOST_STEPS }] =
     await Promise.all([load('index.ts'), load('players/real.ts'), load('players/bands.ts')]);
-  const unlocked = CONTENT.mutations.map((m) => m.id);
-  parentPort.on('message', ({ player, seeds }) => {
+  parentPort.on('message', ({ player, deepRanks, seeds }) => {
+    const start = { ...FULL, deepRanks };
     const runs = seeds.map((seed) =>
-      playRun(createWorld({ map: poolOf(seed), content: CONTENT, seed, start: { unlocked } }), {
+      playRun(createWorld({ map: poolOf(seed), content: CONTENT, seed, start }), {
         player: createPlayer(PROFILES[player], seed),
         most: MOST_STEPS,
       }),
     );
-    parentPort.postMessage({ player, runs });
+    parentPort.postMessage({ player, deepRanks, runs });
   });
   parentPort.postMessage(null);
 }
 
-/** Every batch played, by as many workers as there are cores but one; the runs by player, in the order of their seeds. */
+/** Every batch played, by as many workers as there are cores but one; the runs by player, in the order of their seeds: with Deep Ranks and without. */
 function playAll(batches, players) {
-  const runs = Object.fromEntries(players.map((name) => [name, []]));
+  const byPlayer = () => Object.fromEntries(players.map((name) => [name, []]));
+  const runs = { deep: byPlayer(), shallow: byPlayer() };
   const waiting = [...batches];
   const one = () =>
     new Promise((done, failed) => {
       const worker = new Worker(new URL(import.meta.url));
       worker.on('error', failed);
       worker.on('message', (result) => {
-        if (result) runs[result.player].push(...result.runs);
+        if (result) runs[result.deepRanks ? 'deep' : 'shallow'][result.player].push(...result.runs);
         const next = waiting.shift();
         if (next) worker.postMessage(next);
         else worker.terminate().then(done, failed);
@@ -53,7 +54,8 @@ function playAll(batches, players) {
     });
   const workers = Math.min(batches.length, Math.max(1, availableParallelism() - 1));
   return Promise.all(Array.from({ length: workers }, one)).then(() => {
-    for (const list of Object.values(runs)) list.sort((a, b) => a.summary.seed - b.summary.seed);
+    for (const list of Object.values(runs).flatMap(Object.values))
+      list.sort((a, b) => a.summary.seed - b.summary.seed);
     return runs;
   });
 }
@@ -92,20 +94,33 @@ const counts = (of) =>
     .map(([id, n]) => `${id} ${n}`)
     .join(', ') || 'none';
 
-function report(name, m, bands, broken, mutations) {
+/** `shallow` is the same without Deep Ranks: it has no bands, they are the full game's. */
+function report(name, m, shallow, bands, broken, mutations) {
   const mark = (band) => (broken.includes(band) ? '✖' : '✔');
   const range = ([least, most]) => `${least}–${most}`;
   console.log(`\n${name} · ${m.runs} runs`);
   console.log(
     table([
-      ['', 'measured', 'band', ''],
-      ['seconds, median', m.length[1].toFixed(0), range(bands.length), mark('length')],
-      ['mutations, median', m.mutations, range(bands.mutations), mark('mutations')],
-      ['size, median', m.size, range(bands.size), mark('size')],
-      ['won', percent(m.won), `≥ ${percent(bands.won)}`, mark('won')],
-      ['died', percent(m.died), `≤ ${percent(bands.died)}`, mark('died')],
-      ['unhurt for 20 s', percent(m.calm), `≥ ${percent(bands.calm)}`, mark('calm')],
-      ['Insight of a won run, median', m.insight[1], range(bands.insight), mark('insight')],
+      ['', 'measured', 'band', '', 'no Deep Ranks'],
+      [
+        'seconds, median',
+        m.length[1].toFixed(0),
+        range(bands.length),
+        mark('length'),
+        shallow.length[1].toFixed(0),
+      ],
+      ['mutations, median', m.mutations, range(bands.mutations), mark('mutations'), shallow.mutations],
+      ['size, median', m.size, range(bands.size), mark('size'), shallow.size],
+      ['won', percent(m.won), `≥ ${percent(bands.won)}`, mark('won'), percent(shallow.won)],
+      ['died', percent(m.died), `≤ ${percent(bands.died)}`, mark('died'), percent(shallow.died)],
+      ['unhurt for 20 s', percent(m.calm), `≥ ${percent(bands.calm)}`, mark('calm'), percent(shallow.calm)],
+      [
+        'Insight of a won run, median',
+        m.insight[1],
+        range(bands.insight),
+        mark('insight'),
+        shallow.insight[1],
+      ],
     ]),
   );
   console.log(
@@ -128,18 +143,27 @@ function report(name, m, bands, broken, mutations) {
 /** A row for every run; lists are joined by spaces, so no cell needs quotes. */
 function csv(runs, insightOf) {
   const rows = [
-    ['player', 'seed', 'outcome', 'steps', 'size', 'energy', 'biomass', 'first_hurt', 'killed_by'].concat([
-      'offered',
-      'taken',
-      'synergies',
-      'insight',
-    ]),
+    [
+      'player',
+      'deep_ranks',
+      'seed',
+      'outcome',
+      'steps',
+      'size',
+      'energy',
+      'biomass',
+      'first_hurt',
+      'killed_by',
+    ].concat(['offered', 'taken', 'synergies', 'insight']),
   ];
-  for (const [player, list] of Object.entries(runs))
+  const lists = Object.entries(runs).flatMap(([ranks, players]) =>
+    Object.entries(players).map(([player, list]) => ({ player, deep: ranks === 'deep', list })),
+  );
+  for (const { player, deep, list } of lists)
     for (const run of list) {
       const { summary: s, firstHurt, offered, taken, synergies } = run;
       rows.push([
-        ...[player, s.seed, s.outcome ?? 'unended', s.steps, s.sizeClass, s.energy, s.biomass],
+        ...[player, deep, s.seed, s.outcome ?? 'unended', s.steps, s.sizeClass, s.energy, s.biomass],
         ...[firstHurt ?? '', s.killedBy ?? '', offered.join(' '), taken.join(' '), synergies.join(' ')],
         insightOf(run),
       ]);
@@ -155,26 +179,29 @@ async function main() {
   ]);
   const { players, seeds } = options(Object.keys(PROFILES));
   const started = performance.now();
-  const batches = players.flatMap((player) =>
-    Array.from({ length: Math.ceil(seeds / BATCH) }, (_, i) => ({
-      player,
-      seeds: Array.from({ length: Math.min(BATCH, seeds - i * BATCH) }, (_, k) => i * BATCH + k + 1),
-    })),
+  const batches = [true, false].flatMap((deepRanks) =>
+    players.flatMap((player) =>
+      Array.from({ length: Math.ceil(seeds / BATCH) }, (_, i) => ({
+        player,
+        deepRanks,
+        seeds: Array.from({ length: Math.min(BATCH, seeds - i * BATCH) }, (_, k) => i * BATCH + k + 1),
+      })),
+    ),
   );
   const runs = await playAll(batches, players);
   const took = (performance.now() - started) / 1000;
   const mutations = CONTENT.mutations.map((m) => m.id);
   let off = 0;
   for (const name of players) {
-    const measured = measure(runs[name]);
+    const measured = measure(runs.deep[name]);
     const broken = outside(measured, BANDS[name]);
     off += broken.length;
-    report(name, measured, BANDS[name], broken, mutations);
+    report(name, measured, measure(runs.shallow[name]), BANDS[name], broken, mutations);
   }
   mkdirSync(join(root, '.logs'), { recursive: true });
   writeFileSync(join(root, '.logs', 'balance.csv'), csv(runs, insightOf));
   console.log(
-    `\n${off === 0 ? '✔ every band holds' : `✖ ${off} outside its band`} · ${players.length * seeds} runs in ` +
+    `\n${off === 0 ? '✔ every band holds' : `✖ ${off} outside its band`} · ${players.length * seeds * 2} runs in ` +
       `${took.toFixed(1)} s · .logs/balance.csv`,
   );
 }

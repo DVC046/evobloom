@@ -57,6 +57,11 @@ export type SimEvent = At &
         readonly evolution: number;
         readonly cards: readonly { readonly id: string; readonly rank: number }[];
       }
+    /** The open offer was drawn again, at the creature's place: its new cards. The run still waits. */
+    | {
+        readonly type: 'offer_rerolled';
+        readonly cards: readonly { readonly id: string; readonly rank: number }[];
+      }
     /** The creature grew a mutation, or this rank of one it had, at its own place. */
     | { readonly type: 'mutated'; readonly id: string; readonly rank: number }
     /** A synergy of the creature's mutations turned on, after the `mutated` that completed it, at its own place. */

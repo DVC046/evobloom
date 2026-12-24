@@ -9,14 +9,20 @@ const MUTATIONS = [
   { id: 'spark', unlock: 'research' },
 ] as const;
 
+const BARE = { unlocked: [], rerolls: 0, deepRanks: false };
+
 describe('runStartOf', () => {
   it('a fresh profile unlocks nothing and starts bare', () => {
-    expect(runStartOf(newProfile(), MUTATIONS)).toEqual({ unlocked: [] });
-    expect(runStartOf(newProfile(), MUTATIONS, { unlockAll: false })).toEqual({ unlocked: [] });
+    expect(runStartOf(newProfile(), MUTATIONS)).toEqual(BARE);
+    expect(runStartOf(newProfile(), MUTATIONS, { unlockAll: false })).toEqual(BARE);
   });
 
-  it('unlockAll unlocks every research mutation, in the content order, and no first one', () => {
-    expect(runStartOf(newProfile(), MUTATIONS, { unlockAll: true })).toEqual({ unlocked: ['horn', 'spark'] });
+  it('unlockAll unlocks every research mutation, in the content order, a reroll and deep ranks', () => {
+    expect(runStartOf(newProfile(), MUTATIONS, { unlockAll: true })).toEqual({
+      unlocked: ['horn', 'spark'],
+      rerolls: 1,
+      deepRanks: true,
+    });
   });
 
   it('the profile does not make the run stronger: insight and discoveries change nothing', () => {

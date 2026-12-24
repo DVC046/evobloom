@@ -11,22 +11,27 @@ export interface ProfileStart {
   readonly unlocked: readonly string[];
   /** Left out: the run begins bare. */
   readonly adaptation?: string;
+  /** Offers the run may draw again (Second Look). */
+  readonly rerolls: number;
+  /** Rank III may be offered (Deep Ranks). */
+  readonly deepRanks: boolean;
 }
 
 export interface StartOptions {
-  /** Every `research` mutation, as if all were researched: `?unlock=all` in development. */
+  /** Every `research` mutation, a reroll and deep ranks, as if all were researched: `?unlock=all` in development. */
   readonly unlockAll?: boolean;
 }
 
 /**
- * The run's start from the profile. The profile keeps no research before M4.D1, so it unlocks nothing yet
- * and starts no adaptation; `unlockAll` unlocks every mutation the content keeps for research.
+ * The run's start from the profile. The profile keeps no research before M4.D1, so it unlocks nothing yet,
+ * starts no adaptation and has neither reroll nor deep ranks; `unlockAll` gives all but the adaptation.
  */
 export function runStartOf(
   _profile: Profile,
   mutations: readonly Pick<Mutation, 'id' | 'unlock'>[],
   options: StartOptions = {},
 ): ProfileStart {
-  const unlocked = options.unlockAll ? mutations.filter((m) => m.unlock === 'research').map((m) => m.id) : [];
-  return { unlocked };
+  const all = options.unlockAll === true;
+  const unlocked = all ? mutations.filter((m) => m.unlock === 'research').map((m) => m.id) : [];
+  return { unlocked, rerolls: all ? 1 : 0, deepRanks: all };
 }

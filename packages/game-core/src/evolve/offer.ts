@@ -5,6 +5,7 @@ import {
   BIAS_WEIGHT,
   PITY_AFTER,
   RARITY_WEIGHT,
+  SHALLOW_RANKS,
   SHARED_SOCKET,
   SYNERGY_WEIGHT,
 } from '@eb/shared/rules/offer';
@@ -41,11 +42,18 @@ export function offerWeight(world: World, m: Mutation): number {
   return RARITY_WEIGHT[m.rarity] * family * bias * synergy;
 }
 
+/** The highest rank this run offers of a mutation. */
+export const topRank = ({ deepRanks }: World, m: Mutation): number =>
+  deepRanks ? m.ranks.length : Math.min(m.ranks.length, SHALLOW_RANKS);
+
 /** What the next offer may show: of the pool, played, below its highest rank, with room for its part, weighed. */
 export function candidates(world: World): Mutation[] {
   let left = world.pool.filter(
     (m) =>
-      isPlayed(m) && rankOf(world, m) < m.ranks.length && !socketFull(world, m) && offerWeight(world, m) > 0,
+      isPlayed(m) &&
+      rankOf(world, m) < topRank(world, m) &&
+      !socketFull(world, m) &&
+      offerWeight(world, m) > 0,
   );
   // The run's first offer: among the start pool's commons, so a first choice is a clear one.
   const commons = left.filter((m) => m.rarity === 'common' && m.unlock === 'start');
@@ -56,9 +64,9 @@ export function candidates(world: World): Mutation[] {
 /**
  * Up to `CHOICES` different mutations, each at the rank it would reach. The last card is never of the one family
  * all the others are of; fewer cards when nothing else is left. When the pity counter is due, one card is an
- * uncommon or a rare (if one is left), at a place of its own draw.
+ * uncommon or a rare (if one is left), at a place of its own draw. Drawn again, one is of what `shown` had not.
  */
-export function drawOffer(world: World): Grown[] {
+export function drawOffer(world: World, shown: readonly Grown[] = []): Grown[] {
   let left = candidates(world);
   const weights = new Map(left.map((m) => [m, offerWeight(world, m)]));
   const rng = stream(world, 'offer');
@@ -72,8 +80,14 @@ export function drawOffer(world: World): Grown[] {
   };
 
   const picked: Mutation[] = [];
-  const pity = world.pity >= PITY_AFTER ? left.filter(isUncommon) : [];
-  if (pity.length > 0) picked.push(take(pity));
+  /** One of these is drawn first, unless none is left or a card is one already. */
+  const ensure = (wanted: (m: Mutation) => boolean) => {
+    const from = left.filter(wanted);
+    if (from.length > 0 && !picked.some(wanted)) picked.push(take(from));
+  };
+  if (world.pity >= PITY_AFTER) ensure(isUncommon);
+  if (shown.length > 0) ensure((m) => shown.every((g) => g.mutation !== m));
+  const ensured = picked.length > 0;
   while (picked.length < CHOICES) {
     const [first] = picked;
     const one = picked.length === CHOICES - 1 && first && picked.every((m) => m.family === first.family);
@@ -81,15 +95,15 @@ export function drawOffer(world: World): Grown[] {
     if (from.length === 0) break;
     picked.push(take(from));
   }
-  // The pity card was drawn first; it goes to a place of the stream's choosing, not always the first.
-  if (pity.length > 0 && picked.length > 1) {
+  // An ensured card was drawn first; it goes to a place of the stream's choosing, not always the first.
+  if (ensured && picked.length > 1) {
     const at = rng.int(0, picked.length - 1);
     [picked[0], picked[at]] = [picked[at] as Mutation, picked[0] as Mutation];
   }
   return picked.map((mutation) => ({ mutation, rank: rankOf(world, mutation) + 1 }));
 }
 
-/** An offer was shown: the pity counter counts on or starts over, and the food's bias is spent. */
+/** A card of an offer is taken: the pity counter counts on or starts over, and the food's bias is spent. */
 export function noteOffer(world: World, offer: readonly Grown[]): void {
   world.pity = offer.some((g) => isUncommon(g.mutation)) ? 0 : world.pity + 1;
   world.bias = null;

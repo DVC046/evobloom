@@ -12,7 +12,7 @@ import {
 } from '@eb/game-data';
 import type { Biome, Objective } from '@eb/shared/schemas';
 import { firstPool, generateMap, type PoolMap } from '@eb/worldgen';
-import type { Content } from '../world';
+import type { Content, RunStart } from '../world';
 
 /** One small pool whatever the seed: `hunted.slow.test.ts` compares mutations, not pools. */
 export const MAP = firstPool(MODULES).map as PoolMap;
@@ -25,6 +25,13 @@ export const CONTENT: Content = {
   events: EVENTS,
   biome: BIOMES[0] as Biome,
   objective: OBJECTIVES[0] as Objective,
+};
+
+/** Everything researched but a starting adaptation: the full game, which the scripted players measure. */
+export const FULL: RunStart = {
+  unlocked: MUTATIONS.map((m) => m.id),
+  rerolls: 1,
+  deepRanks: true,
 };
 
 /** The pool the game makes from a seed. */

@@ -10,13 +10,14 @@ import {
   NEUTRAL_FRAME,
   packFrame,
   quantizeMove,
+  REROLL,
   sameFrame,
   unpackFrame,
 } from './input';
 
 describe('the input frame', () => {
   it('clamps anything into range, and an in-range frame stays itself', () => {
-    const wild = clampFrame({ x: 999.7, y: Number.NaN, buttons: 0xff, choose: 3 });
+    const wild = clampFrame({ x: 999.7, y: Number.NaN, buttons: 0xff, choose: 4 });
     expect(wild).toEqual({ x: 127, y: 0, buttons: BUTTON.pause | BUTTON.quit });
     expect(clampFrame({ x: -0.5, y: Number.NEGATIVE_INFINITY, buttons: 0 })).toEqual(NEUTRAL_FRAME);
     expect(clampFrame({ x: -12, y: 7, buttons: 1, choose: 2 })).toEqual({
@@ -30,12 +31,14 @@ describe('the input frame', () => {
   it('knows a valid frame', () => {
     expect(isInputFrame(NEUTRAL_FRAME)).toBe(true);
     expect(isInputFrame({ x: 127, y: -127, buttons: 1, choose: 0 })).toBe(true);
+    expect(isInputFrame({ x: 0, y: 0, buttons: 0, choose: REROLL })).toBe(true);
+    expect(unpackFrame(packFrame({ x: 0, y: 0, buttons: 0, choose: REROLL })).choose).toBe(REROLL);
     const bad: InputFrame[] = [
       { x: 128, y: 0, buttons: 0 },
       { x: 0, y: 0.5, buttons: 0 },
       { x: 0, y: 0, buttons: 4 },
       { x: 0, y: 0, buttons: 2 ** 32 },
-      { x: 0, y: 0, buttons: 0, choose: 3 },
+      { x: 0, y: 0, buttons: 0, choose: REROLL + 1 },
       { x: 0, y: 0, buttons: 0, choose: -1 },
     ];
     for (const frame of bad) expect(isInputFrame(frame), JSON.stringify(frame)).toBe(false);

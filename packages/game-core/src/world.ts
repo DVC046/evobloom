@@ -34,7 +34,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 15;
+export const RULES_VERSION = 16;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -92,6 +92,10 @@ export interface RunStart {
   readonly unlocked?: readonly string[];
   /** The mutation the run begins with, at rank I (the Starting Adaptation). */
   readonly adaptation?: string;
+  /** How many offers of the run may be drawn again (Second Look); none when left out. */
+  readonly rerolls?: number;
+  /** Rank III may be offered (Deep Ranks); else a mutation stops at `SHALLOW_RANKS`. */
+  readonly deepRanks?: boolean;
 }
 
 export interface World {
@@ -108,12 +112,17 @@ export interface World {
   readonly pool: readonly Mutation[];
   /** The starting adaptation, or null. */
   readonly adaptation: Mutation | null;
+  /** Offers the run may draw again, and how many it has (Second Look). */
+  readonly rerolls: number;
+  rerolled: number;
+  /** Whether the offer goes past `SHALLOW_RANKS` (Deep Ranks). */
+  readonly deepRanks: boolean;
   readonly creature: Creature;
   /** Thresholds of evolution energy passed so far. */
   evolutions: number;
   /** Offers in a row without an uncommon or rare (the pity counter, ADR 0022). */
   pity: number;
-  /** The family the last food with a `bias` leaned towards; spent by the next offer. */
+  /** The family the last food with a `bias` leaned towards; spent once a card of the next offer is taken. */
   bias: Family | null;
   /** The cards to choose from; while there are any, only a frame that takes one is a step. */
   offer: readonly Grown[] | null;
@@ -207,6 +216,9 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   const pool = content.mutations.filter((m) => m.unlock === 'start' || researched.has(m));
   const adaptation = start.adaptation === undefined ? null : mutation(start.adaptation);
 
+  const { rerolls = 0, deepRanks = false } = start;
+  if (!Number.isInteger(rerolls) || rerolls < 0) throw new RangeError(`createWorld: ${rerolls} rerolls`);
+
   const origin = new Hasher()
     .str('origin')
     .u32(RULES_VERSION)
@@ -223,6 +235,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   origin.u32(map.homes.length);
   for (const s of map.homes) origin.str(s.kind).u32(s.x).u32(s.y);
   origin.str(adaptation?.id ?? '');
+  origin.u32(rerolls).u32(deepRanks ? 1 : 0);
 
   const rng = new Rng(seed);
   const { biome } = content;
@@ -237,6 +250,9 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     waysOut: waysOut(map, body),
     pool,
     adaptation,
+    rerolls,
+    rerolled: 0,
+    deepRanks,
     creature: createCreature(body, map, adaptation),
     evolutions: 0,
     pity: 0,

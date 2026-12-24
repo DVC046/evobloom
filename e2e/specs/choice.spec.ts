@@ -55,6 +55,8 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
   await expect(page.getByTestId('evolve')).toBeDisabled();
+  // A fresh profile has not researched Second Look.
+  await expect(page.getByTestId('reroll')).toHaveCount(0);
   await page.waitForTimeout(400);
   await shot('choice-offer');
   // The run waits for the choice.
@@ -81,7 +83,7 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
 
 test('the cards fit in the pseudo-locale, and tell what they change', async ({ game, page, shot }) => {
   test.setTimeout(120_000);
-  await game.play('first_pool', SEED, 'lang=qps');
+  await game.play('first_pool', SEED, 'lang=qps&unlock=all');
   let state = await game.state();
   for (const meal of MEALS) {
     state = await game.swimTo(meal, { stopAtOffer: true });
@@ -90,7 +92,7 @@ test('the cards fit in the pseudo-locale, and tell what they change', async ({ g
   expect(state.offer, 'an offer opened on the way').not.toBeNull();
   const cards = page.locator('[data-testid^="card-"] button');
   const window = page.viewportSize() ?? { width: 0, height: 0 };
-  for (const target of [...(await cards.all()), page.getByTestId('evolve')]) {
+  for (const target of [...(await cards.all()), page.getByTestId('evolve'), page.getByTestId('reroll')]) {
     const box = await target.boundingBox();
     expect(box).not.toBeNull();
     if (!box) continue;
@@ -109,6 +111,46 @@ test('the cards fit in the pseudo-locale, and tell what they change', async ({ g
   }
   await page.waitForTimeout(400);
   await shot('choice-offer-qps');
+});
+
+test('Second Look draws the offer once more, and Node replays it', async ({ game, page, shot, hasTouch }) => {
+  test.setTimeout(120_000);
+  await game.play('first_pool', SEED, 'unlock=all');
+  const before = await game.feedUntil(() => false, { stopAtOffer: true });
+  const shown = (before.offer ?? []).map((c) => c.id);
+  expect(shown.length).toBeGreaterThan(0);
+  // The cards, Evolve and the reroll beside it are inside the window, the buttons a thumb high.
+  const window = page.viewportSize() ?? { width: 0, height: 0 };
+  const cards = page.locator('[data-testid^="card-"] button');
+  await page.waitForTimeout(800);
+  for (const target of [...(await cards.all()), page.getByTestId('evolve'), page.getByTestId('reroll')]) {
+    const box = await target.boundingBox();
+    expect(box).not.toBeNull();
+    if (!box) continue;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(window.width + 0.5);
+    expect(box.y + box.height).toBeLessThanOrEqual(window.height + 0.5);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await shot('choice-reroll');
+  // A selected card is let go with its offer.
+  await page.getByTestId('card-0').getByRole('button').click();
+  await expect(page.getByTestId('evolve')).toBeEnabled();
+  let state = await game.reroll(hasTouch ? 'tap' : 'keys');
+  expect(state.step).toBe(before.step);
+  expect((state.offer ?? []).some((c) => !shown.includes(c.id))).toBe(true);
+  await expect(page.getByTestId('evolve')).toBeDisabled();
+  // One a run.
+  await expect(page.getByTestId('reroll')).toHaveCount(0);
+  await page.waitForTimeout(800);
+  await shot('choice-rerolled');
+
+  const card = state.offer?.[1]?.id;
+  state = await game.choose(1);
+  expect(state.creature.mutations.map((m) => m.id)).toEqual([card]);
+  const played = await game.log();
+  expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
 });
 
 /**

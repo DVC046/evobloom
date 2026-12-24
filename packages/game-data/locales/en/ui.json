@@ -78,6 +78,8 @@
   "ui.rank.3": "III",
   "ui.choice.title": "Choose a mutation",
   "ui.choice.evolve": "Evolve",
+  "ui.choice.reroll": "Look again",
+  "ui.choice.hint_reroll": "R draws new cards.",
   "ui.choice.hint_tap": "Tap a card, then tap it again to evolve.",
   "ui.choice.hint_keys": "Press 1, 2 or 3, then Enter to evolve.",
   "ui.choice.opens": "Opens {names}",

@@ -1,11 +1,15 @@
 import {
+  canReroll,
   createPlayer,
   createWorld,
   encodeLog,
   hashWorld,
   type InputFrame,
+  NEUTRAL_FRAME,
+  type Player,
   PROFILES,
   playRun,
+  REROLL,
   run,
 } from '@eb/game-core';
 import type { RunFile } from '@eb/shared/schemas';
@@ -18,15 +22,20 @@ const content = sampleContent();
 const map = sampleMap('first_pool', 1);
 const unlocked = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 const body = content.bodies[0]?.id as string;
+const start = { body, unlocked, rerolls: 1, deepRanks: true };
 
 /** A scripted player's run with every mutation unlocked, as the recorder would write it. */
 function recorded(most = 60 * 60): RunFile & { offers: number } {
-  const world = createWorld({ map, content, seed: 7, start: { body, unlocked } });
+  const world = createWorld({ map, content, seed: 7, start });
   const frames: InputFrame[] = [];
-  const player = createPlayer(PROFILES.greedy, 7);
+  const greedy = createPlayer(PROFILES.greedy, 7);
+  // It draws the first offer again, as a person may.
+  const player: Player = {
+    frame: (w) => (canReroll(w) ? { ...NEUTRAL_FRAME, choose: REROLL } : greedy.frame(w)),
+  };
   const { taken } = playRun(world, { player, most, onStep: (_, frame) => frames.push(frame) });
   return {
-    ...{ version: 2, sample: 'first_pool', seed: 7, start: { body, unlocked }, log: encodeLog(frames) },
+    ...{ version: 3, sample: 'first_pool', seed: 7, start, log: encodeLog(frames) },
     ...{ step: world.step, hash: hashWorld(world), offers: taken.length },
   };
 }
@@ -40,8 +49,9 @@ function playOut(replay: Replay): void {
 describe('the replay', () => {
   it('leads where the run was recorded, as Node does, at any speed', () => {
     expect(file.offers).toBeGreaterThan(0);
-    const { seed, start, log, step, hash } = file;
-    const node = run({ map, content, seed, start: { body: start.body, unlocked: start.unlocked }, log });
+    const { seed, log, step, hash } = file;
+    const node = run({ map, content, seed, start, log });
+    expect(node.rerolled).toBe(1);
     expect([node.step, hashWorld(node)]).toEqual([step, hash]);
     for (const rate of [1, 4]) {
       const replay = openReplay(file);
@@ -52,7 +62,7 @@ describe('the replay', () => {
   });
 
   it('is another run without its start', () => {
-    const replay = openReplay({ ...file, start: { body, unlocked: [] } });
+    const replay = openReplay({ ...file, start: { ...start, unlocked: [] } });
     playOut(replay);
     expect(ledThere(replay, file)).toBe(false);
   });

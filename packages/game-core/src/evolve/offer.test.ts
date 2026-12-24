@@ -6,11 +6,14 @@ import { type Mutation, Synergy } from '@eb/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import type { Grown } from '../effects/stats';
 import { MAPS } from '../golden/fixture';
-import { NEUTRAL_FRAME } from '../input';
+import { hashWorld } from '../hash';
+import { type InputFrame, NEUTRAL_FRAME, REROLL } from '../input';
+import { encodeLog } from '../log';
+import { run } from '../run';
 import { step } from '../step';
 import { completesSynergy } from '../synergy';
 import { type Content, createWorld, type RunStart, type World, type WorldMap } from '../world';
-import { mutate } from './evolve';
+import { canReroll, mutate, reroll } from './evolve';
 import { candidates, drawOffer, noteOffer } from './offer';
 
 const [BIOME] = BIOMES;
@@ -22,7 +25,7 @@ const REAL: Content = {
   ...{ bodies: BODIES, mutations: MUTATIONS, organisms: ORGANISMS, resources: RESOURCES, events: EVENTS },
   ...{ biome: BIOME, objective: OBJECTIVE },
 };
-const ALL: RunStart = { unlocked: MUTATIONS.map((m) => m.id) };
+const ALL: RunStart = { unlocked: MUTATIONS.map((m) => m.id), rerolls: 1, deepRanks: true };
 const byId = (id: string): Mutation => {
   const m = MUTATIONS.find((x) => x.id === id);
   if (!m) throw new Error(`the data has ${id}`);
@@ -138,6 +141,82 @@ describe('pity', () => {
       }
     }
     expect([...places].sort()).toEqual([0, 1, 2]);
+  });
+});
+
+describe('Second Look', () => {
+  const opened = (start: RunStart = ALL, seed = 1): World => {
+    const w = createWorld({ map: MAPS.first_pool as WorldMap, content: REAL, seed, start });
+    w.creature.energy = BLOB.evolveAt[0] as number;
+    step(w, NEUTRAL_FRAME);
+    return w;
+  };
+  const again = { ...NEUTRAL_FRAME, choose: REROLL };
+
+  it('draws the offer once more, with a card it did not show, and takes no step', () => {
+    const places = new Set<number>();
+    for (let seed = 0; seed < 300; seed++) {
+      const w = opened(ALL, seed);
+      const [before, at, energy] = [ids(w.offer ?? []), w.step, w.creature.energy];
+      step(w, again);
+      const after = ids(w.offer ?? []);
+      expect(new Set(after).size).toBe(3);
+      const fresh = after.findIndex((id) => !before.includes(id));
+      expect(fresh, `seed ${seed}`).toBeGreaterThanOrEqual(0);
+      places.add(fresh);
+      expect([w.step, w.creature.energy, w.rerolled]).toEqual([at, energy, 1]);
+      expect(w.events.map((e) => e.type)).toEqual(['offer_rerolled']);
+      // The one reroll is spent: the next is no frame of the run.
+      const hash = hashWorld(w);
+      step(w, again);
+      expect(hashWorld(w)).toBe(hash);
+      step(w, { ...NEUTRAL_FRAME, choose: 0 });
+      expect(ids(w.creature.mutations)).toEqual([after[0]]);
+    }
+    expect([...places].sort()).toEqual([0, 1, 2]);
+  });
+
+  it('is not there without its research, nor when every mutation left is shown', () => {
+    const none = opened({ unlocked: ALL.unlocked ?? [] });
+    expect([canReroll(none), reroll(none)]).toEqual([false, false]);
+    const commons = MUTATIONS.filter((m) => m.rarity === 'common');
+    const w = make({ mutations: commons }, { rerolls: 1 });
+    w.offer = commons.map((mutation) => ({ mutation, rank: 1 }));
+    expect(canReroll(w)).toBe(false);
+  });
+
+  it('keeps the pity and the bias for the new draw; only the offer a card is taken of counts', () => {
+    const w = make();
+    w.evolutions = 1;
+    w.pity = 4;
+    w.bias = 'energy';
+    w.offer = drawOffer(w);
+    expect(reroll(w)).toBe(true);
+    expect([w.pity, w.bias]).toEqual([4, 'energy']);
+    expect(w.offer.some((g) => g.mutation.rarity !== 'common')).toBe(true);
+    step(w, { ...NEUTRAL_FRAME, choose: 0 });
+    expect([w.pity, w.bias]).toEqual([0, null]);
+  });
+
+  it('a reroll in the log replays to the same hash', () => {
+    const start = { map: MAPS.first_pool as WorldMap, content: REAL, seed: 3, start: ALL };
+    const w = createWorld({ ...start, content: { ...REAL, bodies: [{ ...BLOB, evolveAt: [1] }] } });
+    const frames: InputFrame[] = [];
+    const ways = [127, 0, -127, 0];
+    for (let i = 0; i < 1500; i++) {
+      const move = {
+        x: ways[Math.floor(i / 70) % 4] ?? 0,
+        y: ways[(Math.floor(i / 70) + 3) % 4] ?? 0,
+        buttons: 0,
+      };
+      const frame = !w.offer ? move : { ...move, choose: canReroll(w) ? REROLL : 1 };
+      frames.push(frame);
+      step(w, frame);
+    }
+    expect([w.rerolled, w.creature.mutations.length]).toEqual([1, 1]);
+    expect(hashWorld(run({ ...start, content: { ...REAL, bodies: [w.body] }, log: encodeLog(frames) }))).toBe(
+      hashWorld(w),
+    );
   });
 });
 

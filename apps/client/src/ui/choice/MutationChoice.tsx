@@ -1,6 +1,6 @@
 // The mutation choice (docs/game/13-ui-ux.md#the-mutation-choice): the pool dims, three cards rise. A tap or a
 // click selects a card and a second one on it evolves, as does the Evolve button; 1, 2, 3 select and Enter
-// evolves. It only tells the session which card: the choice is a frame like any other input (ADR 0004).
+// evolves. While the run has a reroll, a button beside Evolve or R draws the cards again. It only tells the session which card: the choice is a frame like any other input (ADR 0004).
 import type { Grown, World } from '@eb/game-core';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../i18n/i18n';
@@ -17,7 +17,12 @@ interface Props {
   /** The device used last: it picks the hint. */
   device: Device;
   onChoose(card: number): void;
+  /** Draws the offer again (Second Look); left out when the run may not. */
+  onReroll?: (() => void) | undefined;
 }
+
+const REROLL_KEY = 'KeyR';
+const REROLL_ID = 'eb-choice-reroll';
 
 /** The card a key selects: 1, 2, 3 on the row or the keypad; -1 for any other key. */
 export function cardOfKey(code: string): number {
@@ -25,7 +30,7 @@ export function cardOfKey(code: string): number {
   return found ? Number(found[1]) - 1 : -1;
 }
 
-export function MutationChoice({ offer, world, device, onChoose }: Props) {
+export function MutationChoice({ offer, world, device, onChoose, onReroll }: Props) {
   const t = useT();
   // The pool stands still while the choice is open: the world does not change under it.
   const opens = useMemo(() => opensOf(world, offer), [world, offer]);
@@ -39,18 +44,28 @@ export function MutationChoice({ offer, world, device, onChoose }: Props) {
     onChoose(card);
   };
   const pick = (card: number) => (selected === card ? choose(card) : setSelected(card));
-  const latest = useRef({ pick, choose, selected });
-  latest.current = { pick, choose, selected };
+  const reroll = () => {
+    if (!done) onReroll?.();
+  };
+  const latest = useRef({ pick, choose, reroll, selected });
+  latest.current = { pick, choose, reroll, selected };
 
   useEffect(() => {
     dialog.current?.focus();
+    // Cards drawn again are not the one that was selected.
+    setSelected(null);
     const keydown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const { pick, choose, selected } = latest.current;
+      const { pick, choose, reroll, selected } = latest.current;
       const card = cardOfKey(e.code);
       if (card >= 0 && card < offer.length) {
         e.preventDefault();
         pick(card);
+      } else if (e.code === REROLL_KEY) {
+        e.preventDefault();
+        reroll();
+      } else if (e.target instanceof Element && e.target.id === REROLL_ID) {
+        // Its own Enter presses it, also with a card selected.
       } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && selected !== null) {
         // Before a focused card's own Enter: that would select it again instead.
         e.preventDefault();
@@ -110,17 +125,25 @@ export function MutationChoice({ offer, world, device, onChoose }: Props) {
         </div>
         <p className="eb-choice-hint">
           {t(device === 'keys' ? 'ui.choice.hint_keys' : 'ui.choice.hint_tap')}
+          {device === 'keys' && onReroll ? ` ${t('ui.choice.hint_reroll')}` : null}
         </p>
-        <Button
-          variant="primary"
-          wide
-          icon="evolution"
-          disabled={selected === null}
-          onClick={() => selected !== null && choose(selected)}
-          data-testid="evolve"
-        >
-          {t('ui.choice.evolve')}
-        </Button>
+        <div className="eb-choice-actions">
+          {onReroll ? (
+            <Button id={REROLL_ID} icon="again" onClick={reroll} data-testid="reroll">
+              {t('ui.choice.reroll')}
+            </Button>
+          ) : null}
+          <Button
+            variant="primary"
+            wide
+            icon="evolution"
+            disabled={selected === null}
+            onClick={() => selected !== null && choose(selected)}
+            data-testid="evolve"
+          >
+            {t('ui.choice.evolve')}
+          </Button>
+        </div>
       </div>
     </div>
   );

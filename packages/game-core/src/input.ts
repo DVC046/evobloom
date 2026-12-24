@@ -7,6 +7,8 @@
 export const STICK_MAX = 127;
 /** A mutation choice offers this many cards. */
 export const CHOICES = 3;
+/** `choose` with this number draws the open offer again (Second Look) instead of taking a card. */
+export const REROLL = CHOICES;
 
 /** One bit per button. `quit` gives the run up: the pause menu sends it, no device holds it. */
 export const BUTTON = { pause: 1, quit: 2 } as const;
@@ -21,7 +23,7 @@ export interface InputFrame {
   readonly y: number;
   /** Held buttons, a mask of BUTTON. */
   readonly buttons: number;
-  /** The card taken in a mutation choice, 0..2; absent in every other frame. */
+  /** The card taken in a mutation choice, 0..2, or `REROLL`; absent in every other frame. */
   readonly choose?: number;
 }
 
@@ -31,7 +33,7 @@ const int = (value: number) => (Number.isFinite(value) ? Math.trunc(value) : 0);
 // `| 0` also turns −0 into 0.
 const clampInt = (value: number, min: number, max: number) => Math.min(max, Math.max(min, int(value))) | 0;
 const isChoice = (value: number | undefined): value is number =>
-  value !== undefined && Number.isInteger(value) && value >= 0 && value < CHOICES;
+  value !== undefined && Number.isInteger(value) && value >= 0 && value <= REROLL;
 
 /** True when every field is an integer in its range: what a stored log must hold. */
 export function isInputFrame(frame: InputFrame): boolean {

@@ -49,7 +49,7 @@ describe('the input log', () => {
     ['one run in two', `eb1.2.${still},${still}*3`],
     ['an axis out of range', `eb1.2.${(255).toString(36)}`],
     ['a button that is not there', `eb1.2.${(0x047f7f).toString(36)}`],
-    ['a fourth card', `eb1.2.${(0x04007f7f).toString(36)}`],
+    ['a choice past the reroll', `eb1.2.${(0x05007f7f).toString(36)}`],
     ['a word over 32 bits', `eb1.2.${(2 ** 32 + 0x7f7f).toString(36)}`],
   ])('refuses %s', (_, text) => {
     expect(() => decodeLog(text)).toThrow(/decodeLog/);

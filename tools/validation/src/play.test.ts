@@ -20,8 +20,8 @@ function play(text: string) {
 
 // Ten steps east: the word of { x: 127, y: 0 } as `packFrame` makes it.
 const word = (0x7ffe).toString(36);
-const start = { body: 'primitive_blob', unlocked: ['electric_membrane'] };
-const file = { version: 2, sample: 'first_pool', seed: 1, start, log: `eb1.${rules}.${word}*a`, step: 10 };
+const start = { body: 'primitive_blob', unlocked: ['electric_membrane'], rerolls: 0, deepRanks: false };
+const file = { version: 3, sample: 'first_pool', seed: 1, start, log: `eb1.${rules}.${word}*a`, step: 10 };
 
 it('replays a file to its hash, and says when it leads elsewhere', { timeout: 60_000 }, () => {
   const other = play(JSON.stringify({ ...file, hash: '0'.repeat(16) }));

@@ -18,5 +18,8 @@ export const SYNERGY_WEIGHT = 2;
 /** Offers in a row without an uncommon or rare; the next one has one, when one is left. */
 export const PITY_AFTER = 4;
 
+/** The highest rank an offer gives until Deep Ranks is researched (docs/game/09-progression.md). */
+export const SHALLOW_RANKS = 2;
+
 /** The socket that holds several parts (overlays); every other holds one (ADR 0015). */
 export const SHARED_SOCKET: Socket = 'skin';

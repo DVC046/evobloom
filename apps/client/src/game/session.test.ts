@@ -138,6 +138,31 @@ describe('the session', () => {
     expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
   });
 
+  it('draws an offer again while it waits, once, as a frame the log replays', () => {
+    const { bodies, ...content } = sampleContent();
+    const eager = bodies.map((body) => ({ ...body, evolveAt: [1] }));
+    const quick = { ...options, content: { ...content, bodies: eager }, start: { rerolls: 1 } };
+    const session = new Session(quick, new InputState('keys'));
+    expect(session.reroll()).toBe(false);
+    const keys = ['KeyD', 'KeyS', 'KeyA', 'KeyW'];
+    for (let i = 0; i < 1200 && !session.choosing; i++) {
+      if (i % 90 === 0) {
+        session.input.release();
+        session.input.press(keys[(i / 90) % 4] as string);
+      }
+      session.advance(STEP_SECONDS, nowhere);
+    }
+    const { offer, step } = session.world;
+    let told = 0;
+    session.subscribe(() => told++);
+    expect([session.reroll(), session.reroll()]).toEqual([true, false]);
+    expect([told, session.choosing, session.world.step]).toEqual([1, true, step]);
+    expect(session.world.offer).not.toEqual(offer);
+    expect(session.choose(0)).toBe(true);
+    session.advance(STEP_SECONDS, nowhere);
+    expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
+  });
+
   it('quits in one logged frame, also while paused, tells of the end, and tallies the run', () => {
     const session = make();
     let told = 0;

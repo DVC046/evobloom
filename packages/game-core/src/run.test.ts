@@ -45,6 +45,8 @@ const optionsOf = (golden: Golden) => ({
   map: MAPS[golden.map] as WorldMap,
   content: CONTENTS[golden.content ?? 'plain'] as Content,
   seed: golden.seed,
+  // The full game: what research gives a run's offers.
+  start: { rerolls: 1, deepRanks: true },
 });
 
 describe.each(Object.entries(GOLDEN))('the golden run %s', (name, golden) => {

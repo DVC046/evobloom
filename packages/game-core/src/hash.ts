@@ -87,6 +87,7 @@ export function hashWorld(world: World): string {
   for (const { x, y, until } of c.charges) h.num(x).num(y).u32(until);
   h.u32(world.evolutions)
     .u32(world.pity)
+    .u32(world.rerolled)
     .str(world.bias ?? '');
   hashGrown(h, world.offer ?? []);
   const { x, y, left, ready } = world.food;

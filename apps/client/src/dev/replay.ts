@@ -6,6 +6,7 @@ import {
   hashWorld,
   type InputFrame,
   NEUTRAL_FRAME,
+  REROLL,
   RULES_VERSION,
   type WorldOptions,
 } from '@eb/game-core';
@@ -87,13 +88,18 @@ export class Replay extends Session {
     this.heard.length = 0;
   }
 
-  /** Gives an open offer what the log has for it: its card, or giving up. */
+  /** Gives an open offer what the log has for it: its card, a new draw, or giving up. */
   private answer(): void {
     this.offered = 0;
     while (super.choosing) {
       const { next } = this.recorded;
       if (!next) return;
       if (next.buttons & BUTTON.quit) this.quit();
+      else if (next.choose === REROLL && this.reroll()) {
+        // The session took a frame of its own; the new cards are shown as long as the first.
+        this.recorded.at++;
+        return;
+      }
       // The card goes with the next step, which takes this frame.
       else if (next.choose !== undefined && this.choose(next.choose)) return;
       // `step` passes over any other frame while an offer is open.
@@ -115,8 +121,8 @@ export function openReplay({ sample, seed, start, log }: RunFile): Replay {
   const { rules, frames } = decodeLog(log);
   if (rules !== RULES_VERSION)
     throw new Error(`the log was played by rules ${rules}, these are rules ${RULES_VERSION}`);
-  const { body, unlocked, adaptation } = start;
-  const from = { body, unlocked, ...(adaptation ? { adaptation } : {}) };
+  const { adaptation, ...rest } = start;
+  const from = { ...rest, ...(adaptation ? { adaptation } : {}) };
   return new Replay({ map: sampleMap(sample, seed), content: sampleContent(), seed, start: from }, frames);
 }
 

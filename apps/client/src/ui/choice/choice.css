@@ -48,6 +48,21 @@
   min-block-size: 100%;
 }
 
+/* Evolve, and beside it the reroll while the run has one. */
+.eb-choice-actions {
+  display: flex;
+  gap: var(--eb-gap-3);
+}
+
+.eb-choice-actions > .eb-button:not(:last-child) {
+  flex: none;
+}
+
+.eb-choice-actions > .eb-button:last-child {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
 .eb-choice-hint {
   margin: 0;
   font-size: var(--eb-text-sm);

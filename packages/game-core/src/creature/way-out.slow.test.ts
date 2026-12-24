@@ -52,7 +52,7 @@ it.each([
     for (const name of ['cautious', 'greedy'] as const)
       for (let seed = 1; seed <= RUNS; seed++) {
         const content = { ...CONTENT, objective: LONG };
-        const world = createWorld({ map: mapOf(seed), content, seed, start: { unlocked } });
+        const world = createWorld({ map: mapOf(seed), content, seed, start: { unlocked, deepRanks: true } });
         if (!begin(world)) continue;
         runs += 1;
         playRun(world, { player: createPlayer(PROFILES[name], seed), most: 300 * 60 });

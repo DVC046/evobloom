@@ -8,10 +8,10 @@ import { discover } from './discover';
 import { playEffects } from './effects/effects';
 import { endRun } from './events';
 import { direct } from './events/director';
-import { evolve, takeCard } from './evolve/evolve';
+import { evolve, reroll, takeCard } from './evolve/evolve';
 import { feed, forage } from './feed';
 import { regrow } from './food/food';
-import { clampFrame, type InputFrame, isHeld, packFrame } from './input';
+import { clampFrame, type InputFrame, isHeld, packFrame, REROLL } from './input';
 import { pursue } from './objective';
 import { moveOrganisms } from './organisms/move';
 import { keepPopulations } from './organisms/spawn';
@@ -51,7 +51,7 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
 
 /**
  * Advances the world by one step. A world that has ended does not change; its events are over. Nor does one
- * with an open offer, until a frame takes one of its cards. Giving up is a step at any time, and does nothing else.
+ * with an open offer, until a frame takes one of its cards; a reroll changes the cards and is no step. Giving up is a step at any time, and does nothing else.
  */
 export function step(world: World, frame: InputFrame): void {
   world.events.length = 0;
@@ -60,6 +60,10 @@ export function step(world: World, frame: InputFrame): void {
     takeInput(world, frame);
     endRun(world, 'quit', world.creature.x, world.creature.y);
     world.step += 1;
+    return;
+  }
+  if (world.offer !== null && clampFrame(frame).choose === REROLL) {
+    if (reroll(world)) takeInput(world, frame);
     return;
   }
   if (world.offer !== null && !takeCard(world, clampFrame(frame).choose)) return;

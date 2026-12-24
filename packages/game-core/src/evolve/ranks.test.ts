@@ -8,7 +8,7 @@ import { effectsOf, type Grown, isPlayed } from '../effects/stats';
 import { MAPS } from '../golden/fixture';
 import { NEUTRAL_FRAME } from '../input';
 import { step } from '../step';
-import { type Content, createWorld, type World, type WorldMap } from '../world';
+import { type Content, createWorld, type RunStart, type World, type WorldMap } from '../world';
 import { mutate } from './evolve';
 import { rankOf } from './offer';
 
@@ -32,9 +32,9 @@ const REAL: Content = {
   ...{ biome: BIOME, objective: OBJECTIVE },
 };
 /** Researched all: the offer draws from every mutation. */
-const ALL = { unlocked: MUTATIONS.map((m) => m.id) };
-const world = (seed: number): World =>
-  createWorld({ map: MAPS.first_pool as WorldMap, content: REAL, seed, start: ALL });
+const ALL: RunStart = { unlocked: MUTATIONS.map((m) => m.id), deepRanks: true };
+const world = (seed: number, start = ALL): World =>
+  createWorld({ map: MAPS.first_pool as WorldMap, content: REAL, seed, start });
 
 const of = <K extends Effect['kind']>(effects: readonly Effect[], kind: K) =>
   effects.filter((e): e is Extract<Effect, { kind: K }> => e.kind === kind);
@@ -116,6 +116,19 @@ describe('ranks on the real data', () => {
         expect(derived(c), label).toEqual(want);
         expect(c.health, label).toBe(c.maxHealth);
       });
+    }
+  });
+
+  it('without Deep Ranks no offer gives rank III, and every mutation still reaches rank II', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const w = world(seed, { unlocked: ALL.unlocked ?? [] });
+      for (let at = 1; at <= THRESHOLDS; at++) {
+        w.creature.energy = at * APART;
+        step(w, NEUTRAL_FRAME);
+        for (const { rank } of w.offer ?? []) expect(rank).toBeLessThan(RANK_III);
+        if (w.offer) step(w, { ...NEUTRAL_FRAME, choose: at % w.offer.length });
+      }
+      for (const m of MUTATIONS) expect(rankOf(w, m), m.id).toBe(Math.min(m.ranks.length, RANK_III - 1));
     }
   });
 

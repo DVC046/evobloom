@@ -154,6 +154,12 @@ const ICONS = {
       <path d="M15 5v14" />
     </>
   ),
+  again: (
+    <>
+      <path d="M19 12a7 7 0 1 1-2.1-5" />
+      <path d="M17.5 3v4.5H13" />
+    </>
+  ),
   settings: (
     <>
       <path d="M4 7h9" />

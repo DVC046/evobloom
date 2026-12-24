@@ -100,7 +100,7 @@ function play(log: readonly InputFrame[], seed = 7): string {
 
 const LOG = frames(10_000);
 /** Pinned. Changing it on purpose raises RULES_VERSION and says why in the commit. */
-const GOLDEN = { rules: 15, hash: '5443fd0e14ab9f1a' };
+const GOLDEN = { rules: 16, hash: '5920686866b34e4c' };
 
 describe('step and hashWorld', () => {
   it('equal seeds and frames give equal hashes over 10,000 steps, and the pinned one', () => {
@@ -132,6 +132,8 @@ describe('step and hashWorld', () => {
     expect(hashWorld(world(7, undefined, { ...MAP, goal: { x: 5, y: 3 } }))).not.toBe(base);
     expect(hashWorld(world(7, { unlocked: ['gill'] }))).not.toBe(base);
     expect(hashWorld(world(7, { adaptation: 'fin' }))).not.toBe(base);
+    expect(hashWorld(world(7, { rerolls: 1 }))).not.toBe(base);
+    expect(hashWorld(world(7, { deepRanks: true }))).not.toBe(base);
   });
 
   it('an out-of-range frame is the same as its clamped one', () => {
