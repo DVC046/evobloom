@@ -13,6 +13,10 @@ const Run = lazy(() => import('../game/RunScreen'));
 const Results = lazy(() => import('../ui/screens/results/Results'));
 // Its nodes are content, which the title does without.
 const Research = lazy(() => import('../ui/screens/research/Research'));
+// The main screen and its doors read the content too.
+const Main = lazy(() => import('../ui/screens/main/Main'));
+const Collection = lazy(() => import('../ui/screens/collection/Collection'));
+const Biomes = lazy(() => import('../ui/screens/biomes/Biomes'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
@@ -44,6 +48,21 @@ export function App() {
         {screen === 'research' ? (
           <Suspense fallback={null}>
             <Research />
+          </Suspense>
+        ) : null}
+        {screen === 'main' ? (
+          <Suspense fallback={null}>
+            <Main />
+          </Suspense>
+        ) : null}
+        {screen === 'collection' ? (
+          <Suspense fallback={null}>
+            <Collection />
+          </Suspense>
+        ) : null}
+        {screen === 'biomes' ? (
+          <Suspense fallback={null}>
+            <Biomes />
           </Suspense>
         ) : null}
         {screen === 'gallery' && Gallery ? (

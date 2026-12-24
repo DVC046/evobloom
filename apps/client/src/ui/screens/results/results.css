@@ -62,20 +62,6 @@
   font-weight: 700;
 }
 
-.eb-result-name {
-  inline-size: 100%;
-  min-block-size: var(--eb-target);
-  padding-inline: var(--eb-gap-3);
-  border: 1px solid var(--eb-line-strong);
-  border-radius: var(--eb-radius-sm);
-  background: var(--eb-panel-strong);
-  color: var(--eb-text);
-  font-family: var(--eb-font-display);
-  font-size: var(--eb-text-lg);
-  font-weight: 700;
-  user-select: text;
-}
-
 .eb-result-facts {
   margin: 0;
   display: grid;

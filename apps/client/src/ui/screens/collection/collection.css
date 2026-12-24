@@ -1,0 +1,220 @@
+/* The collection (Collection.tsx): portraits in as many columns as fit; one species in a column upright, in two
+   beside each other where it is wide; two species as a table. */
+.eb-collection .eb-scroll:focus {
+  outline: none;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"])[data-screen="collection"] .eb-scroll > * {
+  inline-size: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.eb-species-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--eb-gap-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eb-species-list > li {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.eb-species-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  min-inline-size: 0;
+  padding: var(--eb-gap-3);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel);
+  color: var(--eb-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.eb-species-card--favourite {
+  border-color: var(--eb-evolution);
+}
+
+.eb-species-card:focus-visible {
+  outline: 3px solid var(--eb-bio-300);
+  outline-offset: 2px;
+}
+
+.eb-species-card:active {
+  transform: scale(0.98);
+}
+
+.eb-species-portrait {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  color: var(--eb-text-dim);
+}
+
+.eb-species-card .eb-species-portrait {
+  inline-size: min(100%, 8rem);
+}
+
+.eb-species-portrait img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.eb-species-name {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.eb-species-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  font-size: var(--eb-text-sm);
+  color: var(--eb-evolution);
+}
+
+.eb-species-one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--eb-gap-4);
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-species-one {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.eb-species-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-gap-2);
+}
+
+.eb-species-actions .eb-button {
+  min-inline-size: 0;
+  padding-inline: var(--eb-gap-2);
+  overflow-wrap: anywhere;
+}
+
+.eb-species-actions [aria-pressed="true"] {
+  border-color: var(--eb-evolution);
+  color: var(--eb-evolution);
+}
+
+.eb-species-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--eb-gap-3);
+  margin: 0;
+}
+
+.eb-species-facts > div {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eb-species-facts dd {
+  margin: 0;
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+}
+
+.eb-species-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eb-species-rows li {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-2);
+  padding: var(--eb-gap-1) var(--eb-gap-3);
+  border-inline-start: 4px solid var(--eb-family);
+  border-radius: var(--eb-radius-sm);
+}
+
+.eb-species-rows .eb-icon {
+  color: var(--eb-family);
+}
+
+.eb-species-rows span {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eb-species-two {
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.eb-scroll > .eb-species-two {
+  inline-size: min(100%, var(--eb-measure));
+  margin-inline: auto;
+}
+
+.eb-species-two :is(th, td) {
+  padding: var(--eb-gap-2);
+  overflow-wrap: anywhere;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.eb-species-two thead th {
+  vertical-align: top;
+}
+
+.eb-species-two .eb-species-portrait {
+  inline-size: min(100%, 9rem);
+}
+
+.eb-species-two tbody tr {
+  border-block-start: 1px solid var(--eb-line);
+}
+
+.eb-species-two tbody th {
+  font-size: var(--eb-text-sm);
+  font-weight: 600;
+  text-align: start;
+  color: var(--eb-text-dim);
+}
+
+.eb-species-two tbody td {
+  font-weight: 700;
+}
+
+/* What differs stands out. */
+.eb-species-two [data-same="false"] td {
+  color: var(--eb-accent);
+}
+
+.eb-species-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eb-gap-4);
+  margin-block: auto;
+  text-align: center;
+}
+
+.eb-species-none > .eb-icon {
+  color: var(--eb-text-dim);
+}

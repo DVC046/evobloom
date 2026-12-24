@@ -1,0 +1,67 @@
+/* The main screen (Main.tsx): the creature has all the room the words and the doors leave; beside them where the
+   window is wide. */
+.eb-main-header h2 {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.eb-main-stage {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.eb-main-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+  inline-size: min(100%, var(--eb-measure));
+  margin-inline: auto;
+  padding: var(--eb-gap-3) var(--eb-gap-4);
+  padding-block-end: max(var(--eb-gap-4), env(safe-area-inset-bottom));
+}
+
+.eb-main-words {
+  text-align: center;
+}
+
+.eb-main-name {
+  overflow-wrap: anywhere;
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.eb-main-doors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-gap-2);
+}
+
+.eb-main-doors .eb-button {
+  min-inline-size: 0;
+  padding-inline: var(--eb-gap-2);
+  overflow-wrap: anywhere;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-main-header {
+  grid-column: 1 / -1;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-main-side {
+  justify-content: center;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+[data-layout="docked"] .eb-main-side {
+  padding-inline: var(--eb-gap-5);
+}

@@ -1,6 +1,5 @@
 // The title's scene: a little pool with the Primitive Blob, drawn from primitives on the game's canvas
-// with its materials and light. It is not an asset: the kit's blob and pool pieces replace it (card
-// M4.C4, the favourite creature on the main screen).
+// with its materials and light. It is not an asset, and loads none.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three/webgpu';

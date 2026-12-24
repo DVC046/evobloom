@@ -5,10 +5,13 @@ import { create } from 'zustand';
 
 export type Screen =
   | 'title'
+  | 'main'
   | 'settings'
   | 'run'
   | 'result'
   | 'research'
+  | 'collection'
+  | 'biomes'
   | 'gallery'
   | 'field'
   | 'input'

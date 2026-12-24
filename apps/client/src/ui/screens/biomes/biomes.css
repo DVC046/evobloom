@@ -1,0 +1,71 @@
+/* The biomes (Biomes.tsx): the open one over the whole width, the silhouettes under it two by two, four in a row
+   where there is room. */
+.eb-biomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-gap-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-biomes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+[data-layout="docked"][data-screen="biomes"] .eb-scroll > * {
+  inline-size: min(100%, 1120px);
+}
+
+.eb-biome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+  min-inline-size: 0;
+}
+
+.eb-biome--open {
+  grid-column: 1 / -1;
+  border-color: var(--eb-life);
+}
+
+.eb-biome-shape {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 10rem;
+  fill: var(--eb-abyss-600);
+}
+
+.eb-biome--open .eb-biome-shape {
+  fill: var(--eb-life);
+}
+
+.eb-biome-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-1);
+  min-inline-size: 0;
+}
+
+.eb-biome-words h3 {
+  overflow-wrap: anywhere;
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* On its side and on a desktop the open biome is a row. */
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-biome--open {
+  flex-direction: row;
+  align-items: center;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-biome--open .eb-biome-shape {
+  flex: 0 0 34%;
+  inline-size: 34%;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-biome--open .eb-biome-words {
+  flex: 1;
+}

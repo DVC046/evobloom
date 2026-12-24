@@ -59,6 +59,7 @@ test('what is unlocked changes the next run: its offers, its reroll and what it 
   await game.open();
   await giveInsight(page, 95);
   await game.open();
+  await press('open-main');
   await press('open-research');
   await expect(insight).toHaveAttribute('data-insight', '95');
   await expect(page.locator('[data-node]')).toHaveCount(6);
@@ -108,18 +109,20 @@ test('what is unlocked changes the next run: its offers, its reroll and what it 
 
   // Kept over a reload; the choice before a run comes first.
   await game.open();
+  await press('open-main');
   await press('open-research');
   await expect(insight).toHaveAttribute('data-insight', '5');
   await expect(page.locator('[data-node]').first()).toHaveAttribute('data-node', 'starting_adaptation');
   await expect(page.getByRole('radio', { checked: true })).toHaveText('Propulsion Tail');
   await press('back');
-  await expect.poll(() => game.screen()).toBe('title');
+  await expect.poll(() => game.screen()).toBe('main');
 });
 
 test('the research fits the pseudo-locale', async ({ page, game, shot }) => {
   await game.open();
   await giveInsight(page, 100);
   await game.open({ query: 'lang=qps' });
+  await page.getByTestId('open-main').click();
   await page.getByTestId('open-research').click();
   await page.getByTestId('research-starting_adaptation').click();
   await fits(page);

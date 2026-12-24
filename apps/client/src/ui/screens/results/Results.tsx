@@ -1,15 +1,14 @@
 // The results (docs/game/13-ui-ux.md#results): how the run ended, under the stage with the creature it made
 // (rendering/stage); its species to name on success; its facts, the mutations, what is new to the Archive one by
 // one, the Insight counted up. Play again is the one bright action.
-import { MAX_SPECIES_NAME } from '@eb/shared/schemas';
 import { type CSSProperties, lazy, type RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { type RunResult, useFlow } from '../../../app/flow';
 import { useT } from '../../../i18n/i18n';
-import { changeProfile, currentProfile } from '../../../platform/host';
 import { signed } from '../../kit/format';
 import { Icon, isIconName } from '../../kit/icons';
 import { Button, Meter, Panel } from '../../kit/kit';
-import { COUNT_MS, clockOf, countAt, nameFrom } from './parts';
+import { SpeciesName } from '../collection/SpeciesName';
+import { COUNT_MS, clockOf, countAt } from './parts';
 import './results.css';
 
 const StageCanvas = lazy(() => import('../../../rendering/stage/StageCanvas'));
@@ -45,61 +44,6 @@ function useCountUp(to: number, start: boolean): number {
     return () => cancelAnimationFrame(frame);
   }, [to, start]);
   return shown;
-}
-
-/** The species' name, the player's to change: kept on Enter or on leaving the field, Escape takes it back. */
-function SpeciesName({ id, given }: { id: string; given: string }) {
-  const t = useT();
-  const [name, setName] = useState(given);
-  const [typed, setTyped] = useState(given);
-  const undone = useRef(false);
-
-  const keep = () => {
-    const others = currentProfile().species.filter((s) => s.id !== id);
-    const next = undone.current
-      ? name
-      : nameFrom(
-          typed,
-          name,
-          others.map((s) => s.name),
-        );
-    undone.current = false;
-    setTyped(next);
-    if (next === name) return;
-    setName(next);
-    void changeProfile((h) => h.renameSpecies(id, next));
-  };
-
-  return (
-    <Panel className="eb-stack">
-      <label className="eb-label" htmlFor="species-name">
-        {t('ui.result.species')}
-      </label>
-      <input
-        id="species-name"
-        className="eb-result-name"
-        data-testid="species-name"
-        value={typed}
-        maxLength={MAX_SPECIES_NAME}
-        autoComplete="off"
-        autoCapitalize="words"
-        spellCheck={false}
-        enterKeyHint="done"
-        onChange={(e) => setTyped(e.target.value)}
-        onBlur={keep}
-        onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing) return;
-          if (e.key === 'Escape') {
-            // Not the screen's Escape, which leaves for the title.
-            e.stopPropagation();
-            undone.current = true;
-          }
-          if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur();
-        }}
-      />
-      <p className="eb-note">{t('ui.result.species_note')}</p>
-    </Panel>
-  );
 }
 
 function Mutations({ mutations }: Pick<RunResult, 'mutations'>) {
@@ -188,7 +132,7 @@ export default function Results() {
   useEffect(() => actions.current?.querySelector('button')?.focus({ preventScroll: true }), []);
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
-      if (e.code === 'Escape' && !e.repeat) go('title');
+      if (e.code === 'Escape' && !e.repeat) go('main');
       if (e.target instanceof HTMLInputElement) return;
       const way = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0;
       // The layout says which of the two scrolls; the other has nowhere to go.
@@ -222,7 +166,17 @@ export default function Results() {
             <h2>{t(`ui.result.outcome.${outcome}`)}</h2>
             <p className="eb-note">{t(`ui.result.line.${line}`, killedBy ? { who: t(killedBy) } : {})}</p>
           </header>
-          {species ? <SpeciesName key={species.id} id={species.id} given={species.name} /> : null}
+          {species ? (
+            <Panel className="eb-stack">
+              <SpeciesName
+                key={species.id}
+                id={species.id}
+                given={species.name}
+                label={t('ui.result.species')}
+                note={t('ui.result.species_note')}
+              />
+            </Panel>
+          ) : null}
           <Panel>
             <dl className="eb-result-facts">
               {facts.map(([fact, value]) => (
@@ -249,8 +203,8 @@ export default function Results() {
         <Button icon="research" data-testid="to-research" onClick={() => go('research')}>
           {t('ui.result.research')}
         </Button>
-        <Button icon="back" data-testid="to-title" onClick={() => go('title')}>
-          {t('ui.result.title')}
+        <Button icon="back" data-testid="to-main" onClick={() => go('main')}>
+          {t('ui.result.main')}
         </Button>
       </footer>
     </section>

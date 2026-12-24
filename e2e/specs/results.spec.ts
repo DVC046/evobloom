@@ -90,9 +90,9 @@ test('the results of a won run: facts, discoveries, Insight, and the species ren
   await toEnd(page);
   await shot('results-won-end');
 
-  if (hasTouch) await page.getByTestId('to-title').tap();
+  if (hasTouch) await page.getByTestId('to-main').tap();
   else await page.keyboard.press('Escape');
-  await expect.poll(() => game.screen()).toBe('title');
+  await expect.poll(() => game.screen()).toBe('main');
 });
 
 test('the results fit the pseudo-locale', async ({ page, game, shot }) => {

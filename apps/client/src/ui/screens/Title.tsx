@@ -1,6 +1,6 @@
 // The title: the name, the way into a run and a little pool with the Primitive Blob, laid out by the
-// screen class (docs/game/13-ui-ux.md#screens). The 3D chunk loads behind the words. The main screen
-// with the favourite creature replaces it in card M4.C4.
+// screen class (docs/game/13-ui-ux.md#screens). The 3D chunk loads behind the words. The menu opens the
+// main screen, with everything that lasts between runs.
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
@@ -31,22 +31,18 @@ export function Title() {
       </header>
 
       <footer className="eb-title-actions">
-        {/* The Archive opens with card M4.C2. */}
         <div className="eb-doors">
           <Button variant="primary" icon="play" data-testid="play" onClick={play}>
             {t('ui.title.play')}
           </Button>
-          <Button icon="archive" disabled>
-            {t('ui.title.archive')}
+          <Button icon="collection" data-testid="open-main" onClick={() => go('main')}>
+            {t('ui.title.menu')}
           </Button>
         </div>
         <p className="eb-note" role="status" data-save-problem={problem ?? undefined}>
           {problem ? t(`ui.saves.${problem}`) : null}
         </p>
         <div className="eb-row">
-          <Button variant="quiet" icon="research" data-testid="open-research" onClick={() => go('research')}>
-            {t('ui.title.research')}
-          </Button>
           <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
             {t('ui.title.settings')}
           </Button>

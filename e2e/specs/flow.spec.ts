@@ -1,5 +1,5 @@
 // Title → run → result → run again (docs/game/13-ui-ux.md#screens): by touch on a touch screen, by keys
-// elsewhere; restart opens the next pool, and Escape leaves the result for the title.
+// elsewhere; restart opens the next pool, and Escape leaves the result for the main screen.
 import { expect, test } from '../fixtures/test';
 
 test('the title opens a run, quitting shows its result, and play again opens the next', async ({
@@ -57,7 +57,7 @@ test('the title opens a run, quitting shows its result, and play again opens the
   await expect.poll(async () => (await game.state()).step, { timeout: 30_000 }).toBeGreaterThan(5);
 });
 
-test('restart gives the run up for the next pool, and it counts too; Escape on the result goes to the title', async ({
+test('restart gives the run up for the next pool, and it counts too; Escape on the result goes to the main screen', async ({
   page,
   game,
 }) => {
@@ -81,5 +81,5 @@ test('restart gives the run up for the next pool, and it counts too; Escape on t
   );
   expect(counted?.map((mark: string) => mark.split(':')[0])).toEqual(['4', '5']);
   await page.keyboard.press('Escape');
-  await expect.poll(() => game.screen()).toBe('title');
+  await expect.poll(() => game.screen()).toBe('main');
 });

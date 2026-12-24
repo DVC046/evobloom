@@ -115,7 +115,7 @@ export default function Research() {
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       if (e.code !== 'Escape' || e.repeat) return;
-      if (asking === null) return go('title');
+      if (asking === null) return go('main');
       setAsking(null);
       focusNode(list.current, asking);
     };
@@ -126,7 +126,7 @@ export default function Research() {
   return (
     <section className="eb-screen" data-testid="research">
       <header className="eb-header eb-research-header">
-        <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('title')} />
+        <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('main')} />
         <h2>{t('ui.research.title')}</h2>
         <span data-testid="insight" data-insight={profile.insight}>
           <Chip
