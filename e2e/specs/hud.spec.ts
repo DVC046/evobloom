@@ -1,6 +1,7 @@
 // The HUD on the running pool (docs/game/13-ui-ux.md#the-hud): it fits every layout with long text too, leaves
 // the thumb its place, points at what hunts from out of view, pauses, and does not render with every step.
 import type { Page } from '@playwright/test';
+import type { RunState } from '../fixtures/driver';
 import { expect, test } from '../fixtures/test';
 
 const renders = (page: Page) =>
@@ -164,14 +165,19 @@ test('an arrow points at a hunter out of view', async ({ page, game, shot }) => 
     });
   const swim = async () => {
     while (!seen) {
+      let state: RunState | null = null;
       for (const cell of ROUND) {
         if (seen) return;
         // It may be eaten under way.
-        await game.swimTo(cell).catch(() => null);
+        state = await game.swimTo(cell).catch(() => null);
+        // Grown past the hunters' prey (class 1; what it swims through feeds it), only the predator would chase it.
+        if (state && state.creature.sizeClass > 1) break;
       }
-      // Once the result shows there is no run: the loop goes on in a new one, never stops in silence.
-      const state = await game.state().catch(() => null);
-      if (!seen && (!state || state.ended !== null)) await game.play('first_pool', 4).catch(() => null);
+      // Once the result shows there is no run, or the creature has outgrown the hunters, the loop goes on in a new
+      // one, never stops in silence.
+      state = await game.state().catch(() => null);
+      if (!seen && (!state || state.ended !== null || state.creature.sizeClass > 1))
+        await game.play('first_pool', 4).catch(() => null);
     }
   };
   const swimming = swim().catch(() => null);

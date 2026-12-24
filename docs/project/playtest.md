@@ -147,3 +147,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.A2: every role in the pool, spore clouds, refills (rules 14). `pnpm e2e` on the phone: life 4/4, pools 1/1, run 9/9. Slow: 20 minutes on
   3 pools by seed hold every band; `pnpm balance` within the bands set again (balance.md); `hunted` passes, Arc Wake on its edge (debt.md). The drifter's
   swelling is not drawn yet (M3.C1). Not played by hand.
+- 2026-12-24 M2.D4, after M3.A2: `pnpm e2e --all` 303 passed, 3 failed (36 min): the mutations' run on small, sideways, WebGL 2, the creature grown to the
+  predator's class 4 and no prey to it (seen through `world()`: class 4 beside an idle predator); a dodge moved off the organisms' home failed on the phone
+  and tablet too, so it went back and those three screens are `fixme` (M2.D5). Then 301 passed, 2 failed, 9 skipped (47 min, busier): the hunter's arrow
+  and the won run, both on small (debt.md, M2.D5); the arrow, with a new run once the creature outgrows the hunters, passed on small and phone alone. Not played by hand.

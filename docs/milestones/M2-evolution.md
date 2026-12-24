@@ -179,14 +179,16 @@ runs (docs/systems/simulation.md#the-rules-version).
 
 ### M2.D5 · The mutations' film from a small start
 - lane: D · size: S · needs: M2.D4
-- touches: e2e/specs/effects.spec.ts, e2e/fixtures/driver.ts, apps/client/src/game/samples.ts
+- touches: e2e/specs/effects.spec.ts, e2e/fixtures/driver.ts, apps/client/src/game/samples.ts, e2e/specs/hud.spec.ts,
+  e2e/specs/run.spec.ts
 - read: docs/systems/testing.md#the-gamedriver · docs/project/debt.md
 - do: Split from M2.D4. On the small, sideways and WebGL 2 screens the mutations' run (effects spec, seed 51) has grown the
   creature to class 4 by its first or second bite on purpose: fed to three mutations (energy 42), it swallows what lives and
   grows on its way to and fro by the den. A creature as big is no prey to the predator (class 4): no bite, so no `fx_heal`
   and no `fx_discharge`. Let the film begin small: a development start with the three grown (beside `?unlock=all`, M2.D2),
-  or the bite before the growth. The spec marks those three screens `fixme` until then.
-- done when: The mutations' run passes on every screen in `pnpm e2e --all`; its film shows all of the mutations' effects.
+  or the bite before the growth. The spec marks those three screens `fixme` until then. The two misses on small of M2.D4's last
+  `pnpm e2e --all` (debt.md): the hunter's arrow (a new run once the creature outgrows the hunters, since), the won run's `feedUntil`.
+- done when: `pnpm e2e --all` passes twice in a row, the mutations' run on every screen; its film shows all of the mutations' effects.
 
 ## Gate
 
