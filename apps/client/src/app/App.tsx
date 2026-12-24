@@ -17,6 +17,7 @@ const Research = lazy(() => import('../ui/screens/research/Research'));
 const Main = lazy(() => import('../ui/screens/main/Main'));
 const Collection = lazy(() => import('../ui/screens/collection/Collection'));
 const Biomes = lazy(() => import('../ui/screens/biomes/Biomes'));
+const Archive = lazy(() => import('../ui/screens/archive/Archive'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
@@ -63,6 +64,11 @@ export function App() {
         {screen === 'biomes' ? (
           <Suspense fallback={null}>
             <Biomes />
+          </Suspense>
+        ) : null}
+        {screen === 'archive' ? (
+          <Suspense fallback={null}>
+            <Archive />
           </Suspense>
         ) : null}
         {screen === 'gallery' && Gallery ? (

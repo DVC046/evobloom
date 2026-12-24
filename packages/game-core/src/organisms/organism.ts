@@ -73,6 +73,11 @@ function territoryOf({ behaviours }: Organism): number {
   return range;
 }
 
+/** What a kind is as food: a nutrient cell is a nutrient, any other an organism. */
+export function foodOf(kind: Pick<Organism, 'role'>): FoodTag {
+  return kind.role === 'nutrient' ? 'nutrient' : 'organism';
+}
+
 /** `range`: how far from here it may ever be; its territory's radius when left out. */
 export function createDweller(
   who: number,
@@ -84,7 +89,7 @@ export function createDweller(
   return {
     ...{ who, id: kind.id, kind, x, y, vx: 0, vy: 0, facing: 0, radius: kind.radius },
     ...{ health: kind.health, armor: 0, mercy: 0, safeUntil: 0, stunnedUntil: 0 },
-    food: kind.role === 'nutrient' ? 'nutrient' : 'organism',
+    food: foodOf(kind),
     sizeClass: kind.sizeClass,
     bite: kind.attack ?? null,
     attack: createAttack(),

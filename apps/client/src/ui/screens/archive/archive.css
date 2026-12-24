@@ -1,0 +1,189 @@
+/* The Archive (Archive.tsx): four tabs over a grid of entries in as many columns as fit; one entry in a column upright,
+   in two beside each other where it is wide. */
+.eb-archive .eb-scroll:focus {
+  outline: none;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"])[data-screen="archive"]
+  :is(.eb-scroll > *, .eb-archive-tabs) {
+  inline-size: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.eb-archive-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--eb-gap-1);
+  padding-inline: var(--eb-gap-3);
+}
+
+.eb-archive-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: var(--eb-gap-1);
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--eb-text-dim);
+  font: inherit;
+  font-size: var(--eb-text-sm);
+  cursor: pointer;
+}
+
+.eb-archive-tab[aria-selected="true"] {
+  border-block-end-color: var(--eb-evolution);
+  color: var(--eb-text);
+}
+
+.eb-archive-tab:focus-visible,
+.eb-archive-card:focus-visible {
+  outline: 3px solid var(--eb-bio-300);
+  outline-offset: 2px;
+}
+
+.eb-archive-tab-name {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.eb-archive-tab-count {
+  font-size: var(--eb-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--eb-gap-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eb-archive-grid > li {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.eb-archive-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  min-inline-size: 0;
+  padding: var(--eb-gap-3);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel);
+  color: var(--eb-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.eb-archive-card--unknown {
+  border-style: dashed;
+}
+
+.eb-archive-card:active {
+  transform: scale(0.98);
+}
+
+.eb-archive-picture {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 6rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  color: var(--eb-text-dim);
+}
+
+.eb-archive-picture--large {
+  inline-size: min(100%, 12rem);
+}
+
+.eb-archive-picture--unknown .eb-icon {
+  opacity: 0.5;
+}
+
+.eb-archive-picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.eb-archive-card-name,
+.eb-archive-name {
+  max-inline-size: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* A clue is long: three lines on its card, all of it when the entry opens. */
+.eb-archive-card-clue {
+  display: block;
+  inline-size: 100%;
+  max-block-size: calc(3 * 1.3em);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--eb-text-dim);
+  font-size: var(--eb-text-xs);
+  line-height: 1.3;
+}
+
+.eb-archive-one {
+  display: grid;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--eb-gap-4);
+}
+
+.eb-archive-one > * {
+  min-inline-size: 0;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-archive-one {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.eb-archive-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--eb-gap-3);
+  margin: 0;
+}
+
+.eb-archive-facts > div {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eb-archive-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.eb-archive-notes-title {
+  color: var(--eb-evolution);
+}
+
+.eb-archive-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-1);
+  margin: 0;
+  padding-inline-start: var(--eb-gap-4);
+}

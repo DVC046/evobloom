@@ -10,6 +10,7 @@ export type Screen =
   | 'run'
   | 'result'
   | 'research'
+  | 'archive'
   | 'collection'
   | 'biomes'
   | 'gallery'

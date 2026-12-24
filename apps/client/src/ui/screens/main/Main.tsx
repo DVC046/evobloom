@@ -13,9 +13,8 @@ import './main.css';
 
 const StageCanvas = lazy(() => import('../../../rendering/stage/StageCanvas'));
 
-/** The Archive opens with card M4.C2. */
 const DOORS: readonly { name: string; icon: IconName; to: Screen | null }[] = [
-  { name: 'archive', icon: 'archive', to: null },
+  { name: 'archive', icon: 'archive', to: 'archive' },
   { name: 'research', icon: 'research', to: 'research' },
   { name: 'collection', icon: 'collection', to: 'collection' },
   { name: 'biomes', icon: 'biomes', to: 'biomes' },

@@ -196,8 +196,7 @@ export default function Results() {
         <Button variant="primary" icon="play" data-testid="play-again" onClick={play}>
           {t('ui.result.again')}
         </Button>
-        {/* The Archive opens with card M4.C2. */}
-        <Button icon="archive" data-testid="to-archive" disabled>
+        <Button icon="archive" data-testid="to-archive" onClick={() => go('archive')}>
           {t('ui.result.archive')}
         </Button>
         <Button icon="research" data-testid="to-research" onClick={() => go('research')}>

@@ -7,8 +7,8 @@ import type { WorldMap } from '../world';
 import { createDweller, type Dweller } from './organism';
 import { sees } from './sight';
 
-/** Where each role lives. */
-const HOMES: Record<Role, WorldMap['homes'][number]['kind']> = {
+/** Where each role lives: the kind of home its modules mark (`o`, `h`, `p`; the Archive's Field Notes read it). */
+export const HOMES: Record<Role, WorldMap['homes'][number]['kind']> = {
   nutrient: 'organism',
   passive: 'organism',
   grazer: 'organism',
