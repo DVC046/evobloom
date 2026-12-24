@@ -103,9 +103,12 @@ test('a crowded pool is drawn within the budget', async ({ game, page, shot }) =
   const near = (o: Seen) => living.filter((p) => Math.hypot(p.x - o.x, p.y - o.y) < CROWD).length;
   const crowd = living.reduce((best, o) => (near(o) > near(best) ? o : best));
   test.info().annotations.push({ type: 'crowd', description: `${near(crowd)} of ${living.length} alive` });
-  await game.swimTo({ x: Math.floor(crowd.x), y: Math.floor(crowd.y) }, {
-    until: (s) => Math.hypot(s.creature.x - crowd.x, s.creature.y - crowd.y) < CROWD / 2,
-  });
+  await game.swimTo(
+    { x: Math.floor(crowd.x), y: Math.floor(crowd.y) },
+    {
+      until: (s) => Math.hypot(s.creature.x - crowd.x, s.creature.y - crowd.y) < CROWD / 2,
+    },
+  );
   // The frame time while it runs, for the record (client.md#what-a-frame-costs); then held still for the shot.
   const { frameMs } = await game.renderer();
   test.info().annotations.push({ type: 'frame-ms', description: frameMs.toFixed(1) });
