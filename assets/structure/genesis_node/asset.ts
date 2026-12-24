@@ -26,6 +26,9 @@ const PETALS: Record<string, { yaw: number; at: Vec3; open: Vec3 }> = {
 };
 const CORE: Vec3 = [0, 0.72, 0];
 const RISE: Vec3 = [0, 0.55, 0];
+/** The core awake: risen, a little higher at the top of its bob, and swollen. */
+const BOB: Vec3 = [0, 0.63, 0];
+const AWAKE_SCALE = 1.25;
 
 /** The closed bud's outline as [radius, height], foot to tip. */
 const BUD: Point2[] = [
@@ -68,12 +71,12 @@ function shellPatch(profile: readonly Point2[], half: number, columns: number, t
   return mesh;
 }
 
-/** The same keys on every petal, each about its own hinge; `share` 1 is open. */
-const petals = (keys: { t: number; share: number; ease?: Key['ease'] }[]): ClipSpec =>
+/** Each petal's keys about its own hinge, `share` 1 open; `i` is its place in `PETALS`, so they can go one by one. */
+const petals = (keys: (i: number) => { t: number; share: number; ease?: Key['ease'] }[]): ClipSpec =>
   Object.fromEntries(
-    Object.entries(PETALS).map(([node, { open }]) => [
+    Object.entries(PETALS).map(([node, { open }], i) => [
       node,
-      keys.map(({ t, share, ease = 'linear' }): Key => {
+      keys(i).map(({ t, share, ease = 'linear' }): Key => {
         const rotate: Vec3 = [open[0] * share, open[1] * share, open[2] * share];
         return { t, rotate, ease };
       }),
@@ -97,27 +100,34 @@ export const genesisNode = defineAsset({
         { t: 1, scale: 1 },
       ],
     },
-    // A crack of light first, then the bloom.
+    // A crack of light at every seam, then the bud opens petal by petal, north first round to the west, each
+    // swinging a little past open; last the core rises on its stalk. It ends in the pose `awake` starts from.
     waking: {
-      ...petals([
-        { t: 0.3, share: 0.18 },
-        { t: 0.9, share: 1.06 },
-        { t: 1, share: 1 },
+      ...petals((i) => [
+        { t: 0.12, share: 0.1 },
+        { t: 0.2 + 0.12 * i, share: 0.14 },
+        { t: 0.5 + 0.12 * i, share: 1, ease: 'out-back' },
       ]),
       core: [
-        { t: 0.3, scale: 1.1, translate: [0, 0, 0] },
-        { t: 1, scale: 1.25, translate: RISE },
+        { t: 0.12, scale: 1.18, translate: [0, 0, 0] },
+        { t: 0.3, scale: 1.05 },
+        { t: 0.45, translate: [0, 0, 0] },
+        { t: 0.92, scale: AWAKE_SCALE, translate: RISE, ease: 'out-back' },
       ],
     },
+    // A loop: the petals breathe one after another, the core turns once, bobs and swells twice.
     awake: {
-      ...petals([
+      ...petals((i) => [
         { t: 0, share: 1 },
-        { t: 0.5, share: 1.05 },
-        { t: 1, share: 1 },
+        { t: 0.2 + 0.15 * i, share: 1.08 },
+        { t: 0.5 + 0.15 * i, share: 1 },
       ]),
       core: [
-        { t: 0, scale: 1.25, translate: RISE, rotate: [0, 0, 0] },
-        { t: 1, scale: 1.25, translate: RISE, rotate: [TAU, 0, 0] },
+        { t: 0, scale: AWAKE_SCALE, translate: RISE, rotate: [0, 0, 0] },
+        { t: 0.25, scale: 1.34 },
+        { t: 0.5, scale: AWAKE_SCALE, translate: BOB },
+        { t: 0.75, scale: 1.34 },
+        { t: 1, scale: AWAKE_SCALE, translate: RISE, rotate: [TAU, 0, 0] },
       ],
     },
   },
