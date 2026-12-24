@@ -10,11 +10,11 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
   of twenty (playable.md): all seven organisms, three events that warn on screen, six mutations with ranks and synergies, an
   objective of 100 energy and three evolutions with its compass.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md); 10,000 seeds pass the fairness checks.
-- **Nothing lasts between runs yet:** the Archive, Insight, research and species are M4.
+- **What lasts between runs:** discoveries, Insight, research, and species in a collection behind the main screen; the Archive's screen is M4.C2.
 
 ## Next
 
-M4: the archive. Longest way: A1, A2, A3 → D1 → C1 → D2 → the gate; C5 → C4 beside it.
+M4: the archive. Longest way: A1, A2, A3 → D1 → C1 → D2 → the gate; C2 beside it.
 
 ## Waits on the director
 

@@ -48,5 +48,5 @@ size class, its colour, the seed and the date.
   numeral (*Velo-testa minor II*). The player may rename it (optional, never in the way). The rule:
   `packages/shared/src/rules/species.ts`.
 - The Collection lists the player's species: portrait, mutation history, a comparison with another. One is the
-  **favourite**, shown large on the main screen.
+  **favourite**, shown large on the main screen; without one, the newest is.
 - Naming and cosmetic presentation are optional: the species' name stands on the results, one tap from changing, and Play again never waits on it.

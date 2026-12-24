@@ -3,14 +3,14 @@
 `apps/client`: Vite, React, zustand; three.js through React Three Fiber in a lazy chunk
 (docs/architecture/technical-design.md#client). Today it is the adaptive shell: the title with its pool, Settings, the
 development gallery, the game canvas with its materials, light and camera, and a run on a sample pool. Input: input.md. What the pool draws: pool-scene.md.
-The HUD: hud.md.
+The HUD: hud.md. The menus: menus.md.
 
 ## The shell
 
 `src/app/App.tsx`: `I18nProvider` → `main.eb-app` (the whole window, `data-screen`, `data-class`, `data-layout`) → the
 screen. The page never scrolls; a screen that needs it scrolls inside.
 
-`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run`, `result`, `research`; in development, by `/?<screen>`,
+`src/app/flow.ts`: the flow store (`screen`, `go`). Screens: `title`, `settings`, `run`, `result` and the menus' (menus.md); in development, by `/?<screen>`,
 `gallery`, `field`, `input`, `creatures`, `watch`.
 
 ## Screen classes
@@ -69,7 +69,7 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
 because three keeps a listener per renderer on its shared lighting table. `pnpm e2e run` counts the canvases still alive after
 seven visits, with React's hot reload off (development keeps every root).
 
-`rendering/title/`: the title's stand-in pool (M4.C4 replaces it); `rendering/stage/`: the result's
+`rendering/title/`: the title's little pool; `rendering/stage/`: the result's
 (pool-scene.md#the-result-stage).
 
 **The field**, `/?field` (development; `/?field=5`: seen by size class 5): 306 boxes and spheres in every slot, with a follower.
@@ -119,14 +119,11 @@ more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 session) and keeps the last `RunResult`. Play and Play again call `play()`; Restart quits the
 run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_SHOWN_MS` (1.6 s; a quit none), then
 `finishRun` counts it (host.md#what-a-run-adds), `game/result.ts` makes its `RunResult`, and `finish` shows `ui/screens/results/`, a
-lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to title. News plays once seen.
-
-**The research**, `ui/screens/research/` (lazy; from the title and the results, back to the title): a node is bought on a
-second press; the starting adaptation is chosen in its node, first once bought.
+lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to `main`. News plays once seen.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
 the HUD, gone while paused; it only calls `session.choose` and `session.reroll` (a frame, logged at once). `change.ts`: a card's line by effect kind, the synergies it opens.
-Upright, the line is beside the icon; on its side or under 700 px high the title is for screen readers only. Not yet: the preview of the part on the card (M4.C5).
+Upright, the line is beside the icon; on its side or under 700 px high the title is for screen readers only.
 
 ## What a frame costs
 

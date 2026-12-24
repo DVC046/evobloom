@@ -9,7 +9,7 @@ text from keys (ADR 0019).
 
 | Screen | Holds | Card |
 | ------ | ----- | ---- |
-| Title | the name, Play, Archive, Settings; a little pool with the Blob | bootstrap; M1.C4 opens Play |
+| Title | the name, Play, Menu (the main screen), Settings; a little pool with the Blob | bootstrap; M1.C4 opens Play |
 | Main | the **favourite creature** large and turning; Play, Archive, Research, Biomes, Collection | M4.C4 |
 | Run | the pool and the HUD | M0.C3, M1.C2 |
 | Mutation choice | three cards over the paused pool | M1.C3, M2.C2 |

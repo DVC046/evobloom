@@ -25,7 +25,7 @@ for touch, screen classes and audio by recipe.
 **Verify:** the spec on the phone project while building, `--all` when input or layout changed, `?gallery`, `?lang=qps`, and
 the screenshots with your own eyes. Drive by touch in the browser's device view at least once per card.
 
-**Docs you keep:** `docs/systems/client.md`, `hud.md`, `pool-scene.md`, `audio.md`, `input.md`; docs/game/13-ui-ux.md and 14-controls.md when a rule
+**Docs you keep:** `docs/systems/client.md`, `hud.md`, `menus.md`, `pool-scene.md`, `audio.md`, `input.md`; docs/game/13-ui-ux.md and 14-controls.md when a rule
 changes; docs/project/playable.md when a player can do something new.
 
 **Talks to:** A for events and the projection · B for materials, effects and the creature's parts · D for the host's ops.
