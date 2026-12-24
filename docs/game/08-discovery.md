@@ -49,4 +49,4 @@ size class, its colour, the seed and the date.
   `packages/shared/src/rules/species.ts`.
 - The Collection lists the player's species: portrait, mutation history, a comparison with another. One is the
   **favourite**, shown large on the main screen.
-- Naming and cosmetic presentation are optional: the run ends on its results, the species is one tap further.
+- Naming and cosmetic presentation are optional: the species' name stands on the results, one tap from changing, and Play again never waits on it.

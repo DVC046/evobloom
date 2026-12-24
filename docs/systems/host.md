@@ -31,6 +31,12 @@ unlock nothing and start bare; `unlockAll` (`?unlock=all` in development) unlock
 `?adapt=<mutation id>` in development adds a starting adaptation (rank I) before research gives one (M4), for specs that need a mutation
 without feeding, and growing, to its offer.
 
+## What a run adds
+
+`endOf` (`apps/client/src/game/result.ts`) works it out by the shared rules (`newEntries`, `insightFor`, `speciesOf`) against the profile
+before the run; `recordRun` (`platform/host.ts`) keeps it for the visit and tells `finishRun`, `renameSpecies` the player's name. Until M4.D1
+both ops answer `not_yet`: a reload forgets the entries, the Insight and the species. Once they answer, their profile replaces the visit's.
+
 ## The profile
 
 Version 1: `settings`, `archive` (`discovered`, empty), `insight` (0). A setting that cannot be read falls back alone; anything

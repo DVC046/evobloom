@@ -183,3 +183,6 @@ For people to check: marked `CHECK`.
   death are small but seen. On a busy machine the stage's chunk took over 5 s at first (its wait is 30 s now).
 - 2026-12-24 M4.A4: `pnpm e2e choice --all`: 24 passed (3.9 min); `pnpm e2e dev`: 2 passed. Looked at the choice with Look again on the phone, also in the
   pseudo-locale: nothing cut off. `pnpm balance` (1200 runs, 113 s): every band holds, and without Deep Ranks nothing moves (balance.md).
+- 2026-12-24 M4.C1: `pnpm e2e results --all` and `flow --all`: 12 passed each; `stage` 2, `run` 9 (phone). Looked at a won run's results (a sample result, not a
+  run played to its end) on phone, small, sideways, tablet and desktop, the pseudo-locale on small and sideways: nothing cut off. On phones the
+  Insight lies under the fold. CHECK on a phone: does the player scroll to it, and does the keyboard leave the name field in view?

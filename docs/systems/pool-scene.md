@@ -88,4 +88,4 @@ stands at a pitch of 28° (a portrait, not the game's map) and holds a sphere ro
 `distanceOf`, any window shape); fog fades the silt into the water, so there is no edge. **Won:** the Genesis Node behind it plays
 `awake` (a 6 s loop), its core's lamp lit. **Died:** 22 `glow_bio` motes leave the body, spiral up and shrink away (`moteAt`), the
 core's lamp dim and green. **Quit:** the creature alone. Reduced motion holds it still. `pnpm e2e stage --all` shoots
-`e2e-stage-goal` and `e2e-stage-died` from a sample result handed to the flow store. M4.C1 moves it into the new results screen.
+`e2e-stage-goal` and `e2e-stage-died` from a sample result handed to the flow store. The results screen (`ui/screens/results/`) shows it.

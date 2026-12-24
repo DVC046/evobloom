@@ -93,7 +93,7 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: apps/client/src/ui/screens/archive/**
 - read: docs/game/13-ui-ux.md#the-archive · docs/game/08-discovery.md#the-genetic-archive
 - do: Tabs for organisms, mutations, synergies, events; an entry with portrait, biome, characteristics, role or family, rarity,
-  relationships; undiscovered entries as silhouettes with their clue.
+  relationships; undiscovered entries as silhouettes with their clue. Open the closed Archive buttons of the title and the results.
 - done when: Screenshots of a fresh and a full archive on all projects.
 
 ### M4.C3 · The research screen
@@ -102,7 +102,7 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/game/09-progression.md#the-research-of-the-mvp · docs/game/13-ui-ux.md#screens ·
   docs/systems/host.md#a-run-starts-from-the-profile
 - do: The nodes, their cost and what they unlock in one line; Insight; unlock with a confirmation; the starting adaptation's
-  choice before a run once unlocked.
+  choice before a run once unlocked. Open the results' closed Research button; its `nextResearch` (`game/result.ts`) skips bought nodes.
 - done when: Unlocking changes the next run's offers in an e2e spec.
 
 ### M4.C4 · The main menu, collection and biomes
@@ -135,7 +135,9 @@ possibilities, and a successful run records a species the player can name and ke
   `favourite`; `runStartOf` from the research (the mutations, the starting adaptation, M4.A4's rerolls and deep ranks); export
   to a file and import with checks; a run's result is applied once (by its seed and step).
   Two tabs must not undo each other: today the last one to write wins (reread before a change, or a lock). Ask the browser
-  for persistent storage once there is something to lose.
+  for persistent storage once there is something to lose. The client calls `finishRun` and `renameSpecies` since M4.C1 and keeps the
+  gains for the visit (docs/systems/host.md#what-a-run-adds): its stand-in species list goes, `saved` and `problem` reach the title,
+  and a restart, which skips the results and so records nothing, pays too.
 - done when: Tests for each op, a migrated v1, a doubled `finishRun`, a tampered import (refused with a reason).
 
 ### M4.D2 · e2e: the returning player
@@ -162,5 +164,5 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Three people play on three days; do they want to fill the Archive; is research understood; are species fun to keep?
-  Correct M5's cards.
+  On a phone: do they scroll the results to the Insight, and does the keyboard leave the name field in view (M4.C1)? Correct M5's cards.
 - done when: The director agrees.

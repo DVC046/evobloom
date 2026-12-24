@@ -118,8 +118,8 @@ more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 **Title, run, result.** The flow store (`app/flow.ts`) counts the runs of a visit (`runs`, the run screen's key: a new run is a new
 session) and keeps the last `RunResult`. Title's Play and the result's Play again call `play()`; the pause menu's Restart quits the
 run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_SHOWN_MS` (1.6 s; a quit none), then
-`game/result.ts` turns the summary into the `RunResult` (names as text keys) and `finish` shows `ui/screens/Result.tsx`: the
-outcome, time, size class and the mutations taken; Play again has the focus, Escape goes to the title. M4.C1 makes it the full results.
+`game/result.ts` works out the `RunResult` and what the run adds (host.md#what-a-run-adds), and `finish` shows `ui/screens/results/`, a
+lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to title. News plays once seen.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
 the HUD, gone while paused; it only calls `session.choose` and `session.reroll` (a frame, logged at once). `change.ts`: a card's line by effect kind, the synergies it opens.
