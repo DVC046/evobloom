@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { Ambience, AMBIENT_SPRITES, MOTES } from './ambience';
-import { PLACES, MOST_SPRITES } from './show';
+import { AMBIENT_SPRITES, Ambience, MOTES } from './ambience';
+import { MOST_SPRITES, PLACES } from './show';
 import { Sprites } from './sprites';
 
 const sprites = () => new Sprites(PLACES * MOST_SPRITES + AMBIENT_SPRITES);
 const camera = { x: 0, z: 0, radius: 0.5 };
-const at = (s: Sprites) => Array.from({ length: s.count }, (_, i) => [...s.matrices.slice(i * 16 + 12, i * 16 + 15)]);
+const at = (s: Sprites) =>
+  Array.from({ length: s.count }, (_, i) => [...s.matrices.slice(i * 16 + 12, i * 16 + 15)]);
 
 describe('the ambience', () => {
   it('drifts motes round the camera within its window, and fits the batch', () => {
