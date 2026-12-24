@@ -57,6 +57,8 @@ export interface RunState {
   events: Partial<Record<string, number>>;
   /** The food that can be bitten now, in u. */
   food: { x: number; y: number }[];
+  /** Every organism, the dead too (health 0), and its attack's phase. */
+  organisms: { id: string; x: number; y: number; health: number; phase: string; since: number }[];
 }
 
 /** A place in u. */
@@ -390,7 +392,17 @@ export class GameDriver {
     } else {
       const press = () => (by === 'tap' ? target.tap() : target.click());
       await press();
-      await selected();
+      // A press under load is once in a while lost (seen sideways, M2.D4): a second one selects or, if the first
+      // came late, takes the card, which is what this is for.
+      if (
+        !(await selected().then(
+          () => true,
+          () => false,
+        ))
+      ) {
+        await press();
+        await selected();
+      }
       if ((await choice.count()) > 0) await press();
     }
     await expect(choice).toHaveCount(0);

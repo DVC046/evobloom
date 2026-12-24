@@ -117,10 +117,18 @@ const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
 /**
  * Within sight of the predator's den (29.5, 3.5; the small hunters leave a creature this big alone), a dodge a few
  * cells west still inside its territory (10 u), and a rest west of the gap between the rocks, out of its reach.
+ * (A dodge south-east, off the home at (20, 5), outgrew the predator on the phone and the tablet as well.)
  */
 const NEAR_DEN = { x: 24, y: 5 };
 const DODGE = { x: 21, y: 4 };
+/** The predator's size class: a creature as big is no prey to it. */
+const PREDATOR_CLASS = 4;
 const AWAY = { x: 13, y: 7 };
+/**
+ * The screens where the run has grown to the predator's class by its first or second round, every time in M2.D4's
+ * runs: the film there waits on a start that begins small with the three (M2.D5).
+ */
+const OUTGROWN = ['small', 'sideways', 'webgl2'];
 /** Rounds of a bite on purpose, and dodges in each, before it gives up. */
 const ROUNDS = 6;
 const DODGES = 8;
@@ -148,7 +156,11 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   game,
   page,
   shot,
-}) => {
+}, testInfo) => {
+  test.fixme(
+    OUTGROWN.includes(testInfo.project.name),
+    'grows to the predator class before the bite on purpose (M2.D5)',
+  );
   test.setTimeout(600_000);
   await game.play('first_pool', GROWN_SEED, 'unlock=all');
   game.prefer(GROWN);
@@ -173,6 +185,15 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
       why.push(e.message);
       return null;
     });
+  // What a round without a bite saw: the creature's class and place, the predator's place and phase.
+  const seen = async () => {
+    const now = await game.state().catch(() => null);
+    if (!now) return 'no run';
+    const at = (o: { x: number; y: number }) => `(${o.x.toFixed(1)}, ${o.y.toFixed(1)})`;
+    const p = now.organisms.find((o) => o.id === 'basic_predator' && o.health > 0);
+    const c = now.creature;
+    return `class ${c.sizeClass} at ${at(c)}; predator ${p ? `at ${at(p)}, ${p.phase}` : 'none'}`;
+  };
   // The rounds stop in time for the strip and the shot, so that a miss fails with its reasons, not the timeout.
   const end = Date.now() + 480_000;
   for (let round = 0; round < ROUNDS && Date.now() < end && (await missing()).length > 0; round++) {
@@ -180,12 +201,17 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
       why.push(`round ${round}: not whole`);
       break;
     }
+    const whole = await game.state();
+    if (whole.creature.sizeClass >= PREDATOR_CLASS) {
+      why.push(`round ${round}: grown to class ${whole.creature.sizeClass}, no prey to the predator`);
+      break;
+    }
     const before = await swim(NEAR_DEN);
     if (!before) break;
     // The predator roams its territory between hunts: away from the den, the next round finds it home again.
     const bitten = await until(game, (s) => s.creature.health < before.creature.health, 60_000);
     if (!bitten) {
-      why.push(`round ${round}: no bite by the den`);
+      why.push(`round ${round}: no bite by the den (${await seen()})`);
       if (!(await swim(AWAY))) break;
       continue;
     }
