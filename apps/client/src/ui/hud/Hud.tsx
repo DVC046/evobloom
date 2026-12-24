@@ -5,9 +5,10 @@ import { useStore } from 'zustand';
 import { useT } from '../../i18n/i18n';
 import { PAUSE_KEY } from '../../input/controls';
 import { cx, percent } from '../kit/format';
-import { Icon } from '../kit/icons';
+import { Icon, type IconName } from '../kit/icons';
 import { Button, IconButton, Meter, Panel, Ring } from '../kit/kit';
 import type { HudFeed } from './feed';
+import type { EventBanner } from './projection';
 import './hud.css';
 
 /** Under this share of its health the meter turns to danger. */
@@ -121,6 +122,64 @@ function Threats({ feed }: { feed: HudFeed }) {
   );
 }
 
+/** By its kind of effect, never its id: a new event of a known kind needs no change here. */
+const EVENT_ICON: Record<EventBanner['kind'], IconName> = {
+  bloom: 'absorption',
+  surge: 'energy',
+  migration: 'mobility',
+};
+
+/**
+ * The event of the pool: its icon, its name and how soon, and while it warns its one line. Read out as it warns and
+ * as it begins; the countdown is not.
+ */
+function EventLine({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const event = useStore(feed.store, (s) => s.event);
+  if (!event) return null;
+  const { id, name, hint, kind, phase, seconds } = event;
+  return (
+    <div
+      key={`${id}:${phase}`}
+      className={cx('eb-hud-event', `eb-hud-event--${kind}`, phase === 'begun' && 'eb-hud-event--begun')}
+      data-testid="hud-event"
+      data-event={id}
+      data-phase={phase}
+    >
+      <span className="eb-hud-event-head">
+        <Icon name={EVENT_ICON[kind]} size={20} />
+        <strong>{t(name)}</strong>
+        <span className="eb-hud-event-count" aria-hidden="true" data-seconds={seconds}>
+          {t(`ui.hud.event.${phase}`, { seconds })}
+        </span>
+      </span>
+      {phase === 'warned' ? <span className="eb-hud-event-hint">{t(hint)}</span> : null}
+    </div>
+  );
+}
+
+/** Where a migration comes from, out of view: ringed like a hunter's arrow, with the event's icon. */
+function EventArrow({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const arrow = useStore(feed.store, (s) => s.eventArrow);
+  if (!arrow) return null;
+  const { id, x, y, angle } = arrow;
+  return (
+    <span
+      className="eb-hud-threat eb-hud-threat--event"
+      style={{ translate: `${x}px ${y}px` }}
+      role="img"
+      aria-label={t('ui.hud.event.arrow')}
+      data-event-arrow={id}
+    >
+      <svg viewBox="-24 -24 48 48" aria-hidden="true" style={{ rotate: `${angle}deg` }}>
+        <path d="M22 0L10 -9V9z" />
+      </svg>
+      <Icon name={EVENT_ICON.migration} size={18} />
+    </span>
+  );
+}
+
 /** A synergy turned on: its name, for a few seconds, under the bar. Read out once; it moves nothing. */
 function SynergyLine({ feed }: { feed: HudFeed }) {
   const t = useT();
@@ -214,10 +273,17 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
             data-testid="pause"
             onClick={() => onPause(true)}
           />
-          <SynergyLine feed={feed} />
+          {/* Under the bar, the event above a synergy's line: both live regions. */}
+          <div className="eb-hud-notes">
+            <div className="eb-hud-event-slot" role="status">
+              <EventLine feed={feed} />
+            </div>
+            <SynergyLine feed={feed} />
+          </div>
         </div>
         {/* Under the threats: a hunter's arrow is never covered. */}
         <CompassArrow feed={feed} />
+        <EventArrow feed={feed} />
         <Threats feed={feed} />
       </div>
       {paused ? <Paused onResume={() => onPause(false)} onRestart={onRestart} onLeave={onLeave} /> : null}

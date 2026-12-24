@@ -105,13 +105,88 @@
   grid-template: "vitals pause" auto "objective objective" auto / 1fr auto;
 }
 
-/* A synergy turned on: a line under the bar, in the colour of evolution, that moves nothing. */
-.eb-hud-synergy-slot {
+/* Under the bar, over the pool and moving nothing: the event, then a synergy's line. */
+.eb-hud-notes {
   position: absolute;
   inset-block-start: calc(100% + var(--eb-gap-2));
   inset-inline: 0;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eb-gap-2);
+}
+
+.eb-hud-event-slot,
+.eb-hud-synergy-slot {
+  display: flex;
   justify-content: center;
+  max-inline-size: 100%;
+}
+
+/* The event: its kind's colour on the edge, its name and countdown, and while it warns its line. */
+.eb-hud-event {
+  --eb-hud-event: var(--eb-life);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  max-inline-size: min(100%, 420px);
+  padding: var(--eb-gap-2) var(--eb-gap-4);
+  border: 2px solid var(--eb-hud-event);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel-strong);
+  box-shadow: 0 0 12px var(--eb-hud-event);
+  text-align: center;
+  animation: eb-hud-event-in var(--eb-slow) var(--eb-ease-squish) both;
+}
+
+.eb-hud-event--surge {
+  --eb-hud-event: var(--eb-family-energy);
+}
+
+.eb-hud-event--migration {
+  --eb-hud-event: var(--eb-warning);
+}
+
+/* Begun, it says only how long is left, and lets the pool be seen. */
+.eb-hud-event--begun {
+  padding-block: var(--eb-gap-1);
+  border-width: 1px;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-panel);
+  box-shadow: none;
+}
+
+.eb-hud-event-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-gap-1) var(--eb-gap-2);
+  font-family: var(--eb-font-display);
+}
+
+.eb-hud-event-head .eb-icon {
+  color: var(--eb-hud-event);
+}
+
+.eb-hud-event-count {
+  color: var(--eb-hud-event);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-hud-event-hint {
+  color: var(--eb-text-dim);
+  font-size: var(--eb-text-sm);
+  line-height: 1.3;
+}
+
+@keyframes eb-hud-event-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
 }
 
 .eb-hud-synergy {
@@ -208,6 +283,11 @@
   border: 2px solid currentColor;
   border-radius: var(--eb-radius-pill);
   background: var(--eb-panel-strong);
+}
+
+/* A migration's way in: a hunter's arrow in the colour of warning, that does not pulse. */
+.eb-hud-threat--event {
+  color: var(--eb-warning);
 }
 
 .eb-hud-threat--warning {

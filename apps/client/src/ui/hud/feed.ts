@@ -19,6 +19,8 @@ export function settle(now: HudState, next: HudState): HudState {
     threats: same(now.threats, next.threats) ? now.threats : next.threats,
     compass: same(now.compass, next.compass) ? now.compass : next.compass,
     synergies: same(now.synergies, next.synergies) ? now.synergies : next.synergies,
+    event: same(now.event, next.event) ? now.event : next.event,
+    eventArrow: same(now.eventArrow, next.eventArrow) ? now.eventArrow : next.eventArrow,
   };
   const parts = Object.keys(settled) as (keyof HudState)[];
   return parts.every((part) => settled[part] === now[part]) ? now : settled;

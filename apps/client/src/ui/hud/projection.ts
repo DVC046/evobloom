@@ -9,6 +9,7 @@ import {
   PLAYER,
   type World,
 } from '@eb/game-core';
+import { type EcoEvent, STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { type Box, edgeOf, isInside, type Point } from './edge';
 
 /** An arrow at the edge: something out of view hunts the creature, or already warns that it will lunge. */
@@ -31,6 +32,25 @@ export interface Compass {
   readonly angle: number;
 }
 
+/** The event of the pool now, from its warning to its end: its text keys, and how soon it begins or ends. */
+export interface EventBanner {
+  readonly id: string;
+  readonly name: string;
+  readonly hint: string;
+  readonly kind: EcoEvent['effect']['kind'];
+  readonly phase: 'warned' | 'begun';
+  /** Whole seconds until it begins (warned) or ends (begun); never 0 while it lasts. */
+  readonly seconds: number;
+}
+
+/** A migration out of view: where it enters while it warns, then the nearest it brought while none is in view. */
+export interface EventArrow {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+}
+
 export interface HudState {
   readonly health: { readonly now: number; readonly of: number };
   /** Energy since the last threshold toward the next one; `times` thresholds are passed. */
@@ -40,6 +60,8 @@ export interface HudState {
   readonly compass: Compass | null;
   /** The name keys of the creature's synergies, in the order they turned on. */
   readonly synergies: readonly string[];
+  readonly event: EventBanner | null;
+  readonly eventArrow: EventArrow | null;
 }
 
 /** What the arrows need to know of the window: all of it, the part they keep to, and where a place is drawn. */
@@ -108,6 +130,38 @@ function compassOf(world: World, sight: Sight): Compass | null {
   return food && { to: 'food', key: food.key, ...edgeOf(sight.edge, from, food.at) };
 }
 
+function eventOf({ director: { now }, step, ended }: World): EventBanner | null {
+  if (!now || ended !== null) return null;
+  const { id, name, hint, effect } = now.event;
+  const until = now.begun ? now.ends : now.begins;
+  const seconds = Math.max(1, Math.ceil((until - step) / STEPS_PER_SECOND));
+  return { id, name, hint, kind: effect.kind, phase: now.begun ? 'begun' : 'warned', seconds };
+}
+
+function eventArrowOf(world: World, sight: Sight): EventArrow | null {
+  const { director, creature: c, ended } = world;
+  const { now } = director;
+  if (!now || ended !== null || now.event.effect.kind !== 'migration') return null;
+  const { organism } = now.event.effect;
+  let target: Point | null = null;
+  if (!now.begun) target = sight.place(now.x, now.y, 0);
+  else {
+    let least = Number.POSITIVE_INFINITY;
+    for (const d of world.organisms) {
+      if (d.health <= 0 || d.visit !== 'visits' || d.id !== organism) continue;
+      const at = sight.place(d.x, d.y, d.radius);
+      if (isInside(sight.window, at)) return null;
+      const far = (d.x - c.x) ** 2 + (d.y - c.y) ** 2;
+      if (far < least) {
+        least = far;
+        target = at;
+      }
+    }
+  }
+  if (!target || isInside(sight.window, target)) return null;
+  return { id: now.event.id, ...edgeOf(sight.edge, sight.place(c.x, c.y, c.radius), target) };
+}
+
 function evolutionOf({ body, creature, evolutions, offer }: World): HudState['evolution'] {
   const from = body.evolveAt[evolutions - 1] ?? 0;
   const to = body.evolveAt[evolutions];
@@ -128,5 +182,7 @@ export function hudOf(world: World, sight: Sight | null): HudState {
     threats: sight ? threatsOf(world, sight) : [],
     compass: sight && compassOf(world, sight),
     synergies: world.creature.synergies.map((s) => s.name),
+    event: eventOf(world),
+    eventArrow: sight && eventArrowOf(world, sight),
   };
 }
