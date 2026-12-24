@@ -1,8 +1,9 @@
 // A recorded run as a file (docs/systems/testing.md#a-recorded-run): what the dev panel saves and `pnpm play` replays.
 // A change of shape raises RUN_FILE_VERSION; the rules' version is in the log.
 import { z } from 'zod';
+import { ContentId } from './common';
 
-export const RUN_FILE_VERSION = 1;
+export const RUN_FILE_VERSION = 2;
 
 export const RunFile = z
   .object({
@@ -10,6 +11,10 @@ export const RunFile = z
     /** The name of the map it was played on. */
     sample: z.string().regex(/^[a-z0-9_]{1,64}$/),
     seed: z.int().min(0).max(0xffffffff),
+    /** What the run started from, game-core's `RunStart`: the body, the researched mutations, the starting adaptation. */
+    start: z
+      .object({ body: ContentId, unlocked: z.array(ContentId), adaptation: ContentId.optional() })
+      .strict(),
     /** What game-core's `encodeLog` wrote; `decodeLog` checks it. */
     log: z.string(),
     /** The step and the world's hash the log led to, where it was played. */

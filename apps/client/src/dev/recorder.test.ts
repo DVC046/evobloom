@@ -8,9 +8,10 @@ import { fileName, KEPT, keepRun, keptRuns, runFileOf } from './recorder';
 
 const map = sampleMap('first_pool');
 const content = sampleContent();
+const research = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 
-function played(seed: number, steps: number): Session {
-  const session = new Session({ map, content, seed }, new InputState('keys'));
+function played(seed: number, steps: number, unlocked: string[] = []): Session {
+  const session = new Session({ map, content, seed, start: { unlocked } }, new InputState('keys'));
   session.input.press('KeyD');
   for (let i = 0; i < steps; i++) session.advance(STEP_SECONDS, () => null);
   return session;
@@ -18,8 +19,10 @@ function played(seed: number, steps: number): Session {
 
 describe('the run recorder', () => {
   it('makes a file that reads back and replays to its hash', () => {
-    const file = RunFile.parse(JSON.parse(JSON.stringify(runFileOf(played(7, 200), 'first_pool'))));
-    const world = run({ map, content, seed: file.seed, log: file.log });
+    const file = RunFile.parse(JSON.parse(JSON.stringify(runFileOf(played(7, 200, research), 'first_pool'))));
+    expect(file.start).toEqual({ body: content.bodies[0]?.id, unlocked: research });
+    const { body, unlocked } = file.start;
+    const world = run({ map, content, seed: file.seed, start: { body, unlocked }, log: file.log });
     expect([world.step, hashWorld(world)]).toEqual([200, file.hash]);
     expect(fileName(file)).toBe('evobloom-first_pool-7-200.json');
   });

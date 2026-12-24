@@ -40,7 +40,7 @@ if (!read.success) {
   fail(`${file} is no recorded run: ${issue.path.join('.') || 'the file'}: ${issue.message}`);
 }
 
-const { sample, seed, log, step, hash } = read.data;
+const { sample, seed, start, log, step, hash } = read.data;
 const tally = new RunTally();
 let world;
 try {
@@ -48,6 +48,7 @@ try {
     map: sampleMap(sample),
     content: sampleContent(),
     seed,
+    start,
     log,
     onStep: (w) => tally.take(w),
   });

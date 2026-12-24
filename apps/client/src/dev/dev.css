@@ -33,3 +33,26 @@
   font-size: var(--eb-text-xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* The replay viewer: at the bottom, off the creature in the middle; lines and a slider over the whole width. */
+.eb-app .eb-dev--watch {
+  inset-block: auto calc(env(safe-area-inset-bottom) + var(--eb-gap-3));
+  grid-template-columns: repeat(4, auto);
+  max-inline-size: min(340px, calc(100vw - 2 * var(--eb-gap-3)));
+}
+
+.eb-dev-line--wide,
+.eb-dev-scrub {
+  grid-column: 1 / -1;
+}
+
+.eb-dev-scrub {
+  min-block-size: var(--eb-target);
+  accent-color: var(--eb-accent);
+}
+
+.eb-dev-file {
+  grid-column: 2 / -1;
+  min-inline-size: 0;
+  font-size: var(--eb-text-sm);
+}

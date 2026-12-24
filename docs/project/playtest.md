@@ -121,4 +121,6 @@ For people to check: marked `CHECK`.
   module (card M3.A3). No e2e: nothing plays them yet (M3.D3).
 - 2026-12-24 M3.A1, busy machine: on the phone `pnpm e2e` life, run, choice, hud, effects, dev and swim all passed. 3,000 random runs of a minute, no one
   stuck or outside; before a grazer kept to one food, 2 of 1,000 swung for ever between two. `pnpm balance`: the random player 51 → 39 s (dividing cells).
+- 2026-12-24 M3.D2, busy machine: `pnpm e2e dev --all` 12 passed; on the phone swim, choice and run passed (effects not run). A run with `?unlock=all` led
+  to one hash in Node and in `/?watch` on every project. Six pages at once needed more than a minute each.
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.

@@ -12,9 +12,15 @@ export function wantsDev(search: string): boolean {
   return import.meta.env.DEV && new URLSearchParams(search).has('dev');
 }
 
+/** What the run started from, read off its world. */
+function startOf({ body, pool, adaptation }: Session['world']): RunFile['start'] {
+  const unlocked = pool.filter((m) => m.unlock === 'research').map((m) => m.id);
+  return { body: body.id, unlocked, ...(adaptation ? { adaptation: adaptation.id } : {}) };
+}
+
 export function runFileOf(session: Session, sample: string): RunFile {
   const { seed, step, hash } = session.projection();
-  return { version: 1, sample, seed, step, hash, log: session.log() };
+  return { version: 2, sample, seed, start: startOf(session.world), step, hash, log: session.log() };
 }
 
 /** Keeps a run that is left; one that never stepped is none (strict mode mounts twice). */

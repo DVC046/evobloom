@@ -10,6 +10,8 @@ describe('the flow', () => {
     expect(initialScreen('?field', false)).toBe('title');
     expect(initialScreen('?input=follow', true)).toBe('input');
     expect(initialScreen('?creatures=3&rank=2', true)).toBe('creatures');
+    expect(initialScreen('?watch', true)).toBe('watch');
+    expect(initialScreen('?watch', false)).toBe('title');
     expect(initialScreen('?input', false)).toBe('title');
     expect(initialScreen('?play=first_pool', true)).toBe('run');
     expect(initialScreen('?play', false)).toBe('title');

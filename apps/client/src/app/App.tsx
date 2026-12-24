@@ -15,6 +15,7 @@ const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
 const Bench = import.meta.env.DEV ? lazy(() => import('../input/InputBench')) : null;
 const Creatures = import.meta.env.DEV ? lazy(() => import('../game/creature/CreatureSheet')) : null;
+const Watch = import.meta.env.DEV ? lazy(() => import('../dev/ReplayViewer')) : null;
 
 export function App() {
   const screen = useFlow((s) => s.screen);
@@ -45,6 +46,11 @@ export function App() {
         {screen === 'creatures' && Creatures ? (
           <Suspense fallback={null}>
             <Creatures />
+          </Suspense>
+        ) : null}
+        {screen === 'watch' && Watch ? (
+          <Suspense fallback={null}>
+            <Watch />
           </Suspense>
         ) : null}
         {screen === 'input' && Bench ? (

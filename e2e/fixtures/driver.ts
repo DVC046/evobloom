@@ -190,7 +190,10 @@ export class GameDriver {
     const now = await this.page.evaluate(() => {
       const { __game: game } = window as unknown as { __game: Handle };
       const [state, log] = [game.world(), game.log()];
-      return state && log !== null ? { seed: state.seed, step: state.step, hash: state.hash, log } : null;
+      if (!state || log === null) return null;
+      // The start's own mutations among them do no harm.
+      const start = { unlocked: state.pool };
+      return { seed: state.seed, start, step: state.step, hash: state.hash, log };
     });
     if (!now) throw new Error('GameDriver: no run on screen');
     return { sample: this.sample, ...now };
@@ -297,8 +300,8 @@ export class GameDriver {
   async left(): Promise<Recording> {
     const kept = await this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.runs()[0]);
     if (!kept) throw new Error('GameDriver: no run was left');
-    const { sample, seed, step, hash, log } = kept;
-    return { sample, seed, step, hash, log };
+    const { sample, seed, start, step, hash, log } = kept;
+    return { sample, seed, start, step, hash, log };
   }
 
   /** Swims to a place: to rest there, or through it. */

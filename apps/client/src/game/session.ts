@@ -244,8 +244,8 @@ export class Session {
   private look(): void {
     const { view, before, world } = this;
     const now = world.creature;
-    // An ended run takes no more steps: it rests on its last one.
-    const share = world.ended === null ? this.owed / STEP_SECONDS : 1;
+    // An ended run takes no more steps: it rests on its last one. So does an offer that opened with steps still owed.
+    const share = world.ended === null ? Math.min(1, this.owed / STEP_SECONDS) : 1;
     this.share = share;
     view.x = between(before.x, now.x, share);
     view.y = between(before.y, now.y, share);

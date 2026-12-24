@@ -7,7 +7,7 @@ import { cx } from '../ui/kit/format';
 import { Button } from '../ui/kit/kit';
 import './dev.css';
 import { download, keptRuns, runFileOf } from './recorder';
-import { useDevView } from './view';
+import { ViewButtons } from './ViewButtons';
 
 const SLOW = 0.25;
 
@@ -16,7 +16,6 @@ export default function DevPanel({ session, sample }: { session: Session; sample
   const [open, setOpen] = useState(true);
   const [held, setHeld] = useState(false);
   const [slow, setSlow] = useState(false);
-  const { reaches, homes } = useDevView();
   const line = useRef<HTMLDivElement>(null);
   const [last] = keptRuns();
 
@@ -59,20 +58,7 @@ export default function DevPanel({ session, sample }: { session: Session; sample
           <Button aria-pressed={slow} data-testid="dev-slow" onClick={() => setSlow(!slow)}>
             {t('ui.dev.slow')}
           </Button>
-          <Button
-            aria-pressed={reaches}
-            data-testid="dev-reaches"
-            onClick={() => useDevView.setState({ reaches: !reaches })}
-          >
-            {t('ui.dev.reaches')}
-          </Button>
-          <Button
-            aria-pressed={homes}
-            data-testid="dev-homes"
-            onClick={() => useDevView.setState({ homes: !homes })}
-          >
-            {t('ui.dev.homes')}
-          </Button>
+          <ViewButtons />
           <Button data-testid="dev-save" onClick={() => download(runFileOf(session, sample))}>
             {t('ui.dev.save')}
           </Button>
