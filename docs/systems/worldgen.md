@@ -68,6 +68,7 @@ opens. In the browser with the processor slowed six times: 370 ms at worst of 40
 
 - `stands(cell)`: its centre gets to the cell's centre (the goal). `covers(cell)`: it can lie over the cell's centre (food beside
   rock, which a wide body never stands on).
+- `at(px, py)`: its centre gets to this point, counted in quarters of a cell (`PER_CELL`); growth asks it (creature.md#growth).
 - Centres lie a quarter of a cell apart. The answer is never too generous; it can refuse a bent gap that is less than about a
   quarter of a cell wider than the body. Half a cell was too coarse: it refused a 3.6 u gap to the 3.2 u wide Blob.
 - A body that does not fit at `from` gets nowhere.

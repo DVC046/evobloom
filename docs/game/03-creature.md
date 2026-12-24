@@ -61,6 +61,8 @@ chain: a creature eats organisms of a smaller class and is hunted by larger ones
 
 Bigger is not simply better. A larger creature is slower and **no longer fits through narrow tunnels** (2 u wide:
 size class 3 and below). A small one hides in passages the predator cannot enter and reaches food others cannot.
+**It grows only where there is a way out:** where the larger body would not fit, or could no longer get to the Genesis
+Node, growth waits, and comes as soon as the creature has swum to a place that lets it on. No map can shut it in.
 Growing is shown at once: a swell, a glow, the camera easing out.
 
 ## Health

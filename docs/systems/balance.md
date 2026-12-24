@@ -35,7 +35,8 @@ On the first pool, until M3.D3, the medians were 23, 33 and 39 s and 97, 87.5 an
 
 **The runs are shorter than the design's 1–3 minutes.** The choice of mutations does not set their length: with the
 start pool's four alone the medians were, on the first pool, 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and
-125 s, but shut some of the largest creatures in (M3.A8). M3.A7 owns it.
+125 s, but shut some of the largest creatures in; since growth waits for a way out (M3.A8) no such run is left unended
+(`creature/way-out.slow.test.ts`), and the table above is the same with the rule. M3.A7 owns the length.
 
 ## What a mutation is worth
 
