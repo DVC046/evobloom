@@ -13,6 +13,7 @@ import { useFlow } from './app/flow';
 import { keptRuns } from './dev/recorder';
 import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
+import { frameReport, recordFrames, stopFrames, timeOpening } from './perf/frames';
 import { openProfile } from './platform/host';
 import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/shown';
@@ -43,6 +44,14 @@ if (import.meta.env.DEV) {
     renders: renderCount,
     /** The creature on screen: its draw calls, its body's and each grown part's; null without a run. */
     creature: creatureStats,
+    /** Frame by frame (perf/frames.ts): `record()` from now, `report()` so far, `stop()`. */
+    perf: {
+      record: recordFrames,
+      report: frameReport,
+      stop: stopFrames,
+      /** Call it as play is pressed: the ms until the run's first frame is drawn with its creature. */
+      opening: () => timeOpening(() => currentSession() !== null && creatureStats() !== null, probeFrames),
+    },
   };
 }
 

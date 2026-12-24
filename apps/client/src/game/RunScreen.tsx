@@ -17,6 +17,7 @@ import { keepRun, wantsDev } from '../dev/recorder';
 import { likelyDevice } from '../input/devices';
 import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
+import { crowdOf, crowdPool } from '../perf/crowd';
 import { currentProfile } from '../platform/host';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
@@ -45,6 +46,9 @@ export default function RunScreen() {
     const sample = sampleOf(location.search);
     const options = runOptions(location.search, runs, currentProfile(), import.meta.env.DEV);
     const session = new Session(options, new InputState(likelyDevice()));
+    // `?crowd=<things>` in development: a full pool for the perf spec, before the scene counts its herds.
+    const things = crowdOf(location.search, import.meta.env.DEV);
+    if (things) crowdPool(session.world, things);
     return { session, sample, layout: poolLayout(options.map), hud: new HudFeed(hudOf(session.world, null)) };
   }, [runs]);
 
