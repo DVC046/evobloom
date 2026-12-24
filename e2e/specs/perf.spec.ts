@@ -133,6 +133,6 @@ test('a run opens from the title, and from a link', async ({ game, page }) => {
   test.info().annotations.push({ type: 'opening', description });
   console.log(`opening: ${description}`);
   // The development server compiles what it serves on first asking: the build's numbers are in client.md.
-  // The time is one only with the machine to itself (`-j 1`); beside other specs it tells of them (13 s once).
-  if (test.info().config.workers === 1) expect(fromTitle).toBeLessThan(10_000);
+  // So this only catches what hangs: 2 to 7 s as a rule, 11 to 13 s with the machine busy.
+  expect(fromTitle).toBeLessThan(30_000);
 });

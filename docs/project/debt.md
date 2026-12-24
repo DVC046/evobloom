@@ -16,3 +16,6 @@ ship with it).
 - [M5.B2] The caustics' pale streaks cover the whole pool even at rest and read busy beside the food on the small phone (`e2e-pools-fed-small.png`, M4.G0).
 - [M5.B2] `fx_discovery` plays its ring and rays at a rare find (M4.A1), but not the short label its Compendium entry names (compendium/effects.md#rare-discovery-fx_discovery): a text key over the scene, through the HUD.
 - [M5.B2] On a phone on its side the banner of an event going on lies over the middle card of the mutation choice and hides its rarity (`e2e-choice-synergy-offer-sideways.png`, M4.A4); it could wait while an offer is open.
+- [M5.D2] A run's opening time has no budget of its own: `perf.spec.ts` times the development server, 2 to 13 s with the machine's load, and only catches
+  a hang (30 s, M4.D3). A budget needs the build, on a quiet machine.
+- [M5.D2] `cost.slow.test.ts` times the step, so `pnpm check` fails beside a full e2e run (living pool 222 µs against 62.5, 2026-12-24, M4.D3): run it alone.
