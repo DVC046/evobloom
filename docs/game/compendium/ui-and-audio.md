@@ -57,7 +57,9 @@ Recipes are data (`packages/game-data/data/sounds`, card M5.B1), synthesised in 
 | `sfx_hurt` | `damaged` | a low thump with noise | a muffled squelch, never gory |
 | `sfx_warn` | `warning_started` | a rising two-tone, panned to its source | a creature's hiss with a rising pitch |
 | `sfx_discovery` | `discovered` | an arpeggio of four soft notes | a choir-like shimmer |
-| `sfx_event` | `event_warned` | a slow horn-like pad | a distant whale-like call |
+| `sfx_event` | `event_warned` | a slow horn-like pad, by the event's kind, from its place | a distant whale-like call |
+| `sfx_event_begin` | `event_started` | the horn's pad swelling once, shorter | the call answered, nearer |
+| `sfx_event_end` | `event_ended` | a soft falling pad | the water settling |
 | `sfx_pulse` | `pulse_fired` | a filtered noise zap | a crackle and a deep pop |
 | `sfx_ui_tap` | any button | a soft click | a bubble pop |
 | `amb_pools` | in a run | brown noise through a slow filter, random soft clicks | a recorded bed of water and small life |

@@ -1,11 +1,11 @@
-// The sounds an event's moments ask for (docs/game/12-audio.md: "an event's horn"), named here for the audio of
+// The sounds an event's moments ask for (docs/game/compendium/ui-and-audio.md#sounds), named here for the audio of
 // M5.C1, which plays each at the event's place, by its kind. Nothing plays them before it.
 
 import type { SimEvent } from '@eb/game-core';
 import type { EcoEvent } from '@eb/shared/schemas';
 
 export const EVENT_SOUNDS = {
-  event_warned: 'sfx_event_horn',
+  event_warned: 'sfx_event',
   event_started: 'sfx_event_begin',
   event_ended: 'sfx_event_end',
 } as const;

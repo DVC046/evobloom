@@ -165,3 +165,6 @@ For people to check: marked `CHECK`.
   draws on every project, as many as at the start (what is out of view is no longer drawn), 13.3 ms on phone and desktop (75 Hz held,
   headless). Looked at the phone's and the desktop's shot: cells, swimmers, the node; the swell, burst, divide and flee only by unit
   tests, not filmed. Not played by hand.
+- 2026-12-24 M3.C2: `pnpm e2e hud --all`: 63 passed; each event called through the page module, its banner as it warns on all five
+  screens and WebGL 2, clear of the bar and of the thumb's 40 %, the migration's arrow at the edge. Looked at the phone's, small's and the desktop's
+  shots, and a bloom met on screen: its food lies round the creature, and is gone from the pool and the picture at its end. Not played by hand.

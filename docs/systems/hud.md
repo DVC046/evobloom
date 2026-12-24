@@ -16,3 +16,10 @@ The interface over a running pool; the shell and the session it stands on: clien
 - The compass (`compassOf`), one arrow at most: to the goal in its step; before it to the nearest food the creature may eat, in a
   straight line and only while none is in the window. An open chevron without a ring (pale for food, green for the goal), under the threats.
 - A synergy turned on (hidden ones too): its name under the bar for 3 s.
+- The event of the pool (`eventOf`, from `world.director.now`, never the heard events, so a replay that jumps shows it right): a banner
+  under the bar, above a synergy's line, edged in its kind's colour (bloom life, surge energy, migration warning) with the kind's icon. While it
+  warns: its name, `in N s` to its beginning and its hint; begun, a slim pill with `N s left`. Read out as it warns and as it begins, not
+  every second. A migration also has an arrow (`eventArrowOf`, a hunter's ringed arrow in amber that does not pulse): to where it enters
+  while it warns, then to the nearest predator it brought, while none is in view.
+- `sounds.ts`: `EVENT_SOUNDS` names the event's moments for the audio (`sfx_event`, the horn, as it warns, `sfx_event_begin`, `sfx_event_end`);
+  `eventSoundOf(heard, content.events)` gives the sound, the event's kind and its place. Nothing plays them before M5.C1.

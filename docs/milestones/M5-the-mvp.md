@@ -56,7 +56,8 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 - lane: C · size: M · needs: M5.B1
 - touches: apps/client/src/audio/**
 - read: docs/game/12-audio.md#rules · docs/architecture/technical-design.md#audio
-- do: The synthesiser for recipes, buses (music, effects, ambience), positions from the world, ducking under the mutation chime,
+- do: The synthesiser for recipes, buses (music, effects, ambience), positions from the world (an event's three sounds: `eventSoundOf`
+  in `ui/hud/sounds.ts`), ducking under the mutation chime,
   nothing before the first touch, a hidden tab is silent. Write `docs/systems/audio.md`.
 - done when: Ten minutes of a run do not annoy; warnings win over music on a phone's speaker.
 

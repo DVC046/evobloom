@@ -30,7 +30,8 @@ Minimal: the pool is the game.
 - **The objective:** one line at the top with the current step and its progress (`23 / 100 energy`, `Evolve 1 / 3`,
   `Reach the Genesis Node`); an arrow at the screen's edge points to the node in the last step,
   and before it to the nearest food when none is in view.
-- **Warnings:** an edge arrow for an off-screen threat, from the moment it hunts the creature; an event banner with its countdown.
+- **Warnings:** an edge arrow for an off-screen threat, from the moment it hunts the creature; an event banner with its icon, its countdown and, while it warns, its
+  line; for a migration an arrow toward where it enters.
 - **Pause:** a button at the top end corner; Escape on a keyboard.
 
 Nothing else: no minimap, no stats, no buttons under the thumb (the mutations act by themselves, ADR 0013). The upright
