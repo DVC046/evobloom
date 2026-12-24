@@ -19,6 +19,6 @@ burst after a sharp turn), the Reinforced Membrane's plates (more health) or the
 What a run adds (discoveries, Insight, the species and its name) is kept over a reload, a restarted run's too; Research (main screen,
 results) spends the Insight on six nodes and chooses the starting adaptation; Field Notes changes nothing until M4.C2.
 Menu on the title opens the main screen: the favourite species (else the newest, else the bare Blob) large and turning, Play, Research, the Collection
-(portraits; one opened to rename, make the favourite, see how it evolved, compare with another) and the Biomes (the Pools and four silhouettes).
+(portraits; one opened to rename, make the favourite, see how it evolved, compare with another) and the Biomes (the Pools' picture, rendered from two modules, and four outlines).
 
 The reference phone for budgets is not chosen yet (M0.G1 names it).

@@ -32,10 +32,10 @@ for it, with a redesign and a prompt for each, so a detailed pass can start from
 | Id | Where | Now | Card |
 | -- | ----- | --- | ---- |
 | `pic_title` | Title background | the live pool diorama (`TitleCanvas`) | bootstrap |
-| `pic_biome_pools` | Biomes, results | a render of a pool module from above | M4.B2 |
-| `pic_biome_locked` | Biomes (×4) | silhouettes of the four later biomes | M4.B2 |
+| `pic_biome_pools` | Biomes (the results keep their stage, M4.C1) | two pool modules from the game's angle, a garden opening onto the Node's chamber (assets.md#the-pictures) | M4.B2 |
+| `pic_biome_locked` | Biomes (×4) | flat outlines of the four later biomes (shards, caps, chimneys, cogs), SVG in `kit/pictures/biomes.tsx` | M4.B2 |
 | `pic_genesis_awake` | Results on success | live: the result's stage, the creature before the Node playing `awake` | M4.B1 |
-| `pic_archive_empty` | Archive, an undiscovered entry | the organism's silhouette, `--eb-abyss` filled | M4.B2 |
+| `pic_archive_empty` | Archive, an undiscovered entry | the organism's silhouette from its portrait's angle, `--eb-abyss-950` filled with a faint foam rim (`Silhouette`) | M4.B2 |
 
 - **Redesign:** painted keyframes in the style of the image style line, one per biome with its mood: the Primordial Pools
   warm and shallow; Crystal Reaches cold and faceted; Mycelium Depths dim with glowing threads; Thermal Veins orange and

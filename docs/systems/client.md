@@ -32,7 +32,7 @@ the tokens.
 - `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `MutationCard` (family, rarity, name, one line,
   rank, picture, change, synergy). Pieces take translated strings; they hold no text and no state of the game.
 - `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons), per family and per mutation id.
-- `pictures/`: each mutation's card still, `partPicture(id)` (assets.md#the-stills); a test wants an icon and a still each.
+- `pictures/`: each mutation's card still, `partPicture(id)` (assets.md#the-stills); a test wants an icon and a still each. `biomes.tsx`: an open biome's render (`BiomePicture`), the outlines of those to come (`BiomeShape`, `LOCKED_BIOMES`) and an undiscovered organism's `Silhouette` (assets.md#the-pictures); a test wants a picture per open biome and a silhouette per organism.
 - `format.ts`: numbers and class names.
 
 Fonts: Baloo 2 (titles, numbers) and Nunito Sans (text) through `@fontsource` in `main.tsx`. A new piece joins the gallery in

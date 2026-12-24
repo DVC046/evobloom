@@ -93,7 +93,7 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: apps/client/src/ui/screens/archive/**
 - read: docs/systems/pool-scene.md#portraits · docs/game/13-ui-ux.md#the-archive · docs/game/08-discovery.md#the-genetic-archive
 - do: Tabs for organisms, mutations, synergies, events; an entry with portrait, biome, characteristics, role or family, rarity,
-  relationships; undiscovered entries as silhouettes with their clue. Open the closed Archive buttons of the main screen (`DOORS`, docs/systems/menus.md) and the results.
+  relationships; undiscovered entries as silhouettes with their clue (`Silhouette` of `ui/kit/pictures/biomes.tsx`, M4.B2). Open the closed Archive buttons of the main screen (`DOORS`, docs/systems/menus.md) and the results.
   Field Notes (`precise_clues`) can be bought since M4.C3 and does nothing yet: with it the clues name the module and the event.
 - done when: Screenshots of a fresh and a full archive on all projects.
 

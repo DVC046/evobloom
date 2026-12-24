@@ -13,8 +13,8 @@ favourite, else the newest species, else the bare body. The Archive's door is cl
 by `backFrom`; the keys go on from the card they came by. The favourite comes first, then the newest. `parts.ts` also makes the portrait of a species
 (`portraitOf`) and the ranks two of them have (`compare`). `SpeciesName.tsx` is the name field here and on the results.
 
-**Biomes**, `biomes/`: the content's `available` biomes, then `LOCKED`, those to come: only an outline and a name (`ui.biomes.<id>`), no
-content. When a biome's data arrives, take it out of `LOCKED`; its outline is found by its id.
+**Biomes**, `biomes/`: the content's `available` biomes with their picture, then `LOCKED_BIOMES` (`ui/kit/pictures/biomes.tsx`), those to come: only an outline and a name (`ui.biomes.<id>`), no
+content. When a biome's data arrives, take it out of `LOCKED_BIOMES`; its outline is found by its id, its picture comes from `assets/pictures.ts`.
 
 **Research**, `research/`: a node is bought on a second press; the starting adaptation is chosen in its node, first once bought.
 
