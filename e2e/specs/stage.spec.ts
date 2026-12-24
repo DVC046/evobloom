@@ -23,6 +23,11 @@ for (const outcome of ['goal', 'died'] as const)
           sizeClass: 2,
           mutations,
           killedBy: outcome === 'died' ? 'organism.basic_predator.name' : null,
+          energy: 104,
+          objective: { done: outcome === 'goal' ? 3 : 1, of: 3 },
+          discoveries: [],
+          insight: { gained: 12, total: 12, next: { name: 'research.field_notes.name', cost: 15 } },
+          species: null,
         });
       },
       { outcome, mutations: MUTATIONS },

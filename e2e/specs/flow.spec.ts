@@ -73,6 +73,7 @@ test('restart gives the run up for the next pool; Escape on the result goes to t
   await page.getByTestId('pause').click();
   await page.getByTestId('leave').click();
   await expect.poll(() => game.screen()).toBe('result');
+  await expect(page.getByTestId('play-again')).toBeFocused();
   await expect(page.getByTestId('result-mutations')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect.poll(() => game.screen()).toBe('title');

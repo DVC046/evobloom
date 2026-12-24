@@ -1,5 +1,6 @@
 // The flow store: which screen is showing. One line per screen; the game itself is a lazy
 // chunk behind its own screen, `run`.
+import type { DiscoveryKind } from '@eb/shared/schemas';
 import { create } from 'zustand';
 
 export type Screen =
@@ -22,6 +23,16 @@ export interface RunResult {
   mutations: readonly { id: string; family: string; name: string; rank: number }[];
   /** The name's key of what ended a death, or null. */
   killedBy: string | null;
+  /** The evolution energy it gathered. */
+  energy: number;
+  /** Steps of the objective done, of how many. */
+  objective: { done: number; of: number };
+  /** What the archive did not have, in the order it was met. */
+  discoveries: readonly { id: string; kind: DiscoveryKind; name: string }[];
+  /** What the run paid, what there is now, and the next research it leads to (null: all is in reach). */
+  insight: { gained: number; total: number; next: { name: string; cost: number } | null };
+  /** The species of a run that succeeded. */
+  species: { id: string; name: string } | null;
 }
 
 interface FlowState {

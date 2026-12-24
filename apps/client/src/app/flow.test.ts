@@ -24,7 +24,18 @@ describe('the flow', () => {
     play();
     play();
     expect(useFlow.getState()).toMatchObject({ screen: 'run', runs: from + 2 });
-    const result = { outcome: 'quit', steps: 60, sizeClass: 1, mutations: [], killedBy: null } as const;
+    const result = {
+      outcome: 'quit',
+      steps: 60,
+      sizeClass: 1,
+      mutations: [],
+      killedBy: null,
+      energy: 0,
+      objective: { done: 0, of: 3 },
+      discoveries: [],
+      insight: { gained: 0, total: 0, next: null },
+      species: null,
+    } as const;
     finish(result);
     expect(useFlow.getState()).toMatchObject({ screen: 'result', runs: from + 2, result });
   });

@@ -2,7 +2,6 @@
 // Screens are presentational; which one shows is the flow store's.
 import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
-import { Result } from '../ui/screens/Result';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
 import { useFlow } from './flow';
@@ -10,6 +9,8 @@ import { useScreen, watchScreen } from './screen-class';
 
 // The game: three.js, the simulation and the content, loaded with the first run.
 const Run = lazy(() => import('../game/RunScreen'));
+// Shown only after a run, which fetches it as it ends.
+const Results = lazy(() => import('../ui/screens/results/Results'));
 // Development only: Vite drops the import from production builds.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')) : null;
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
@@ -32,7 +33,11 @@ export function App() {
             <Run key={runs} />
           </Suspense>
         ) : null}
-        {screen === 'result' ? <Result /> : null}
+        {screen === 'result' ? (
+          <Suspense fallback={null}>
+            <Results />
+          </Suspense>
+        ) : null}
         {screen === 'gallery' && Gallery ? (
           <Suspense fallback={null}>
             <Gallery />

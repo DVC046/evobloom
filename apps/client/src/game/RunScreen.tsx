@@ -19,7 +19,7 @@ import { likelyDevice } from '../input/devices';
 import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
 import { crowdOf, crowdPool } from '../perf/crowd';
-import { currentProfile } from '../platform/host';
+import { currentProfile, keptSpecies, recordRun } from '../platform/host';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
 import { HudFeed } from '../ui/hud/feed';
@@ -29,7 +29,7 @@ import { countRender } from '../ui/hud/renders';
 import { setCurrentSession } from './current';
 import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
-import { END_SHOWN_MS, resultOf } from './result';
+import { dayOf, END_SHOWN_MS, endOf } from './result';
 import './run.css';
 import { runOptions, sampleOf } from './samples';
 import { Session } from './session';
@@ -73,12 +73,23 @@ export default function RunScreen() {
     return () => document.removeEventListener('visibilitychange', follow);
   }, [session, paused]);
 
+  // The results' chunk comes while the end still shows, or at the pause a quit goes through: no empty screen between.
+  // The shell asks for it again if this fails.
+  const nearEnd = paused || ended !== null;
+  useEffect(() => {
+    if (nearEnd) import('../ui/screens/results/Results').catch(() => undefined);
+  }, [nearEnd]);
+
   useEffect(() => {
     if (ended === null) return;
     const show = () => {
-      const result = resultOf(session);
       // A restart has already opened the next run.
-      if (result && useFlow.getState().runs === runs) finish(result);
+      if (useFlow.getState().runs !== runs) return;
+      const before = { profile: currentProfile(), species: keptSpecies(), date: dayOf(new Date()) };
+      const end = endOf(session, before);
+      if (!end) return;
+      void recordRun(end.summary, end.gains);
+      finish(end.result);
     };
     if (ended === 'quit') return show();
     const timer = setTimeout(show, END_SHOWN_MS);

@@ -1,0 +1,194 @@
+/* The results (Results.tsx): the stage over the details on an upright screen, beside them on a wide one;
+   Play again at the thumb. */
+.eb-result-body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--eb-gap-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+}
+
+/* The creature on its stage (rendering/stage), as tall as the window spares. */
+.eb-result-stage {
+  position: relative;
+  flex: none;
+  block-size: clamp(9rem, 28dvh, 22rem);
+  border-radius: var(--eb-radius-md);
+  overflow: hidden;
+}
+
+.eb-result-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-3);
+}
+
+.eb-result-details > * {
+  flex: none;
+}
+
+[data-layout="wide"] .eb-result-body > * {
+  inline-size: min(100%, var(--eb-measure));
+  margin-inline: auto;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-result-body {
+  inline-size: min(100%, 1120px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-result-stage {
+  block-size: auto;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-result-details {
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.eb-result-head {
+  text-align: center;
+}
+
+.eb-result-head h2 {
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-xl);
+  font-weight: 700;
+}
+
+.eb-result-name {
+  inline-size: 100%;
+  min-block-size: var(--eb-target);
+  padding-inline: var(--eb-gap-3);
+  border: 1px solid var(--eb-line-strong);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-panel-strong);
+  color: var(--eb-text);
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-lg);
+  font-weight: 700;
+  user-select: text;
+}
+
+.eb-result-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--eb-gap-3);
+}
+
+.eb-result-facts dd {
+  margin: 0;
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-lg);
+  font-weight: 700;
+}
+
+.eb-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.eb-result-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-gap-2);
+  padding: var(--eb-gap-1) var(--eb-gap-3);
+  border-inline-start: 4px solid var(--eb-family, var(--eb-accent));
+  border-radius: var(--eb-radius-sm);
+  color: var(--eb-text);
+}
+
+.eb-result-list .eb-icon {
+  color: var(--eb-family, var(--eb-accent));
+}
+
+.eb-result-list li span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eb-result-aside {
+  margin-inline-start: auto;
+  font-weight: 700;
+  color: var(--eb-text-dim);
+}
+
+/* One by one once in view, each a turn after the one before; reduced motion shows them at once. */
+[data-seen="false"] > .eb-result-new {
+  opacity: 0;
+}
+
+[data-seen="true"] > .eb-result-new {
+  animation: eb-result-new var(--eb-medium) var(--eb-ease-squish) backwards;
+  animation-delay: calc(var(--eb-turn) * var(--eb-medium));
+}
+
+@keyframes eb-result-new {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.eb-result-insight {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-2);
+}
+
+.eb-result-insight .eb-icon {
+  color: var(--eb-evolution);
+}
+
+.eb-result-insight strong {
+  margin-inline-start: auto;
+  font-family: var(--eb-font-display);
+  font-size: var(--eb-text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-result-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--eb-gap-2);
+  padding: var(--eb-gap-3) var(--eb-gap-4);
+  padding-block-end: max(var(--eb-gap-3), env(safe-area-inset-bottom));
+}
+
+.eb-result-actions .eb-button {
+  min-inline-size: 0;
+}
+
+.eb-result-actions .eb-button--primary {
+  grid-column: 1 / -1;
+}
+
+/* Three beside each other on an upright phone: the icon over a small word. */
+[data-layout="column"] .eb-result-actions .eb-button--secondary {
+  flex-direction: column;
+  gap: 0;
+  padding-inline: var(--eb-gap-1);
+  font-size: var(--eb-text-xs);
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-result-actions {
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  inline-size: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+:is([data-layout="sideways"], [data-layout="docked"]) .eb-result-actions .eb-button--primary {
+  grid-column: auto;
+}
