@@ -51,13 +51,12 @@ describe.each(Object.entries(GOLDEN))('the golden run %s', (name, golden) => {
   it('ends on its hash and lists its discoveries (a change of the rules on purpose: docs/systems/simulation.md#golden-runs)', async () => {
     // The log is spelled again with today's rules, so `vitest -u` pins all three.
     const log = encodeLog(decodeLog(golden.log).frames);
-    const tally = new RunTally();
-    const end = run({ ...optionsOf(golden), log, onStep: (w) => tally.take(w) });
-    const hash = hashWorld(end);
-    const discoveries = tally
-      .summary(end)
-      .discoveries.map((d) => `${d.kind}:${d.id}`)
-      .join(', ');
+    const met: string[] = [];
+    const onStep = (w: World) => {
+      for (const e of w.events) if (e.type === 'discovered') met.push(`${e.kind}:${e.id}`);
+    };
+    const hash = hashWorld(run({ ...optionsOf(golden), log, onStep }));
+    const discoveries = met.join(', ');
     await expect(`${JSON.stringify({ ...golden, log, hash, discoveries }, null, 2)}\n`).toMatchFileSnapshot(
       `./golden/${name}.json`,
     );
@@ -203,10 +202,7 @@ describe('the endings', () => {
       objective: { done: 3, of: 3 },
       // Bites of three tufts, none eaten up.
       eaten: [{ id: 'tuft', count: 0, biomass: 17 }],
-      discoveries: [
-        { kind: 'mutation', id: 'pore' },
-        { kind: 'mutation', id: 'fin' },
-      ],
+      ...{ choices: 2, discoveries: ['pore', 'fin'] },
       ...{ hurtBy: [], killedBy: null },
     });
   });

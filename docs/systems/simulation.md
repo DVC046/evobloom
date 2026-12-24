@@ -56,7 +56,8 @@ the goal's light (`held`). `pursue` runs last in the step.
 
 `summary.ts`. `RunTally`: `take(world)` once after every `step` (live, or in `run`'s `onStep`), then `summary(world)` gives a `RunSummary`,
 plain data: outcome (null while it goes on), steps, size class, energy, biomass, mutations, objective, what it ate, what hurt it and what
-killed it, and its `discoveries`. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0.
+killed it, the cards taken (`choices`: a further rank counts, the starting adaptation does not) and `discoveries`, the content ids it met in
+its order, as the archive keeps them. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0.
 The type is a Zod schema in @eb/shared (`schemas/summary.ts`), so the host's `finishRun` takes the same (host.md).
 
 ## Discoveries

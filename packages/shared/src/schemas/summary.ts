@@ -7,13 +7,9 @@ import { ContentId } from './common';
 export const EndReason = z.enum(['goal', 'died', 'quit']);
 export type EndReason = z.infer<typeof EndReason>;
 
-/** What can be discovered in a run (docs/game/08-discovery.md#what-can-be-discovered); species are the host's. */
+/** What can be discovered in a run (docs/game/08-discovery.md#what-can-be-discovered), as the `discovered` event says; species are the host's. */
 export const DiscoveryKind = z.enum(['organism', 'mutation', 'synergy', 'event', 'resource']);
 export type DiscoveryKind = z.infer<typeof DiscoveryKind>;
-
-/** Something the run met: new to the run, perhaps not to the archive (the host tells). */
-export const Discovery = z.object({ kind: DiscoveryKind, id: ContentId }).strict();
-export type Discovery = z.infer<typeof Discovery>;
 
 const count = z.int().nonnegative();
 
@@ -39,6 +35,8 @@ export const RunSummary = z
     sizeClass: count,
     energy: z.number().nonnegative(),
     biomass: z.number().nonnegative(),
+    /** Cards taken in the run, a further rank included; the starting adaptation is none (rules/insight.ts). */
+    choices: count,
     /** In the order they grew, the starting adaptation first. */
     mutations: z.array(z.object({ id: ContentId, rank: count }).strict()),
     /** Steps of the objective done, of how many. */
@@ -49,8 +47,11 @@ export const RunSummary = z
     hurtBy: z.array(Harm),
     /** The content id of what killed it, or null. */
     killedBy: ContentId.nullable(),
-    /** All the run met, in the order it met them (game-core's discover.ts). */
-    discoveries: z.array(Discovery),
+    /**
+     * The content ids of all the run met, in the order it met them (game-core's discover.ts), as the archive keeps
+     * them; new to the run, perhaps not to the archive (the host tells).
+     */
+    discoveries: z.array(ContentId),
   })
   .strict();
 export type RunSummary = z.infer<typeof RunSummary>;

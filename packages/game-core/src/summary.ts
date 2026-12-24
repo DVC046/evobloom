@@ -1,17 +1,18 @@
 // What a run comes to (docs/systems/simulation.md#the-summary): tallied from the events of every step, live or in a
 // replay, and read with the world it ended in. The type is @eb/shared's, which the host's `finishRun` takes too.
-import type { Discovery, Harm, Meal, RunSummary } from '@eb/shared/schemas';
+import type { Harm, Meal, RunSummary } from '@eb/shared/schemas';
 import { PLAYER } from './damage';
 import { RULES_VERSION, type World } from './world';
 
-export type { Discovery, Harm, Meal, RunSummary };
+export type { Harm, Meal, RunSummary };
 
 /** Counts a run's events. `take` the world once after every `step`, then ask for the `summary`. */
 export class RunTally {
   // Maps in the order of their first entry, which the run decides.
   private readonly eaten = new Map<string, Meal>();
   private readonly harm = new Map<string, Harm>();
-  private readonly discoveries: Discovery[] = [];
+  private readonly discoveries: string[] = [];
+  private choices = 0;
   private killedBy: string | null = null;
 
   private ate(id: string, count: number, biomass: number): void {
@@ -27,7 +28,8 @@ export class RunTally {
         const so = this.harm.get(e.id);
         this.harm.set(e.id, { id: e.id, hits: (so?.hits ?? 0) + 1, damage: (so?.damage ?? 0) + e.amount });
       } else if (e.type === 'died' && e.who === PLAYER) this.killedBy = e.id;
-      else if (e.type === 'discovered') this.discoveries.push({ kind: e.kind, id: e.id });
+      else if (e.type === 'mutated') this.choices += 1;
+      else if (e.type === 'discovered') this.discoveries.push(e.id);
     }
   }
 
@@ -42,6 +44,7 @@ export class RunTally {
       sizeClass: c.sizeClass,
       energy: c.energy,
       biomass: c.biomass,
+      choices: this.choices,
       mutations: c.mutations.map(({ mutation, rank }) => ({ id: mutation.id, rank })),
       objective: { done: world.objective.done, of: world.content.objective.steps.length },
       eaten: [...this.eaten.values()],
