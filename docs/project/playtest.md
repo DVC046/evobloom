@@ -205,3 +205,6 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M4.D3, `pnpm e2e --all` beside other work: 438 passed; then 435 passed, 3 failed (`perf`: the opening's 10 s, a 240 s limit); then, with two
   other projects' e2e on the machine, 462 passed in 62 min; the next stopped at the thumb's crossing (its finger lifted late, 12 u too far; fixed since).
   The mutations' run 18 of 18, six at once. Looked at: the three events' tints at their place, the hunter's arrow. Not yet twice green in a row.
+- 2026-12-25 M4.D3, `pnpm e2e --all` twice in a row at 777cc6c: 462 passed (61 min), then 461 passed, 1 failed (63 min): the held mouse on the
+  desktop, in a stall (its neighbours 5 to 7 times slower). A first look some 3 s after the press finds the marker at rest and failed for good
+  (reproduced with a wait; accepted now); a lost press is not ruled out, and a failure now shows the marker. `pnpm check` alone: green. Still not twice green.

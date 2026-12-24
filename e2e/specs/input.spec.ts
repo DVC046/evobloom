@@ -89,13 +89,15 @@ test('the held mouse steers towards the cursor', async ({ page, game }) => {
   await page.mouse.move(width / 2, height / 2 - 120);
   expect((await marker(page)).frame).toBe('0,0');
   await page.mouse.down();
-  // Straight up, as far as the frame reaches (0,-127) at first; under load it may be half way there at the first look.
+  // Straight up, as far as the frame reaches (0,-127) at first; under load the first look may find it half
+  // way, or (some 3 s after the press) at rest there. A failure shows the marker: at 0 the press was lost.
   await expect
     .poll(async () => {
-      const [x, y] = (await marker(page)).frame.split(',').map(Number);
-      return x === 0 && (y as number) < 0;
+      const at = await marker(page);
+      const [x, y] = at.frame.split(',').map(Number);
+      return x === 0 && ((y as number) < 0 || at.y < -0.5) ? 'up' : at;
     })
-    .toBe(true);
+    .toBe('up');
   await expect.poll(async () => (await marker(page)).y).toBeLessThan(-0.5);
   await page.mouse.up();
   await steersBy(page, '0,0');
