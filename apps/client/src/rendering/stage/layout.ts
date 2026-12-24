@@ -1,4 +1,4 @@
-// The result's stage as data (docs/systems/client.md#the-result-stage): where the creature and the Genesis Node
+// The result's stage as data (docs/systems/pool-scene.md#the-result-stage): where the creature and the Genesis Node
 // stand, what the camera holds, and the motes a lost creature dissolves into. No three here, so it is tested
 // without a renderer.
 import { Rng, TAU } from '@eb/shared';

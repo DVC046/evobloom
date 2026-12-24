@@ -1,4 +1,4 @@
-// The result's stage (docs/systems/client.md#the-result-stage): the creature the run made, with the parts it grew,
+// The result's stage (docs/systems/pool-scene.md#the-result-stage): the creature the run made, with the parts it grew,
 // turning slowly on the silt in soft light; on success the Genesis Node awake behind it, on a death the creature
 // giving off motes that rise and fade. Its own canvas, lazy, behind the result's text.
 import type { Grown } from '@eb/game-core';

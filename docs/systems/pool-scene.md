@@ -79,3 +79,13 @@ filled with the pieces round the view (`patchFor`, again after 2 u): the cost do
 `pnpm e2e life` shoots the pool with its life (`e2e-life-start`), a predator halfway through its warning (`e2e-life-warning`), the creature
 behind the closed node (`e2e-life-node`), a film of a bitten hunter (`e2e-life-hurt`) and, at step 1200, the pool's most crowded place
 within the draw budget (`e2e-life-crowd`).
+
+## The result stage
+
+`rendering/stage/` (M4.B1): the result screen's own lazy canvas (`StageCanvas`, `data-ready` once every part is on). The run's
+creature, the body at its size class with the parts it grew (`RunResult.mutations[].id`), idles and turns on the silt; the camera
+stands at a pitch of 28° (a portrait, not the game's map) and holds a sphere round what shows (`layout.ts`: `heldOf`,
+`distanceOf`, any window shape); fog fades the silt into the water, so there is no edge. **Won:** the Genesis Node behind it plays
+`awake` (a 6 s loop), its core's lamp lit. **Died:** 22 `glow_bio` motes leave the body, spiral up and shrink away (`moteAt`), the
+core's lamp dim and green. **Quit:** the creature alone. Reduced motion holds it still. `pnpm e2e stage --all` shoots
+`e2e-stage-goal` and `e2e-stage-died` from a sample result handed to the flow store. M4.C1 moves it into the new results screen.

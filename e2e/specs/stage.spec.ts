@@ -1,4 +1,4 @@
-// The result's stage (docs/systems/client.md#the-result-stage): a won run shows its creature with the Genesis Node
+// The result's stage (docs/systems/pool-scene.md#the-result-stage): a won run shows its creature with the Genesis Node
 // awake behind it, a lost one the creature dissolving into motes. A sample result is handed to the flow store, so
 // no run has to be won or lost first; the screenshots are the card's proof (M4.B1).
 import { expect, test } from '../fixtures/test';
@@ -28,7 +28,8 @@ for (const outcome of ['goal', 'died'] as const)
       { outcome, mutations: MUTATIONS },
     );
     const stage = page.getByTestId('result-stage');
-    await expect(stage).toHaveAttribute('data-outcome', outcome);
+    // The stage's chunk (three.js, the content) may come slowly on a busy machine.
+    await expect(stage).toHaveAttribute('data-outcome', outcome, { timeout: 30_000 });
     await expect(stage).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
     await game.renderer();
     await page.waitForTimeout(800);

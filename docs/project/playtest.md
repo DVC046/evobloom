@@ -178,3 +178,6 @@ For people to check: marked `CHECK`.
   No verdict of the director yet on M0.G1 to M3.G1.
 - 2026-12-24 M4.A2: `pnpm balance` (600 runs, 58 s): every band holds, Insight of a won run 13 / 17 / 13 (cautious, greedy, random). With 1 Insight for
   20 energy the greedy player got 20, over the 12–18, so it is 1 for 30 (balance.md#insight). Nothing of it shows in the game before M4.D1 and M4.C3.
+- 2026-12-24 M4.B1: `pnpm e2e stage --all` 12 passed (57 s), `pnpm e2e flow` 2 passed. Looked at the won and the lost stage on phone, sideways,
+  desktop (and the rest): the creature and its parts read well, the awake Node behind it, the fog hides the silt's edge; the motes of a
+  death are small but seen. On a busy machine the stage's chunk took over 5 s at first (its wait is 30 s now).

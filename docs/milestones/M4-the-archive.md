@@ -84,7 +84,8 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/game/13-ui-ux.md#results · docs/systems/client.md#the-session
 - do: Outcome, time, size, the mutations taken, new discoveries one by one, Insight gained (counted up), the species with a name
   field on success; play again, archive, research. It replaces the simple `ui/screens/Result.tsx` of M1.C4 (fed by
-  `game/result.ts`, the `RunResult` of `app/flow.ts`).
+  `game/result.ts`, the `RunResult` of `app/flow.ts`), and keeps its stage at the top (M4.B1: `rendering/stage/StageCanvas`,
+  docs/systems/pool-scene.md#the-result-stage).
 - done when: Screenshots on all six projects; `?lang=qps` fits; it works by touch and keys.
 
 ### M4.C2 · The Genetic Archive

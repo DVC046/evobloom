@@ -62,14 +62,15 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
   writes `focus`, and the fog by its distance.
 - **Light**, `rendering/scene/Lights.tsx`: the key with shadows over what `focus` sees, the blue fill, four lamps always there.
 - **Pixel ratio**, `rendering/quality/pixel-ratio.ts`: the device's, up to 2; a quarter less whenever 45 frames average under
-  45 a second, never back up in the same visit.
+  45 a second, never back up in a visit.
 - **Colours**: `rendering/palette.ts`, nowhere else.
 
 **Leaving frees everything.** A canvas owns its geometries; `createRenderer` also disposes the textures its renderer uploaded,
 because three keeps a listener per renderer on its shared lighting table. `pnpm e2e run` counts the canvases still alive after
-seven visits, with React's hot reload off: in development that keeps every root by itself, a build does not.
+seven visits, with React's hot reload off (development keeps every root).
 
-`rendering/title/` is the title's stand-in pool on the same canvas (M4.C4 replaces it).
+`rendering/title/`: the title's stand-in pool (M4.C4 replaces it); `rendering/stage/`: the result's
+(pool-scene.md#the-result-stage).
 
 **The field**, `/?field` (development; `/?field=5`: seen by size class 5): 306 boxes and spheres in every slot, with a follower.
 Change a material, a light or the camera there first; `pnpm e2e canvas --all` takes its pictures.

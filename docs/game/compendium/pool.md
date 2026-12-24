@@ -95,8 +95,10 @@ the map's cells (card M0.C3): each rock cell takes one `rock_block`, chosen and 
 `genesis_node` · structure · 3 × 3 u footprint, 1.8 high · slots: `shell`, `biomech`, `glow_energy`, `rock_dark` · nodes: `root`, `base`, `petal_n`, `petal_e`, `petal_s`, `petal_w`, `core` · clips: `dormant`, `waking`, `awake`
 
 - **Now:** a low `rock_dark` ring base, four curved `shell` petals closed over a `glow_energy` core, `biomech` bands round
-  the petals. `dormant`: a slow pulse of the core. `waking`: over the hold's steps the petals open and the core rises.
-  `awake`: open, bright, the core turning. The game opens a round window through it onto a creature it would hide
+  the petals. `dormant`: a slow pulse of the core. `waking`, over the hold's steps: a crack of light at
+  every seam, then the petals open one by one, north round to west, each swinging a little past open, and the core rises.
+  `awake`, a loop: open, the petals breathing one after another, the core turning, bobbing and swelling; it stands behind the
+  creature on the result's stage (docs/systems/pool-scene.md#the-result-stage). The game opens a round window through it onto a creature it would hide
   (docs/systems/pool-scene.md#organisms-and-food): the model needs nothing for it.
 - **Redesign:** a buried seed of the Network: a flower of pearly shell and dull teal machinery, closed like a bud, with light
   leaking through its seams. It opens petal by petal as the creature waits in its light; inside, a core like a small sun
