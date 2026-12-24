@@ -1,6 +1,6 @@
 // What the golden runs and the cost test play on: the first pool and the Blob as they were when this was
 // written, frozen here so that tuning a content file moves no golden hash. For tests only.
-import { Biome, Body, Mutation, Objective, Organism, Resource } from '@eb/shared/schemas';
+import { Biome, Body, EcoEvent, Mutation, Objective, Organism, Resource } from '@eb/shared/schemas';
 import type { Content, WorldMap } from '../world';
 
 const named = (id: string) => ({ id, name: `test.${id}.name`, hint: `test.${id}.hint` });
@@ -249,5 +249,48 @@ export const LIVING: Content = {
   },
 };
 
+/** Short, close together and soon, so that a run of a minute has all three. */
+const event = (id: string, effect: object) =>
+  EcoEvent.parse({ ...named(id), warn: 180, duration: 400, cooldown: 2400, earliest: 60, weight: 1, effect });
+
+/** The same content with the three events of the MVP, and one who comes only with the surge. */
+export const LIVELY: Content = {
+  ...LIVING,
+  organisms: [
+    ...LIVING.organisms,
+    kind('glint', {
+      ...{ role: 'passive', sizeClass: 1, radius: 0.35, health: 8, speed: 4.8 },
+      behaviours: [
+        { kind: 'flee', radius: 5 },
+        { kind: 'wander', turn: 45 },
+      ],
+      yields: { energy: 12, biomass: 4 },
+      appearsWhen: { event: 'spark' },
+    }),
+  ],
+  resources: [
+    ...LIVING.resources,
+    Resource.parse({
+      ...{ ...named('shard'), food: 'crystal', energy: 5, biomass: 1, radius: 0.3, bites: 1, asset: 'shard' },
+    }),
+  ],
+  events: [
+    event('feast', { kind: 'bloom', resource: 'crumb', count: 40 }),
+    event('raid', { kind: 'migration', organism: 'brute', count: 2 }),
+    event('spark', { kind: 'surge', resource: 'shard', perSpot: 3 }),
+  ],
+  biome: {
+    ...LIVING.biome,
+    populations: [...LIVING.biome.populations, { organism: 'glint', min: 1, max: 2 }],
+    spots: { ...LIVING.biome.spots, crystal: 'shard' },
+    events: ['feast', 'raid', 'spark'],
+  },
+};
+
 /** The contents a golden file names. */
-export const CONTENTS: Readonly<Record<string, Content>> = { plain: CONTENT, whole: WHOLE, living: LIVING };
+export const CONTENTS: Readonly<Record<string, Content>> = {
+  plain: CONTENT,
+  whole: WHOLE,
+  living: LIVING,
+  lively: LIVELY,
+};

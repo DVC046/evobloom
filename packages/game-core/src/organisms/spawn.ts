@@ -1,5 +1,5 @@
 // Populations kept in their bands (docs/systems/ecosystem.md#populations): who dies is born again at a home of its
-// kind, out of the creature's sight. The events (M3.A3) bring their own organisms through `spawnOrganism` too.
+// kind, out of the creature's sight. The events (events/director.ts) bring their own organisms through `spawnOrganism` too.
 import { type Cell, TAU } from '@eb/shared';
 import type { Organism } from '@eb/shared/schemas';
 import { stream, type World } from '../world';
@@ -11,7 +11,8 @@ export const REFILL_EVERY = 300;
 /** Nobody is born nearer the creature than this (u): beyond the view of every layout, at the largest size class. */
 export const OUT_OF_SIGHT = 22;
 
-const outOfSight = (world: World, x: number, y: number) => {
+/** Is this place beyond what the player sees? */
+export const isOutOfSight = (world: World, x: number, y: number) => {
   const dx = x - world.creature.x;
   const dy = y - world.creature.y;
   return dx * dx + dy * dy >= OUT_OF_SIGHT * OUT_OF_SIGHT;
@@ -24,12 +25,12 @@ const outOfSight = (world: World, x: number, y: number) => {
  */
 export function spawnOrganism(world: World, kind: Organism): Dweller | null {
   const rng = stream(world, `spawn:${kind.id}`);
-  const unseen = (homes: readonly Cell[]) => homes.filter((h) => outOfSight(world, h.x + 0.5, h.y + 0.5));
+  const unseen = (homes: readonly Cell[]) => homes.filter((h) => isOutOfSight(world, h.x + 0.5, h.y + 0.5));
   let homes = unseen(homesOf(world.map, kind));
   if (homes.length === 0 && kind.attack) homes = unseen(elsewhere(world.map));
   for (const home of rng.shuffle(homes)) {
     const place = placeAt(world.map, rng, home, kind);
-    if (!place || !outOfSight(world, place.x, place.y)) continue;
+    if (!place || !isOutOfSight(world, place.x, place.y)) continue;
     const dweller = createDweller(world.organisms.length, kind, place.x, place.y);
     dweller.heading = rng.range(0, TAU);
     dweller.facing = dweller.heading;
@@ -47,7 +48,7 @@ export function keepPopulations(world: World): void {
     const kind = content.organisms.get(organism);
     if (!kind || kind.appearsWhen || min === 0) continue;
     let alive = 0;
-    for (const d of organisms) if (d.id === organism && d.health > 0) alive++;
+    for (const d of organisms) if (d.id === organism && d.health > 0 && d.visit === 'lives') alive++;
     while (alive < min && spawnOrganism(world, kind)) alive++;
   }
 }

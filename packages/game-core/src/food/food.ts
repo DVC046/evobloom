@@ -1,5 +1,5 @@
 // The pool's food (docs/systems/simulation.md#food): the biome's resource at each spot of the map, eaten in
-// bites, grown back in steps. Typed arrays, one index per spot in the map's order.
+// bites, grown back in steps. Typed arrays, one index per spot in the map's order, then the places kept for what events bring.
 import type { Biome, Resource } from '@eb/shared/schemas';
 import { isSolid, moveCircle } from '../move/circle';
 import type { World, WorldMap } from '../world';
@@ -9,8 +9,11 @@ import { NearGrid } from './grid';
 export const NEVER = -1;
 
 export interface Food {
+  /** All places: the map's spots, then the events'. */
   readonly count: number;
-  /** What grows at each spot. */
+  /** The map's spots: only what lies there grows back. */
+  readonly spots: number;
+  /** What lies at each place, when anything does. */
   readonly kinds: readonly Resource[];
   /** The centres (u). Whoever moves one fills `grid` again. */
   readonly x: Float64Array;
@@ -27,9 +30,18 @@ export interface Food {
   readonly largest: number;
 }
 
-/** Throws on a spot in rock and on a resource the content has not. */
-export function createFood(map: WorldMap, biome: Biome, resources: ReadonlyMap<string, Resource>): Food {
-  const count = map.spots.length;
+/**
+ * `stock`: what events may bring, a place for each, empty until then. Throws on a spot in rock and on a resource the
+ * content has not.
+ */
+export function createFood(
+  map: WorldMap,
+  biome: Biome,
+  resources: ReadonlyMap<string, Resource>,
+  stock: readonly Resource[] = [],
+): Food {
+  const spots = map.spots.length;
+  const count = spots + stock.length;
   const kinds: Resource[] = [];
   const x = new Float64Array(count);
   const y = new Float64Array(count);
@@ -47,11 +59,38 @@ export function createFood(map: WorldMap, biome: Biome, resources: ReadonlyMap<s
     y[i] = place.y;
     left[i] = kind.bites;
   });
+  kinds.push(...stock);
   const grid = new NearGrid(map);
   grid.fill(x, y);
   const largest = kinds.reduce((most, kind) => Math.max(most, kind.radius), 0);
   const home = { homeX: x.slice(), homeY: y.slice() };
-  return { count, kinds, x, y, ...home, left, ready: new Int32Array(count), grid, largest };
+  const ready = new Int32Array(count).fill(NEVER, spots);
+  return { count, spots, kinds, x, y, ...home, left, ready, grid, largest };
+}
+
+/** An event's food comes: whole, at these places, from the index `from`; it can be bitten from the step `ready`. */
+export function layOut(
+  food: Food,
+  from: number,
+  places: readonly { readonly x: number; readonly y: number }[],
+  ready: number,
+): void {
+  places.forEach(({ x, y }, k) => {
+    const i = from + k;
+    food.x[i] = x;
+    food.y[i] = y;
+    food.homeX[i] = x;
+    food.homeY[i] = y;
+    food.left[i] = (food.kinds[i] as Resource).bites;
+    food.ready[i] = ready;
+  });
+  food.grid.fill(food.x, food.y);
+}
+
+/** What is left of an event's food goes with it. */
+export function clearAway(food: Food, from: number, count: number): void {
+  food.left.fill(0, from, from + count);
+  food.ready.fill(NEVER, from, from + count);
 }
 
 /** A bite's part of a whole amount: whole numbers that add up to it over all bites. `bite` counts from 0. */
@@ -66,7 +105,7 @@ export function bite(food: Food, i: number, step: number): { energy: number; bio
   const taken = kind.bites - left;
   food.left[i] = left - 1;
   if (left > 1) food.ready[i] = step + kind.biteEvery;
-  else food.ready[i] = kind.regrow === undefined ? NEVER : step + kind.regrow;
+  else food.ready[i] = kind.regrow === undefined || i >= food.spots ? NEVER : step + kind.regrow;
   return {
     energy: shareOf(kind.energy, taken, kind.bites),
     biomass: shareOf(kind.biomass, taken, kind.bites),
@@ -76,7 +115,7 @@ export function bite(food: Food, i: number, step: number): { energy: number; bio
 /** Food's line in the spawns: what is due by the next step is whole again at its spot. */
 export function regrow({ food, step }: World): void {
   let moved = false;
-  for (let i = 0; i < food.count; i++) {
+  for (let i = 0; i < food.spots; i++) {
     const ready = food.ready[i] as number;
     if (food.left[i] !== 0 || ready === NEVER || ready > step + 1) continue;
     food.left[i] = (food.kinds[i] as Resource).bites;

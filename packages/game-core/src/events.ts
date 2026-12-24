@@ -113,6 +113,13 @@ export type SimEvent = At &
       }
     /** A charge went off at its place, on the organism `who`. */
     | { readonly type: 'charge_fired'; readonly id: string; readonly radius: number; readonly who: number }
+    /**
+     * An event of the pool will begin in `steps`, at this place: a bloom's module, the nearest spot of a surge, where a
+     * migration enters. All its places: `world.director.now`. Then its beginning, for `steps`, and its end.
+     */
+    | { readonly type: 'event_warned'; readonly id: string; readonly steps: number }
+    | { readonly type: 'event_started'; readonly id: string; readonly steps: number }
+    | { readonly type: 'event_ended'; readonly id: string }
     /** `who` has no health left; `by` and `id` as in `damaged`. */
     | { readonly type: 'died'; readonly who: number; readonly by: number; readonly id: string }
   );

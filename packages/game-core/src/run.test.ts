@@ -4,6 +4,7 @@ import { endRun, type SimEvent } from './events';
 import crossing from './golden/first_pool_crossing.json';
 import wander from './golden/first_pool_wander.json';
 import { CONTENTS, MAPS } from './golden/fixture';
+import lively from './golden/lively_pool_events.json';
 import spores from './golden/living_pool_spores.json';
 import living from './golden/living_pool_wander.json';
 import whole from './golden/living_pool_whole.json';
@@ -32,6 +33,7 @@ const GOLDEN: Record<string, Golden> = {
   living_pool_wander: living,
   living_pool_whole: whole,
   living_pool_spores: spores,
+  lively_pool_events: lively,
   run_won: won,
   run_lost: lost,
   run_quit: quit,
@@ -133,6 +135,25 @@ describe('run', () => {
       },
     });
     expect([...types]).toEqual(expect.arrayContaining(['eaten', 'warning_started', 'damaged']));
+  });
+
+  it('the lively pool has all three events, each warned, begun and ended', () => {
+    const seen: string[] = [];
+    let brought = 0;
+    run({
+      ...optionsOf(lively),
+      log: lively.log,
+      onStep: (w) => {
+        for (const e of w.events) {
+          if (e.type === 'event_warned' || e.type === 'event_started' || e.type === 'event_ended')
+            seen.push(`${e.id} ${e.type}`);
+          if (e.type === 'fed' && e.food >= w.food.spots) brought++;
+        }
+      },
+    });
+    const whole = (id: string) => ['warned', 'started', 'ended'].map((what) => `${id} event_${what}`);
+    expect(seen).toEqual(['feast', 'spark', 'raid'].flatMap(whole));
+    expect(brought).toBeGreaterThan(0);
   });
 
   it('refuses a bad log and one of other rules', () => {

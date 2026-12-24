@@ -37,7 +37,8 @@ it(`on pools by seed, every population holds its band over ${MINUTES} minutes`, 
       for (const band of bands) {
         if (i === 0) band.run = 0;
         let alive = 0;
-        for (const o of world.organisms) if (o.id === band.organism && o.health > 0) alive++;
+        for (const o of world.organisms)
+          if (o.id === band.organism && o.health > 0 && o.visit === 'lives') alive++;
         expect(alive, `${band.organism} on seed ${seed}`).toBeLessThanOrEqual(band.top);
         band.samples++;
         band.run = alive < band.min ? band.run + 1 : 0;

@@ -6,6 +6,7 @@ import { swim } from './creature/creature';
 import { grow } from './creature/grow';
 import { playEffects } from './effects/effects';
 import { endRun } from './events';
+import { direct } from './events/director';
 import { evolve, takeCard } from './evolve/evolve';
 import { feed, forage } from './feed';
 import { regrow } from './food/food';
@@ -25,9 +26,6 @@ function takeInput(world: World, frame: InputFrame): void {
   world.trail.u32(packFrame(next));
 }
 
-/** A system whose card has not come yet. */
-const none: System = () => {};
-
 /** Food grows back, and populations under their `min` are refilled out of sight. */
 const spawns: System = (world) => {
   regrow(world);
@@ -44,7 +42,7 @@ export const SYSTEMS: readonly (readonly [name: string, system: System])[] = [
   ['effects', playEffects], // the mutations' effects: magnet, pulse, regeneration, camouflage
   ['growth', grow], // size classes
   ['evolution', evolve], // an offer when it is ready
-  ['director', none], // the pool's events: warned, started, ended
+  ['director', direct], // the pool's events: warned, started, ended
   ['spawns', spawns], // regrowth and populations
   ['objective', pursue], // its steps, and the run's end
 ];

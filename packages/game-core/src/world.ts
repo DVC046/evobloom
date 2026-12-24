@@ -20,6 +20,7 @@ import { type Creature, createCreature } from './creature/creature';
 import { waysOut } from './creature/way-out';
 import type { Grown } from './effects/stats';
 import type { EndReason, SimEvent } from './events';
+import { createDirector, type Director, FIRST_WITHIN } from './events/state';
 import { createFood, type Food } from './food/food';
 import { Hasher } from './hash';
 import { type InputFrame, NEUTRAL_FRAME } from './input';
@@ -32,7 +33,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 14;
+export const RULES_VERSION = 15;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -120,6 +121,8 @@ export interface World {
   readonly organisms: Dweller[];
   /** Who is near whom, for the systems: filled where it is asked. */
   readonly crowd: Crowd;
+  /** The pool's events: what happens now, and when the next may. */
+  readonly director: Director;
   /** How far the objective is; its steps are `content.objective`. */
   readonly objective: ObjectiveState;
   /** Steps taken so far; during a step, the index of the one being taken. */
@@ -219,6 +222,9 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   origin.str(adaptation?.id ?? '');
 
   const rng = new Rng(seed);
+  const { biome } = content;
+  const first = biome.calm + rng.fork('calm').int(0, FIRST_WITHIN);
+  const director = createDirector(map, biome, index, first);
   return {
     map,
     content: index,
@@ -233,9 +239,10 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     pity: 0,
     bias: null,
     offer: null,
-    food: createFood(map, content.biome, index.resources),
-    organisms: populate(map, content.biome, index.organisms, rng.fork('populations')),
+    food: createFood(map, biome, index.resources, director.stock),
+    organisms: populate(map, biome, index.organisms, rng.fork('populations')),
     crowd: new Crowd(map),
+    director,
     objective: { done: 0, held: 0 },
     step: 0,
     input: NEUTRAL_FRAME,

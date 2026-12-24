@@ -18,6 +18,7 @@ import {
   NOBODY,
 } from '../organisms/organism';
 import { sees } from '../organisms/sight';
+import { nextOn } from '../organisms/way';
 import { stream, type World } from '../world';
 
 /** Sets `wantX` and `wantY` and returns true, or returns false: the next in the list is asked. */
@@ -170,6 +171,8 @@ const hunt: Does<'hunt'> = (world, d, { radius, giveUp }) => {
 };
 
 const territory: Does<'territory'> = (_world, d, { radius }) => {
+  // A guest has no den to go back to.
+  if (d.range === Number.POSITIVE_INFINITY) return false;
   const dx = d.denX - d.x;
   const dy = d.denY - d.y;
   const far = radius * (d.returning ? HOME : STRAYED);
@@ -329,6 +332,21 @@ export const BEHAVIOURS: { readonly [K in Behaviour['kind']]: Does<K> } = {
   divide,
 };
 
+/** Along its way across the pool at top speed; at its end it has none, and leaves. */
+function cross(world: World, d: Dweller): boolean {
+  if (!d.way) return false;
+  const next = nextOn(world.map, d.way, d);
+  if (!next) return false;
+  if (next.left === 0) {
+    d.way = null;
+    d.visit = 'leaves';
+    return false;
+  }
+  d.heading = datan2(next.y + 0.5 - d.y, next.x + 0.5 - d.x);
+  wantAlong(d, d.heading, d.kind.speed);
+  return true;
+}
+
 /** The behaviours' system in the step. While an organism is stunned or attacks, it chooses nothing. */
 export function behave(world: World): void {
   const { organisms, crowd } = world;
@@ -349,6 +367,8 @@ export function behave(world: World): void {
       continue;
     }
     for (const data of d.kind.behaviours) {
+      // Only prey draws it off its way.
+      if (data.kind !== 'hunt' && cross(world, d)) break;
       const does = BEHAVIOURS[data.kind] as Does<Behaviour['kind']>;
       if (does(world, d, data)) break;
     }

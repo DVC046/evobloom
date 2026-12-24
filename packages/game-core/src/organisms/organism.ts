@@ -6,6 +6,7 @@ import { type Living, PLAYER, type Stunnable } from '../damage';
 import type { Hasher } from '../hash';
 import type { Mover } from '../move/circle';
 import type { World } from '../world';
+import type { Way } from './way';
 
 /** In `Dweller.prey`: it hunts nothing. */
 export const NOBODY = -2;
@@ -53,14 +54,33 @@ export interface Dweller extends Living, Mover, Stunnable {
   /** What bursts on touch (organisms/spores.ts): the step its swelling began, or `UNTOUCHED`; the step its cloud is gone. */
   swellFrom: number;
   cloudUntil: number;
+  /** An event brought it: it `visits` while that lasts, then `leaves` as soon as it is out of sight. */
+  visit: Visit;
+  /** It crosses the pool along this, when no prey draws it. */
+  way: Way | null;
 }
+
+const VISITS = ['lives', 'visits', 'leaves'] as const;
+export type Visit = (typeof VISITS)[number];
 
 /** In `Dweller.swellFrom`: nothing touched it. */
 export const UNTOUCHED = -1;
 
-export function createDweller(who: number, kind: Organism, x: number, y: number): Dweller {
+/** The smallest radius among its territories; infinite without one. */
+function territoryOf({ behaviours }: Organism): number {
   let range = Number.POSITIVE_INFINITY;
-  for (const b of kind.behaviours) if (b.kind === 'territory') range = Math.min(range, b.radius);
+  for (const b of behaviours) if (b.kind === 'territory') range = Math.min(range, b.radius);
+  return range;
+}
+
+/** `range`: how far from here it may ever be; its territory's radius when left out. */
+export function createDweller(
+  who: number,
+  kind: Organism,
+  x: number,
+  y: number,
+  range = territoryOf(kind),
+): Dweller {
   return {
     ...{ who, id: kind.id, kind, x, y, vx: 0, vy: 0, facing: 0, radius: kind.radius },
     ...{ health: kind.health, armor: 0, mercy: 0, safeUntil: 0, stunnedUntil: 0 },
@@ -71,6 +91,7 @@ export function createDweller(who: number, kind: Organism, x: number, y: number)
     ...{ denX: x, denY: y, range, wantX: 0, wantY: 0, heading: 0, turnAt: 0 },
     ...{ prey: NOBODY, chaseUntil: 0, aim: NO_AIM, ignoreUntil: 0, returning: false },
     ...{ stalled: 0, pace: 0, detourUntil: 0, divideAt: 0, swellFrom: UNTOUCHED, cloudUntil: 0 },
+    ...{ visit: 'lives', way: null },
   };
 }
 
@@ -94,13 +115,16 @@ export function livingAt(world: World, who: number): Living | null {
 
 /**
  * By organism id, the most of each kind there can be alive at once: as many as now, its population's `max` (spawns
- * bring no more: organisms/spawn.ts), or as it divides to.
+ * bring no more: organisms/spawn.ts) and the most an event brings on top, or as it divides to.
  */
 export function mostAlive(world: World): Map<string, number> {
   const most = new Map<string, number>();
   for (const d of world.organisms) most.set(d.id, (most.get(d.id) ?? 0) + 1);
   for (const { organism, max } of world.content.biome.populations)
     if (world.content.organisms.has(organism)) most.set(organism, Math.max(most.get(organism) ?? 0, max));
+  for (const { effect } of world.director.events)
+    if (effect.kind === 'migration')
+      most.set(effect.organism, (most.get(effect.organism) ?? 0) + effect.count);
   for (const [id, now] of most)
     for (const b of world.content.organisms.get(id)?.behaviours ?? [])
       if (b.kind === 'divide') most.set(id, Math.max(now, b.cap));
@@ -133,7 +157,10 @@ export function hashOrganisms(h: Hasher, organisms: readonly Dweller[]): void {
       .u32(d.detourUntil)
       .u32(d.divideAt)
       .num(d.swellFrom)
-      .u32(d.cloudUntil);
+      .u32(d.cloudUntil)
+      .u32(VISITS.indexOf(d.visit))
+      .u32(d.way ? d.way.to.x + 1 : 0)
+      .u32(d.way ? d.way.to.y + 1 : 0);
     hashAttack(h, d.attack);
   }
 }
