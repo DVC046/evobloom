@@ -36,7 +36,8 @@ function hunted(has: readonly Mutation[], rank = 1, synergies: readonly Synergy[
       onStep: ({ events }) => {
         sum.missing += c.maxHealth - c.health;
         for (const e of events) {
-          if (e.type === 'damaged' && e.who === PLAYER) sum.hits += 1;
+          // A hunter's bites: what the mutations here are against.
+          if (e.type === 'damaged' && e.who === PLAYER && world.organisms[e.by]?.bite) sum.hits += 1;
           else if (e.type === 'charge_fired') sum.charged += 1;
         }
       },

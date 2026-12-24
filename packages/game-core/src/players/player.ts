@@ -7,6 +7,7 @@ import { type InputFrame, NEUTRAL_FRAME, quantizeMove } from '../input';
 import { objectiveProgress } from '../objective';
 import { type Dweller, isBiter } from '../organisms/organism';
 import { sees } from '../organisms/sight';
+import { isBursting } from '../organisms/spores';
 import type { World } from '../world';
 import { lengthOf, roomFor, Ways } from './way';
 
@@ -215,7 +216,13 @@ class Scripted implements Player {
         lane || (fear > 0 && gap(o, c.x, c.y, c.radius) < fear * 2 && sees(world.map, o.x, o.y, c.x, c.y))
       );
     });
-    if (near.length === 0) return want;
+    // What bursts on touch: it does not swim into it; its cloud once it swells; a berth like a hunter's for who fears.
+    const spores = world.organisms.filter((o) => {
+      if (o.health <= 0 || (o.kind.onTouch?.damage ?? 0) <= 0) return false;
+      if (isBursting(o)) return step - o.swellFrom >= reaction;
+      return gap(o, c.x, c.y, c.radius) < Math.max(fear * 2, AHEAD[1] * c.speed);
+    });
+    if (near.length === 0 && spores.length === 0) return want;
     const danger = (move: { x: number; y: number }): number => {
       let sum = 0;
       for (const seconds of AHEAD) {
@@ -223,6 +230,7 @@ class Scripted implements Player {
         const y = c.y + move.y * c.speed * seconds;
         if (sees(world.map, c.x, c.y, x, y)) {
           for (const o of near) sum += threat(o, x, y, c.radius, fear);
+          for (const o of spores) sum += cloudThreat(o, x, y, c.radius, fear);
         } else sum += 1;
       }
       return sum;
@@ -265,6 +273,16 @@ function threat(o: Dweller, x: number, y: number, radius: number, fear: number):
     const clearance = o.radius + radius + CLEARANCE;
     if (off < clearance) sum += 2 - off / clearance;
   }
+  if (fear > 0) sum += Math.max(0, 1 - gap(o, x, y, radius) / fear);
+  return sum;
+}
+
+/** How bad a place is near what bursts: touching it, or in its cloud once it swells, 1 and more; nearer than it likes up to 1. */
+function cloudThreat(o: Dweller, x: number, y: number, radius: number, fear: number): number {
+  let sum = 0;
+  const clearance = (isBursting(o) ? (o.kind.onTouch?.radius ?? 0) : o.radius) + radius + CLEARANCE;
+  const off = lengthOf(o.x - x, o.y - y);
+  if (off < clearance) sum += 2 - off / clearance;
   if (fear > 0) sum += Math.max(0, 1 - gap(o, x, y, radius) / fear);
   return sum;
 }

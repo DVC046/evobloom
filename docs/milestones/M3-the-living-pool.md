@@ -39,7 +39,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - do: The director picks events by weight after `earliest`, never two at once, with cooldowns; each warned ≥ 180 steps
   (`event_warned`), then its effect (bloom, migration, surge) for its duration. Bloom and surge add food beyond
   the spots: `world.food` has one place per spot so far (docs/systems/simulation.md#food). The surge brings the Prism
-  Swimmer. 13 % of the pools from a seed have no crystal module (M3.A4): the surge needs another place there, or the generator a
+  Swimmer (`spawnOrganism`, M3.A2). 13 % of the pools from a seed have no crystal module (M3.A4): the surge needs another place there, or the generator a
   crystal module always. Migrating predators cross the pool: they have no den, and a territory's edge is as hard as rock to its owner.
 - done when: A property test finds no event without its warning; the three events show in golden runs.
 
@@ -135,8 +135,9 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: apps/client/src/game/organisms/**
 - read: docs/systems/pool-scene.md#organisms-and-food · docs/systems/client.md#what-a-frame-costs
 - do: The herds are instanced already, but sized to who lives when a run begins and what divides (`mostAlive`, M3.A1): let them take spawns too. The four
-  new kinds with their clips; a cell's `divide` at a `divided` event (it only appears today); the spore cloud's swelling (`swell` ends in the pose `burst` starts from; `flee` is a loop, so it needs its
-  `LOOP_SECONDS`); the four have no `dissolve` clip by their contract, so the dead would vanish at once: shrink them or add the clip; who is only stunned flashes too (debt.md); what is out of view
+  new kinds with their clips; a cell's `divide` at a `divided` event (it only appears today); the spore cloud's swelling (its `warning_started` has `reach` 0, and `warningIn` reads only biters, so its `fx_warn`
+  ends at once today; `swell` ends in the pose `burst` starts from) and `spore_burst`; `flee` is a loop, so it needs its
+  `LOOP_SECONDS`; the four have no `dissolve` clip by their contract, so the dead would vanish at once: shrink them or add the clip; who is only stunned flashes too (debt.md); what is out of view
   costs nothing. No level of detail: the camera looks from above, all in view is about equally far.
 - done when: Screenshots of a crowded pool on all projects, within the draw budget; the phone's look is on M3.G1.
 

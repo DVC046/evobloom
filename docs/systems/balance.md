@@ -27,11 +27,13 @@ gets a row for every run. 600 runs on pools by seed took 60 s on a busy six-core
 
 | Player | Seconds at 5 / 50 / 95 % | Won · died | Mutations, median | Size, median | Unhurt for 20 s |
 | ------ | ------------------------ | ---------- | ----------------- | ------------ | --------------- |
-| cautious | 50 / 76 / 121 | 200 · 0 | 5 | 4 | 100 % |
-| greedy | 42 / 65 / 102 | 200 · 0 | 6 | 5 | 100 % |
-| random | 65 / 113 / 194 | 199 · 1 | 5 | 4 | 93.5 % |
+| cautious | 55 / 93 / 169 | 200 · 0 | 5 | 4 | 100 % |
+| greedy | 47 / 72 / 109 | 200 · 0 | 6 | 5 | 99 % |
+| random | 69 / 114 / 194 | 197 · 3 | 5 | 4 | 75 % |
 
-Every run ended by itself; the slow test holds that too.
+Every run ended by itself; the slow test holds that too. Measured again with every role in the pool (M3.A2): the players who dodge
+never swim into a spore drifter and leave its cloud once they see it swell, so the cautious one, which keeps its berth, takes 17 s more;
+the random one walks into them (unhurt for 20 s: 93.5 % before).
 
 **The objective sets the length** (M3.A7): 100 energy and three evolutions, by default; the director decides at M3.G1. With 40 and
 two the medians were 43, 53 and 59 s (23, 33 and 39 s on the first pool). Energy is what counts: 100 of it brings the fifth offer, so the
@@ -40,15 +42,16 @@ step of three evolutions is always done when it comes up (M5.A2). Growth waits f
 ## What a mutation is worth
 
 `players/hunted.slow.test.ts`: two minutes as small prey that never grows, greedy, 80 seeds. Hits are a minute, missing is the mean health lost.
-Measured again 2026-12-24 (M3.A7, whose objective this test does not use).
+Hits count a hunter's bites only (spore clouds hurt too, and nothing here is against them). Measured again 2026-12-24 with every role in
+the pool (M3.A2), whose drifters the player now swims round.
 
 | With | Died | Hits | Missing |
 | ---- | ---- | ---- | ------- |
-| nothing | 17.5 % | 1.19 | 24.3 |
-| Regenerative Cells I / II / III | 1.3 / 0 / 0 % | 1.20 | 6.3 / 3.3 / 2.1 |
-| Living Fortress, off → on | 0 % | 1.20 | 4.7 → 3.7 |
-| Arc Wake, off → on | 6.3 → 6.3 % | 0.83 → 0.68 | 16.2 → 14.9 |
-| Silent Grazer, off → on | 10 → 8.8 % | 0.98 → 0.76 | 22.3 → 18.1 |
+| nothing | 5 % | 1.00 | 18.2 |
+| Regenerative Cells I / II / III | 0 / 0 / 0 % | 1.01 | 3.7 / 2.0 / 1.4 |
+| Living Fortress, off → on | 0 % | 1.01 | 2.5 → 2.0 |
+| Arc Wake, off → on | 0 → 0 % | 0.53 → 0.50 | 11.0 → 10.7 |
+| Silent Grazer, off → on | 6.3 → 2.5 % | 0.77 → 0.52 | 13.6 → 11.5 |
 
 Overcharge does nothing here: the first pool has no crystal.
 

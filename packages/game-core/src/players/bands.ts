@@ -23,9 +23,9 @@ export interface Bands {
 
 /** Round what was measured with 200 seeds; fewer runs may stray out of them by chance. */
 export const BANDS: Readonly<Record<ProfileName, Bands>> = {
-  cautious: { length: [62, 90], mutations: [4, 6], size: [3, 4], won: 0.98, died: 0.01, calm: 0.97 },
+  cautious: { length: [78, 108], mutations: [4, 6], size: [3, 4], won: 0.98, died: 0.01, calm: 0.97 },
   greedy: { length: [60, 78], mutations: [5, 6], size: [4, 5], won: 0.98, died: 0.02, calm: 0.96 },
-  random: { length: [92, 136], mutations: [4, 6], size: [3, 4], won: 0.95, died: 0.05, calm: 0.88 },
+  random: { length: [92, 136], mutations: [4, 6], size: [3, 4], won: 0.95, died: 0.05, calm: 0.7 },
 };
 
 export type Counts = Readonly<Record<string, number>>;

@@ -34,7 +34,7 @@ it('measures medians, shares and what each mutation led to', () => {
 
 it('names the bands that break', () => {
   const good = measure(
-    Array.from({ length: 10 }, () => played(76, 'goal', ['fin', 'fin', 'fin', 'shell', 'shell'], null)),
+    Array.from({ length: 10 }, () => played(93, 'goal', ['fin', 'fin', 'fin', 'shell', 'shell'], null)),
   );
   expect(outside(good, BANDS.cautious)).toEqual([]);
   const bad = measure([played(200, 'died', ['fin', 'fin', 'fin', 'shell', 'shell'], 3)]);
