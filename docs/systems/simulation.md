@@ -140,17 +140,20 @@ The test plays one run 40 times and takes each batch's fastest time: others only
 - **the cost** passes 1.5 times its `usual`. The cost is the mean step in thousandths of a yardstick (fixed work timed beside it), so a slower
   or busier machine moves both. A step dearer on purpose gets a new `usual` and a row here.
 
-| Pool, rules 8, i5-10400 | Step | Dearest 100 | Cost | Usual, limit | Cost, steps doubled |
-| ----------------------- | ---- | ----------- | ---- | ------------ | ------------------- |
-| first pool | 1.3–1.5 µs | 1.6–1.9 µs | 9.8–12.3 | 11, 16.5 | 20.8–23.7 |
-| living pool | 11.0–13.3 µs | 14.2–16.5 µs | 83–101 | 91, 136.5 | 168–196 |
+| Pool, rules 15, i5-10400, 2026-12-24 | Step | Dearest 100 | Cost | Usual, limit |
+| ------------------------------------- | ---- | ----------- | ---- | ------------ |
+| first pool | 1.7–2.1 µs | 2.0–3.3 µs | 13.9–15.1 | 14, 21 |
+| living pool | 15.4–18.8 µs | 17.8–21.8 µs | 127–131 | 128, 192 |
 
-The processor was 40–70 % busy; at 100 % the times nearly double, the costs hold. It does not see a slowdown under about
+Rules 8 to 15 made it 40 % dearer on purpose (M3.D1 timed each): roles, spores, refills (M3.A2)
+most, then the director (M3.A3); none stands out.
+
+The processor was 40–70 % busy; at 100 % the times near double; the costs hold. It does not see a slowdown under about
 1.5 times (read the printed line), nor pauses that move between rounds (garbage collection).
 
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
 32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. 120 organisms: 81.6 and 104.7, over it. Vitest makes it some five
-times dearer (it wraps every import): the test holds only its cost. A real phone: M0.G1, M3.D1.
+times dearer (it wraps every import): the test holds only its cost (usual 640). In the page: performance.md.
 
 ## Scripted players
 

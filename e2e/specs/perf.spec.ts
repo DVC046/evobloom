@@ -1,4 +1,4 @@
-// What a full pool costs (M3.D1, docs/systems/client.md#what-a-frame-costs): a generated pool filled to 300 things
+// What a full pool costs (M3.D1, docs/systems/performance.md): a generated pool filled to 300 things
 // (`?crowd`), its three events started in turn, played by the driver's feeding; every frame recorded
 // (`window.__game.perf`). It fails when a frame passes the draw budget; the times are noted, the machine's own.
 // Measures time: run it alone, `pnpm e2e perf -j 1`.

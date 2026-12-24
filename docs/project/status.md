@@ -25,5 +25,6 @@ domain (M5.G1).
 
 - Scripted players take 72–108 s (medians), but nearly nobody dies: 4 of 600, all by predators (M3.A6).
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
-- A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
+- A pool of ~300 things holds 75 Hz on a desktop within the draw budget, but with the processor 4 times slower a frame takes 27–40 ms;
+  a mid phone is not measured (M0.G1, M3.G1). A run stands 2.5 s on its shaders as it opens (M5.D2).
 - Generated maps that are fair and varied at once (M3.A4, A5).

@@ -1,5 +1,5 @@
 // `?crowd=<things>` in a development build: the run's pool filled to that many things, organisms and the food that
-// lies, before its scene mounts, so that the perf spec measures a full pool (docs/systems/client.md#what-a-frame-costs).
+// lies, before its scene mounts, so that the perf spec measures a full pool (docs/systems/performance.md).
 // The organisms come in the biome's proportions, at places they fit, biters clear of the start. A crowded run is
 // not the run of its seed: its log does not replay.
 import { CLEAR_OF_BITERS, createDweller, fitsAt, type World } from '@eb/game-core';

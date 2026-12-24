@@ -168,3 +168,7 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.C2: `pnpm e2e hud --all`: 63 passed; each event called through the page module, its banner as it warns on all five
   screens and WebGL 2, clear of the bar and of the thumb's 40 %, the migration's arrow at the edge. Looked at the phone's, small's and the desktop's
   shots, and a bloom met on screen: its food lies round the creature, and is gone from the pool and the picture at its end. Not played by hand.
+- 2026-12-24 M3.D1: `pnpm e2e perf -j 1` (phone project, headless, the local GPU): 3 passed, four times over the session. A generated pool
+  (seed 7) crowded to 300 things with its three events: 75 Hz held, 132–139 draws of 150; the processor 4 times slower, median 27–40 ms.
+  The build's opening timed by hand (`vite preview`, a scratch Playwright script): two long frames of shaders, smooth 3.1–3.6 s after
+  Play (M5.D2). `cost.slow.test.ts` three times: the first and the living pool over their old `usual`, set anew. Not played by hand.

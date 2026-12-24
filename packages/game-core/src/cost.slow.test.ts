@@ -85,8 +85,8 @@ function refill({ organisms }: World, count: number): void {
 
 // `usual`: a step's cost in thousandths of the yardstick. A step dearer on purpose gets a new one, from the printed line.
 it.each([
-  { name: 'first_pool', usual: 11, rounds: ROUNDS, make: () => start('first_pool') },
-  { name: 'living_pool', usual: 91, rounds: ROUNDS, make: () => start('living_pool') },
+  { name: 'first_pool', usual: 14, rounds: ROUNDS, make: () => start('first_pool') },
+  { name: 'living_pool', usual: 128, rounds: ROUNDS, make: () => start('living_pool') },
   { name: 'full_pool', usual: 640, rounds: 12, make: fullPool },
 ])(
   'a step in the $name costs what it did, and the small pools stay under the aim',

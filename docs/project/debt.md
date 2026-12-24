@@ -10,7 +10,8 @@ ship with it).
   `hunted.slow.test.ts`'s 5 %: fewer hunters reach it now. The random player is unhurt for 20 s in 79.5 % of seeds (93.5 % before), drifters mostly (balance.md).
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
-  (`/?play=first_pool`, tablet project; the same before and after M0.C4).
+  (`/?play=first_pool`, tablet project; the same before and after M0.C4). On a generated pool's build, 2026-12-24 (M3.D1): two frames of 0.8 and
+  1.7–1.8 s after the files are in, a run smooth 3.1–3.6 s after Play (performance.md#opening-a-run).
 - [M2.G1] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver (fixed in M2.D4: a late read, a thumb down on an
   open offer; a first press lost under load is now pressed again); look again before M2.G1.
@@ -31,7 +32,5 @@ ship with it).
   at once and the loop's `catch` hid why.
 - [M2.D4] The hunter's arrow (hud spec, phone) was again not seen in 240 s in a whole `pnpm e2e` (2026-12-24, M3.A7: 49 passed, 1 failed); alone it
   passed in 19 s. Cause not looked for.
-- [M3.D1] The living pool's step costs 122–132 of the yardstick against a `usual` of 91 and a limit of 136.5 (`cost.slow.test.ts`, 2026-12-24): the same before and
-  after M3.A3, so older. Find what made it dearer, or set a new `usual`, before a busy machine turns it red.
 - [M3.B3] No screenshot yet of the migration's or the surge's tint (only the bloom's, seed 29); `pnpm e2e effects -g "event tints"` takes a seed that starts them.
 - [M4.A1] `fx_discovery` (compendium/effects.md) is built, but nothing starts it: the `discovered` event does not exist yet, so the cue is still to add in `cues.ts`.

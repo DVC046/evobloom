@@ -1,5 +1,5 @@
 // What frames cost one by one, for the perf spec and an agent (`window.__game.perf`): the time from frame to frame
-// and each frame's draw calls (docs/systems/client.md#what-a-frame-costs). The probe's `frameMs` is a mean over half
+// and each frame's draw calls (docs/systems/performance.md). The probe's `frameMs` is a mean over half
 // a second; this keeps every frame, so a long one shows. What a step costs in the page: steps.ts.
 import { probeStats } from '../rendering/probe/probe-store';
 

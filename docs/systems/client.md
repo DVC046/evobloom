@@ -139,12 +139,15 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
 | The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |
 | 2026-12-24, the first pool with the ambience and a nutrient bloom, `pnpm e2e effects` (headless, the local GPU) | 125 | 17.9 ms (not the reference phone: M0.G1) |
 | 2026-12-24, the first pool at step 1200 (30 alive), at its most crowded place (15), `pnpm e2e life` (headless, the local GPU), all six projects | 83 (out of view is not drawn) | 13.3 ms, the display's 75 Hz held (phone, desktop) |
-| The reference phone | | not measured yet (M0.G1, M1.G1) |
+| The reference phone | | not measured yet (M0.G1, M1.G1, M3.G1) |
+
+A full pool of 300 things, the processor slowed, and how long a run takes to open: performance.md.
 
 ## The dev handle
 
 Development builds set `window.__game` (`main.tsx`): the platform, the flow store, the renderer's state, the
-run's `world()` and its `log()`, `effects()`, `creature()` (testing.md#the-dev-handle).
+run's `world()` and its `log()`, `effects()`, `creature()`, `perf` (testing.md#the-dev-handle). `?crowd=<things>` fills a dev
+run's pool with organisms to that many things (`perf/crowd.ts`; such a run does not replay).
 
 ## Ports
 
