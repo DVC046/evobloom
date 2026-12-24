@@ -123,4 +123,7 @@ For people to check: marked `CHECK`.
   stuck or outside; before a grazer kept to one food, 2 of 1,000 swung for ever between two. `pnpm balance`: the random player 51 → 39 s (dividing cells).
 - 2026-12-24 M3.D2, busy machine: `pnpm e2e dev --all` 12 passed; on the phone swim, choice and run passed (effects not run). A run with `?unlock=all` led
   to one hash in Node and in `/?watch` on every project. Six pages at once needed more than a minute each.
+- 2026-12-24 M2.D4, `pnpm e2e --all` twice with other projects' e2e on the machine: before M3.A1 275 passed, 7 failed (all waits, since lengthened;
+  `run`, `life`, `swim` then passed alone on three screens); after it 272 passed, 10 failed in 55 min: the feedback run no longer dies in the
+  den on any screen, on the phone alone too (despite M3.A1's green phone run), and four others once each (debt.md, M2.D4).
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.

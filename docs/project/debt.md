@@ -9,13 +9,13 @@ ship with it).
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
   (`/?play=first_pool`, tablet project; the same before and after M0.C4).
-- [M2.D4] `pnpm e2e --all` (2026-12-23, a busy machine: another session testing too, 39 min): 272 passed, 10 failed. Fixed since: the
-  mutations' run (small, desktop, webgl2) now takes a bite on purpose and dodges while the predator hunts again (effects spec on four
-  screens twice: 40 passed); the feedback run waits 240 s for the predator (webgl2 steps slower); feeding retries food passed over
-  (choice "no food left", small); the driver waits 15 s for the choice (run "Genesis Node", small). Outside the card's touches: `run`
-  "the keys swim it from end to end" overshot the goal by 1.53–2.15 u (phone, tablet, desktop: the key comes up late under load);
-  "waits in the den dies" timed out at 120 s (webgl2: the same slow steps as the feedback run). Earlier: `run` "a thumb … end to end"
-  stopped 5.7 u short, "leaks nothing" no step in 30 s, "swims, turns and stops" filmed 39 of 40; `input` "floating stick" no marker in 5 s.
+- [M2.D4] **M3.A1 (flee, school, divide, organisms absorb each other) changed the seeds' worlds:** `pnpm e2e --all` after it
+  (2026-12-24, other projects' e2e on the machine too, 55 min): 272 passed, 10 failed. The feedback run (effects spec, seed `SEED`) no
+  longer dies in the den in 360 s on any screen, the phone alone too: its predator must be found again (another seed or den, or
+  waiting where it hunts now). Also: the mutations' run's effects (desktop), the win run's "no food left" (desktop), the crossing
+  "run ended (goal)" before `swimTo` saw it (swim, tablet), the hunter's arrow not seen in 240 s (hud, small): each to look at
+  alone after the feedback run. The run before M3.A1 (41 min): 275 passed, 7 failed, all waits under load, since lengthened
+  (2026-12-24: the keys let go in the page, the thumb lifts early, starts wait 60 s; `run`, `life`, `swim` pass alone).
 - [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver: it read a taken card's offer a step late and
   pressed again (fixed in M2.D4); look again before M2.G1.
