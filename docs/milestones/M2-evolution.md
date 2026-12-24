@@ -177,10 +177,21 @@ runs (docs/systems/simulation.md#the-rules-version).
   hint and the HUD's synergy line are seen only in the gallery and unit tests) and shoots both.
 - done when: `pnpm e2e --all` passes twice in a row on this machine; the screenshots show the mutations' effects and the synergy.
 
+### M2.D5 · The mutations' film from a small start
+- lane: D · size: S · needs: M2.D4
+- touches: e2e/specs/effects.spec.ts, e2e/fixtures/driver.ts, apps/client/src/game/samples.ts
+- read: docs/systems/testing.md#the-gamedriver · docs/project/debt.md
+- do: Split from M2.D4. On the small, sideways and WebGL 2 screens the mutations' run (effects spec, seed 51) has grown the
+  creature to class 4 by its first or second bite on purpose: fed to three mutations (energy 42), it swallows what lives and
+  grows on its way to and fro by the den. A creature as big is no prey to the predator (class 4): no bite, so no `fx_heal`
+  and no `fx_discharge`. Let the film begin small: a development start with the three grown (beside `?unlock=all`, M2.D2),
+  or the bite before the growth. The spec marks those three screens `fixme` until then.
+- done when: The mutations' run passes on every screen in `pnpm e2e --all`; its film shows all of the mutations' effects.
+
 ## Gate
 
 ### M2.G1 · Gate: does evolving feel like discovering?
-- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2, M2.D3, M2.D4
+- lane: G · size: S · needs: M2.C1, M2.C2, M2.C3, M2.B3, M2.D1, M2.D2, M2.D3, M2.D4, M2.D5
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Ten runs each by three people (`?unlock=all` until research, M4); do they feel each mutation in the hand; does the offer
