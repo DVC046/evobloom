@@ -141,13 +141,11 @@ feedRadius`, the edge included), that is ready (simulation.md#food) and that it 
 `creature/grow.ts`, after the effects. With `biomass` at the body's next `growAt` the creature takes the next size class and
 sends `grew { sizeClass }` at its place: one class a step, so a great meal grows it over several.
 
-- **Never into rock:** where the larger circle would overlap rock (`fitsAt`) it stays as it is and tries again every step. It
-  is not pushed aside, so in a narrow tunnel, or pressed to a wall, it grows once it has swum clear.
-- **Never where it could not leave** (`creature/way-out.ts`): it also waits where the larger circle has no way to the goal, as in
-  a chamber with a mouth of 2 u. `createWorld` works out `waysOut`, a `Reach` from the goal for every larger radius
-  (worldgen.md#reachability), once a map; the step only looks up the four points round the creature. It may refuse a place
-  that has a way, never the reverse. `waysOut` follows from the map, so it is not hashed.
-  The four sizes of a 64 × 48 u pool take 12.6 ms on the desktop (`way-out.slow.test.ts`, which also plays long runs to their end).
+- **Never into rock:** where the larger circle would overlap rock (`fitsAt`) it stays as it is and tries again every step.
+  In a narrow tunnel, or pressed to a wall, it grows once it has swum clear.
+- **Never where it could not leave** (`way-out.ts`): it also waits where the larger circle has no way to the goal, as in a chamber with a mouth
+  of 2 u. `createWorld` makes `waysOut`, a `Reach` from the goal per larger radius, once a map (12.6 ms); the step only looks it
+  up. It may refuse a place with a way, never the reverse.
 - The last class of the body is the ceiling; the schema refuses a body that would pass class 5. Biomass still counts up.
 
 ## Health
