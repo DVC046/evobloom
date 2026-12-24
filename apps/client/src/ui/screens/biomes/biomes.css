@@ -61,7 +61,9 @@
   align-items: center;
 }
 
-:is([data-layout="sideways"], [data-layout="docked"]) .eb-biome--open .eb-biome-shape {
+:is([data-layout="sideways"], [data-layout="docked"])
+  .eb-biome--open
+  :is(.eb-biome-shape, .eb-biome-picture) {
   flex: 0 0 34%;
   inline-size: 34%;
 }

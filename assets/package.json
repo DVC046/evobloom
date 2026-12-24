@@ -7,7 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "test:slow": "vitest run --mode slow",
-    "stills": "vitest run stills --mode stills"
+    "stills": "vitest run stills pictures --mode stills"
   },
   "dependencies": {
     "@eb/assetkit": "workspace:*",

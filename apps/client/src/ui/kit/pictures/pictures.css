@@ -1,0 +1,59 @@
+/* The kit's pictures (pictures/biomes.tsx): an open biome's render, an organism's silhouette. */
+.eb-biome-picture {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 10rem;
+  aspect-ratio: 2;
+  object-fit: cover;
+  border-radius: var(--eb-radius-sm);
+}
+
+/* The mask filled with the deep, a faint rim of foam so that it reads on a panel of the same deep. */
+.eb-silhouette {
+  display: block;
+  aspect-ratio: 1;
+  inline-size: 100%;
+  filter: drop-shadow(0 0 1px var(--eb-foam-500)) drop-shadow(0 0 4px var(--eb-abyss-600));
+}
+
+.eb-silhouette > span {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--eb-abyss-950);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+/* In the gallery: the biomes two by two, the silhouettes as small as an Archive entry on the small phone. */
+.eb-gallery-biomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-gap-2);
+}
+
+.eb-gallery-biomes > :first-child {
+  grid-column: 1 / -1;
+}
+
+.eb-gallery-biomes .eb-biome-shape {
+  fill: var(--eb-abyss-600);
+}
+
+.eb-gallery-silhouettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: var(--eb-gap-2);
+}
+
+.eb-gallery-silhouettes > * {
+  display: block;
+  padding: var(--eb-gap-1);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-panel);
+}

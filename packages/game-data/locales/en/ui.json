@@ -177,5 +177,6 @@
   "ui.gallery.toggles": "Toggles",
   "ui.gallery.toggle_motion": "Reduce motion",
   "ui.gallery.toggle_stick": "Fixed joystick",
-  "ui.gallery.icons": "Icons"
+  "ui.gallery.icons": "Icons",
+  "ui.gallery.pictures": "Pictures"
 }

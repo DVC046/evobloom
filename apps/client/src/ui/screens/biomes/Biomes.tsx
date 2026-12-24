@@ -1,10 +1,10 @@
-// The biomes (docs/game/01-world.md#biomes): the open ones from the content, then the silhouettes of those to come.
+// The biomes (docs/game/01-world.md#biomes): the open ones from the content with their pictures, then the outlines of those to come.
 import { BIOMES } from '@eb/game-data';
 import { useEffect } from 'react';
 import { useFlow } from '../../../app/flow';
 import { useT } from '../../../i18n/i18n';
 import { Button, IconButton } from '../../kit/kit';
-import { LOCKED, Silhouette } from './silhouettes';
+import { BiomePicture, BiomeShape, LOCKED_BIOMES } from '../../kit/pictures/biomes';
 import './biomes.css';
 
 export default function Biomes() {
@@ -28,7 +28,7 @@ export default function Biomes() {
         <ul className="eb-biomes">
           {BIOMES.filter((b) => b.available).map((b) => (
             <li key={b.id} className="eb-panel eb-biome eb-biome--open" data-biome={b.id} data-open="true">
-              <Silhouette of={b.id} />
+              <BiomePicture of={b.id} />
               <div className="eb-biome-words">
                 <h3>{t(b.name)}</h3>
                 <p>{t(b.hint)}</p>
@@ -39,9 +39,9 @@ export default function Biomes() {
               </Button>
             </li>
           ))}
-          {LOCKED.map((id) => (
+          {LOCKED_BIOMES.map((id) => (
             <li key={id} className="eb-panel eb-biome" data-biome={id} data-open="false">
-              <Silhouette of={id} />
+              <BiomeShape of={id} />
               <div className="eb-biome-words">
                 <h3>{t(`ui.biomes.${id}`)}</h3>
                 <p className="eb-note">{t('ui.biomes.locked')}</p>

@@ -1,13 +1,14 @@
 // The interface kit (development: `/?gallery`): every piece on one page, so a change to the kit is
 // checked in one screenshot (e2e `ui-gallery`). A new kit piece is added here in the same change. The
 // mutation cards read the content registry: names and lines come from data and locale keys.
-import { MUTATIONS } from '@eb/game-data';
+import { BIOMES, MUTATIONS, ORGANISMS } from '@eb/game-data';
 import { useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon } from '../kit/icons';
 import { Button, Chip, IconButton, Meter, MutationCard, Panel, Ring, Toggle } from '../kit/kit';
 import { partPicture } from '../kit/pictures';
+import { BiomePicture, BiomeShape, LOCKED_BIOMES, Silhouette } from '../kit/pictures/biomes';
 
 export default function Gallery() {
   const t = useT();
@@ -96,6 +97,25 @@ export default function Gallery() {
             {ICON_NAMES.map((name) => (
               <span key={name} className="eb-gallery-icon" data-icon={name}>
                 <Icon name={name} />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="eb-stack" data-piece="pictures">
+          <p className="eb-label">{t('ui.gallery.pictures')}</p>
+          <div className="eb-gallery-biomes">
+            {BIOMES.filter((b) => b.available).map((b) => (
+              <BiomePicture key={b.id} of={b.id} />
+            ))}
+            {LOCKED_BIOMES.map((id) => (
+              <BiomeShape key={id} of={id} />
+            ))}
+          </div>
+          <div className="eb-gallery-silhouettes">
+            {ORGANISMS.map((o) => (
+              <span key={o.id}>
+                <Silhouette of={o.id} label={t(o.name)} />
               </span>
             ))}
           </div>
