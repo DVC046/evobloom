@@ -129,7 +129,8 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
 - do: Profile v2 (archive, research, Insight, species, favourite) with the migration from v1; `finishRun` (game-core's summary,
   one type since M4.A1: the new entries against the archive, Insight by `insightFor`, which wants the cards taken as `choices`
-  (count `mutated` in the tally), then `pnpm balance` checks a first win's 25–40; a species on success), `research`, `renameSpecies`,
+  (count `mutated` in the tally), then `pnpm balance` checks a first win's 25–40; a species on success by `speciesOf`, with the
+  schema `Species`; a rename through `uniqueName`), `research`, `renameSpecies`,
   `favourite`; `runStartOf` from the research (the mutations, the starting adaptation, M4.A4's rerolls and deep ranks); export
   to a file and import with checks; a run's result is applied once (by its seed and step).
   Two tabs must not undo each other: today the last one to write wins (reread before a change, or a lock). Ask the browser

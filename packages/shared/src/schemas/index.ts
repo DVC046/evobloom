@@ -3,3 +3,4 @@ export * from './content';
 export * from './locale';
 export * from './profile';
 export * from './run-file';
+export * from './species';

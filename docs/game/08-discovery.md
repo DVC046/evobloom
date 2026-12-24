@@ -42,7 +42,10 @@ When a run succeeds, its creature is recorded as a **species**: its mutations wi
 size class, its colour, the seed and the date.
 
 - It gets a name made from its mutations' roots (each mutation's `nameRoot`): the two strongest roots and a
-  size ending, e.g. *Velo-testa minor*, *Volta-umbra magna*. The player may rename it (optional, never in the way).
+  size ending, e.g. *Velo-testa minor*, *Volta-umbra magna*. The strongest is the highest rank, of equals the one grown
+  first; the endings are minima, minor, media, major and magna for size classes 1 to 5. A name already taken gets a
+  numeral (*Velo-testa minor II*). The player may rename it (optional, never in the way). The rule:
+  `packages/shared/src/rules/species.ts`.
 - The Collection lists the player's species: portrait, mutation history, a comparison with another. One is the
   **favourite**, shown large on the main screen.
 - Naming and cosmetic presentation are optional: the run ends on its results, the species is one tap further.
