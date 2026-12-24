@@ -1,10 +1,12 @@
-// The pool drawn from its layout with the kit: one instanced mesh per look and slot, whatever the map's size.
+// The pool drawn from its layout with the kit: one instanced mesh per look and slot, filled with the pieces round
+// the view, so neither draw calls nor triangles grow with the map.
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import type { Focus } from '../camera/view';
 import { useMaterials } from '../materials/library';
 import type { KitAsset, Piece, PoolKit } from './kit';
-import { byLook, type Placed, type PoolLayout, type Slab } from './layout';
+import { byLook, type Patch, type Placed, type PoolLayout, patchFor, type Slab, within } from './layout';
 
 const o = new THREE.Object3D();
 /** The plain rock's top: under the blocks' tops, so the rim still reads as rocks. */
@@ -18,31 +20,35 @@ function setPlaces(mesh: THREE.InstancedMesh, places: readonly Placed[], lean?: 
     o.updateMatrix();
     mesh.setMatrixAt(i, o.matrix);
   });
+  mesh.count = places.length;
   mesh.instanceMatrix.needsUpdate = true;
 }
 
 interface BatchProps {
   piece: Piece;
   places: readonly Placed[];
+  focus: Focus;
   /** Flat ground takes shadows and throws none. */
   flat?: boolean;
   /** Radians each piece leans at a time in seconds; without it the batch never moves. */
   lean?: (p: Placed, seconds: number) => number;
 }
 
-function Batch({ piece, places, flat = false, lean }: BatchProps) {
+function Batch({ piece, places, focus, flat = false, lean }: BatchProps) {
   const { slots } = useMaterials();
   const mesh = useRef<THREE.InstancedMesh>(null);
   const time = useRef(0);
-  useLayoutEffect(() => {
-    if (!mesh.current) return;
-    setPlaces(mesh.current, places);
-    mesh.current.computeBoundingSphere();
-  }, [places]);
+  const drawn = useRef<{ of: readonly Placed[]; patch: Patch; places: Placed[] } | null>(null);
+  // After the camera, which is mounted before the pool and moves the focus.
   useFrame((_, dt) => {
-    if (!lean || !mesh.current) return;
+    if (!mesh.current) return;
     time.current += dt;
-    setPlaces(mesh.current, places, (p) => lean(p, time.current));
+    const had = drawn.current?.of === places ? drawn.current : null;
+    const patch = patchFor(had?.patch ?? null, focus);
+    const now = had?.patch === patch ? had : { of: places, patch, places: within(places, patch) };
+    drawn.current = now;
+    if (lean) setPlaces(mesh.current, now.places, (p) => lean(p, time.current));
+    else if (now !== had) setPlaces(mesh.current, now.places);
   });
   return (
     <instancedMesh
@@ -51,6 +57,8 @@ function Batch({ piece, places, flat = false, lean }: BatchProps) {
       material={slots[piece.slot]}
       castShadow={!flat}
       receiveShadow
+      // What it holds is round the view already; a sphere round it would be out of date.
+      frustumCulled={false}
     />
   );
 }
@@ -90,7 +98,14 @@ function Slabs({ slabs }: { slabs: readonly Slab[] }) {
   );
 }
 
-export function Pool({ kit, layout, still }: { kit: PoolKit; layout: PoolLayout; still: boolean }) {
+interface PoolProps {
+  kit: PoolKit;
+  layout: PoolLayout;
+  focus: Focus;
+  still: boolean;
+}
+
+export function Pool({ kit, layout, focus, still }: PoolProps) {
   const sway = useMemo(() => {
     const motion = kit.frond.entry.motion.stem;
     if (still || !motion) return undefined;
@@ -100,9 +115,9 @@ export function Pool({ kit, layout, still }: { kit: PoolKit; layout: PoolLayout;
   }, [kit, still]);
   return (
     <>
-      <Batches asset={kit.silt} places={layout.silt} flat />
-      <Batches asset={kit.rock} places={layout.rock} />
-      <Batches asset={kit.frond} places={layout.fronds} lean={sway} />
+      <Batches asset={kit.silt} places={layout.silt} focus={focus} flat />
+      <Batches asset={kit.rock} places={layout.rock} focus={focus} />
+      <Batches asset={kit.frond} places={layout.fronds} focus={focus} lean={sway} />
       <Slabs slabs={layout.slabs} />
     </>
   );

@@ -8,7 +8,7 @@ import { MUTATION_EFFECTS, type MutationEffectId } from './mutations';
 import { EFFECTS, type EffectId, EffectShow, MOST_SPRITES, PLACES } from './show';
 import { Sprites } from './sprites';
 
-const world = () => createWorld({ map: sampleMap('first_pool'), content: sampleContent(), seed: 1 });
+const world = () => createWorld({ map: sampleMap('first_pool', 1), content: sampleContent(), seed: 1 });
 const target = { x: 0, z: 0, radius: 0.5 };
 const never = () => null;
 const IDS = Object.keys(MUTATION_EFFECTS) as MutationEffectId[];

@@ -117,7 +117,7 @@ export function openReplay({ sample, seed, start, log }: RunFile): Replay {
     throw new Error(`the log was played by rules ${rules}, these are rules ${RULES_VERSION}`);
   const { body, unlocked, adaptation } = start;
   const from = { body, unlocked, ...(adaptation ? { adaptation } : {}) };
-  return new Replay({ map: sampleMap(sample), content: sampleContent(), seed, start: from }, frames);
+  return new Replay({ map: sampleMap(sample, seed), content: sampleContent(), seed, start: from }, frames);
 }
 
 /** Whether a replay that is done led where the file says. */

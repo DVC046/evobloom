@@ -1,4 +1,4 @@
-// The fixed maps to play on until maps come from a seed (M3.A4): `/?play=<sample>` in development.
+// The map of a run: the pool of its seed, or a fixed one that the specs know (`/?play=<sample>` in development).
 import type { Content, WorldOptions } from '@eb/game-core';
 import {
   BIOMES,
@@ -13,17 +13,25 @@ import {
 } from '@eb/game-data';
 import { runStartOf } from '@eb/host';
 import type { Profile } from '@eb/shared/schemas/profile';
-import { type Assembly, firstPool, type PoolMap } from '@eb/worldgen';
+import { type Assembly, firstPool, generateMap, type PoolMap } from '@eb/worldgen';
 
-const SAMPLES: Readonly<Record<string, () => Assembly>> = {
+/** The pool of the seed, checked for every body, so that a seed is one pool whoever swims in it. */
+function seededPool(seed: number): Assembly {
+  const radii = BODIES.flatMap((body) => body.radius);
+  return generateMap({ biome: sampleContent().biome, modules: MODULES, radii, seed });
+}
+
+/** A run file names one of these: they are never renamed. */
+const SAMPLES: Readonly<Record<string, (seed: number) => Assembly>> = {
+  seeded: seededPool,
   first_pool: () => firstPool(MODULES),
 };
-const FIRST = 'first_pool';
+const USUAL = 'seeded';
 const SAMPLE_SEED = 1;
 
-/** The sample a page asks for; `?play` alone, or no `play`, is the first. */
+/** The sample a page asks for; `?play` alone, or no `play`, is the pool of the run's seed. */
 export function sampleOf(search: string): string {
-  return new URLSearchParams(search).get('play') || FIRST;
+  return new URLSearchParams(search).get('play') || USUAL;
 }
 
 /**
@@ -34,12 +42,19 @@ export function seedOf(search: string, run = 1): number {
   return Number(new URLSearchParams(search).get('seed') || SAMPLE_SEED) + run - 1;
 }
 
-/** Throws on a name that is no sample, and on a map that does not assemble. */
-export function sampleMap(name: string): PoolMap {
+let last: { readonly name: string; readonly seed: number; readonly map: PoolMap } | null = null;
+
+/**
+ * Throws on a name that is no sample, and on a map that does not assemble. The last map is kept: a pool from a
+ * seed takes tens of milliseconds, strict mode asks twice and the e2e driver at every swim. Maps never change.
+ */
+export function sampleMap(name: string, seed: number): PoolMap {
+  if (last?.name === name && last.seed === seed) return last.map;
   const make = Object.hasOwn(SAMPLES, name) ? SAMPLES[name] : undefined;
   if (!make) throw new Error(`no sample "${name}"; there is ${Object.keys(SAMPLES).join(', ')}`);
-  const { map, problems } = make();
+  const { map, problems } = make(seed);
   if (!map) throw new Error(`the sample "${name}": ${problems.join('; ')}`);
+  last = { name, seed, map };
   return map;
 }
 
@@ -75,10 +90,11 @@ export function runOptions(
   dev: boolean,
 ): WorldOptions & { readonly map: PoolMap } {
   const content = sampleContent();
+  const seed = seedOf(search, run);
   return {
-    map: sampleMap(sampleOf(search)),
+    map: sampleMap(sampleOf(search), seed),
     content,
-    seed: seedOf(search, run),
+    seed,
     start: runStartOf(profile, content.mutations, { unlockAll: unlocksAll(search, dev) }),
   };
 }

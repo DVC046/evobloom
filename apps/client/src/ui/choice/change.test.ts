@@ -34,7 +34,7 @@ describe('what a card changes', () => {
 
 describe('the synergies a card opens', () => {
   it('names those its mutation would complete, never a hidden one', () => {
-    const world = createWorld({ map: sampleMap('first_pool'), content, seed: 1 });
+    const world = createWorld({ map: sampleMap('first_pool', 1), content, seed: 1 });
     const offer = content.mutations.map((m) => ({ mutation: m, rank: 1 }));
     // Nothing is grown yet: no card completes a synergy of two.
     expect(opensOf(world, offer).flat()).toEqual([]);

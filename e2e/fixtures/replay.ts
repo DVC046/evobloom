@@ -15,6 +15,6 @@ export interface Recording {
 
 /** Where the log leads in Node. */
 export function replay({ sample, seed, start, log }: Recording): { step: number; hash: string } {
-  const world = run({ map: sampleMap(sample), content: sampleContent(), seed, start, log });
+  const world = run({ map: sampleMap(sample, seed), content: sampleContent(), seed, start, log });
   return { step: world.step, hash: hashWorld(world) };
 }

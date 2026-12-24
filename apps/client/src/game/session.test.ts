@@ -5,7 +5,7 @@ import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
 import { MAX_CATCH_UP, Session, SLOW_SECONDS, STEP_SECONDS } from './session';
 
 const nowhere = () => null;
-const options = { map: sampleMap('first_pool'), content: sampleContent(), seed: 1 };
+const options = { map: sampleMap('first_pool', 1), content: sampleContent(), seed: 1 };
 const make = () => new Session(options, new InputState('keys'));
 
 describe('the session', () => {
@@ -157,9 +157,10 @@ describe('the session', () => {
   });
 
   it('knows its samples by name', () => {
-    expect(sampleOf('?play')).toBe('first_pool');
+    expect(sampleOf('?play')).toBe('seeded');
+    expect(sampleOf('')).toBe('seeded');
     expect(sampleOf('?play=other')).toBe('other');
-    expect(() => sampleMap('other')).toThrow('no sample "other"');
+    expect(() => sampleMap('other', 1)).toThrow('no sample "other"');
   });
 
   it('takes its seed from the address, and refuses what is none', () => {

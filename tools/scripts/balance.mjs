@@ -21,12 +21,12 @@ const tsx = createRequire(join(root, 'tools', 'validation', 'package.json')).res
 const load = (path) => import(pathToFileURL(join(root, 'packages/game-core/src', path)).href);
 
 async function work() {
-  const [{ createWorld, createPlayer, playRun, PROFILES }, { CONTENT, MAP }, { MOST_STEPS }] =
+  const [{ createWorld, createPlayer, playRun, PROFILES }, { CONTENT, poolOf }, { MOST_STEPS }] =
     await Promise.all([load('index.ts'), load('players/real.ts'), load('players/bands.ts')]);
   const unlocked = CONTENT.mutations.map((m) => m.id);
   parentPort.on('message', ({ player, seeds }) => {
     const runs = seeds.map((seed) =>
-      playRun(createWorld({ map: MAP, content: CONTENT, seed, start: { unlocked } }), {
+      playRun(createWorld({ map: poolOf(seed), content: CONTENT, seed, start: { unlocked } }), {
         player: createPlayer(PROFILES[player], seed),
         most: MOST_STEPS,
       }),

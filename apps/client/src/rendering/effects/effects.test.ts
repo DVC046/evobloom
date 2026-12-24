@@ -11,7 +11,7 @@ const target = { x: 0, z: 0, radius: 0.5 };
 const cue = { x: 2, z: 1, radius: 0.5, angle: 0, reach: 1.2, who: 3, color: SCENE.rare };
 const sprites = () => new Sprites(PLACES * MOST_SPRITES);
 const never = () => null;
-const world = () => createWorld({ map: sampleMap('first_pool'), content: sampleContent(), seed: 1 });
+const world = () => createWorld({ map: sampleMap('first_pool', 1), content: sampleContent(), seed: 1 });
 
 /** The places of what is drawn: x, y, z of each sprite. */
 function placesOf(s: Sprites): number[][] {

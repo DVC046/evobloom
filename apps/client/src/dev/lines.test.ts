@@ -4,7 +4,7 @@ import { sampleContent, sampleMap } from '../game/samples';
 import { SCENE } from '../rendering/palette';
 import { drawLife, Lines, PIECES, type PlaceOf } from './lines';
 
-const world = createWorld({ map: sampleMap('first_pool'), content: sampleContent(), seed: 1 });
+const world = createWorld({ map: sampleMap('first_pool', 1), content: sampleContent(), seed: 1 });
 const placeOf: PlaceOf = (who, out) =>
   Object.assign(out, { x: world.organisms[who]?.x, y: world.organisms[who]?.y });
 const drawn = (show: { reaches: boolean; homes: boolean }) => {

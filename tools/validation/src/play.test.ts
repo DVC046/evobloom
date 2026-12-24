@@ -34,6 +34,10 @@ it('replays a file to its hash, and says when it leads elsewhere', { timeout: 60
   // The start is part of the run.
   const bare = play(JSON.stringify({ ...file, start: { ...start, unlocked: [] }, hash }));
   expect(bare.status).toBe(1);
+  // So is the pool, which a run on `seeded` has from its seed.
+  const seeded = play(JSON.stringify({ ...file, sample: 'seeded', hash }));
+  expect(seeded.status).toBe(1);
+  expect(seeded.stderr).toMatch(/^✖ seeded, step 10, hash [0-9a-f]{16}: it was recorded/);
 });
 
 it('refuses what it cannot play in one line', { timeout: 60_000 }, () => {

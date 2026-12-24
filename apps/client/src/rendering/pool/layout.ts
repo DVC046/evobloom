@@ -80,6 +80,29 @@ export function poolLayout(map: PoolMap): PoolLayout {
   return { silt, rock, fronds, slabs };
 }
 
+/** The pieces drawn: those within `reach` of a middle. */
+export interface Patch {
+  x: number;
+  z: number;
+  reach: number;
+}
+
+/** Beyond the floor in view (u): the tops of blocks, and what throws its shadow into the picture. */
+const MARGIN = 3;
+/** The view moves so far (u) before the patch follows, so it is filled a few times a second at most. */
+const SLACK = 2;
+
+/** The patch for a view: the one it had while that still covers it, else a new one round it. */
+export function patchFor(had: Patch | null, view: Patch): Patch {
+  const reach = view.reach + MARGIN + SLACK;
+  if (had && had.reach === reach && Math.hypot(view.x - had.x, view.z - had.z) <= SLACK) return had;
+  return { x: view.x, z: view.z, reach };
+}
+
+export function within(pieces: readonly Placed[], { x, z, reach }: Patch): Placed[] {
+  return pieces.filter((p) => (p.x - x) ** 2 + (p.z - z) ** 2 <= reach * reach);
+}
+
 /** Splits pieces among `count` looks. */
 export function byLook(pieces: readonly Placed[], count: number): Placed[][] {
   const out: Placed[][] = Array.from({ length: count }, () => []);

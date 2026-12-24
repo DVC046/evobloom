@@ -8,7 +8,7 @@ export const RUN_FILE_VERSION = 2;
 export const RunFile = z
   .object({
     version: z.literal(RUN_FILE_VERSION),
-    /** The name of the map it was played on. */
+    /** The map it was played on: `seeded`, the pool of the seed below, or the name of a fixed one (`first_pool`). */
     sample: z.string().regex(/^[a-z0-9_]{1,64}$/),
     seed: z.int().min(0).max(0xffffffff),
     /** What the run started from, game-core's `RunStart`: the body, the researched mutations, the starting adaptation. */

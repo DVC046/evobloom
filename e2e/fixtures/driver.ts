@@ -247,7 +247,7 @@ export class GameDriver {
       }
       if (!food) throw new Error('feedUntil: no food left to swim for');
       // Food by a rock may have no way that fits the creature; it only grows, so it never will.
-      if (!hasWay(sampleMap(this.sample), c, { x: Math.floor(food.x), y: Math.floor(food.y) })) {
+      if (!hasWay(sampleMap(this.sample, state.seed), c, { x: Math.floor(food.x), y: Math.floor(food.y) })) {
         passed.push(food);
         continue;
       }
@@ -312,7 +312,7 @@ export class GameDriver {
   ): Promise<RunState> {
     let state = await this.state();
     const cell = { x: Math.floor(place.x), y: Math.floor(place.y) };
-    const way = wayTo(sampleMap(this.sample), state.creature, cell);
+    const way = wayTo(sampleMap(this.sample, state.seed), state.creature, cell);
     way.turns[way.turns.length - 1] = { ...place };
     const { length } = way;
     let looks = Math.ceil((length * SWIM.perCell + SWIM.settle) / SWIM.look);

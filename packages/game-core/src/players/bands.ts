@@ -11,7 +11,7 @@ const CALM = 20;
 
 /** The bands of a player: a median lies between the two, a share is at least or at most so much. */
 export interface Bands {
-  /** Seconds. The design's 1–3 minutes are for people on the full pool (M3.A6): these play faster, on a small one. */
+  /** Seconds. The design's 1–3 minutes are for people: these play faster (M3.A7). */
   readonly length: readonly [number, number];
   readonly mutations: readonly [number, number];
   readonly size: readonly [number, number];
@@ -23,9 +23,9 @@ export interface Bands {
 
 /** Round what was measured with 200 seeds; fewer runs may stray out of them by chance. */
 export const BANDS: Readonly<Record<ProfileName, Bands>> = {
-  cautious: { length: [20, 35], mutations: [2, 4], size: [3, 4], won: 0.98, died: 0.01, calm: 0.93 },
-  greedy: { length: [25, 45], mutations: [4, 5], size: [4, 5], won: 0.98, died: 0.02, calm: 0.8 },
-  random: { length: [30, 50], mutations: [2, 4], size: [3, 4], won: 0.95, died: 0.05, calm: 0.6 },
+  cautious: { length: [35, 52], mutations: [2, 4], size: [3, 4], won: 0.98, died: 0.01, calm: 0.97 },
+  greedy: { length: [44, 64], mutations: [4, 5], size: [4, 5], won: 0.98, died: 0.02, calm: 0.96 },
+  random: { length: [48, 72], mutations: [2, 4], size: [3, 4], won: 0.95, died: 0.05, calm: 0.88 },
 };
 
 export type Counts = Readonly<Record<string, number>>;

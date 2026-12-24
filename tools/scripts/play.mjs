@@ -45,7 +45,7 @@ const tally = new RunTally();
 let world;
 try {
   world = run({
-    map: sampleMap(sample),
+    map: sampleMap(sample, seed),
     content: sampleContent(),
     seed,
     start,

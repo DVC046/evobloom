@@ -1,4 +1,4 @@
-// The real data on the first pool: what the balance is measured on until maps come from a seed (M3.A4). For tests only.
+// The real data, and the pools the balance is measured on: one per seed, as in the game. For tests only.
 import {
   BIOMES,
   BODIES,
@@ -11,9 +11,10 @@ import {
   SYNERGIES,
 } from '@eb/game-data';
 import type { Biome, Objective } from '@eb/shared/schemas';
-import { firstPool, type PoolMap } from '@eb/worldgen';
+import { firstPool, generateMap, type PoolMap } from '@eb/worldgen';
 import type { Content } from '../world';
 
+/** One small pool whatever the seed: `hunted.slow.test.ts` compares mutations, not pools. */
 export const MAP = firstPool(MODULES).map as PoolMap;
 export const CONTENT: Content = {
   bodies: BODIES,
@@ -25,3 +26,15 @@ export const CONTENT: Content = {
   biome: BIOMES[0] as Biome,
   objective: OBJECTIVES[0] as Objective,
 };
+
+/** The pool the game makes from a seed. */
+export function poolOf(seed: number): PoolMap {
+  const { map, problems } = generateMap({
+    biome: CONTENT.biome,
+    modules: MODULES,
+    radii: BODIES.flatMap((body) => body.radius),
+    seed,
+  });
+  if (!map) throw new Error(`seed ${seed}: ${problems.join('; ')}`);
+  return map;
+}

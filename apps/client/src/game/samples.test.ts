@@ -24,6 +24,15 @@ describe('runOptions', () => {
     expect(poolOf('?unlock=all', false)).toEqual(poolOf(''));
   });
 
+  it('gives each run the pool of its seed, and first_pool whatever the seed', () => {
+    const mapOf = (search: string, run: number) => runOptions(search, run, newProfile(), true).map;
+    const first = mapOf('', 1);
+    expect(first).toMatchObject({ width: 64, height: 48 });
+    expect(mapOf('', 2).cells).not.toEqual(first.cells);
+    expect(mapOf('?seed=1', 1)).toEqual(first);
+    expect(mapOf('?play=first_pool', 2)).toEqual(mapOf('?play=first_pool', 1));
+  });
+
   it('keeps the page sample and the seed of the run', () => {
     const options = runOptions('?seed=40', 3, newProfile(), true);
     expect(options.seed).toBe(42);

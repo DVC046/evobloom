@@ -6,7 +6,7 @@ import { Session, STEP_SECONDS } from '../game/session';
 import { InputState } from '../input/state';
 import { fileName, KEPT, keepRun, keptRuns, runFileOf } from './recorder';
 
-const map = sampleMap('first_pool');
+const map = sampleMap('first_pool', 1);
 const content = sampleContent();
 const research = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 

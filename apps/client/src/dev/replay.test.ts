@@ -15,7 +15,7 @@ import { STEP_SECONDS } from '../game/session';
 import { ledThere, openReplay, type Replay, readRunFile } from './replay';
 
 const content = sampleContent();
-const map = sampleMap('first_pool');
+const map = sampleMap('first_pool', 1);
 const unlocked = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 const body = content.bodies[0]?.id as string;
 

@@ -87,7 +87,7 @@ export function RunScene({ session, layout, hud, children }: Props) {
           />
           <HudDrive session={session} feed={hud} />
           <Lights focus={focus} lamps={lamps} />
-          <Pool kit={kit} layout={layout} still={still} />
+          <Pool kit={kit} layout={layout} focus={focus} still={still} />
           <FoodSpots session={session} life={life} still={still} />
           <Organisms session={session} life={life} still={still} />
           <GenesisNode session={session} life={life} still={still} />

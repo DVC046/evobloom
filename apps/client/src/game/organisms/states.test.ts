@@ -15,7 +15,8 @@ import {
   wakingOf,
 } from './states';
 
-const world = (): World => createWorld({ map: sampleMap('first_pool'), content: sampleContent(), seed: 1 });
+const world = (): World =>
+  createWorld({ map: sampleMap('first_pool', 1), content: sampleContent(), seed: 1 });
 const HUNTER = ['swim', 'warn', 'lunge', 'bite', 'stunned', 'dissolve'];
 
 function biters(w: World) {
