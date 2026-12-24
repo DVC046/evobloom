@@ -9,7 +9,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the pool of its
   seed, 4 × 3 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md).
-- **The pool is not alive yet:** four of seven organisms and the events come with M3.
+- **The pool fills:** six of seven organisms live there and come back out of sight (M3.A2); the rare one and the events come with M3.A3.
 
 ## Next
 

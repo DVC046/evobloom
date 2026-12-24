@@ -6,7 +6,7 @@ ship with it).
 
 
 - [M5.A2] With every role in the pool (M3.A2) Arc Wake cuts a hunted greedy player's bites by 6 % only (0.53 → 0.50 a minute), on the edge of
-  `hunted.slow.test.ts`'s 5 %: fewer hunters reach it now. The random player is unhurt for 20 s in 75 % of seeds, drifters mostly (balance.md).
+  `hunted.slow.test.ts`'s 5 %: fewer hunters reach it now. The random player is unhurt for 20 s in 79.5 % of seeds (93.5 % before), drifters mostly (balance.md).
 - [M3.C1] Organisms only stunned by the pulse (not hurt) do not flash (compendium/effects.md#mutations); the hurt ones show `fx_hurt`.
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop

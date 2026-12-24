@@ -27,12 +27,12 @@ gets a row for every run. 600 runs on pools by seed took 60 s on a busy six-core
 
 | Player | Seconds at 5 / 50 / 95 % | Won · died | Mutations, median | Size, median | Unhurt for 20 s |
 | ------ | ------------------------ | ---------- | ----------------- | ------------ | --------------- |
-| cautious | 55 / 93 / 169 | 200 · 0 | 5 | 4 | 100 % |
-| greedy | 47 / 72 / 109 | 200 · 0 | 6 | 5 | 99 % |
-| random | 69 / 114 / 194 | 197 · 3 | 5 | 4 | 75 % |
+| cautious | 55 / 91 / 163 | 200 · 0 | 5 | 4 | 99.5 % |
+| greedy | 49 / 72 / 103 | 200 · 0 | 6 | 5 | 98 % |
+| random | 71 / 118 / 193 | 199 · 1 | 5 | 4 | 79.5 % |
 
-Every run ended by itself; the slow test holds that too. Measured again with every role in the pool (M3.A2): the players who dodge
-never swim into a spore drifter and leave its cloud once they see it swell, so the cautious one, which keeps its berth, takes 17 s more;
+Every run ended by itself; the slow test holds that too. Measured again with every role in the pool (M3.A2) and the modules of M3.B1: the players who dodge
+never swim into a spore drifter and leave its cloud once they see it swell, so the cautious one, which keeps its berth, takes 15 s more;
 the random one walks into them (unhurt for 20 s: 93.5 % before).
 
 **The objective sets the length** (M3.A7): 100 energy and three evolutions, by default; the director decides at M3.G1. With 40 and

@@ -144,3 +144,6 @@ For people to check: marked `CHECK`.
   (predator and cell), of the new ones 72 % (predator and drifter). `e2e life` 4 of 4 on the phone. Not seen in the game: their roles have no homes there yet.
 - 2026-12-24 M3.C3: `pnpm e2e hud --all` 39 passed, 3 skipped (the hunter's arrow, upright phones only). The compass looked at on every screen, on a run the
   spec sets up (food emptied, the last step set): the first green was lost over algae, so it got a dark disc. Not played by hand.
+- 2026-12-24 M3.A2: every role in the pool, spore clouds, refills (rules 14). `pnpm e2e` on the phone: life 4/4, pools 1/1, run 9/9. Slow: 20 minutes on
+  3 pools by seed hold every band; `pnpm balance` within the bands set again (balance.md); `hunted` passes, Arc Wake on its edge (debt.md). The drifter's
+  swelling is not drawn yet (M3.C1). Not played by hand.
