@@ -71,9 +71,50 @@ it('every part names the socket that its mutation does', async () => {
   for (const { id, socket } of parts) expect([id, socket]).toEqual([id, wanted.get(id)]);
 });
 
+const PX = 64;
+/** The most two organisms' outlines may share of what they cover together. */
+const ALIKE = 0.75;
+
+it('every organism has its own outline from above at 64 px, with size and colour left out', async () => {
+  const looks = await loadSheetLooks();
+  const outlines = (await loadCategory('organism')).map((organism) => {
+    // Drawn larger, then framed by its longer side in 64 px: being bigger does not tell it apart.
+    const big = 4 * PX;
+    const image = renderView(buildAsset(organism), VIEWS.top, big, looks, 'solid', false);
+    const on = (x: number, y: number) =>
+      x >= 0 && y >= 0 && x < big && y < big && image.get(x, y) !== looks.ui.panel;
+    const [xs, ys]: [number[], number[]] = [[], []];
+    for (let y = 0; y < big; y++)
+      for (let x = 0; x < big; x++)
+        if (on(x, y)) {
+          xs.push(x);
+          ys.push(y);
+        }
+    const [left, right] = [xs.reduce((a, b) => Math.min(a, b)), xs.reduce((a, b) => Math.max(a, b)) + 1];
+    const [top, bottom] = [ys[0] as number, (ys.at(-1) as number) + 1];
+    const step = Math.max(right - left, bottom - top) / PX;
+    const framed = Array.from({ length: PX * PX }, (_, i) =>
+      on(
+        Math.floor((left + right) / 2 + ((i % PX) + 0.5 - PX / 2) * step),
+        Math.floor((top + bottom) / 2 + (Math.floor(i / PX) + 0.5 - PX / 2) * step),
+      ),
+    );
+    return { id: organism.id, framed };
+  });
+  expect(outlines.length).toBeGreaterThan(1);
+  const shares = outlines.flatMap((a, i) =>
+    outlines.slice(i + 1).map((b) => {
+      const both = a.framed.filter((own, k) => own && b.framed[k]).length;
+      const either = a.framed.filter((own, k) => own || b.framed[k]).length;
+      return { pair: `${a.id} and ${b.id}`, share: both / either };
+    }),
+  );
+  if (process.env.EB_SHARES) console.log(shares.map((s) => `${s.pair}: ${s.share.toFixed(2)}`).join('\n'));
+  expect(shares.filter(({ share }) => !(share < ALIKE))).toEqual([]);
+});
+
 /** Parts that stand out at the sides: they change the outline from above; the others only the look. */
 const AROUND = new Set(['rear', 'front', 'left', 'right']);
-const PX = 64;
 
 /** A creature seen from `view` at 64 px, each pixel's colour; every one is framed alike, for its size is declared the same. */
 async function picture() {

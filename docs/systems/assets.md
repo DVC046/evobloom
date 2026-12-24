@@ -160,7 +160,8 @@ It holds each part's `socket` against its mutation's data; from above at 64 px e
 `rear`, `front`, `left`, `right`) or its look (on the skin, the core or the top) by 4 % of its pixels; and with all six on, at
 each rank, from above and the game's view, each part keeps 80 % of the pixels it shows alone (a pixel is hidden when another part
 changes a channel by more than 40: less is a neighbour's edge or a tint through the membrane). Adding parts only hides more, so all six
-are the worst of every combination. `assets/lib/skin.ts` lays pieces on the Blob's skin.
+are the worst of every combination. Of any two organisms, the outlines from above, each framed alike in 64 px (no size, no
+colour), share under 75 % of what they cover together (`EB_SHARES=1` prints both tables). `assets/lib/skin.ts` lays pieces on the Blob's skin.
 `pnpm -F @eb/pipeline exec vitest run`: the build, the manifest, serving, the sheet. `pnpm -F @eb/assetkit exec vitest run`: the primitives (closed, outward, volume, byte-stable), the transforms, flat normals,
 every refusal's sentence, the variants; the sample builds twice to equal bytes (size and hash pinned: a changed pin means
 every asset's bytes change) and reads back as built.

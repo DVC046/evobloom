@@ -135,7 +135,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: apps/client/src/game/organisms/**
 - read: docs/systems/pool-scene.md#organisms-and-food · docs/systems/client.md#what-a-frame-costs
 - do: The herds are instanced already, but sized to who lives when a run begins and what divides (`mostAlive`, M3.A1): let them take spawns too. The four
-  new kinds with their clips; a cell's `divide` at a `divided` event (it only appears today); the spore cloud's swelling; who is only stunned flashes too (debt.md); what is out of view
+  new kinds with their clips; a cell's `divide` at a `divided` event (it only appears today); the spore cloud's swelling (`swell` ends in the pose `burst` starts from; `flee` is a loop, so it needs its
+  `LOOP_SECONDS`); the four have no `dissolve` clip by their contract, so the dead would vanish at once: shrink them or add the clip; who is only stunned flashes too (debt.md); what is out of view
   costs nothing. No level of detail: the camera looks from above, all in view is about equally far.
 - done when: Screenshots of a crowded pool on all projects, within the draw budget; the phone's look is on M3.G1.
 

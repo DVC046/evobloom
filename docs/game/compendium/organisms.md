@@ -21,8 +21,9 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 
 `floating_grazer` · organism · radius 1.0 · slots: `membrane`, `flesh`, `eye` · nodes: `root`, `body`, `sail`, `tendrils` · clips: `drift`, `graze`
 
-- **Now:** a broad flattened dome (`membrane`) with a low sail fin on top (`flesh`), four short cone tendrils trailing
-  beneath, two small eyes. `drift`: the sail sways. `graze`: the front dips, the tendrils sweep.
+- **Now:** a broad flattened dome (`membrane`) with a low sail fin on top (`flesh`), four cone tendrils fanned
+  out from under its front, past the dome's outline, two small eyes. `drift`: the sail sways. `graze`: the front dips, the
+  tendrils sweep and draw in.
 - **Redesign:** a gentle giant like a jellyfish crossed with a manatee: a wide translucent dome with soft lavender stripes,
   a sail that catches the current, long tendrils that comb the algae. Slow, calm eyes. Small creatures sometimes hide in its
   shadow.
@@ -37,7 +38,7 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 `tiny_swimmer` · organism · radius 0.3 · slots: `flesh`, `eye` · nodes: `root`, `body`, `tail` · clips: `swim`, `flee`
 
 - **Now:** a teardrop (`flesh`) with a flat triangle tail and one big eye each side. `swim`: the tail flicks. `flee`: the
-  body stretches and the tail flicks fast.
+  body stretches and the tail flicks fast (a loop: it holds the stretch from end to end).
 - **Redesign:** a little darting fish-like cell, sky blue with a white belly, oversized eyes, a tail like a flicked
   brushstroke. They swim in loose schools that burst apart when something big comes.
 - **Image prompt:** A school of tiny darting sky-blue teardrop swimmers with big eyes and brushstroke tails, scattering in
@@ -50,8 +51,8 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 `spore_drifter` · organism · radius 0.7 · slots: `spore`, `flesh`, `glow_danger` · nodes: `root`, `body`, `cap`, `puffs` · clips: `drift`, `swell`, `burst`
 
 - **Now:** a squat mushroom-like dome (`cap`, `spore`) over a short stalk body (`flesh`) with four small balls (`puffs`)
-  round the rim. `swell`: over its warning steps it grows to 1.4× and the puffs light `glow_danger`. `burst`: it squashes
-  flat and the puffs vanish (the cloud is an effect).
+  standing out round the rim. `swell`: over its warning steps it grows to 1.4×, the puffs are pushed out and light
+  `glow_danger`. `burst`, from the pose `swell` ends in: it squashes flat and the puffs vanish (the cloud is an effect).
 - **Redesign:** a floating puffball with a frilled ochre cap and dusty spots, little stubby legs it never uses. When
   touched it inflates like an offended pufferfish, its spots glowing, then bursts in a soft cloud.
 - **Image prompt:** A floating ochre puffball creature with a frilled cap and dusty spots, inflating and glowing at the
@@ -93,8 +94,9 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 
 `prism_swimmer` · organism · radius 0.35 · slots: `crystal`, `glow_rare` · nodes: `root`, `body`, `tail`, `prisms` · clips: `swim`, `flee`, `shimmer`
 
-- **Now:** a tiny swimmer's shape in `crystal` with three small `glow_rare` prisms along its back. `shimmer`: the prisms pulse
-  through the colours of the rare light.
+- **Now:** a tiny swimmer's shape in `crystal`, slimmer, with a forked tail and three small `glow_rare` prisms across its
+  back that stand out at both sides: a toothed outline. `flee`: as the tiny swimmer's. `shimmer`: the prisms pulse twice (the
+  client takes them through the colours of the rare light).
 - **Redesign:** a swimmer made of living glass that splits light into rainbows on the silt below; it feeds on crystals and
   appears only while energy surges. When it flees it leaves a short trail of colour.
 - **Image prompt:** A tiny swimmer made of living glass with prisms along its back, casting small rainbows on the sandy silt,

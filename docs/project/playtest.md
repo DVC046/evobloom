@@ -140,3 +140,5 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.B1, twenty modules: `pnpm e2e` on the phone 50 of 50 (before the last two algae of `pools_tunnels_b`; `pools` again after). `pnpm balance`
   597 of 600 won, 3 died, medians 77, 67 and 112 s. Slow tests of worldgen and game-core green, after one find: a grown body in a dead-end
   `pools_tunnels_b` had too little food outside the narrow part and grazed there past five minutes; it has more now. Not played by hand.
+- 2026-12-24 M3.B2, the four remaining organisms: their sheets looked at, asset tests green (30). Outlines at 64 px: the closest pair of all seven shares 74 %
+  (predator and cell), of the new ones 72 % (predator and drifter). Not seen in the game: nothing plays their own clips before M3.C1.

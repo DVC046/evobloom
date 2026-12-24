@@ -15,10 +15,12 @@ entry in this folder.
 | `camouflage_skin` | part | 80 / 240 | `membrane`, `rock_dark` | `patches`, `rank_2`, `rank_3` | `fade` | — | — |
 | `electric_membrane` | part | 164 / 240 | `biomech`, `glow_energy` | `node_1`, `node_2`, `node_3`, `arc`, `rank_2`, `rank_3` | `charge`, `discharge` | — | — |
 | `energy_crystal` | resource | 42 / 120 | `crystal`, `glow_energy` | — | — | `root` pulse 1.8 s | — |
+| `floating_grazer` | organism | 272 / 700 | `membrane`, `flesh`, `eye` | `body`, `sail`, `tendrils` | `drift`, `graze` | — | — |
 | `genesis_node` | structure | 1016 / 1500 | `shell`, `rock_dark`, `biomech`, `glow_energy` | `base`, `petal_n`, `petal_e`, `petal_s`, `petal_w`, `core` | `dormant`, `waking`, `awake` | — | — |
 | `nutrient_cell` | organism | 320 / 700 | `membrane`, `glow_bio` | `body`, `nucleus`, `bud` | `drift`, `divide` | — | — |
 | `nutrient_particle` | resource | 20 / 120 | `glow_bio` | — | — | `root` bob 2.4 s | — |
 | `primitive_blob` | body | 480 / 800 | `membrane`, `core`, `eye`, `eye_dark` | `body`, `core`, `eye_l`, `eye_r` | `idle`, `swim`, `feed`, `hurt`, `evolve`, `dissolve` | — | — |
+| `prism_swimmer` | organism | 76 / 700 | `crystal`, `glow_rare` | `body`, `tail`, `prisms` | `swim`, `flee`, `shimmer` | — | — |
 | `propulsion_tail` | part | 156 / 240 | `membrane`, `flesh`, `glow_bio` | `segment_1`, `segment_2`, `fin`, `rank_2`, `rank_3` | `beat`, `burst` | — | — |
 | `rare_matter` | resource | 112 / 120 | `shell`, `glow_rare` | — | — | `root` spin 8 s | — |
 | `regenerative_cells` | part | 208 / 240 | `flesh`, `glow_bio` | `cell_1`, `cell_2`, `cell_3`, `cell_4`, `cell_5`, `rank_2`, `rank_3` | `mend` | — | — |
@@ -27,3 +29,5 @@ entry in this folder.
 | `silt_floor` | terrain | 68 / 200 | `silt` | — | — | — | `a`, `b`, `c`, `d` |
 | `silt_shoal` | terrain | 84 / 200 | `silt`, `rock` | — | — | — | `a`, `b` |
 | `small_hunter` | organism | 408 / 700 | `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
+| `spore_drifter` | organism | 406 / 700 | `flesh`, `spore`, `glow_danger` | `body`, `cap`, `puffs` | `drift`, `swell`, `burst` | — | — |
+| `tiny_swimmer` | organism | 248 / 700 | `flesh`, `eye` | `body`, `tail` | `swim`, `flee` | — | — |
