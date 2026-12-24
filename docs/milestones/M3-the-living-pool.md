@@ -58,8 +58,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: S · needs: M3.A4, M3.A2, M3.A8
 - touches: packages/worldgen/src/fair.slow.test.ts, packages/game-core/src/fair.slow.test.ts
 - read: docs/game/07-fairness.md · docs/game/06-generation.md#fairness
-- do: `poolProblems` and 1,000 seeds are there (M3.A4; a map takes 40 ms, so 10,000 take about 7 minutes: speed `reachFrom` up first). Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
-  survives the first minute on 99 % of seeds; from wherever the creature may grow it still reaches the goal (M3.A8); 95 % of seeds give no damage in the first 20 s (on the first pool: cautious 96.5 %, greedy 87 %, random 70 %).
+- do: `poolProblems` and 1,000 seeds are there (M3.A4; a map takes 40 ms, so 10,000 take about 7 minutes: speed `reachFrom` up first: it also holds the page up as a run opens, 30 ms on a desktop, worldgen.md#from-a-seed). Slow tests: 10,000 seeds pass reachability by radius, start safety, goal reachable, food near the start; the cautious player
+  survives the first minute on 99 % of seeds; from wherever the creature may grow it still reaches the goal (M3.A8); 95 % of seeds give no damage in the first 20 s (on pools by seed, 200 each: cautious and greedy 100 %, random 94 %).
 - done when: The slow tier is green and a failing seed is printed as a reproducible case.
 
 ### M3.A6 · Pressure over a run
@@ -67,7 +67,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-core/src/pressure.ts, packages/shared/src/schemas/content.ts, packages/game-data/data/biomes/**
 - read: docs/game/05-ecosystem.md#pressure · docs/game/10-design-guidance.md#what-we-measure · docs/systems/balance.md
 - do: Pressure rises with time and size class: more hunters at their max, shorter event cooldowns, from numbers in the biome.
-  Runs keep the length M3.A7 gave them. Nearly nobody dies today (1 of 600): the pool should be able to win. Measure
+  Runs keep the length M3.A7 gave them. Nobody dies today (0 of 600 on pools by seed): the pool should be able to win. Measure
   Overcharge, now that pools have crystals.
 - done when: `pnpm balance` shows medians of 1–3 minutes still, and deaths in new bands written into docs/systems/balance.md.
 
@@ -75,7 +75,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: A · size: M · needs: M3.D3, M3.A8
 - touches: packages/game-data/data/objectives/**, packages/game-core/src/players/**, packages/game-core/src/golden/**, e2e/specs/**
 - read: docs/systems/balance.md · docs/game/02-core-loop.md#the-objective
-- do: Runs of 23–39 s (dividing cells made the random player's shorter, M3.A1) end before most events may come (from 20–40 s). A 4 × 3 pool alone hardly helps. M3.G0 tried, on 12 such
+- do: Runs of 43–59 s on pools by seed (M3.D3; 23–39 s on the first pool) leave events (from 20–40 s) little time. M3.G0 tried, on 12 such
   pools, 36 runs a player (cautious / greedy / random): 40 energy and two evolutions 29 / 34 / 62 s; with M3.A8's rule **100 and
   three 74 / 63 / 113 s**, 140 and five 96 / 80 s (random not measured). **The director's choice, open (M3.G1);**
   recommended: 100 and three, since people are slower than these players. Build that as the default, in data only; measure
@@ -161,7 +161,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: apps/client/src/perf/**, e2e/specs/perf.spec.ts
 - read: docs/systems/client.md#what-a-frame-costs · docs/systems/simulation.md#the-cost
 - do: Measure frame time and step cost in a full generated pool with events, on the desktop, whole and with the processor
-  slowed (the browser's throttling); fix what is over; the ground of 4 × 3 modules out of view costs nothing; a full pool joins
+  slowed (the browser's throttling); how long a run takes to open; fix what is over; the ground out of view costs nothing already (M3.D3); a full pool joins
   the step cost test; a perf spec that fails when a scripted run passes the draw budget.
 - done when: 300 things within the budgets on the desktop; numbers in docs/systems/client.md; the phone's 60 fps is on M3.G1.
 
@@ -190,7 +190,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: G · size: S · needs: M3.A5, M3.A6, M3.A7, M3.B1, M3.B3, M3.C2, M3.C3, M3.D1, M3.D2
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
-- do: Ten runs each by three people on new seeds: do runs feel different; is danger readable and fair; does the pool feel alive?
+- do: Every visit starts on seed 1 (`seedOf`), so its first pool is always the same: draw a visit's first seed before people play. Ten runs each by three people on new seeds: do runs feel different; is danger readable and fair; does the pool feel alive?
   On a real phone: 60 fps in a full pool (`&perf`)? **To decide:** how long a run is, by its objective (M3.A7: 100 energy and three
   evolutions by default); whether growth that waits for a way out (M3.A8) is understood. Correct M4's cards.
 - done when: The director agrees; the fairness slow tier is green.

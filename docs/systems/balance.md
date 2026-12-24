@@ -19,22 +19,22 @@ What scripted players find on the real data (`packages/game-core/src/players`). 
 `pnpm balance [--player cautious|greedy|random] [--seeds 200]` (`tools/scripts/balance.mjs`) plays seeds 1 to n with all six unlocked, in a
 worker thread per core but one. For each player it prints the bands (`players/bands.ts`, which the slow test holds too; ✖ marks a broken one,
 the exit code stays 0), and by mutation the pick rate (taken of the cards shown) and the wins of the runs that had it. `.logs/balance.csv`
-gets a row for every run. 1,002 runs took 25 and 49 s on a busy six-core desktop.
+gets a row for every run. 600 runs on pools by seed took 60 s on a busy six-core desktop.
 
 ## Whole runs
 
-`balance.slow.test.ts` holds the bands; 200 seeds each on the first pool, all six unlocked, 2026-12-23:
+`balance.slow.test.ts` holds the bands; 200 seeds each, every seed its own pool (`poolOf`), all six unlocked, 2026-12-24:
 
 | Player | Seconds at 5 / 50 / 95 % | Won · died | Mutations, median | Size, median | Unhurt for 20 s |
 | ------ | ------------------------ | ---------- | ----------------- | ------------ | --------------- |
-| cautious | 21 / 23 / 39 | 200 · 0 | 3 | 3 | 97 % |
-| greedy | 28 / 33 / 41 | 200 · 0 | 5 | 5 | 87.5 % |
-| random | 22 / 39 / 65 | 200 · 0 | 3 | 3 | 73.5 % |
+| cautious | 29 / 43 / 73 | 200 · 0 | 3 | 3 | 100 % |
+| greedy | 34 / 53 / 73 | 200 · 0 | 5 | 5 | 100 % |
+| random | 34 / 59 / 103 | 200 · 0 | 3 | 3 | 94 % |
 
-Since rules 12 nutrient cells divide (M3.A1): the random player finds food sooner (its median was 51 s), and its band moved from 40–65 to 30–50 s.
+On the first pool, until M3.D3, the medians were 23, 33 and 39 s and 97, 87.5 and 73.5 % were unhurt for 20 s. Likely why: longer ways, and no hunter's den by the start.
 
 **The runs are shorter than the design's 1–3 minutes.** The choice of mutations does not set their length: with the
-start pool's four alone the medians are 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and
+start pool's four alone the medians were, on the first pool, 24, 31 and 51 s. Asking for 140 energy and five evolutions instead of 40 and two gave 68, 63 and
 125 s, but shut some of the largest creatures in (M3.A8). M3.A7 owns it.
 
 ## What a mutation is worth

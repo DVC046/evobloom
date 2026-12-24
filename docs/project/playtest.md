@@ -127,3 +127,7 @@ For people to check: marked `CHECK`.
   `run`, `life`, `swim` then passed alone on three screens); after it 272 passed, 10 failed in 55 min: the feedback run no longer dies in the
   den on any screen, on the phone alone too (despite M3.A1's green phone run), and four others once each (debt.md, M2.D4).
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.
+- 2026-12-24 M3.D3, busy machine: `pnpm e2e pools --all` 6 passed, two pools on every screen. Phone: flow, run, dev, swim, life, hud, choice, canvas all
+  passed (28); `effects` 4 of 5 before and after the change, the feedback run timing out both times (debt.md, M2.D4). Three projects at once in a
+  measuring run: two pages took no step in 30 s; alone each passed. `pnpm balance`, a pool a seed: 600 of 600 won, medians 43, 53 and 59 s.
+- CHECK at M2.G1 and M3.G1: is a run too short? By scripted players 43 to 59 s; 100 energy and three evolutions would make it one to two.

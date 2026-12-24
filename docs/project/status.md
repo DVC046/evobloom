@@ -1,20 +1,19 @@
 # Status
 
-Counts and free cards: the board (`pnpm work`), never copied here. Updated 2026-12-23.
+Counts and free cards: the board (`pnpm work`), never copied here. Updated 2026-12-24.
 
 A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Where we are
 
-- **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the first pool, a fixed map of
-  2 × 2 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
+- **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the pool of its
+  seed, 4 × 3 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md).
-- **The pool is not alive yet:** four of seven organisms, the events and maps by seed come with M3.
+- **The pool is not alive yet:** four of seven organisms and the events come with M3.
 
 ## Next
 
-M3, re-read on 2026-12-23. Free in each lane: A1, A8 (A) · B2, B4 (B) · C3 (C) · D2 (D). Longest way: B4 → A4 → D3 → A7 → A6; A1 → A2 → A3
-beside it.
+M3: the maps are in the game. Longest way: A8 → A7 → A6; A2 → A3 beside it.
 
 ## Waits on the director
 

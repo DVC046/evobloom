@@ -107,7 +107,7 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
 
 `RunScreen.tsx` stacks canvas, `PlayArea` and HUD; `RunScene.tsx` starts stepping once the pool kit, the creature's model and the pool's life are loaded: nothing bites unseen; its `Drive` mounted
 before all that reads the view. `aim.ts` finds the place under a pointer through the camera, at the height of the creature's
-middle. `samples.ts` names the fixed maps (`first_pool`); `runOptions` gives every run its map, its seed (`?seed` or 1, then one
+middle. `samples.ts` makes the pool of the seed (`seeded`) or a fixed one (`first_pool`); `runOptions` gives every run its map, its seed (`?seed` or 1, then one
 more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 
 **Title, run, result.** The flow store (`app/flow.ts`) counts the runs of a visit (`runs`, the run screen's key: a new run is a new
@@ -141,7 +141,7 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
 | 2026-12-23, the field, no frame cap | Draws | Frame time |
 | ----------------------------------- | ----- | ---------- |
 | Desktop (Radeon RX 580), 390 × 844 at ×2 and 1440 × 900 | 73 | 1.2–1.4 ms, WebGPU and WebGL 2 alike |
-| The first pool, the same windows: 208k triangles | 26 | 1.3–1.5 ms, WebGPU and WebGL 2 alike |
+| Pools of seeds 1 and 2: 100k triangles, as the first pool | 101 | holds 75 Hz |
 | The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | holds the display's 75 Hz, as without it; WebGL 2 the same |
 | The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
 | The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |

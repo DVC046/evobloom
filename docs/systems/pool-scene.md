@@ -43,7 +43,8 @@ What a run draws in the canvas of client.md: the creature, the pool round it, an
 
 **The pool**, `src/rendering/pool/`: `layout.ts` places the kit's pieces on a `PoolMap` as plain data (the same map always looks the
 same; fronds never on a marked cell; `RIM` rows of rock round the map, plain slabs behind), `kit.ts` loads its models
-(`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot.
+(`rendering/models.ts`: any glb by the manifest, freed with its canvas), `Pool.tsx` draws one instanced mesh per look and slot,
+filled with the pieces round the view (`patchFor`, again after 2 u): the cost does not grow with the map.
 
 ## Organisms and food
 

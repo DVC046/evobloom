@@ -1,8 +1,8 @@
 # Worldgen
 
 `packages/worldgen`: hand-made modules joined into a pool. Headless; modules arrive as an argument, picked by role, never by
-id. Why: ADR 0012. The roles, the legend and the joining rules: docs/game/06-generation.md. Nothing plays the maps from a seed
-yet (M3.D3): the game is on `firstPool`.
+id. Why: ADR 0012. The roles, the legend and the joining rules: docs/game/06-generation.md. Every run of the game and
+of `pnpm balance` plays the pool of its seed; `firstPool` is for the specs that know it (`/?play=first_pool`).
 
 ```ts
 const { map, problems, sealed } = generateMap({ biome, modules: MODULES, radii: body.radius, seed }); // or firstPool, assembleMap(layout)
@@ -58,8 +58,9 @@ size. Each try draws from its own fork (`map/try_<n>`):
 After `MAX_TRIES` (32) comes `safeLayout`, the same for every seed. The result adds `tries` and `safe` to an assembly. Data that cannot
 make a map (a role missing, no place for a territory: 2 × 2) comes back as `problems`.
 
-The slow test makes 1,000 pools and prints their tries: 5.6 % needed a second try, none more than three. A map takes about 40 ms on
-a desktop, nearly all of it the two floods of the check. New or changed modules move `generate.test.ts`'s snapshots.
+The slow test makes 1,000 pools and prints their tries: 5.6 % needed a second try, none more than three. A map takes about 30 ms on
+a desktop, 146 ms at worst of 60 (more than one try), nearly all of it the two floods of the check; it holds the page up once, as a run
+opens. In the browser with the processor slowed six times: 370 ms at worst of 40. Not measured on a phone. New or changed modules move `generate.test.ts`'s snapshots.
 
 ## Reachability
 

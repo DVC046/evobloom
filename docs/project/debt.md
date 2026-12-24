@@ -22,3 +22,5 @@ ship with it).
 - [M2.D4] With M3.A1's rules 12 and the bite on purpose merged, the mutations' run passed 2 of 6 (phone, busy machine; not measured without M3.A1).
   It misses `fx_discharge`, mostly `fx_heal` too. One miss traced: bitten at the den, class 3, and still there at the end, so `swimTo(DODGE)` threw
   at once and the loop's `catch` hid why.
+- [M2.D4] The feedback run (`effects`, phone) failed 2 of 2 on 2026-12-24, on ea6994d and after M3.D3: no result 360 s after the swim to the den,
+  the run still going. The mutations' run passed both times.
