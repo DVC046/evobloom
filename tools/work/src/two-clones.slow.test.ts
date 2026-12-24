@@ -2,8 +2,12 @@
 // #the-same-card-twice): the guard, park and share, questions and replies, waits, lost claims.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Team } from './clones.ts';
+
+// Each test starts a dozen or more processes (git, node, the hooks), one after the other: 5 s alone, but on a busy
+// machine one took past 30.
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const team = new Team();
 const { alice, bob } = team;

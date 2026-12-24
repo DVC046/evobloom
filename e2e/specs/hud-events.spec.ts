@@ -1,11 +1,11 @@
 // The events on the HUD (docs/game/13-ui-ux.md#the-hud): each one's banner as it warns, out of the thumb's place
 // and clear of the bar; the migration's arrow where it will enter; a bloom on screen, and its leftovers gone at its end.
 import type { Page } from '@playwright/test';
-import { callEvent } from '../fixtures/stage';
+import { callEvent, goToEvent } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
 /** Runs `change` on the event of the pool now (null when there is none), in the page. */
-const onEvent = (page: Page, change: 'goThere' | 'endSoon' | 'leftovers') =>
+const onEvent = (page: Page, change: 'endSoon' | 'leftovers') =>
   page.evaluate(async (change) => {
     const path = '/src/game/current.ts';
     const { currentSession } = await import(/* @vite-ignore */ path);
@@ -22,10 +22,7 @@ const onEvent = (page: Page, change: 'goThere' | 'endSoon' | 'leftovers') =>
       return left;
     }
     if (!now) return null;
-    if (change === 'goThere') {
-      world.creature.x = now.x;
-      world.creature.y = now.y;
-    } else now.ends = world.step + 30;
+    now.ends = world.step + 30;
     return 0;
   }, change);
 
@@ -75,7 +72,7 @@ test("a bloom's food lies there while it lasts, and its leftovers are gone at it
   await callEvent(page, 'bloom');
   const banner = page.getByTestId('hud-event');
   await expect(banner).toHaveAttribute('data-phase', 'warned');
-  await onEvent(page, 'goThere');
+  await goToEvent(page);
   await expect(banner).toHaveAttribute('data-phase', 'begun', { timeout: 30_000 });
   await expect.poll(() => onEvent(page, 'leftovers')).toBeGreaterThan(0);
   await shot('hud-event-bloom-begun');

@@ -17,6 +17,16 @@ export const callEvent = (page: Page, kind: EventKind): Promise<void> =>
     d.nextAt = world.step;
   }, kind);
 
+/** Puts the creature at the place of the event that warns or goes on now. */
+export const goToEvent = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { creature, director } = currentSession().world;
+    creature.x = director.now.x;
+    creature.y = director.now.y;
+  });
+
 /** Every biter leaves the creature alone from now on. */
 export const calm = (page: Page): Promise<void> =>
   page.evaluate(async () => {

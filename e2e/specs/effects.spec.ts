@@ -3,7 +3,7 @@
 import type { RunState } from '../fixtures/driver';
 import { filmEffects } from '../fixtures/film';
 import { replay } from '../fixtures/replay';
-import { bringPredator, callEvent, calm } from '../fixtures/stage';
+import { bringPredator, callEvent, calm, goToEvent } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
 const FEEDBACK = [
@@ -200,8 +200,18 @@ for (const kind of ['bloom', 'surge', 'migration'] as const)
     await expect
       .poll(async () => Object.keys((await game.effects()).shown), { timeout: 30_000 })
       .toContain('fx_event');
+    // The tint lies round the event's place, and fades in over the warning (180 steps or more).
+    await goToEvent(page);
+    const after = async (steps: number) => {
+      const { step } = await game.state();
+      await expect
+        .poll(async () => (await game.state()).step, { timeout: 60_000 })
+        .toBeGreaterThan(step + steps);
+    };
+    await after(100);
     await shot(`event-${kind}-warned`);
     await game.waitFor('event_started');
+    await after(20);
     await shot(`event-${kind}-started`);
     // With the ambience on: within the draw budget, and the frame time for the record (client.md#what-a-frame-costs).
     const r = await game.renderer();
