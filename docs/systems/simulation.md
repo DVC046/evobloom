@@ -18,7 +18,7 @@ run({ map, content, seed, start, log }); // the same world again
 `world.ts`. Made only by `createWorld`, changed only by `step`.
 
 - **`WorldMap`** is the part of worldgen's `PoolMap` the simulation reads: `width`, `height`, `cells` (row-major codes),
-  `start` and `goal` as cells, `spots` (a cell and its kind of food), `homes` (a cell and who lives there), `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits. It grows as systems need more.
+  `start` and `goal` as cells, `spots` (a cell and its kind of food), `homes` (a cell and who lives there), `cols` and `modules` (id and role of each place, null for none). It is structural: a `PoolMap` with these fields fits.
 - **`Content`** is passed in, never imported: bodies, mutations, organisms, resources and events as `@eb/game-data` lists
   them, the map's one `biome`, the run's one `objective`. The world holds it by id (`ContentIndex`); look things up there,
   never iterate a `Map`.
@@ -34,10 +34,7 @@ run({ map, content, seed, start, log }); // the same world again
 → `world.step + 1`. With an open offer only a frame that chooses is a step (creature.md#evolution). During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → foraging → effects → growth → evolution → director → spawns →
-objective → discoveries (#discoveries). So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
-`feed` in the contacts, `playEffects` in the effects (creature.md#the-effects-line), `grow`, `evolve`, `regrow` in the spawns and `pursue` for the objective; the director is
-empty (`none`) until its card comes. A world with `ended` set no
-longer changes; a further step only empties the events.
+objective → discoveries. A world with `ended` set no longer changes; a further step only empties the events.
 
 ## The objective
 
@@ -54,20 +51,17 @@ the goal's light (`held`). `pursue` runs last in the step.
 
 ## The summary
 
-`summary.ts`. `RunTally`: `take(world)` once after every `step` (live, or in `run`'s `onStep`), then `summary(world)` gives a `RunSummary`,
-plain data: outcome (null while it goes on), steps, size class, energy, biomass, mutations, objective, what it ate, what hurt it and what
-killed it, the cards taken (`choices`: a further rank counts, the starting adaptation does not) and `discoveries`, the content ids it met in
-its order, as the archive keeps them. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0.
-The type is a Zod schema in @eb/shared (`schemas/summary.ts`), so the host's `finishRun` takes the same (host.md).
+`summary.ts`. `RunTally`: `take(world)` after every `step` (live, or `run`'s `onStep`), then `summary(world)` gives a `RunSummary`, a schema of
+@eb/shared that the host's `finishRun` takes too: outcome (null while it goes on), steps, size class, energy, biomass, mutations, objective,
+`choices` (cards taken; the starting adaptation is none), what it ate (`count` eaten up whole, `biomass` bites included), what hurt and
+killed it, and `discoveries`, the content ids it met in order.
 
 ## Discoveries
 
-`discover.ts`, last in the step: what the run meets for the first time (docs/game/08-discovery.md#what-can-be-discovered) emits
-`discovered` (`kind`, `id`) once a run. An organism eaten by the creature, or seen: any of its kind with its edge within `SEEN_RADIUS`
-(5 u) of the creature's centre for `SEEN_STEPS` (30) steps, together over the run; a mutation grown (`mutated`), a synergy turned on, an
-event lived through (`event_ended`), food with `discovery` eaten up. `world.discovering` keeps what was met; it follows from the events and
-is not hashed. The run lists all it met; what is new to the player is the host's, against the archive. Each golden file lists its
-run's discoveries.
+`discover.ts`, last in the step, emits `discovered` (`kind`, `id`) once a run for what the run first meets
+(docs/game/08-discovery.md#what-can-be-discovered): an organism eaten, or seen (its kind's edge within `SEEN_RADIUS`, 5 u, of the creature for
+`SEEN_STEPS`, 30, in all), a mutation grown, a synergy turned on, an event ended, `discovery` food eaten up. `world.discovering` follows
+from the events: not hashed. What is new to the player is the host's. Golden files list them.
 
 ## Food
 
@@ -155,11 +149,8 @@ The test plays one run 40 times and takes each batch's fastest time: others only
 | first pool | 1.7–2.1 µs | 2.0–3.3 µs | 13.9–15.1 | 14, 21 |
 | living pool | 15.4–18.8 µs | 17.8–21.8 µs | 127–131 | 128, 192 |
 
-Rules 8 to 15 made it 40 % dearer on purpose (M3.D1 timed each): roles, spores, refills (M3.A2)
-most, then the director (M3.A3); none stands out.
-
-The processor was 40–70 % busy; at 100 % the times near double; the costs hold. It does not see a slowdown under about
-1.5 times (read the printed line), nor pauses that move between rounds (garbage collection).
+The processor was 40–70 % busy; at 100 % the times near double, the costs hold. It misses a slowdown under 1.5 times and
+garbage-collection pauses.
 
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps
 32.1, bundled, in plain Node, i5-10400 busy: under the 62.5. 120 organisms: 81.6 and 104.7, over it. Vitest makes it some five
@@ -172,6 +163,6 @@ times dearer (it wraps every import): the test holds only its cost (usual 640). 
 ## Tests
 
 `input.test.ts`, `step.test.ts` (10,000 steps, a changed frame, the golden hash, on a hand-written map and content, so data
-changes do not move it), `log.test.ts`, `run.test.ts` (a run equals its replay; the endings), `objective.test.ts`, `food/food.test.ts`. `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
+changes do not move it), `log.test.ts`, `run.test.ts` (a run equals its replay; the endings), `objective.test.ts`, `discover.test.ts`, `food/food.test.ts`. `tools/validation/src/source-rules.test.ts` refuses `Math.random`, the clock and engine-rounded
 math (`Math.sin`, `**` …) in the rules.
 
