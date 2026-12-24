@@ -131,6 +131,8 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
   safe area, above the thumb's 40 % in `column`); the HUD measures it into `feed.edge`.
 - An arrow is for whatever hunts the player's creature from out of view (amber, an eye), and turns to danger once it attacks (red, a warning
   sign, pulsing): a lunge is so short that its warning alone is nearly always in view.
+- The compass (`compassOf`), one arrow at most: to the goal in its step; before it to the nearest food the creature may eat, in a
+  straight line and only while none is in the window. An open chevron without a ring (pale for food, green for the goal), under the threats.
 - A synergy turned on (hidden ones too): its name under the bar for 3 s.
 
 ## What a frame costs

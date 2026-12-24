@@ -17,6 +17,7 @@ export function settle(now: HudState, next: HudState): HudState {
     evolution: same(now.evolution, next.evolution) ? now.evolution : next.evolution,
     objective: same(now.objective, next.objective) ? now.objective : next.objective,
     threats: same(now.threats, next.threats) ? now.threats : next.threats,
+    compass: same(now.compass, next.compass) ? now.compass : next.compass,
     synergies: same(now.synergies, next.synergies) ? now.synergies : next.synergies,
   };
   const parts = Object.keys(settled) as (keyof HudState)[];

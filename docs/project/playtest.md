@@ -142,3 +142,5 @@ For people to check: marked `CHECK`.
   `pools_tunnels_b` had too little food outside the narrow part and grazed there past five minutes; it has more now. Not played by hand.
 - 2026-12-24 M3.B2, the four remaining organisms: their sheets looked at, asset tests green (30). Outlines at 64 px: the closest pair of all seven shares 74 %
   (predator and cell), of the new ones 72 % (predator and drifter). `e2e life` 4 of 4 on the phone. Not seen in the game: their roles have no homes there yet.
+- 2026-12-24 M3.C3: `pnpm e2e hud --all` 39 passed, 3 skipped (the hunter's arrow, upright phones only). The compass looked at on every screen, on a run the
+  spec sets up (food emptied, the last step set): the first green was lost over algae, so it got a dark disc. Not played by hand.

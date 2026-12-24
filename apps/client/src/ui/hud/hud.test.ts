@@ -1,4 +1,4 @@
-import type { World } from '@eb/game-core';
+import { mayEat, type World } from '@eb/game-core';
 import { describe, expect, it } from 'vitest';
 import { sampleContent, sampleMap } from '../../game/samples';
 import { Session, STEP_SECONDS } from '../../game/session';
@@ -74,6 +74,57 @@ describe('the projection', () => {
     expect(hudOf(world, sightOn(world)).threats).toEqual([{ ...arrow, state: 'warning' }]);
     hunter.x = world.creature.x + 10;
     expect(hudOf(world, sightOn(world)).threats).toEqual([]);
+  });
+});
+
+describe('the compass', () => {
+  /** The first pool with one food left, `dx`, `dy` from the creature, and nobody to eat. */
+  const oneFood = (dx: number, dy: number) => {
+    const { world } = make();
+    const { food, creature: c } = world;
+    const i = food.kinds.findIndex((kind) => mayEat(c, kind));
+    food.left.fill(0);
+    food.left[i] = 1;
+    food.x[i] = c.x + dx;
+    food.y[i] = c.y + dy;
+    for (const d of world.organisms) d.health = 0;
+    return { world, i };
+  };
+  const compass = (world: World) => hudOf(world, sightOn(world)).compass;
+
+  it('points at the nearest food that can be bitten, only when none is in view', () => {
+    const { world, i } = oneFood(-30, 0);
+    const { food, creature: c } = world;
+    expect(compass(world)).toEqual({ to: 'food', key: `food:${i}`, x: 0, y: 300, angle: 180 });
+    const other = food.kinds.findIndex((kind, j) => j !== i && mayEat(c, kind));
+    food.left[other] = 1;
+    food.x[other] = c.x;
+    food.y[other] = c.y - 60;
+    expect(compass(world)?.key).toBe(`food:${i}`);
+    food.x[i] = c.x - 90;
+    expect(compass(world)).toEqual({ to: 'food', key: `food:${other}`, x: 200, y: 100, angle: -90 });
+    food.y[other] = c.y + 10;
+    expect(compass(world)).toBeNull();
+    food.left[other] = 0;
+    c.diet = [];
+    expect(compass(world)).toBeNull();
+  });
+
+  it('points at the goal in the last step, whatever food there is, until it is in view', () => {
+    const { world } = oneFood(5, 0);
+    const { creature: c, map, content } = world;
+    world.objective.done = content.objective.steps.findIndex(({ kind }) => kind === 'reach_goal');
+    c.x = map.goal.x + 0.5 - 40;
+    c.y = map.goal.y + 0.5;
+    expect(compass(world)).toEqual({ to: 'goal', key: 'goal', x: 400, y: 300, angle: 0 });
+    c.x = map.goal.x + 0.5;
+    c.y = map.goal.y + 0.5 + 40;
+    expect(compass(world)).toEqual({ to: 'goal', key: 'goal', x: 200, y: 100, angle: -90 });
+    c.y = map.goal.y + 0.5 + 10;
+    expect(compass(world)).toBeNull();
+    c.y += 30;
+    world.ended = 'quit';
+    expect(compass(world)).toBeNull();
   });
 });
 

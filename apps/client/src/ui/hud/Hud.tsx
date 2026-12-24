@@ -55,6 +55,29 @@ function Objective({ feed }: { feed: HudFeed }) {
   );
 }
 
+/** The way to the goal or to food out of view: an open chevron and no ring, where a hunter's arrow is filled and ringed. */
+function CompassArrow({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const compass = useStore(feed.store, (s) => s.compass);
+  if (!compass) return null;
+  const { to, key, x, y, angle } = compass;
+  return (
+    <span
+      key={key}
+      className={cx('eb-hud-compass', to === 'goal' && 'eb-hud-compass--goal')}
+      style={{ translate: `${x}px ${y}px` }}
+      role="img"
+      aria-label={t(`ui.hud.compass.${to}`)}
+      data-compass={to}
+    >
+      <svg viewBox="-24 -24 48 48" aria-hidden="true" style={{ rotate: `${angle}deg` }}>
+        <path d="M13 -11L21 0L13 11" />
+      </svg>
+      <Icon name={to === 'goal' ? 'objective' : 'evolution'} size={20} />
+    </span>
+  );
+}
+
 function Threats({ feed }: { feed: HudFeed }) {
   const t = useT();
   const threats = useStore(feed.store, (s) => s.threats);
@@ -193,6 +216,8 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
           />
           <SynergyLine feed={feed} />
         </div>
+        {/* Under the threats: a hunter's arrow is never covered. */}
+        <CompassArrow feed={feed} />
         <Threats feed={feed} />
       </div>
       {paused ? <Paused onResume={() => onPause(false)} onRestart={onRestart} onLeave={onLeave} /> : null}

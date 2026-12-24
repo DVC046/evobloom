@@ -88,6 +88,51 @@ test('the button and Escape pause and resume, a tab that comes back does not', a
   await expect.poll(() => game.screen()).toBe('result');
 });
 
+/**
+ * Sets the run on screen to where the compass shows: the last step far from the goal, or a pool eaten empty but for
+ * its farthest food. Through the module the page itself runs; a run that comes there by play is run.spec.ts.
+ */
+const lead = (page: Page, to: 'goal' | 'food') =>
+  page.evaluate(async (target) => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { world } = currentSession();
+    const { food, creature: c, organisms, objective, content } = world;
+    for (const o of organisms) o.health = 0;
+    if (target === 'goal') {
+      objective.done = content.objective.steps.length - 1;
+      return;
+    }
+    const far = (i: number) => (food.x[i] - c.x) ** 2 + (food.y[i] - c.y) ** 2;
+    let last = -1;
+    food.kinds.forEach((kind: { food: string }, i: number) => {
+      if (c.diet.includes(kind.food) && (last < 0 || far(i) > far(last))) last = i;
+    });
+    food.left.forEach((_: number, i: number) => {
+      if (i === last) return;
+      food.left[i] = 0;
+      food.ready[i] = 1e9;
+    });
+  }, to);
+
+for (const to of ['food', 'goal'] as const)
+  test(`the compass leads to the ${to} out of view`, async ({ page, game, shot }) => {
+    const { width, height } = page.viewportSize() as { width: number; height: number };
+    await game.play('first_pool');
+    await lead(page, to);
+    const arrow = page.locator(`[data-compass="${to}"]`);
+    await expect(arrow).toBeVisible();
+    await expect(page.locator('[data-compass]')).toHaveCount(1);
+    await shot(`hud-compass-${to}`);
+    const box = await arrow.boundingBox();
+    if (!box) throw new Error('no arrow');
+    const column = (await page.locator('[data-layout="column"]').count()) > 0;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height * (column ? 0.6 : 1));
+  });
+
 /** Round the small hunter's water, where it often gives chase from beyond the sides (seed 4). */
 const ROUND = [
   { x: 23, y: 3 },

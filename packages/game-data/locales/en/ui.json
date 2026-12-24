@@ -44,6 +44,8 @@
   "ui.hud.objective.hold": "Stay in its light",
   "ui.hud.threat.hunting": "Something out of view hunts you",
   "ui.hud.threat.warning": "An attack is coming from out of view",
+  "ui.hud.compass.goal": "The Genesis Node is this way",
+  "ui.hud.compass.food": "Food is this way",
   "ui.hud.pause": "Pause",
   "ui.hud.paused": "Paused",
   "ui.hud.resume": "Resume",

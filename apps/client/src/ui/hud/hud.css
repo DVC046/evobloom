@@ -151,7 +151,8 @@
   margin: 24px;
 }
 
-.eb-hud-threat {
+.eb-hud-threat,
+.eb-hud-compass {
   position: fixed;
   inset-block-start: -24px;
   left: -24px;
@@ -163,7 +164,35 @@
   transition: translate var(--eb-follow) linear;
 }
 
-.eb-hud-threat > * {
+/* The way on: calm and open, in no colour of danger; green like the light of the goal once it leads there. */
+.eb-hud-compass {
+  color: var(--eb-text);
+  filter: drop-shadow(0 0 3px var(--eb-abyss-950));
+}
+
+.eb-hud-compass--goal {
+  color: var(--eb-valid);
+}
+
+.eb-hud-compass svg:first-child {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eb-hud-compass .eb-icon {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-panel-strong);
+}
+
+.eb-hud-threat > *,
+.eb-hud-compass > * {
   grid-area: 1 / 1;
 }
 
