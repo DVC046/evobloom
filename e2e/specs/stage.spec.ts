@@ -1,0 +1,36 @@
+// The result's stage (docs/systems/client.md#the-result-stage): a won run shows its creature with the Genesis Node
+// awake behind it, a lost one the creature dissolving into motes. A sample result is handed to the flow store, so
+// no run has to be won or lost first; the screenshots are the card's proof (M4.B1).
+import { expect, test } from '../fixtures/test';
+
+const MUTATIONS = [
+  { id: 'propulsion_tail', family: 'mobility', name: 'mutation.propulsion_tail.name', rank: 2 },
+  { id: 'electric_membrane', family: 'energy', name: 'mutation.electric_membrane.name', rank: 1 },
+];
+
+for (const outcome of ['goal', 'died'] as const)
+  test(`the result stage on a ${outcome === 'goal' ? 'won' : 'lost'} run`, async ({ page, game, shot }) => {
+    test.setTimeout(60_000);
+    await game.open();
+    await page.evaluate(
+      ({ outcome, mutations }) => {
+        const handle = (
+          window as unknown as { __game: { flow: { getState(): { finish(r: unknown): void } } } }
+        ).__game;
+        handle.flow.getState().finish({
+          outcome,
+          steps: 3725,
+          sizeClass: 2,
+          mutations,
+          killedBy: outcome === 'died' ? 'organism.basic_predator.name' : null,
+        });
+      },
+      { outcome, mutations: MUTATIONS },
+    );
+    const stage = page.getByTestId('result-stage');
+    await expect(stage).toHaveAttribute('data-outcome', outcome);
+    await expect(stage).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+    await game.renderer();
+    await page.waitForTimeout(800);
+    await shot(`stage-${outcome}`);
+  });

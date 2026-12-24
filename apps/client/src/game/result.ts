@@ -17,7 +17,7 @@ export function resultOf(session: Session): RunResult | null {
     sizeClass: summary.sizeClass,
     mutations: summary.mutations.map(({ id, rank }) => {
       const mutation = content.mutations.get(id);
-      return { family: mutation?.family ?? '', name: mutation?.name ?? id, rank };
+      return { id, family: mutation?.family ?? '', name: mutation?.name ?? id, rank };
     }),
     killedBy: summary.killedBy && (content.organisms.get(summary.killedBy)?.name ?? null),
   };

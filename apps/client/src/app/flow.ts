@@ -18,8 +18,8 @@ export interface RunResult {
   outcome: 'goal' | 'died' | 'quit';
   steps: number;
   sizeClass: number;
-  /** The mutations taken, in the order they grew: the family, the name's key, the rank. */
-  mutations: readonly { family: string; name: string; rank: number }[];
+  /** The mutations taken, in the order they grew: the content id, the family, the name's key, the rank. */
+  mutations: readonly { id: string; family: string; name: string; rank: number }[];
   /** The name's key of what ended a death, or null. */
   killedBy: string | null;
 }

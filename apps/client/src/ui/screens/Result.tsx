@@ -1,11 +1,14 @@
 // The simple result (docs/game/13-ui-ux.md#results): how the run ended, its time and size, the mutations taken,
-// then Play again, the one bright action. Card M4.C1 adds the creature, discoveries and Insight.
-import { type CSSProperties, useEffect, useRef } from 'react';
+// then Play again, the one bright action, under the stage with the creature it made (rendering/stage). Card M4.C1
+// adds discoveries and Insight.
+import { type CSSProperties, lazy, Suspense, useEffect, useRef } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { Icon, isIconName } from '../kit/icons';
 import { Button, Panel } from '../kit/kit';
 import './result.css';
+
+const StageCanvas = lazy(() => import('../../rendering/stage/StageCanvas'));
 
 const STEPS_PER_SECOND = 60;
 
@@ -39,6 +42,11 @@ export function Result() {
     <section className="eb-screen eb-result" data-outcome={outcome} data-testid="result">
       <div className="eb-scroll">
         <div className="eb-stack">
+          <div className="eb-result-stage">
+            <Suspense fallback={null}>
+              <StageCanvas outcome={outcome} sizeClass={sizeClass} mutations={mutations} />
+            </Suspense>
+          </div>
           <header className="eb-result-head">
             <h2>{t(`ui.result.outcome.${outcome}`)}</h2>
             <p className="eb-note">{t(`ui.result.line.${line}`, killedBy ? { who: t(killedBy) } : {})}</p>

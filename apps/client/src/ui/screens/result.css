@@ -1,6 +1,14 @@
 /* The simple result (Result.tsx): the outcome over the facts, Play again at the thumb. */
+/* The creature on its stage (rendering/stage), as tall as the window spares. */
+.eb-result-stage {
+  position: relative;
+  block-size: clamp(9rem, 34dvh, 22rem);
+  border-radius: var(--eb-radius-md);
+  overflow: hidden;
+}
+
 .eb-result-head {
-  padding-block-start: var(--eb-gap-5);
+  padding-block-start: var(--eb-gap-3);
   text-align: center;
 }
 
