@@ -124,7 +124,8 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: B · size: M · needs: M3.A3
 - touches: apps/client/src/rendering/effects/**, apps/client/src/rendering/pool/**
 - read: docs/game/compendium/effects.md · docs/game/11-art-direction.md#light
-- do: `fx_motes`, `fx_caustics`, `fx_wake`, `fx_spore_cloud`, `fx_event` tints, `fx_discovery`.
+- do: `fx_motes`, `fx_caustics`, `fx_wake`, `fx_spore_cloud`, `fx_event` tints, `fx_discovery`; bubbles rising from the
+  `bubble_vent`s (`PoolLayout.vents`, drawn still by M3.B1).
 - done when: A phone screenshot of each event; frame time within the budget with ambience on.
 
 ## Lane C

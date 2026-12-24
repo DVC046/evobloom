@@ -1,7 +1,6 @@
 // No map shuts a creature in, however large it grows (docs/systems/creature.md#growth), and what the map's part costs.
 import { MUTATIONS } from '@eb/game-data';
-import { MODULE_SIZE } from '@eb/shared/schemas';
-import { type PoolMap, reachFrom } from '@eb/worldgen';
+import { moduleAt, type PoolMap, reachFrom } from '@eb/worldgen';
 import { expect, it } from 'vitest';
 import { playRun } from '../players/play';
 import { createPlayer, PROFILES } from '../players/player';
@@ -24,14 +23,18 @@ const LONG = {
 };
 const unlocked = MUTATIONS.map((m) => m.id);
 
-/** Where a run begins: as always, or fed up to the last class but still small, in the middle of the chamber. */
+/** Where a run begins: as always, or fed up to the last class but still small, at the chamber's rare matter. */
 type Begin = (world: World) => boolean;
 const asAlways: Begin = () => true;
 const inTheChamber: Begin = ({ map, creature, body }) => {
-  const at = map.modules.findIndex((m) => m?.role === 'chamber');
-  if (at < 0) return false;
-  creature.x = ((at % map.cols) + 0.5) * MODULE_SIZE;
-  creature.y = (Math.floor(at / map.cols) + 0.5) * MODULE_SIZE;
+  if (!map.modules.some((m) => m?.role === 'chamber')) return false;
+  // An open cell of every chamber; its middle may be rock.
+  const inside = map.spots.find(
+    (s) => s.kind === 'rare' && moduleAt(map as PoolMap, s.x, s.y)?.role === 'chamber',
+  );
+  if (!inside) throw new Error('a chamber without rare matter');
+  creature.x = inside.x + 0.5;
+  creature.y = inside.y + 0.5;
   creature.biomass = body.growAt.at(-1) as number;
   return true;
 };

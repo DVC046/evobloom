@@ -137,3 +137,6 @@ For people to check: marked `CHECK`.
 - CHECK at M3.G1: is a run of 100 energy the right length for people? Scripted players take one to two minutes.
 - 2026-12-24 M2.D4, busy machine: phone alone, the feedback run passed and the mutations' run 4 of 4 at once; `run` (desktop), `swim` (tablet), `hud`
   (small) passed alone. `pnpm e2e --all` 291 passed, 3 failed (37 min; fixed), then 288 passed, 6 failed (52 min, heavier load; debt.md, M2.D4).
+- 2026-12-24 M3.B1, twenty modules: `pnpm e2e` on the phone 50 of 50 (before the last two algae of `pools_tunnels_b`; `pools` again after). `pnpm balance`
+  597 of 600 won, 3 died, medians 77, 67 and 112 s. Slow tests of worldgen and game-core green, after one find: a grown body in a dead-end
+  `pools_tunnels_b` had too little food outside the narrow part and grazed there past five minutes; it has more now. Not played by hand.
