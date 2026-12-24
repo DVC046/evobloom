@@ -50,16 +50,26 @@ filled with the pieces round the view (`patchFor`, again after 2 u): the cost do
 
 `src/game/organisms/` and `src/game/food/` draw what lives and grows in the pool, read from the world by reference once a frame.
 
-- `life.ts`: `useLife(world)` loads one **herd** per organism kind and per resource, sized to how many the world holds, and the
+- `life.ts`: `useLife(world)` loads one **herd** per organism kind and per resource, sized to the most of each that can live at
+  once (game-core's `mostAlive`: as many as now, the population's `max`, what events bring, a divider's `cap`) and 8 dissolving, and the
   Genesis Node on the map's goal (`GOAL_ASSET`). A model not made yet is a placeholder: a low ball in `flesh`.
 - `herd.ts`: one instanced mesh per node and slot of a model, so draw calls grow with the kinds, never the numbers. The glb stays a
   template: posed for each instance by its clips and motions, each mesh's place written into the instance. Eyes and lights cast no shadow.
+  A herd with nothing in view draws nothing.
+- `view.ts`: the camera's frustum, once a frame; an organism out of it (with a margin of 1 u) is neither posed nor drawn. No level of
+  detail: from above, all in view is about equally far.
 - `glow.ts`: the glow slots again, lit by the instance's own `instanceGlow` attribute instead of the library's one level per slot:
   one hunter's warning lights that hunter only. `flash.ts` does the same for a hit: the body turns to the danger colour by its own
-  `instanceFlash` and fades over `BODY.hurt.flash`, like the creature's.
+  `instanceFlash` and fades over `BODY.hurt.flash`, like the creature's. A new stun flashes the same, hurt or not (the pulse).
 - `states.ts` picks the clip by the world's state, by the contract's names, never by id: `swim` (or `drift`) at ease; `warn` stretched
   to the data's `warn` steps, its `glow_danger` from 0.45 to full; `lunge` by how far along its reach; `bite` over `BITE_STEPS`; the danger
-  dark again over `COOL_SECONDS`; `stunned`; the dead `dissolve`, then go. Loops last `LOOP_SECONDS`; reduced motion holds them, never a warning.
+  dark again over `COOL_SECONDS`; `stunned`; `flee` while it asks for over ¾ of its top speed (wandering and schooling ask for half);
+  `shimmer` for 0.8 s in every 4 at ease, its glow swelling; what bursts on touch `swell`s over its `onTouch.warn` steps (lit like a
+  warning, and the effects' `fx_warn` follows it: `warningIn`), then `burst`s in `BURST_SECONDS` and holds flat while its cloud lasts;
+  the dead `dissolve`, or without the clip (the four smaller kinds) shrink away over the same `DISSOLVE_SECONDS`, then go. Loops last
+  `LOOP_SECONDS`; reduced motion holds them and leaves out the shimmer, never a warning.
+- A `divided` event (`Organisms.tsx`): the cell that divided plays `divide` over `DIVIDE_SECONDS`, turned so that its bud is drawn out
+  toward the new half, which is hidden until then.
 - Food: a bite plays `bitten` and hides its share of the model's nodes (the algae's fronds, in order); eaten food keeps its stump, or
   is gone until it grows back when it has no nodes.
 - The Genesis Node (`GenesisNode.tsx`): `dormant`; `waking` by the hold's share once the last step comes up, eased, closing when the
@@ -67,4 +77,5 @@ filled with the pieces round the view (`patchFor`, again after 2 u): the cost do
   creature, in a circle a little wider than its body, whatever the model or its pose.
 
 `pnpm e2e life` shoots the pool with its life (`e2e-life-start`), a predator halfway through its warning (`e2e-life-warning`), the creature
-behind the closed node (`e2e-life-node`) and a film of a bitten hunter (`e2e-life-hurt`).
+behind the closed node (`e2e-life-node`), a film of a bitten hunter (`e2e-life-hurt`) and, at step 1200, the pool's most crowded place
+within the draw budget (`e2e-life-crowd`).

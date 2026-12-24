@@ -138,6 +138,7 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
 | The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |
 | The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |
 | 2026-12-24, the first pool with the ambience and a nutrient bloom, `pnpm e2e effects` (headless, the local GPU) | 125 | 17.9 ms (not the reference phone: M0.G1) |
+| 2026-12-24, the first pool at step 1200 (30 alive), at its most crowded place (15), `pnpm e2e life` (headless, the local GPU), all six projects | 83 (out of view is not drawn) | 13.3 ms, the display's 75 Hz held (phone, desktop) |
 | The reference phone | | not measured yet (M0.G1, M1.G1) |
 
 ## The dev handle

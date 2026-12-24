@@ -161,3 +161,7 @@ For people to check: marked `CHECK`.
   sideways and WebGL 2. Once on sideways a spore cloud by the rest kept it from healing until it died: it now moves its rest on when hurt, and plays
   again after a death. The choice on desktop once found no offer on its meals (food divides): it feeds on. `pnpm e2e --all` twice in a row: 306 passed,
   6 skipped (31 and 36 min); the arrow and the won run passed on small both times. The film looked at on small. Not played by hand.
+- 2026-12-24 M3.C1: `pnpm e2e life --all`: 30 passed; a crowded pool at step 1200 (30 alive, 15 round the creature) within the budget, 83
+  draws on every project, as many as at the start (what is out of view is no longer drawn), 13.3 ms on phone and desktop (75 Hz held,
+  headless). Looked at the phone's and the desktop's shot: cells, swimmers, the node; the swell, burst, divide and flee only by unit
+  tests, not filmed. Not played by hand.

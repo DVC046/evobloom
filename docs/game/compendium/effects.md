@@ -103,7 +103,7 @@ swap any of them for a particle or shader effect behind the same id.
 
 - **Now:** `fx_pulse_charge`: over the charge the core's `glow_energy` grows, four sparks circle the membrane and the pulse's reach
   shows faintly on the floor. `fx_pulse`: a `glow_energy` ring to the pulse's radius in 6 steps with three short zig-zag lines;
-  organisms hit flash (their `fx_hurt`; the stunned alone: M3.C1). `fx_heal`: a soft `glow_bio` glow over the body and three
+  organisms hit or stunned flash (the hurt also show their `fx_hurt`). `fx_heal`: a soft `glow_bio` glow over the body and three
   motes rising. `fx_synergy`: two rings in its two mutations' family colours and eight rays between them. `fx_burst`: discs in
   the mobility colour from where the burst began to the body, the tail catching up as it fades. `fx_charge`: a breathing spark
   and the ring of its reach where the burst left it; `fx_discharge`: a ring past that reach and three zig-zag lines. `fx_spore_cloud`: a sphere of 12 `spore` discs expanding to the cloud's radius, lingering as long as the cloud.
