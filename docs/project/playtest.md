@@ -197,3 +197,7 @@ For people to check: marked `CHECK`.
   the favourite on the main screen, the list, one species, two compared, the biomes. Found and fixed: a cut label in long text. The profiles were given
   their species, not won. CHECK on a phone: does the main screen's creature turn smoothly, does the keyboard leave the name in view.
 - 2026-12-24 M4.B2: `pnpm e2e ui-gallery` and `collection -g biomes` on the small phone: 3 passed. Looked at: the Pools' picture over the biome card and the seven silhouettes at ~75 px in the gallery; both read at 360 × 640. CHECK on a phone: the picture's colours against the panel.
+- 2026-12-24 M4.C2: `pnpm e2e archive --all`: 18 passed. Looked at on the phone, the small phone in long text, on its side and the desktop: a fresh
+  archive (seven silhouettes and a dim star, each with its clue), a clue with Field Notes, a full one in its four tabs, one entry with its relations.
+  Found and fixed: a clue's long word wider than its panel in long text. Found: the Spore Drifter's portrait is empty (debt.md). The profiles were
+  given their discoveries, not found in runs. CHECK on a phone: does a clue cut at three lines on its card read as a teaser or as broken.

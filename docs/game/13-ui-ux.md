@@ -58,7 +58,7 @@ Main. The player must see at once what they achieved and why another run might b
 
 ## The Archive
 
-Tabs: Organisms · Mutations · Synergies · Events. A grid of cards; discovered ones with portrait and name, the rest
+Tabs: Organisms (with food that is a discovery) · Mutations · Synergies · Events. A grid of cards; discovered ones with portrait and name, the rest
 as silhouettes with their hint. An entry opens to its details (08-discovery.md#the-genetic-archive).
 
 ## Rules

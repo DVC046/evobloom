@@ -4,6 +4,7 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
+- [M5.B2] The Spore Drifter's portrait (`{ kind: 'model', asset: 'spore_drifter' }`, rendering/portrait) is drawn empty: its card in the Archive shows nothing (`e2e-archive-full.png`); the other six organisms draw. Small, but the Archive is where it shows.
 - [M5.B2] A spore drifter goes from its flat `burst` pose back to `drift` in one frame when its cloud ends (apps/client/src/game/organisms/states.ts): a pop, small; a regrowing clip or an eased return would fix it.
 
 - [M5.A2] With every role in the pool (M3.A2) Arc Wake cuts a hunted greedy player's bites by 6 % only (0.53 → 0.50 a minute), on the edge of
