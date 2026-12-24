@@ -65,3 +65,7 @@ nearly every creature. Arc Wake stays as first guessed: a run's 66 charges hit 6
 hunter (random) gains nothing from it at any of these numbers.
 
 Both tests took 19 minutes beside an e2e run (M3.A7; 5 before the runs grew longer): `pnpm -F @eb/game-core exec vitest run --mode slow src/balance src/players`.
+
+Fairness on 200 pools by seed (M3.A5, `src/fair.slow.test.ts`, 8.5 minutes): hurt in the first 20 s on 0.5 % of pools for the cautious
+player, 2 % for the greedy, 20.5 % for the random one (its band is 0.7 calm; the card had guessed 94 %). The cautious player survived
+its first minute on all 200; every size's way out is open from the start.

@@ -59,7 +59,8 @@ size. Each try draws from its own fork (`map/try_<n>`):
 After `MAX_TRIES` (32) comes `safeLayout`, the same for every seed. The result adds `tries` and `safe` to an assembly. Data that cannot
 make a map (a role missing, no place for a territory: 2 × 2) comes back as `problems`.
 
-The slow test makes 1,000 pools and prints their tries: 1.6 % needed a second try, none a third. A map takes about 30 ms on
+The slow test makes 1,000 pools and prints their tries: 1.6 % needed a second try, none a third. `fair.slow.test.ts` (M3.A5) checks
+10,000 with `poolProblems` (4 minutes): 1.2 % needed a retry, none the safe layout, none failed. A map takes about 30 ms on
 a desktop, 146 ms at worst of 60 (more than one try), nearly all of it the two floods of the check; it holds the page up once, as a run
 opens. In the browser with the processor slowed six times: 370 ms at worst of 40. Not measured on a phone. New or changed modules move `generate.test.ts`'s snapshots.
 
