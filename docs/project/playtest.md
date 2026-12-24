@@ -172,3 +172,7 @@ For people to check: marked `CHECK`.
   (seed 7) crowded to 300 things with its three events: 75 Hz held, 132–139 draws of 150; the processor 4 times slower, median 27–40 ms.
   The build's opening timed by hand (`vite preview`, a scratch Playwright script): two long frames of shaders, smooth 3.1–3.6 s after
   Play (M5.D2). `cost.slow.test.ts` three times: the first and the living pool over their old `usual`, set anew. Not played by hand.
+- 2026-12-24 M4.G0, the machine half of M3.G1: `pnpm check`'s fast tier green; its slow tier stopped on the board's two-clones test (30 s timeout; alone
+  22 s), the rest of it green (14 min). `pnpm e2e --all`: 359 passed, 6 skipped, 1 failed (44 min): the den run on sideways did not die in 240 s, alone
+  it passed in 48 s (debt.md, M4.D3). Looked at a fed pool on small and the migration's banner sideways: nothing cut off; the caustics read busy (M5.B2).
+  No verdict of the director yet on M0.G1 to M3.G1.

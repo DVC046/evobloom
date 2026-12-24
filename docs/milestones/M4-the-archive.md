@@ -144,11 +144,12 @@ possibilities, and a successful run records a species the player can name and ke
 
 ### M4.D3 · The e2e holds on a busy machine
 - lane: D · size: S · needs: M4.G0
-- touches: e2e/**
+- touches: e2e/**, tools/work/src/two-clones.slow.test.ts
 - read: docs/systems/testing.md#the-gamedriver · docs/systems/testing.md#e2e-by-area
 - do: The e2e lines of debt.md: the waits and the driver's misses seen when `pnpm e2e --all` shares the machine (the hunter's
   arrow, the feedback and mutations' runs, `feedUntil`, a card taken by one tap), each found and fixed or given its cause; the
-  migration's and the surge's tints filmed (`effects -g "event tints"` on a seed that starts them). M4.G0's run: playtest.md.
+  migration's and the surge's tints filmed (`effects -g "event tints"` on a seed that starts them); the board's two-clones slow test
+  timed out at 30 s once in `pnpm check` (alone 22 s). M4.G0's run: playtest.md.
 - done when: `pnpm e2e --all` twice in a row green beside other work; debt.md has no e2e line without a cause.
 
 ## Gate
