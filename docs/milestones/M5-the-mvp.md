@@ -28,8 +28,8 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 - touches: packages/game-data/data/**, packages/game-core/src/balance.slow.test.ts
 - read: docs/game/10-design-guidance.md#what-we-measure · docs/systems/simulation.md
 - do: With `pnpm balance` and the playtest notes: run length 1–3 minutes (docs/game/02-core-loop.md), first win within three runs for a cautious player, every
-  mutation picked in 10–30 % of offers, no synergy winning more than 1.5× the average. Tune data only. With the numbers of M1 the
-  objective's second step never shows: 40 energy comes after both evolutions (8 and 22), so `Evolve twice` passes at once.
+  mutation picked in 10–30 % of offers, no synergy winning more than 1.5× the average. Tune data only. The
+  objective's second step never shows: 100 energy comes with the fifth evolution, so `Evolve 3` passes at once.
 - done when: The slow tier asserts the targets; the GDD tables equal the data.
 
 ## Lane B

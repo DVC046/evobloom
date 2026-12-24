@@ -24,6 +24,8 @@ it.each(Object.keys(PROFILES) as ProfileName[])(
       ),
     );
     expect(outside(measured, BANDS[name]), JSON.stringify(measured)).toEqual([]);
+    // Every run ends by itself: none is left at `MOST_STEPS`.
+    expect(measured.won + measured.died).toBeCloseTo(1, 9);
     // No choice is a formality: whatever is unlocked gets shown.
     for (const id of unlocked) expect(measured.shown[id] ?? 0).toBeGreaterThan(0);
   },

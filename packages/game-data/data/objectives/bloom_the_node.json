@@ -6,11 +6,11 @@
   "steps": [
     {
       "kind": "collect_energy",
-      "amount": 40
+      "amount": 100
     },
     {
       "kind": "evolve",
-      "count": 2
+      "count": 3
     },
     {
       "kind": "reach_goal",

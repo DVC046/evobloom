@@ -19,8 +19,8 @@ A run lasts **1 to 3 minutes** for most players. There is no hard time limit: th
 
 One objective in the MVP, as data (`objectives/bloom_the_node.json`), its steps done in order and always shown:
 
-1. **Gather 40 evolution energy.**
-2. **Evolve twice** (two mutations chosen).
+1. **Gather 100 evolution energy.**
+2. **Evolve three times** (three mutations chosen).
 3. **Reach the Genesis Node and stay in its light for 3 seconds** (180 steps, the creature's centre within 2 u of the node's). Leaving the light resets the count;
    taking damage does not.
 

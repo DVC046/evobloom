@@ -67,7 +67,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - touches: packages/game-core/src/pressure.ts, packages/shared/src/schemas/content.ts, packages/game-data/data/biomes/**
 - read: docs/game/05-ecosystem.md#pressure · docs/game/10-design-guidance.md#what-we-measure · docs/systems/balance.md
 - do: Pressure rises with time and size class: more hunters at their max, shorter event cooldowns, from numbers in the biome.
-  Runs keep the length M3.A7 gave them. Nobody dies today (0 of 600 on pools by seed): the pool should be able to win. Measure
+  Runs keep the length M3.A7 gave them. Nearly nobody dies today (1 of 600 on pools by seed): the pool should be able to win. Measure
   Overcharge, now that pools have crystals.
 - done when: `pnpm balance` shows medians of 1–3 minutes still, and deaths in new bands written into docs/systems/balance.md.
 

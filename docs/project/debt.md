@@ -12,13 +12,14 @@ ship with it).
 - [M2.D4] **M3.A1 (flee, school, divide, organisms absorb each other) changed the seeds' worlds:** `pnpm e2e --all` after it
   (2026-12-24, other projects' e2e on the machine too, 55 min): 272 passed, 10 failed. The feedback run (effects spec, seed `SEED`) no
   longer dies in the den in 360 s on any screen, the phone alone too: its predator must be found again (another seed or den, or
-  waiting where it hunts now). Also: the mutations' run's effects (desktop), the win run's "no food left" (desktop), the crossing
+  waiting where it hunts now). Also: the mutations' run's effects (desktop), the win run's "no food left" (desktop; fixed in M3.A7), the crossing
   "run ended (goal)" before `swimTo` saw it (swim, tablet), the hunter's arrow not seen in 240 s (hud, small): each to look at
   alone after the feedback run. The run before M3.A1 (41 min): 275 passed, 7 failed, all waits under load, since lengthened
   (2026-12-24: the keys let go in the page, the thumb lifts early, starts wait 60 s; `run`, `life`, `swim` pass alone).
 - [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver: it read a taken card's offer a step late and
-  pressed again (fixed in M2.D4); look again before M2.G1.
+  pressed again (fixed in M2.D4); look again before M2.G1. One more way, seen in M3.A7: `swim` puts its thumb down before it looks
+  for an open offer, on the middle card of an upright phone; a second swim then takes it. The run spec avoids it, the driver still does it.
 - [M2.D4] With M3.A1's rules 12 and the bite on purpose merged, the mutations' run passed 2 of 6 (phone, busy machine; not measured without M3.A1).
   It misses `fx_discharge`, mostly `fx_heal` too. One miss traced: bitten at the den, class 3, and still there at the end, so `swimTo(DODGE)` threw
   at once and the loop's `catch` hid why.

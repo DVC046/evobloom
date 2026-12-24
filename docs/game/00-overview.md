@@ -40,7 +40,7 @@ One biome (Primordial Pools), one body (the Primitive Blob), six mutations (Prop
 Membrane, Absorption Pores, Regenerative Cells, Electric Membrane, Camouflage Skin), six organisms (Nutrient
 Cell, Floating Grazer, Tiny Swimmer, Spore Drifter, Small Hunter, Basic Predator) and one rare (Prism
 Swimmer), three events (Nutrient Bloom, Predator Migration, Energy Surge), one objective (gather, evolve
-twice, wake the Genesis Node), synergies, the Archive, research, recorded species. No multiplayer, no
+three times, wake the Genesis Node), synergies, the Archive, research, recorded species. No multiplayer, no
 crafting, no breeding, one currency. The exact list: 15-scope.md#the-mvp.
 
 **The first thing to prove (M1):** is it fun to start as a primitive organism and become something different

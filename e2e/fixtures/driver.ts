@@ -230,8 +230,10 @@ export class GameDriver {
   async feedUntil(enough: (state: RunState) => boolean, { stopAtOffer = false } = {}): Promise<RunState> {
     let state = await this.state();
     const passed: Place[] = [];
-    // Food passed over by where the creature stood may be reached from elsewhere: the list starts afresh a few times.
-    let afresh = 3;
+    // Food passed over by where the creature stood may be reached from elsewhere, and eaten food grows back: the
+    // list starts afresh, a few times between two bites.
+    const AFRESH = 12;
+    let afresh = AFRESH;
     const same = (a: Place, b: Place) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
     for (;;) {
       if (enough(state) || (stopAtOffer && state.offer !== null)) return state;
@@ -265,7 +267,8 @@ export class GameDriver {
         continue;
       }
       state = swum;
-      if (!there(state) && !enough(state) && state.offer === null) passed.push(food);
+      if (there(state)) afresh = AFRESH;
+      else if (!enough(state) && state.offer === null) passed.push(food);
     }
   }
 

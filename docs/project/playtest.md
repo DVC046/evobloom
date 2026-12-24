@@ -126,10 +126,12 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M2.D4, `pnpm e2e --all` twice with other projects' e2e on the machine: before M3.A1 275 passed, 7 failed (all waits, since lengthened;
   `run`, `life`, `swim` then passed alone on three screens); after it 272 passed, 10 failed in 55 min: the feedback run no longer dies in the
   den on any screen, on the phone alone too (despite M3.A1's green phone run), and four others once each (debt.md, M2.D4).
-- CHECK at M2.G1 and M3.G1: is a run too short? By scripted players half a minute; 100 energy and three evolutions would make it one to two.
 - 2026-12-24 M3.D3, busy machine: `pnpm e2e pools --all` 6 passed, two pools on every screen. Phone: flow, run, dev, swim, life, hud, choice, canvas all
   passed (28); `effects` 4 of 5 before and after the change, the feedback run timing out both times (debt.md, M2.D4). Three projects at once in a
   measuring run: two pages took no step in 30 s; alone each passed. `pnpm balance`, a pool a seed: 600 of 600 won, medians 43, 53 and 59 s.
-- CHECK at M2.G1 and M3.G1: is a run too short? By scripted players 43 to 59 s; 100 energy and three evolutions would make it one to two.
 - 2026-12-24 M3.A8, growth waits for a way out: `test:slow` of game-core and worldgen green (13 min): 102 long runs (140 energy, five evolutions), 30 of them
   begun in a chamber, all ended. `pnpm balance` as in M3.D3. Phone: run, life, pools, dev 16 passed, effects 5 of 5 on M2.D4's new runs. Not played by hand.
+- 2026-12-24 M3.A7, 100 energy and three evolutions: `pnpm balance` 599 of 600 won, 1 died, none unended, medians 76, 65 and 113 s; the slow balance and
+  hunted tests green. The won run on every screen: first 3 of 6 failed (the driver's thumb tapped a card of an open offer; food ran out), 6 of 6 once
+  fixed. The other specs not run whole; not played by hand.
+- CHECK at M3.G1: is a run of 100 energy the right length for people? Scripted players take one to two minutes.

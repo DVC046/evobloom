@@ -13,7 +13,7 @@ The MVP proves the core loop is fun and gives it to strangers in the browser, on
 | Organisms | Nutrient Cell, Floating Grazer, Tiny Swimmer, Spore Drifter, Small Hunter, Basic Predator; rare Prism Swimmer |
 | Resources | nutrient particle, algae cluster, energy crystal, rare organic matter |
 | Events | Nutrient Bloom, Predator Migration, Energy Surge |
-| Objective | Wake the Genesis Node: 40 energy, evolve twice, stay in its light |
+| Objective | Wake the Genesis Node: 100 energy, evolve three times, stay in its light |
 | Systems | one-thumb movement, feeding, growth, health and damage, mutation choice and effects, organism behaviours, seeded maps from modules, run success and failure, the Genetic Archive, research, species, results |
 | Platform | the browser on phones and desktops, installable and offline, saves on the device, English with every string a key |
 | Sound | synthesised effects and music by recipe |

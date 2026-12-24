@@ -245,19 +245,20 @@ test('leaving and coming back leaks nothing', async ({ page, game }) => {
   await expect.poll(async () => (await alive()).listeners).toBeLessThanOrEqual(settled.listeners);
 });
 
-/** With this seed a greedy feeder grows, evolves twice and wakes the Node in about 2,000 steps (Node's bot). */
+/** With this seed a greedy feeder grows, evolves at least three times and wakes the Node (Node's bot). */
 const WIN = 1;
 /** Where the predator lives, and a seed where it takes a creature that waits there in about 1,000 steps. */
 const DEN = { x: 8, y: 24, seed: 1 };
 const ended = (state: RunState) => state.ended !== null;
 
-test('a run grows, evolves twice and wakes the Genesis Node', async ({ game, page, shot }) => {
+test('a run grows, evolves three times and wakes the Genesis Node', async ({ game, page, shot }) => {
   test.setTimeout(240_000);
   const { map } = await game.play('first_pool', WIN);
-  // Food first: enough energy and two evolutions bring the Node's step.
-  let state = await game.feedUntil((s) => s.objective?.kind === 'reach_goal');
-  expect(state.creature.energy).toBeGreaterThanOrEqual(40);
-  expect(state.events.mutated ?? 0).toBeGreaterThanOrEqual(2);
+  // Food first: enough energy and three evolutions bring the Node's step.
+  // The hundredth energy opens an offer too: a thumb put down to swim on while it stands would tap a card.
+  let state = await game.feedUntil((s) => s.objective?.kind === 'reach_goal' && s.offer === null);
+  expect(state.creature.energy).toBeGreaterThanOrEqual(100);
+  expect(state.events.mutated ?? 0).toBeGreaterThanOrEqual(3);
   expect(state.creature.sizeClass).toBeGreaterThan(1);
   expect(state.events.grew ?? 0).toBeGreaterThan(0);
   await shot('run-grown');
