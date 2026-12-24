@@ -1,6 +1,6 @@
 // The mutation cards' pictures (docs/systems/assets.md#the-stills): each mutation's part on the start body
 // at rank III, from three quarters above, the body a pale silhouette and the part in its colours, on a
-// transparent ground. A rendered still until the portrait renderer makes it live (M4.C5); committed in
+// transparent ground. A rendered still shown until the portrait is drawn (docs/systems/pool-scene.md#portraits); committed in
 // the client's kit. stills.test.ts holds them to what the parts build now; `pnpm -F @eb/assets stills`
 // writes them anew.
 import { readdirSync, readFileSync } from 'node:fs';

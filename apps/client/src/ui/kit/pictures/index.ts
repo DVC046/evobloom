@@ -1,6 +1,6 @@
 // The kit's pictures (docs/game/compendium/ui-and-audio.md#mutation-cards): each mutation's part on a
 // silhouette of the Blob, a still the asset pipeline renders (`pnpm -F @eb/assets stills`, assets/stills.ts)
-// until the portrait renderer makes it live (M4.C5). Small enough to be inlined into the bundle.
+// shown until the portrait is drawn (docs/systems/pool-scene.md#portraits). Small enough to be inlined into the bundle.
 const STILLS = import.meta.glob<string>('./*.png', { eager: true, query: '?url', import: 'default' });
 
 const byId = new Map(

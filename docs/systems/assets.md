@@ -142,7 +142,8 @@ radii from the body's data). `assets/scenes/place.ts` puts an asset, or a body w
 
 ## The stills
 
-The mutation cards' pictures (compendium/ui-and-audio.md#mutation-cards), until the portrait renderer makes them live (M4.C5):
+The mutation cards' pictures (compendium/ui-and-audio.md#mutation-cards), shown until the portrait of the part on
+the player's own creature is drawn, and where there is no 3D (pool-scene.md#portraits):
 `assets/stills.ts` puts each mutation's part at rank III on the start body, all at one scale (round the body with every part on),
 each centred on its own part, and draws it from the right and a little behind (yaw 70°, pitch 35°) at 128 px. The body is a pale
 white silhouette, what the part changes is in colour, the ground transparent. They are committed in

@@ -22,8 +22,8 @@ for it, with a redesign and a prompt for each, so a detailed pass can start from
 - **Now:** the kit's `MutationCard`: a rounded panel, a family-coloured edge, the family icon, the name, one line, a rarity
   chip, the rank as dots, and since M2.B2 a 64 px slide lit in the family's colour with a still of the part at rank III on a pale
   Blob silhouette (rendered by the pipeline: docs/systems/assets.md#the-stills); upright, the slide stands beside the words.
-- **Redesign (M2.B2 starts it):** each card gets a small picture of the part on a silhouette of the Blob, rendered from the
-  part's model by the portrait renderer (M4.C5), framed like a microscope slide.
+  Since M4.C5 the still gives way to a portrait: the part, close, on the creature as it is in the run.
+- **Redesign:** the slide's frame and light.
 - **Image prompt:** A collectible card design for an evolution game, a rounded translucent frame like a microscope slide, a
   glowing family colour along its edge, a small illustration of a creature part in the centre, dark teal background.
 

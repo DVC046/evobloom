@@ -27,7 +27,7 @@ function meshesOf(root: THREE.Object3D): THREE.Mesh[] {
   return meshes;
 }
 
-async function loadCreature(
+export async function loadCreature(
   id: string,
   slots: MaterialLibrary['slots'],
   signal: AbortSignal,

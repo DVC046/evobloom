@@ -500,6 +500,7 @@ p {
 
 /* The part's picture, framed like a microscope slide lit in the family's colour. */
 .eb-card-slide {
+  overflow: hidden;
   display: grid;
   place-items: center;
   block-size: 64px;

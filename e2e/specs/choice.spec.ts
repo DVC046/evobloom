@@ -57,6 +57,9 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   await expect(page.getByTestId('evolve')).toBeDisabled();
   // A fresh profile has not researched Second Look.
   await expect(page.getByTestId('reroll')).toHaveCount(0);
+  // The kit's stills give way to portraits of this creature, drawn beside the running pool (a still is a file here).
+  for (const card of await cards.all())
+    await expect(card.locator('.eb-card-slide img')).toHaveAttribute('src', /^data:/, { timeout: 20_000 });
   await page.waitForTimeout(400);
   await shot('choice-offer');
   // The run waits for the choice.

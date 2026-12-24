@@ -89,3 +89,21 @@ stands at a pitch of 28° (a portrait, not the game's map) and holds a sphere ro
 `awake` (a 6 s loop), its core's lamp lit. **Died:** 22 `glow_bio` motes leave the body, spiral up and shrink away (`moteAt`), the
 core's lamp dim and green. **Quit:** the creature alone. Reduced motion holds it still. `pnpm e2e stage --all` shoots
 `e2e-stage-goal` and `e2e-stage-died` from a sample result handed to the flow store. The results screen (`ui/screens/results/`) shows it.
+
+## Portraits
+
+`rendering/portrait/`: still pictures of a creature or of any model, 192 px on a transparent ground, for cards and lists.
+
+- **Ask** with `usePortraits(specs, after?)`: a url each, undefined until drawn and for good without 3D, so show a still, an icon or a
+  silhouette meanwhile. `spec.ts`: `creaturePortrait(body, mutations, sizeClass, { colour, offered })` (`offered` is grown and the
+  picture close to it), or `{ kind: 'model', asset }` for an organism, a resource, the Node. No three.js is needed to ask.
+- **The studio** (`studio.ts`) draws each picture once and keeps the 128 asked for last, as data urls: nobody frees them. It opens the
+  drawer when needed and closes it after 20 idle seconds, since a phone has few WebGL contexts.
+- **The drawer** (`drawer.ts`, in the three chunk): one renderer, white light, each model loaded once and its shaders compiled together
+  (`compileAsync`), a creature put together for its picture and taken apart. Sixteen pictures share a sheet, read back once: a read waits for the
+  graphics card. It draws some 12 ms at a time. A new colour: a line in its `COLOURS`.
+- **The mutation cards** show the kit's still, then, 0.7 s after they rise, the part on the creature as it is.
+- **Two renderers live at once** here: a renderer frees only its own copy of a texture (`releaseTextures`), never `texture.dispose()`.
+
+`/?portraits` (development) draws fifty, timed; `pnpm e2e portrait`. On the desktop here fifty take 0.1–0.3 s with their models there,
+0.7–1.3 s the first time; with the processor slowed four times 0.7–1.2 s and 2.5–3.2 s. A real phone: M4.G1.

@@ -2,9 +2,12 @@
 // click selects a card and a second one on it evolves, as does the Evolve button; 1, 2, 3 select and Enter
 // evolves. While the run has a reroll, a button beside Evolve or R draws the cards again. It only tells the session which card: the choice is a frame like any other input (ADR 0004).
 import type { Grown, World } from '@eb/game-core';
+import { BODIES } from '@eb/game-data';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../i18n/i18n';
 import type { Device } from '../../input/state';
+import { creaturePortrait } from '../../rendering/portrait/spec';
+import { usePortraits } from '../../rendering/portrait/usePortraits';
 import { Button, MutationCard } from '../kit/kit';
 import { partPicture } from '../kit/pictures';
 import { changeOf, opensOf } from './change';
@@ -21,6 +24,9 @@ interface Props {
   onReroll?: (() => void) | undefined;
 }
 
+/** The portraits are drawn once the cards have risen: a first one compiles for a moment. */
+const PORTRAITS_AFTER_MS = 700;
+
 const REROLL_KEY = 'KeyR';
 const REROLL_ID = 'eb-choice-reroll';
 
@@ -34,6 +40,15 @@ export function MutationChoice({ offer, world, device, onChoose, onReroll }: Pro
   const t = useT();
   // The pool stands still while the choice is open: the world does not change under it.
   const opens = useMemo(() => opensOf(world, offer), [world, offer]);
+  // Each card's part on the creature as it is now; the still of the kit until it is drawn.
+  const portraits = usePortraits(
+    useMemo(() => {
+      const body = BODIES[0];
+      const { mutations, sizeClass } = world.creature;
+      return body ? offer.map((offered) => creaturePortrait(body, mutations, sizeClass, { offered })) : [];
+    }, [world, offer]),
+    PORTRAITS_AFTER_MS,
+  );
   const [selected, setSelected] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
@@ -109,7 +124,7 @@ export function MutationChoice({ offer, world, device, onChoose, onReroll }: Pro
                   name={t(mutation.name)}
                   blurb={t(mutation.blurb)}
                   {...(rank > 1 ? { rank: t(`ui.rank.${rank}`) } : {})}
-                  picture={partPicture(mutation.id)}
+                  picture={portraits[i] ?? partPicture(mutation.id)}
                   change={change ? t(change.key, { value: change.value }) : undefined}
                   opens={
                     names.length > 0

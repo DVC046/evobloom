@@ -18,6 +18,7 @@ const Gallery = import.meta.env.DEV ? lazy(() => import('../ui/screens/Gallery')
 const Field = import.meta.env.DEV ? lazy(() => import('../rendering/field/FieldCanvas')) : null;
 const Bench = import.meta.env.DEV ? lazy(() => import('../input/InputBench')) : null;
 const Creatures = import.meta.env.DEV ? lazy(() => import('../game/creature/CreatureSheet')) : null;
+const Portraits = import.meta.env.DEV ? lazy(() => import('../rendering/portrait/PortraitSheet')) : null;
 const Watch = import.meta.env.DEV ? lazy(() => import('../dev/ReplayViewer')) : null;
 
 export function App() {
@@ -58,6 +59,11 @@ export function App() {
         {screen === 'creatures' && Creatures ? (
           <Suspense fallback={null}>
             <Creatures />
+          </Suspense>
+        ) : null}
+        {screen === 'portraits' && Portraits ? (
+          <Suspense fallback={null}>
+            <Portraits />
           </Suspense>
         ) : null}
         {screen === 'watch' && Watch ? (

@@ -42,7 +42,9 @@ function shareInstancePrograms(renderer: THREE.WebGPURenderer): void {
 
 /**
  * Frees the textures a renderer uploaded when it is disposed. three leaves its listeners on them, and one
- * texture is the module's own (the lighting's DFG_LUT): it would keep every renderer that ever drew.
+ * texture is the module's own (the lighting's DFG_LUT): it would keep every renderer that ever drew. Only this
+ * renderer's copy goes: `texture.dispose()` would tell them all, and break a canvas still drawing beside it
+ * (the portraits' drawer closes while a run plays).
  */
 function releaseTextures(renderer: THREE.WebGPURenderer): void {
   const info = renderer.info as unknown as Record<
@@ -59,9 +61,11 @@ function releaseTextures(renderer: THREE.WebGPURenderer): void {
     held.delete(texture);
     destroyTexture.call(info, texture);
   };
+  const textures = (renderer as unknown as { _textures: { _destroyTexture(texture: THREE.Texture): void } })
+    ._textures;
   const dispose = renderer.dispose.bind(renderer);
   renderer.dispose = () => {
-    for (const texture of [...held]) texture.dispose();
+    for (const texture of [...held]) textures._destroyTexture(texture);
     held.clear();
     return dispose();
   };

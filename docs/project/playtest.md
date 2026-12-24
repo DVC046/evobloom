@@ -191,3 +191,5 @@ For people to check: marked `CHECK`.
   browser's question about persistent storage (Firefox asks the player).
 - 2026-12-24 M4.C3: `pnpm e2e research`, `smoke` and `results`, `--all`: 60 passed. Electric Membrane bought is in the next run's pool, Second Look
   gives its reroll, the chosen tail is grown from the start. CHECK on a phone: is the starting adaptation found again at the top of the list?
+- 2026-12-24 M4.C5: `pnpm e2e portrait --all` 6 passed, `choice --all` 24, `run` 9 (phone). Looked at `/?portraits` and the offer on the phone: faces, parts and
+  colours read. Found and fixed: closing one renderer broke the pool drawn by another. CHECK on a phone: the time of `/?portraits`, a hitch as the cards rise.

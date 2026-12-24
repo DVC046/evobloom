@@ -13,6 +13,7 @@ export type Screen =
   | 'field'
   | 'input'
   | 'creatures'
+  | 'portraits'
   | 'watch';
 
 /** A run's end as the result screen shows it: plain data, text keys for names (docs/game/13-ui-ux.md#results). */
@@ -52,7 +53,7 @@ interface FlowState {
 /**
  * Development: `/?play=<sample>` opens a run on a sample map, `/?gallery` the interface kit, `/?field` the
  * materials, light and camera, `/?input` the devices, `/?creatures=<page>` every set of the creature's parts,
- * `/?watch` a recorded run.
+ * `/?portraits` fifty portraits, `/?watch` a recorded run.
  */
 export function initialScreen(search: string, dev: boolean): Screen {
   const params = new URLSearchParams(search);
@@ -61,6 +62,7 @@ export function initialScreen(search: string, dev: boolean): Screen {
   if (dev && params.has('field')) return 'field';
   if (dev && params.has('input')) return 'input';
   if (dev && params.has('creatures')) return 'creatures';
+  if (dev && params.has('portraits')) return 'portraits';
   if (dev && params.has('watch')) return 'watch';
   return 'title';
 }

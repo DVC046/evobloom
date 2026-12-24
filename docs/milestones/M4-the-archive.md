@@ -91,7 +91,7 @@ possibilities, and a successful run records a species the player can name and ke
 ### M4.C2 · The Genetic Archive
 - lane: C · size: M · needs: M4.A1, M4.B2
 - touches: apps/client/src/ui/screens/archive/**
-- read: docs/game/13-ui-ux.md#the-archive · docs/game/08-discovery.md#the-genetic-archive
+- read: docs/systems/pool-scene.md#portraits · docs/game/13-ui-ux.md#the-archive · docs/game/08-discovery.md#the-genetic-archive
 - do: Tabs for organisms, mutations, synergies, events; an entry with portrait, biome, characteristics, role or family, rarity,
   relationships; undiscovered entries as silhouettes with their clue. Open the closed Archive buttons of the title and the results.
   Field Notes (`precise_clues`) can be bought since M4.C3 and does nothing yet: with it the clues name the module and the event.
@@ -110,7 +110,7 @@ possibilities, and a successful run records a species the player can name and ke
 ### M4.C4 · The main menu, collection and biomes
 - lane: C · size: M · needs: M4.C5, M4.A3
 - touches: apps/client/src/ui/screens/main/**, apps/client/src/ui/screens/collection/**, apps/client/src/ui/screens/biomes/**
-- read: docs/game/13-ui-ux.md#screens · docs/game/08-discovery.md#species
+- read: docs/systems/pool-scene.md#portraits · docs/game/13-ui-ux.md#screens · docs/game/08-discovery.md#species
 - do: The main screen with the favourite creature large and turning; the Collection (portrait, history, compare, rename,
   favourite); Biomes with the Pools open and four silhouettes. The title's Research button (M4.C3) moves to the main screen.
 - done when: Screenshots on all six projects; a renamed favourite survives a reload.
@@ -167,5 +167,6 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
 - do: Three people play on three days; do they want to fill the Archive; is research understood; are species fun to keep?
-  On a phone: do they scroll the results to the Insight, and does the keyboard leave the name field in view (M4.C1)? Correct M5's cards.
+  On a phone: do they scroll the results to the Insight, and does the keyboard leave the name field in view (M4.C1)?
+  Does `/?portraits` draw its fifty in under a second, and do the mutation cards' portraits come without a hitch (M4.C5)? Correct M5's cards.
 - done when: The director agrees.
