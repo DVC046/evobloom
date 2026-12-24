@@ -186,3 +186,6 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M4.C1: `pnpm e2e results --all` and `flow --all`: 12 passed each; `stage` 2, `run` 9 (phone). Looked at a won run's results (a sample result, not a
   run played to its end) on phone, small, sideways, tablet and desktop, the pseudo-locale on small and sideways: nothing cut off. On phones the
   Insight lies under the fold. CHECK on a phone: does the player scroll to it, and does the keyboard leave the name field in view?
+- 2026-12-24 M4.D1: `pnpm e2e flow`, `results` and `smoke` (phone): 10 passed; a run given up by a restart and one left are both in the saved profile.
+  `pnpm balance`: every band holds, a first win pays 33, 37 and 39 Insight (medians; balance.md#insight). Not tried by hand: two real tabs, the
+  browser's question about persistent storage (Firefox asks the player).

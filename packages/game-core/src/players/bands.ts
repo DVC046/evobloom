@@ -22,10 +22,12 @@ export interface Bands {
   readonly calm: number;
   /** Insight of a won run without new entries, the median (docs/game/09-progression.md#insight). */
   readonly insight: readonly [number, number];
+  /** The same as a first run, everything it met new. */
+  readonly firstInsight: readonly [number, number];
 }
 
 /** The design's, the same for every player. */
-const INSIGHT_BAND = [12, 18] as const;
+const INSIGHT_BANDS = { insight: [12, 18], firstInsight: [25, 40] } as const;
 
 /** Round what was measured with 200 seeds; fewer runs may stray out of them by chance. */
 export const BANDS: Readonly<Record<ProfileName, Bands>> = {
@@ -36,7 +38,7 @@ export const BANDS: Readonly<Record<ProfileName, Bands>> = {
     won: 0.98,
     died: 0.01,
     calm: 0.97,
-    insight: INSIGHT_BAND,
+    ...INSIGHT_BANDS,
   },
   greedy: {
     length: [60, 78],
@@ -45,7 +47,7 @@ export const BANDS: Readonly<Record<ProfileName, Bands>> = {
     won: 0.98,
     died: 0.02,
     calm: 0.96,
-    insight: INSIGHT_BAND,
+    ...INSIGHT_BANDS,
   },
   random: {
     length: [92, 136],
@@ -54,7 +56,7 @@ export const BANDS: Readonly<Record<ProfileName, Bands>> = {
     won: 0.95,
     died: 0.05,
     calm: 0.7,
-    insight: INSIGHT_BAND,
+    ...INSIGHT_BANDS,
   },
 };
 
@@ -73,6 +75,7 @@ export interface Measured {
   readonly calm: number;
   /** Insight of the won runs at 5, 50 and 95 %, without new entries; zeros when none won. */
   readonly insight: readonly [number, number, number];
+  readonly firstInsight: readonly [number, number, number];
   readonly killedBy: Counts;
   readonly synergies: Counts;
   /** By mutation: how often its card was shown and taken, how many runs had it and how many of those won. */
@@ -95,9 +98,13 @@ function count(values: readonly string[]): Counts {
 }
 
 /** The Insight a run pays by itself: nothing it met is new. */
-export function insightOf({ summary, taken }: Played): number {
-  const { outcome, energy } = summary;
-  return insightFor({ outcome, energy, choices: taken.length, discoveries: [] }, { discovered: [] });
+export function insightOf({ summary }: Played): number {
+  return insightFor(summary, { discovered: summary.discoveries });
+}
+
+/** The Insight it pays when all it met is new: a first run. */
+export function firstInsightOf({ summary }: Played): number {
+  return insightFor(summary, { discovered: [] });
 }
 
 export function measure(runs: readonly Played[]): Measured {
@@ -105,7 +112,8 @@ export function measure(runs: readonly Played[]): Measured {
   const won = (r: Played) => r.summary.outcome === 'goal';
   const had = (some: readonly Played[]) => count(some.flatMap((r) => [...new Set(r.taken)]));
   const lengths = runs.map((r) => r.summary.steps / STEPS_PER_SECOND);
-  const insight = runs.filter(won).map(insightOf);
+  const spread = (values: readonly number[]): readonly [number, number, number] =>
+    values.length ? [at(0.05, values), at(0.5, values), at(0.95, values)] : [0, 0, 0];
   return {
     runs: runs.length,
     length: [at(0.05, lengths), at(0.5, lengths), at(0.95, lengths)],
@@ -120,7 +128,8 @@ export function measure(runs: readonly Played[]): Measured {
     won: share(won),
     died: share((r) => r.summary.outcome === 'died'),
     calm: share((r) => r.firstHurt === null || r.firstHurt >= CALM * STEPS_PER_SECOND),
-    insight: insight.length ? [at(0.05, insight), at(0.5, insight), at(0.95, insight)] : [0, 0, 0],
+    insight: spread(runs.filter(won).map(insightOf)),
+    firstInsight: spread(runs.filter(won).map(firstInsightOf)),
     killedBy: count(runs.flatMap((r) => r.summary.killedBy ?? [])),
     synergies: count(runs.flatMap((r) => r.synergies)),
     shown: count(runs.flatMap((r) => r.offered)),
@@ -142,6 +151,7 @@ export function outside(m: Measured, bands: Bands): (keyof Bands)[] {
     calm: m.calm >= bands.calm,
     // Without a won run there is nothing to measure: `won` breaks already.
     insight: m.won === 0 || within(m.insight[1], bands.insight),
+    firstInsight: m.won === 0 || within(m.firstInsight[1], bands.firstInsight),
   };
   return (Object.keys(holds) as (keyof Bands)[]).filter((band) => !holds[band]);
 }

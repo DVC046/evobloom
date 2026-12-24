@@ -121,11 +121,18 @@ function report(name, m, shallow, bands, broken, mutations) {
         mark('insight'),
         shallow.insight[1],
       ],
+      [
+        'the same as a first run',
+        m.firstInsight[1],
+        range(bands.firstInsight),
+        mark('firstInsight'),
+        shallow.firstInsight[1],
+      ],
     ]),
   );
   console.log(
     `  seconds at 5 / 50 / 95 %: ${m.length.map((s) => s.toFixed(0)).join(' / ')} · killed by: ${counts(m.killedBy)}` +
-      ` · Insight at 5 / 50 / 95 %: ${m.insight.join(' / ')}` +
+      ` · Insight at 5 / 50 / 95 %: ${m.insight.join(' / ')}, a first run's ${m.firstInsight.join(' / ')}` +
       ` · synergies: ${counts(m.synergies)}\n`,
   );
   const of = (what, id) => what[id] ?? 0;

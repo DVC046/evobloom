@@ -5,7 +5,7 @@ import { MAX_SPECIES_NAME } from '@eb/shared/schemas';
 import { type CSSProperties, lazy, type RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { type RunResult, useFlow } from '../../../app/flow';
 import { useT } from '../../../i18n/i18n';
-import { keptSpecies, renameSpecies } from '../../../platform/host';
+import { changeProfile, currentProfile } from '../../../platform/host';
 import { signed } from '../../kit/format';
 import { Icon, isIconName } from '../../kit/icons';
 import { Button, Meter, Panel } from '../../kit/kit';
@@ -55,7 +55,7 @@ function SpeciesName({ id, given }: { id: string; given: string }) {
   const undone = useRef(false);
 
   const keep = () => {
-    const others = keptSpecies().filter((s) => s.id !== id);
+    const others = currentProfile().species.filter((s) => s.id !== id);
     const next = undone.current
       ? name
       : nameFrom(
@@ -67,7 +67,7 @@ function SpeciesName({ id, given }: { id: string; given: string }) {
     setTyped(next);
     if (next === name) return;
     setName(next);
-    void renameSpecies(id, next);
+    void changeProfile((h) => h.renameSpecies(id, next));
   };
 
   return (

@@ -3,6 +3,7 @@
 // - a copy that cannot be read is set aside before anything is written over it
 // - a store that could not be read, or whose copy could not be set aside, is not written this visit
 // - a save by a newer version of the game is never touched
+// - before a change the stores are read again: two tabs add to one save, neither undoes the other
 import { newProfile, PROFILE_VERSION, type Profile } from '@eb/shared/schemas/profile';
 import { BaseHost, type Stored } from './base';
 import type { Loaded, SaveProblem } from './host';
@@ -33,21 +34,32 @@ type Read =
   | { kind: 'corrupt'; text: string }
   | { kind: 'empty' | 'newer' | 'unreadable' };
 
+/** Runs `work` while no other tab does the same; without locks (plain http), at once. */
+export type Alone = <T>(work: () => Promise<T>) => Promise<T>;
+
 export class BrowserHost extends BaseHost {
   private readonly stores: readonly KeyStore[];
   private readonly newSaveId: () => string;
+  private readonly lock: Alone;
   /** The stores this visit may write. */
   private writable: readonly KeyStore[] = [];
+  /** Those of them whose copy was read, or set aside, for the change at hand. */
+  private ready: readonly KeyStore[] = [];
   /** Why nothing may be written, when nothing may. */
   private closed: SaveProblem = 'unavailable';
   private save = '';
   private rev = 0;
 
   /** `stores` in order of trust: of two different saves, the first store's is played. */
-  constructor(stores: readonly KeyStore[], newSaveId: () => string) {
+  constructor(stores: readonly KeyStore[], newSaveId: () => string, lock: Alone = (work) => work()) {
     super();
     this.stores = stores;
     this.newSaveId = newSaveId;
+    this.lock = lock;
+  }
+
+  protected override alone<T>(work: () => Promise<T>): Promise<T> {
+    return this.lock(work);
   }
 
   protected async open(): Promise<Loaded> {
@@ -55,49 +67,98 @@ export class BrowserHost extends BaseHost {
     const best = pickCopy(reads);
     this.save = best?.save ?? this.newSaveId();
     this.rev = best?.rev ?? 0;
-
-    if (reads.some((r) => r.kind === 'newer')) {
-      this.writable = [];
-      this.closed = 'newer';
+    if (this.closedByNewer(reads)) {
       return { profile: best?.profile ?? newProfile(), saved: false, problems: ['newer'] };
     }
 
+    const problems = await this.makeReady(this.stores, reads, best !== null);
+    this.writable = this.ready;
+    const current =
+      best?.from === PROFILE_VERSION &&
+      reads.every((r) => r.kind === 'unreadable' || (r.kind === 'copy' && this.isLast(r.copy)));
+
+    const profile = best?.profile ?? (await this.oldSettings()) ?? newProfile();
+    if (current && this.writable.length > 0) return { profile, saved: true, problems };
+    const { saved, problem } = await this.store(profile);
+    if (problem) problems.push(problem);
+    return { profile, saved, problems };
+  }
+
+  /** Reads the stores again before a change: another tab may have saved, or a newer version of the game. */
+  protected override async latest(): Promise<Profile | null> {
+    const stores = this.writable;
+    const reads = await Promise.all(stores.map(readCopy));
+    if (this.closedByNewer(reads)) return null;
+    const best = pickCopy(reads);
+    const other = best !== null && best.save !== this.save;
+    // Two tabs that began a save at the same moment: the one in the stores stays, as on the next load.
+    if (other) await this.keepAside();
+    const theirs = other || (best !== null && best.rev > this.rev) ? best : null;
+    if (theirs) {
+      this.save = theirs.save;
+      this.rev = theirs.rev;
+    }
+    await this.makeReady(stores, reads, true);
+    return theirs?.profile ?? null;
+  }
+
+  protected override async keepAside(): Promise<void> {
+    await setAside(this.textOf(this.profile), this.writable);
+  }
+
+  protected async store(profile: Profile): Promise<Stored> {
+    if (this.ready.length === 0) return { saved: false, problem: this.closed };
+    this.rev += 1;
+    const text = this.textOf(profile);
+    // All at once: localStorage is written before the page can go away, IndexedDB a moment later.
+    const writes = await Promise.allSettled(this.ready.map((s) => s.write(PROFILE_KEY, text)));
+    if (writes.some((w) => w.status === 'fulfilled')) return { saved: true, problem: null };
+    // Not in the stores: another tab may take this number.
+    this.rev -= 1;
+    const full = writes.some((w) => w.status === 'rejected' && isFull(w.reason));
+    return { saved: false, problem: full ? 'full' : 'unavailable' };
+  }
+
+  private textOf(profile: Profile): string {
+    return JSON.stringify({ save: this.save, rev: this.rev, profile });
+  }
+
+  private isLast(copy: Copy): boolean {
+    return copy.save === this.save && copy.rev === this.rev;
+  }
+
+  private closedByNewer(reads: readonly Read[]): boolean {
+    if (!reads.some((r) => r.kind === 'newer')) return false;
+    this.writable = [];
+    this.ready = [];
+    this.closed = 'newer';
+    return true;
+  }
+
+  /** Says which stores may be written over, once what is lost by it is set aside. */
+  private async makeReady(
+    stores: readonly KeyStore[],
+    reads: readonly Read[],
+    played: boolean,
+  ): Promise<SaveProblem[]> {
     const problems: SaveProblem[] = [];
-    const writable: KeyStore[] = [];
-    let current = best !== null && best.from === PROFILE_VERSION;
-    for (const [i, store] of this.stores.entries()) {
+    const ready: KeyStore[] = [];
+    for (const [i, store] of stores.entries()) {
       const read = reads[i] as Read;
       if (read.kind === 'unreadable') continue;
       const other = read.kind === 'copy' && read.copy.save !== this.save;
       if (read.kind === 'corrupt' || other) {
-        const problem = best && !other ? 'recovered' : 'set_aside';
+        const problem = played && !other ? 'recovered' : 'set_aside';
         if (!problems.includes(problem)) problems.push(problem);
         if (!(await setAside(read.text, [store, ...this.stores.filter((s) => s !== store)]))) {
           this.closed = 'full';
           continue;
         }
       }
-      writable.push(store);
-      if (read.kind !== 'copy' || other || read.copy.rev !== this.rev) current = false;
+      ready.push(store);
     }
-    this.writable = writable;
-
-    const profile = best?.profile ?? (await this.oldSettings()) ?? newProfile();
-    if (current && writable.length > 0) return { profile, saved: true, problems };
-    const { saved, problem } = await this.store(profile);
-    if (problem) problems.push(problem);
-    return { profile, saved, problems };
-  }
-
-  protected async store(profile: Profile): Promise<Stored> {
-    if (this.writable.length === 0) return { saved: false, problem: this.closed };
-    this.rev += 1;
-    const text = JSON.stringify({ save: this.save, rev: this.rev, profile });
-    // All at once: localStorage is written before the page can go away, IndexedDB a moment later.
-    const writes = await Promise.allSettled(this.writable.map((s) => s.write(PROFILE_KEY, text)));
-    if (writes.some((w) => w.status === 'fulfilled')) return { saved: true, problem: null };
-    const full = writes.some((w) => w.status === 'rejected' && isFull(w.reason));
-    return { saved: false, problem: full ? 'full' : 'unavailable' };
+    this.ready = ready;
+    return problems;
   }
 
   private async oldSettings(): Promise<Profile | null> {

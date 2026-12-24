@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./schemas/profile": "./src/schemas/profile.ts",
+    "./schemas/species": "./src/schemas/species.ts",
     "./rules/*": "./src/rules/*.ts"
   },
   "scripts": {

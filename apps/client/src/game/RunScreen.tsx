@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -19,7 +20,7 @@ import { likelyDevice } from '../input/devices';
 import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
 import { crowdOf, crowdPool } from '../perf/crowd';
-import { currentProfile, keptSpecies, recordRun } from '../platform/host';
+import { currentProfile, type Kept, recordRun } from '../platform/host';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
 import { HudFeed } from '../ui/hud/feed';
@@ -29,7 +30,7 @@ import { countRender } from '../ui/hud/renders';
 import { setCurrentSession } from './current';
 import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
-import { dayOf, END_SHOWN_MS, endOf } from './result';
+import { dayOf, END_SHOWN_MS, resultOf } from './result';
 import './run.css';
 import { runOptions, sampleOf } from './samples';
 import { Session } from './session';
@@ -80,27 +81,37 @@ export default function RunScreen() {
     if (nearEnd) import('../ui/screens/results/Results').catch(() => undefined);
   }, [nearEnd]);
 
+  // Once, as soon as the run ends: a tab closed over its last moment has it too.
+  const recording = useRef<Promise<Kept> | null>(null);
+  const record = useCallback(() => {
+    const mutations = [...session.world.content.mutations.values()];
+    recording.current ??= recordRun(session.summary(), { mutations, date: dayOf(new Date()) });
+    return recording.current;
+  }, [session]);
+
   useEffect(() => {
     if (ended === null) return;
-    const show = () => {
+    let left = false;
+    const kept = record();
+    const show = async () => {
+      const result = resultOf(session, await kept);
       // A restart has already opened the next run.
-      if (useFlow.getState().runs !== runs) return;
-      const before = { profile: currentProfile(), species: keptSpecies(), date: dayOf(new Date()) };
-      const end = endOf(session, before);
-      if (!end) return;
-      void recordRun(end.summary, end.gains);
-      finish(end.result);
+      if (result && !left && useFlow.getState().runs === runs) finish(result);
     };
-    if (ended === 'quit') return show();
-    const timer = setTimeout(show, END_SHOWN_MS);
-    return () => clearTimeout(timer);
-  }, [session, ended, runs, finish]);
+    const timer = setTimeout(show, ended === 'quit' ? 0 : END_SHOWN_MS);
+    return () => {
+      left = true;
+      clearTimeout(timer);
+    };
+  }, [session, ended, runs, finish, record]);
 
   const leave = useCallback(() => session.quit(), [session]);
   const restart = useCallback(() => {
     session.quit();
+    // It skips the results, not what the run is worth.
+    void record();
     play();
-  }, [session, play]);
+  }, [session, play, record]);
 
   const dev = wantsDev(location.search);
 

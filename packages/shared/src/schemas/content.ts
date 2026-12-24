@@ -4,7 +4,7 @@
 // units (u: a map cell is 1 u; the Primitive Blob starts 1 u across). The fairness floors
 // (docs/game/07-fairness.md#the-floors) live here, so unfair data never loads.
 import { z } from 'zod';
-import { ContentId, TextKey } from './common';
+import { ContentId, MAX_SIZE_CLASS, TextKey } from './common';
 
 export const STEPS_PER_SECOND = 60;
 /** The least warning before anything hurts the player: half a second. */
@@ -15,8 +15,6 @@ export const MIN_EVENT_WARNING_STEPS = 180;
 export const MAX_HIT_DAMAGE = 40;
 /** A map module is a square of this many cells (docs/game/06-generation.md#modules). */
 export const MODULE_SIZE = 16;
-/** Size classes 0 (a particle) to 5 (the largest predator); who may eat whom compares them. */
-export const MAX_SIZE_CLASS = 5;
 
 const steps = z.number().int().min(0).max(36_000);
 const units = z.number().min(0).max(64);

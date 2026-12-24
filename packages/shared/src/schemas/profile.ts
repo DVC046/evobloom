@@ -2,8 +2,9 @@
 // of shape raises PROFILE_VERSION and adds a migration in packages/host/src/migrate.ts, with its test.
 import { z } from 'zod';
 import { ContentId } from './common';
+import { Species } from './species';
 
-export const PROFILE_VERSION = 1;
+export const PROFILE_VERSION = 2;
 
 /** The player's settings. A field that cannot be read falls back alone: it never condemns the archive. */
 export const Settings = z.object({
@@ -18,7 +19,7 @@ export type Settings = z.infer<typeof Settings>;
 
 export const DEFAULT_SETTINGS: Settings = { language: null };
 
-/** The Genetic Archive: empty until card M4.D1 fills it. */
+/** The Genetic Archive (docs/game/08-discovery.md#the-genetic-archive). */
 export const Archive = z.object({
   /** The content ids discovered so far. */
   discovered: z.array(ContentId),
@@ -31,6 +32,16 @@ export const Profile = z.object({
   archive: Archive,
   /** The research currency (ADR 0021). */
   insight: z.int().nonnegative(),
+  /** The ids of the research nodes bought, in that order. */
+  research: z.array(ContentId),
+  /** The mutation each run starts with once the research allows one; null starts bare. */
+  adaptation: ContentId.nullable(),
+  /** The species recorded, the oldest first. */
+  species: z.array(Species),
+  /** The id of the species the main screen shows, or null. */
+  favourite: ContentId.nullable(),
+  /** The marks of the last runs counted, the latest last: a run is counted once (packages/host/src/ops.ts). */
+  counted: z.array(z.string()),
 });
 export type Profile = z.infer<typeof Profile>;
 
@@ -40,5 +51,10 @@ export function newProfile(): Profile {
     settings: { ...DEFAULT_SETTINGS },
     archive: { discovered: [] },
     insight: 0,
+    research: [],
+    adaptation: null,
+    species: [],
+    favourite: null,
+    counted: [],
   };
 }

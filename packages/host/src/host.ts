@@ -1,8 +1,8 @@
 // The Host interface: everything the client may ask of what lasts between runs. Every answer is data;
-// no op rejects. The ops of the archive are typed now and answer `not_yet` until card M4.D1.
-
-import type { RunSummary } from '@eb/shared/schemas';
+// no op rejects.
+import type { Research, RunSummary } from '@eb/shared/schemas';
 import type { Profile, Settings } from '@eb/shared/schemas/profile';
+import type { Gains, Recorded, Refusal } from './ops';
 
 /** What a run leaves behind: game-core's summary, one type with the simulation's (@eb/shared's schemas/summary.ts). */
 export type { RunSummary };
@@ -24,17 +24,33 @@ export interface Loaded {
   problems: SaveProblem[];
 }
 
-export type Changed =
-  | { ok: true; profile: Profile; saved: boolean; problem: SaveProblem | null }
-  | { ok: false; reason: 'not_yet' };
+interface Done {
+  ok: true;
+  profile: Profile;
+  saved: boolean;
+  problem: SaveProblem | null;
+}
+/** Nothing was changed; the profile is the latest, which another tab may have saved. */
+interface Refused {
+  ok: false;
+  reason: Refusal;
+  profile: Profile;
+}
+export type Changed = Done | Refused;
+export type Finished = (Done & { gains: Gains }) | Refused;
 
 export interface Host {
   load(): Promise<Loaded>;
   saveSettings(settings: Settings): Promise<Changed>;
-  finishRun(summary: RunSummary): Promise<Changed>;
-  research(node: string): Promise<Changed>;
+  /** Counts an ended run, once however often it is told. */
+  finishRun(summary: RunSummary, recorded: Recorded): Promise<Finished>;
+  research(node: Pick<Research, 'id' | 'cost'>): Promise<Changed>;
   renameSpecies(species: string, name: string): Promise<Changed>;
-  favourite(species: string): Promise<Changed>;
-  exportProfile(): Promise<{ ok: true; text: string } | { ok: false; reason: 'not_yet' }>;
+  favourite(species: string | null): Promise<Changed>;
+  /** The mutation runs start with once the research allows it; null starts bare. */
+  chooseAdaptation(mutation: string | null): Promise<Changed>;
+  /** The text of a file. */
+  exportProfile(): Promise<string>;
+  /** Replaces the whole profile, the settings too. */
   importProfile(text: string): Promise<Changed>;
 }

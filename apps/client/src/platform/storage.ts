@@ -7,6 +7,22 @@ const TABLE = 'texts';
 /** An IndexedDB that has not answered by now counts as unavailable: the game does not wait for it. */
 const PATIENCE_MS = 2000;
 
+/** The browser's lock over all tabs of the game; plain http has none, and a tab that holds it too long is passed by. */
+export async function oneTabAtATime<T>(work: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks;
+  if (!locks) return work();
+  let begun = false;
+  try {
+    return await locks.request('eb.profile', { signal: AbortSignal.timeout(PATIENCE_MS) }, () => {
+      begun = true;
+      return work();
+    });
+  } catch (error) {
+    if (begun) throw error;
+    return work();
+  }
+}
+
 export const localStore: KeyStore = {
   async read(key) {
     return localStorage.getItem(key);

@@ -8,6 +8,7 @@ import {
   MUTATIONS,
   OBJECTIVES,
   ORGANISMS,
+  RESEARCH,
   RESOURCES,
   SYNERGIES,
 } from '@eb/game-data';
@@ -80,8 +81,8 @@ export function unlocksAll(search: string, dev: boolean): boolean {
 }
 
 /**
- * `?adapt=<mutation id>` in a development build: the run begins with it at rank I, as a starting adaptation will
- * (M4), so that a spec meets a mutation without feeding, and growing, to its offer. Null otherwise; an id that is
+ * `?adapt=<mutation id>` in a development build: the run begins with it at rank I, as a starting adaptation
+ * does, so that a spec meets a mutation without feeding, and growing, to its offer. Null otherwise; an id that is
  * no mutation is refused by `createWorld`.
  */
 export function adaptationOf(search: string, dev: boolean): string | null {
@@ -100,7 +101,11 @@ export function runOptions(
 ): WorldOptions & { readonly map: PoolMap } {
   const content = sampleContent();
   const seed = seedOf(search, run);
-  const start = runStartOf(profile, content.mutations, { unlockAll: unlocksAll(search, dev) });
+  const start = runStartOf(
+    profile,
+    { mutations: content.mutations, research: RESEARCH },
+    { unlockAll: unlocksAll(search, dev) },
+  );
   const adaptation = adaptationOf(search, dev);
   return {
     map: sampleMap(sampleOf(search), seed),

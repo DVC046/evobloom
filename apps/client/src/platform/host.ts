@@ -1,15 +1,24 @@
 // The host of this visit (docs/systems/host.md) and what the interface shows of it: whether the profile
 // is saved, and what went wrong with it.
-import { BrowserHost, type Host, MemoryHost, type SaveProblem } from '@eb/host';
-import type { RunSummary, Species } from '@eb/shared/schemas';
+import {
+  BrowserHost,
+  type Changed,
+  type Gains,
+  type Host,
+  MemoryHost,
+  NO_GAINS,
+  type Recorded,
+  type RunSummary,
+  type SaveProblem,
+} from '@eb/host';
 import { newProfile, type Profile, type Settings } from '@eb/shared/schemas/profile';
 import { create } from 'zustand';
-import { databaseStore, localStore } from './storage';
+import { databaseStore, localStore, oneTabAtATime } from './storage';
 
 /** `/?fresh`: a new profile in memory; the one on the device is neither read nor written. */
 export function createHost(search: string): Host {
   if (new URLSearchParams(search).has('fresh')) return new MemoryHost();
-  return new BrowserHost([databaseStore, localStore], newSaveId);
+  return new BrowserHost([databaseStore, localStore], newSaveId, oneTabAtATime);
 }
 
 /** Not `randomUUID`: a phone on the desk opens the game over plain http, where it does not exist. */
@@ -44,10 +53,9 @@ export async function openProfile(): Promise<Profile> {
   return profile;
 }
 
-export async function saveSettings(settings: Settings): Promise<void> {
-  const answer = await host.saveSettings(settings);
+function settle(answer: Changed): void {
+  current = answer.profile;
   if (!answer.ok) return;
-  current = { ...current, settings };
   const { saved, problem } = answer;
   // A profile set aside stays on show for the visit; a failure to save shows while it lasts.
   useSaves.setState((s) => ({
@@ -56,35 +64,42 @@ export async function saveSettings(settings: Settings): Promise<void> {
   }));
 }
 
-/** The species recorded this visit; the profile keeps none before card M4.D1. */
-let species: readonly Species[] = [];
-
-export function keptSpecies(): readonly Species[] {
-  return species;
+/** One of the host's ops, e.g. `changeProfile((h) => h.research(node))`: `currentProfile` and the title follow it. */
+export async function changeProfile(op: (host: Host) => Promise<Changed>): Promise<Changed> {
+  const answer = await op(host);
+  settle(answer);
+  return answer;
 }
 
-/**
- * What an ended run adds, for this visit at once, so that the next run finds nothing new twice. The host is told too:
- * until card M4.D1 it answers `not_yet`, and a reload forgets the gains; from then on its profile is the one that holds.
- */
-export async function recordRun(
-  summary: RunSummary,
-  gains: { readonly entries: readonly string[]; readonly insight: number; readonly species: Species | null },
-): Promise<void> {
-  const { archive, insight } = current;
-  current = {
-    ...current,
-    archive: { ...archive, discovered: [...archive.discovered, ...gains.entries] },
-    insight: insight + gains.insight,
-  };
-  if (gains.species) species = [...species, gains.species];
-  const answer = await host.finishRun(summary);
-  if (answer.ok) current = answer.profile;
+export async function saveSettings(settings: Settings): Promise<void> {
+  await changeProfile((h) => h.saveSettings(settings));
 }
 
-/** `name` is free already (rules/species.ts `uniqueName`). */
-export async function renameSpecies(id: string, name: string): Promise<void> {
-  species = species.map((s) => (s.id === id ? { ...s, name } : s));
-  const answer = await host.renameSpecies(id, name);
-  if (answer.ok) current = answer.profile;
+/** What an ended run added, and the profile with it. */
+export interface Kept {
+  readonly gains: Gains;
+  readonly profile: Profile;
+}
+
+/** Counts an ended run; one counted before adds nothing. */
+export async function recordRun(summary: RunSummary, recorded: Recorded): Promise<Kept> {
+  const answer = await host.finishRun(summary, recorded);
+  settle(answer);
+  if (!answer.ok) return { gains: NO_GAINS, profile: answer.profile };
+  if (answer.saved && answer.gains.insight > 0) void askToPersist();
+  return { gains: answer.gains, profile: answer.profile };
+}
+
+let asked = false;
+
+/** Asks the browser, once a visit, not to clear the profile when the device runs short of room. */
+async function askToPersist(): Promise<void> {
+  if (asked) return;
+  asked = true;
+  try {
+    // Missing over plain http.
+    if (!(await navigator.storage?.persisted?.())) await navigator.storage?.persist?.();
+  } catch {
+    // The profile is saved all the same.
+  }
 }

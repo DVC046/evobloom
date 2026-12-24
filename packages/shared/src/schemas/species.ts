@@ -1,8 +1,7 @@
-// A recorded species (docs/game/08-discovery.md#species): the creature of a successful run. The profile keeps them from
-// card M4.D1 on.
+// A recorded species (docs/game/08-discovery.md#species): the creature of a successful run. The profile keeps them
+// (./profile.ts).
 import { z } from 'zod';
-import { ContentId } from './common';
-import { MAX_SIZE_CLASS } from './content';
+import { ContentId, MAX_SIZE_CLASS } from './common';
 
 /** The longest name, the player's own included; the longest made one with its numeral fits. */
 export const MAX_SPECIES_NAME = 40;

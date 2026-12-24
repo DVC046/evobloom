@@ -119,9 +119,9 @@ docs/game/05-ecosystem.md.
 | -- | ------- | ------ |
 | `load` | — | the profile (archive, research, Insight, species, settings), migrated to the current version |
 | `saveSettings` | the settings | the new profile, and whether it was saved |
-| `finishRun` | the run summary: seed, rules version, outcome, discoveries, the species | the new profile, the Insight gained |
-| `research` | a node id | the new profile, or why not |
-| `renameSpecies`, `favourite` | an id, a name | the new profile |
+| `finishRun` | the run summary: seed, rules version, outcome, discoveries | the new profile, what the run gained |
+| `research` | a node | the new profile, or why not |
+| `renameSpecies`, `favourite`, `chooseAdaptation` | an id, a name | the new profile |
 | `exportProfile`, `importProfile` | — / a file | a file / the new profile or problems |
 
 - Insight is computed by a shared rule from the summary; the host stores, it does not invent.

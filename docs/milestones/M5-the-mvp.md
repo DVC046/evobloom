@@ -67,7 +67,8 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 - touches: apps/client/src/settings/**, apps/client/src/ui/screens/Settings.tsx, apps/client/src/input/**
 - read: docs/game/13-ui-ux.md#rules · docs/systems/client.md#settings · docs/systems/input.md
 - do: Sound volumes and mute, graphics quality, reduced motion, text size, colour-blind patterns, controls (stick, follow-finger or
-  the fixed stick, still to build in `input/`; stick size, left-handed), vibration, language, export and import of the profile;
+  the fixed stick, still to build in `input/`; stick size, left-handed), vibration, language, export and import of the profile
+  (the ops are there, docs/systems/host.md#export-and-import: the file's buttons, a confirmation, the reasons as texts, the imported language adopted);
   Settings also from the pause menu (`ui/hud/Hud.tsx`, left out by M1.C4), over the paused run without ending it.
 - done when: Every setting survives a reload and changes what it says in an e2e spec.
 

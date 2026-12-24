@@ -102,7 +102,8 @@ possibilities, and a successful run records a species the player can name and ke
 - read: docs/game/09-progression.md#the-research-of-the-mvp · docs/game/13-ui-ux.md#screens ·
   docs/systems/host.md#a-run-starts-from-the-profile
 - do: The nodes, their cost and what they unlock in one line; Insight; unlock with a confirmation; the starting adaptation's
-  choice before a run once unlocked. Open the results' closed Research button; its `nextResearch` (`game/result.ts`) skips bought nodes.
+  choice before a run once unlocked. Open the results' closed Research button; its `nextResearch` skips bought nodes since M4.D1.
+  Unlock with `changeProfile((h) => h.research(node))`, choose with `h.chooseAdaptation(id)` (docs/systems/host.md#the-ops).
 - done when: Unlocking changes the next run's offers in an e2e spec.
 
 ### M4.C4 · The main menu, collection and biomes
@@ -144,7 +145,8 @@ possibilities, and a successful run records a species the player can name and ke
 - lane: D · size: S · needs: M4.C1, M4.C2, M4.C3, M4.D1
 - touches: e2e/specs/return.spec.ts
 - read: docs/systems/testing.md#the-gamedriver
-- do: A spec: win a run, see discoveries and Insight, research a node, reload, find all of it, see the unlock in the next offer.
+- do: A spec: win a run, see discoveries and Insight, research a node, reload, find all of it, see the unlock in the next offer. Two tabs
+  of one browser add to one profile (docs/systems/host.md#the-browsers-stores; only unit tests hold it so far).
 - done when: It passes on all six projects.
 
 ### M4.D3 · The e2e holds on a busy machine

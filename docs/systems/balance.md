@@ -62,7 +62,8 @@ player. The runner prints it and `balance.csv` has it by run. 200 seeds each, 20
 | random | 102 / 118 / 170 | 15 / 15 / 19 | 13 / 13 / 16 |
 
 The greedy player eats on past the 100 it needs, so M4.G0's 1 for 20 paid it too much; 1 for 25 would leave its median on the edge (18).
-New entries are not in it yet: M4.A1's discoveries, wired in M4.D1.
+**A first win** (M4.D1: all it met is new, 2 each; band 25–40, the median), 200 seeds each, 2026-12-24, at 5 / 50 / 95 %: cautious 27 / 33 / 40,
+greedy 27 / 37 / 48, random 32 / 39 / 47. These players have all six mutations; a real first run has four, so it meets a little less.
 
 ## What a mutation is worth
 

@@ -83,9 +83,19 @@ describe('an old profile', () => {
     expect(profileIn(idb).version).toBe(PROFILE_VERSION);
   });
 
+  it('version 1 keeps its archive and its Insight, and gets the rest empty', async () => {
+    const one = { version: 1, settings: { language: 'hu' }, archive: { discovered: ['grazer'] }, insight: 7 };
+    const { idb, open } = setup(copy(one));
+    const { profile, problems } = await open().load();
+    expect(profile).toEqual({ ...newProfile(), ...one, version: PROFILE_VERSION });
+    expect(problems).toEqual([]);
+    expect(profileIn(idb)).toEqual(profile);
+  });
+
   it('has a migration from every version', () => {
+    const oldest = { settings: {}, archive: { discovered: [] }, insight: 0 };
     for (let version = 0; version < PROFILE_VERSION; version++) {
-      expect(migrate({ version })).toMatchObject({ ok: true, from: version });
+      expect(migrate({ ...oldest, version })).toMatchObject({ ok: true, from: version });
     }
   });
 });
@@ -200,9 +210,5 @@ describe('the memory host', () => {
     expect(await host.load()).toEqual({ profile: newProfile(), saved: false, problems: [] });
     await host.saveSettings({ language: 'hu' });
     expect((await host.load()).profile.settings.language).toBe('hu');
-  });
-
-  it('answers the ops of the archive with `not_yet`', async () => {
-    expect(await new MemoryHost().research('deep_pores')).toEqual({ ok: false, reason: 'not_yet' });
   });
 });

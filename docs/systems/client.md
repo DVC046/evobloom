@@ -118,7 +118,7 @@ more a run) and the profile's start (host.md#a-run-starts-from-the-profile).
 **Title, run, result.** The flow store (`app/flow.ts`) counts the runs of a visit (`runs`, the run screen's key: a new run is a new
 session) and keeps the last `RunResult`. Title's Play and the result's Play again call `play()`; the pause menu's Restart quits the
 run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_SHOWN_MS` (1.6 s; a quit none), then
-`game/result.ts` works out the `RunResult` and what the run adds (host.md#what-a-run-adds), and `finish` shows `ui/screens/results/`, a
+`finishRun` counts it (host.md#what-a-run-adds), `game/result.ts` makes its `RunResult`, and `finish` shows `ui/screens/results/`, a
 lazy chunk fetched at a pause or end. Play again has the focus, arrows scroll, Escape goes to title. News plays once seen.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under

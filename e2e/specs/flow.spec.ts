@@ -57,7 +57,7 @@ test('the title opens a run, quitting shows its result, and play again opens the
   await expect.poll(async () => (await game.state()).step, { timeout: 30_000 }).toBeGreaterThan(5);
 });
 
-test('restart gives the run up for the next pool; Escape on the result goes to the title', async ({
+test('restart gives the run up for the next pool, and it counts too; Escape on the result goes to the title', async ({
   page,
   game,
 }) => {
@@ -75,6 +75,11 @@ test('restart gives the run up for the next pool; Escape on the result goes to t
   await expect.poll(() => game.screen()).toBe('result');
   await expect(page.getByTestId('play-again')).toBeFocused();
   await expect(page.getByTestId('result-mutations')).toHaveCount(0);
+  // The run given up by the restart and the one left are both in the saved profile, by their seeds.
+  const counted = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('eb.profile') ?? '{}').profile?.counted,
+  );
+  expect(counted?.map((mark: string) => mark.split(':')[0])).toEqual(['4', '5']);
   await page.keyboard.press('Escape');
   await expect.poll(() => game.screen()).toBe('title');
 });

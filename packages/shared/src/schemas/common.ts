@@ -4,6 +4,9 @@ import { z } from 'zod';
 export const ContentId = z.string().regex(/^[a-z][a-z0-9_]*$/, 'snake_case id');
 export type ContentId = z.infer<typeof ContentId>;
 
+/** Size classes 0 (a particle) to 5 (the largest predator); who may eat whom compares them. */
+export const MAX_SIZE_CLASS = 5;
+
 /**
  * A key into the locale catalogs (`packages/game-data/locales/<lang>/*.json`): dotted, lowercase,
  * e.g. `trap.fire_vent.name`. Player-visible text is never written into content or code directly.
