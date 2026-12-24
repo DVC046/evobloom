@@ -10,7 +10,6 @@ const MUTATIONS = [
 
 for (const outcome of ['goal', 'died'] as const)
   test(`the result stage on a ${outcome === 'goal' ? 'won' : 'lost'} run`, async ({ page, game, shot }) => {
-    test.setTimeout(60_000);
     await game.open();
     await page.evaluate(
       ({ outcome, mutations }) => {

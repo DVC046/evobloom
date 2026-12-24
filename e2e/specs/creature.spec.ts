@@ -44,7 +44,6 @@ test('the sheet holds still with reduced motion', async ({ game, page, shot }) =
 });
 
 test('the bare body and each part alone move each their own way', async ({ game, page, shot }) => {
-  test.setTimeout(90_000);
   // Twice as wide as high: four across, two down, a square of the film round each half.
   await page.setViewportSize({ width: 1000, height: 500 });
   for (const [half, x] of [

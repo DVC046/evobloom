@@ -26,7 +26,9 @@ export default defineConfig<GameOptions>({
   testDir: 'specs',
   globalTeardown: './teardown.ts',
   outputDir: join(root, 'test-results'),
-  timeout: 60_000,
+  // They catch what hangs, not what is slow: beside other work a page takes half a minute to start.
+  timeout: 120_000,
+  expect: { timeout: 15_000 },
   fullyParallel: false,
   // Spec files side by side on the one dev server; a spec that measures time runs with `-j 1`.
   workers: ci ? 1 : 3,

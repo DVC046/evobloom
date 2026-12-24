@@ -90,6 +90,15 @@ export interface CreatureStats {
   parts: { asset: string; calls: number; placeholder: boolean }[];
 }
 
+/** The page's side of `pace`: the run is held once it has taken `limit` steps. */
+interface Pace {
+  limit: number;
+  held: boolean;
+}
+
+/** Steps `waitFor` waits for its event, and how often it looks whether the run still goes on. */
+const WAIT = { most: 15_000, look: 300 } as const;
+
 interface Handle {
   effects(): EffectStats;
   creature(): CreatureStats | null;
@@ -109,6 +118,11 @@ export interface SwimOptions {
 const SWIM = {
   /** Steps between two looks at the creature. */
   look: 3,
+  /**
+   * So many steps after a look is due the run is held until it comes (`pace`): on a busy machine the looks came
+   * so late that the creature swam past its turns and its food, and runs took three times their steps.
+   */
+  grace: 3,
   /**
    * It steers for where the creature will be in this many seconds: letting go does not stop it at once. Under
    * load a look comes late, and the run has gone on meanwhile: then it looks as far ahead as the last look took.
@@ -206,17 +220,52 @@ export class GameDriver {
   }
 
   /** The state once the run has passed `step`, has ended, or waits on an offer. */
-  private async past(step: number): Promise<RunState> {
+  private async past(step: number, grace?: number): Promise<RunState> {
     // Loading and the first frames' shaders take seconds; a run that stands still for longer is stuck.
     const handle = await this.page.waitForFunction(
-      (step) => {
-        const state = (window as unknown as { __game?: Handle }).__game?.world();
+      ({ step, grace }) => {
+        const { __game: game, __pace: pace } = window as unknown as { __game?: Handle; __pace?: Pace };
+        if (pace && grace !== undefined) pace.limit = step + grace;
+        const state = game?.world();
         return state && (state.step > step || state.ended !== null || state.offer !== null) ? state : null;
       },
-      step,
-      { timeout: 30_000 },
+      { step, grace },
+      { timeout: 60_000 },
     );
     return (await handle.jsonValue()) as RunState;
+  }
+
+  /**
+   * While a swim steers, the run waits for looks that come late: its time stops (the dev panel's `rate`) `SWIM.grace`
+   * steps after the one it waits for, and goes on with the next look. The steps and the log are the same as ever.
+   */
+  private async pace(): Promise<void> {
+    await this.page.evaluate(async () => {
+      const page = window as unknown as { __pace?: Pace };
+      if (page.__pace) return;
+      const path = '/src/game/current.ts';
+      const { currentSession } = await import(/* @vite-ignore */ path);
+      const pace: Pace = { limit: Number.POSITIVE_INFINITY, held: false };
+      page.__pace = pace;
+      const watch = () => {
+        const session = currentSession();
+        const hold = session !== null && session.world.step >= pace.limit;
+        if (session && hold !== pace.held) {
+          session.rate = hold ? 0 : 1;
+          pace.held = hold;
+        }
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+  }
+
+  /** The run goes on by itself again. */
+  private async unpace(): Promise<void> {
+    await this.page.evaluate(() => {
+      const { __pace: pace } = window as unknown as { __pace?: Pace };
+      if (pace) pace.limit = Number.POSITIVE_INFINITY;
+    });
   }
 
   /**
@@ -281,25 +330,37 @@ export class GameDriver {
   /**
    * Waits until the run has had `count` events of `type` in all (game-core's `SimEvent['type']`: `fed`,
    * `grew`, `mutated`, `objective_step`, `damaged`, `died`, `run_ended` …). An offer meanwhile takes its
-   * first card (or the one `prefer` names), or with `stopAtOffer` ends the wait; a run that ends without them throws.
+   * first card (or the one `prefer` names), or with `stopAtOffer` ends the wait; a run that ends without them, or goes on for `most` steps, throws.
    */
-  async waitFor(type: string, { count = 1, stopAtOffer = false } = {}): Promise<RunState> {
+  async waitFor(
+    type: string,
+    { count = 1, stopAtOffer = false, most = WAIT.most as number } = {},
+  ): Promise<RunState> {
+    // Counted in steps: on a busy machine the run goes slower, and only one that stands still is stuck.
+    let from = (await this.state()).step;
+    const last = from + most;
     for (;;) {
       const handle = await this.page.waitForFunction(
-        ({ type, count }) => {
+        ({ type, count, step }) => {
           const state = (window as unknown as { __game?: Handle }).__game?.world();
           if (!state) return null;
-          return (state.events[type] ?? 0) >= count || state.ended !== null || state.offer !== null
+          return (state.events[type] ?? 0) >= count ||
+            state.ended !== null ||
+            state.offer !== null ||
+            state.step >= step
             ? state
             : null;
         },
-        { type, count },
+        { type, count, step: Math.min(from + WAIT.look, last) },
         { timeout: 60_000 },
       );
       const state = (await handle.jsonValue()) as RunState;
       if ((state.events[type] ?? 0) >= count) return state;
       if (state.ended !== null)
         throw new Error(`waitFor: the run ended (${state.ended}) before ${count} ${type}`);
+      if (state.step >= last) throw new Error(`waitFor: no ${count} ${type} in ${most} steps`);
+      from = state.step;
+      if (state.offer === null) continue;
       if (stopAtOffer) return state;
       await this.choose(this.cardOf(state.offer));
     }
@@ -329,13 +390,16 @@ export class GameDriver {
     const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
     // The thumb goes down only while no offer is open: on an upright phone it would land on the middle card.
     let hands: Hands | null = null;
+    await this.pace();
     try {
       for (;;) {
         if (until?.(state)) return state;
         if (state.offer !== null) {
           if (stopAtOffer) return state;
-          await hands?.letGo();
+          // One that opened as the thumb came down has a card under it: lifted there, it would press that card.
+          await hands?.letGo(true);
           hands = null;
+          await this.unpace();
           state = await this.choose(this.cardOf(state.offer));
           continue;
         }
@@ -360,12 +424,13 @@ export class GameDriver {
         hands ??= await grab();
         await hands.steer(steer(to.x - ahead.x), steer(to.y - ahead.y));
         const before = state.step;
-        state = await this.past(state.step + SWIM.look - 1);
+        state = await this.past(state.step + SWIM.look - 1, SWIM.grace);
         lead = Math.max(SWIM.lead, (state.step - before) / SWIM.second);
       }
     } finally {
       // After a failure the page may be gone: the failure tells why, not the let-go.
-      await hands?.letGo().catch(() => undefined);
+      await hands?.letGo(state.offer !== null).catch(() => undefined);
+      await this.unpace().catch(() => undefined);
     }
   }
 

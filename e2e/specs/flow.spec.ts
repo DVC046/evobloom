@@ -8,7 +8,6 @@ test('the title opens a run, quitting shows its result, and play again opens the
   shot,
   hasTouch,
 }) => {
-  test.setTimeout(90_000);
   await game.open();
   const press = async (id: string) => {
     const button = page.getByTestId(id);

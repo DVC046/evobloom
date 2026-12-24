@@ -11,14 +11,17 @@ export interface Way {
 }
 
 const ROOM = 0.5;
+/** How many cells away a way may start from a body that its own cell has no room for. */
+const RINGS = 2;
 
 /** From a body's place in u to a cell; throws when it cannot get there (`hasWay` asks first). */
 export function wayTo(map: PoolMap, body: { x: number; y: number; radius: number }, to: Cell): Way {
   const at = { x: Math.floor(body.x), y: Math.floor(body.y) };
-  // A body by a rock may be where its cell's middle has no room for it: then it starts from the nearest
-  // neighbour that has, which it overlaps.
+  // A body by a rock may be where its cell's middle has no room for it: then it starts from the nearest cell
+  // round it that has. A grown one may need the second ring: the game lets it grow wherever it can get out at all
+  // (creature/way-out.ts), between the middles too.
   const middle = (c: Cell) => Math.hypot(c.x + 0.5 - body.x, c.y + 0.5 - body.y);
-  const starts = [at, ...neighbors(map, at.x, at.y).sort((a, b) => middle(a) - middle(b))];
+  const starts = [at, ...around(map, at).sort((a, b) => middle(a) - middle(b))];
   for (const radius of [body.radius + ROOM, body.radius]) {
     const cells = starts.reduce<Cell[] | null>((way, from) => way ?? shortest(map, from, to, radius), null);
     if (!cells) continue;
@@ -31,6 +34,15 @@ export function wayTo(map: PoolMap, body: { x: number; y: number; radius: number
   throw new Error(
     `wayTo: no way from (${at.x}, ${at.y}) to (${to.x}, ${to.y}) for a radius of ${body.radius}`,
   );
+}
+
+/** The cells of the map within `RINGS` of this one, without it. */
+function around(map: PoolMap, at: Cell): Cell[] {
+  const cells: Cell[] = [];
+  for (let y = Math.max(0, at.y - RINGS); y <= Math.min(map.height - 1, at.y + RINGS); y++)
+    for (let x = Math.max(0, at.x - RINGS); x <= Math.min(map.width - 1, at.x + RINGS); x++)
+      if (x !== at.x || y !== at.y) cells.push({ x, y });
+  return cells;
 }
 
 /** Whether `wayTo` finds a way. */

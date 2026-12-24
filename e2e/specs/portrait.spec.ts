@@ -4,7 +4,6 @@
 import { expect, test } from '../fixtures/test';
 
 test('fifty portraits are drawn within a second', async ({ game, page, shot }, testInfo) => {
-  test.setTimeout(60_000);
   await game.open({ query: 'portraits' });
   const sheet = page.getByTestId('portraits');
   await expect(sheet).toHaveAttribute('data-ready', 'true', { timeout: 40_000 });

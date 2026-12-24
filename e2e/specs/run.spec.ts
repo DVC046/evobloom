@@ -245,10 +245,10 @@ test('leaving and coming back leaks nothing', async ({ page, game }) => {
   await expect.poll(async () => (await alive()).listeners).toBeLessThanOrEqual(settled.listeners);
 });
 
-/** With this seed a greedy feeder grows, evolves at least three times and wakes the Node (Node's bot). */
-const WIN = 1;
-/** Where the predator lives, and a seed where it takes a creature that waits there in about 1,000 steps. */
-const DEN = { x: 8, y: 24, seed: 1 };
+/** With this seed a greedy feeder grows, evolves three times and wakes the Node soonest: about 2,400 steps, at most 3,700. */
+const WIN = 15;
+/** Where the predator lives, and the seed where it takes a creature that swims there soonest: about 1,500 steps in all. */
+const DEN = { x: 8, y: 24, seed: 14 };
 const ended = (state: RunState) => state.ended !== null;
 
 test('a run grows, evolves three times and wakes the Genesis Node', async ({ game, page, shot }) => {
@@ -278,7 +278,7 @@ test('a run grows, evolves three times and wakes the Genesis Node', async ({ gam
 });
 
 test('a run that waits in the den dies to the predator', async ({ game, page, shot }) => {
-  // WebGL 2 steps slower under load: the predator's hunt took past two minutes (as in the effects spec).
+  // Under load the run goes slower than the clock.
   test.setTimeout(240_000);
   await game.play('first_pool', DEN.seed);
   await game.swimTo(DEN, { until: ended });

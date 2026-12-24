@@ -1,7 +1,7 @@
 // The HUD on the running pool (docs/game/13-ui-ux.md#the-hud): it fits every layout with long text too, leaves
 // the thumb its place, points at what hunts from out of view, pauses, and does not render with every step.
 import type { Page } from '@playwright/test';
-import type { RunState } from '../fixtures/driver';
+import { chaseFromAfar } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
 const renders = (page: Page) =>
@@ -134,59 +134,18 @@ for (const to of ['food', 'goal'] as const)
     expect(box.y + box.height).toBeLessThanOrEqual(height * (column ? 0.6 : 1));
   });
 
-/** Round the small hunter's water, where it often gives chase from beyond the sides (seed 4). */
-const ROUND = [
-  { x: 23, y: 3 },
-  { x: 19, y: 9 },
-  { x: 23, y: 9 },
-  { x: 19, y: 11 },
-];
-
 test('an arrow points at a hunter out of view', async ({ page, game, shot }) => {
   const { width, height } = page.viewportSize() as { width: number; height: number };
   test.skip(width > height || width >= 600, 'only the upright phone sees less far than a hunter');
-  test.setTimeout(270_000);
-  await game.play('first_pool', 4);
-  // Measured in the page the moment it shows: a chase may come into view, or end, soon after.
-  let seen = false;
-  const measured = page
-    .waitForFunction(
-      () => {
-        const r = document.querySelector('[data-threat]')?.getBoundingClientRect();
-        return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
-      },
-      undefined,
-      { timeout: 240_000 },
-    )
-    .then(async (found) => {
-      await shot('hud-threat');
-      seen = true;
-      return found.jsonValue();
-    });
-  const swim = async () => {
-    while (!seen) {
-      let state: RunState | null = null;
-      for (const cell of ROUND) {
-        if (seen) return;
-        // It may be eaten under way.
-        state = await game.swimTo(cell).catch(() => null);
-        // Grown past the hunters' prey (class 1; what it swims through feeds it), only the predator would chase it.
-        if (state && state.creature.sizeClass > 1) break;
-      }
-      // Once the result shows there is no run, or the creature has outgrown the hunters, the loop goes on in a new
-      // one, never stops in silence.
-      state = await game.state().catch(() => null);
-      if (!seen && (!state || state.ended !== null || state.creature.sizeClass > 1))
-        await game.play('first_pool', 4).catch(() => null);
-    }
-  };
-  const swimming = swim().catch(() => null);
-  const box = await measured;
+  await game.play('first_pool');
+  await chaseFromAfar(page);
+  const arrow = page.locator('[data-threat]');
+  await expect(arrow).toHaveCount(1);
+  await shot('hud-threat');
+  const box = await arrow.boundingBox();
   if (!box) throw new Error('no arrow');
-  expect(box.left).toBeGreaterThanOrEqual(0);
-  expect(box.right).toBeLessThanOrEqual(width);
-  expect(box.top).toBeGreaterThanOrEqual(0);
-  expect(box.bottom).toBeLessThanOrEqual(height * 0.6);
-  await page.close();
-  await swimming;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(height * 0.6);
 });

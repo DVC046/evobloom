@@ -1,0 +1,70 @@
+// Sets a moment of the run up through the module the page itself runs, for what play brings only in its own time: on
+// a busy machine a run may take minutes to come there. That play does bring it is the simulation's tests.
+import type { Page } from '@playwright/test';
+
+export type EventKind = 'bloom' | 'surge' | 'migration';
+
+/** Makes the event of `kind` the pool's next, now. */
+export const callEvent = (page: Page, kind: EventKind): Promise<void> =>
+  page.evaluate(async (kind) => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { world } = currentSession();
+    const d = world.director;
+    d.events.forEach((e: { effect: { kind: string } }, i: number) => {
+      d.readyAt[i] = e.effect.kind === kind ? 0 : 1e9;
+    });
+    d.nextAt = world.step;
+  }, kind);
+
+/** Every biter leaves the creature alone from now on. */
+export const calm = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    for (const o of currentSession().world.organisms) {
+      if (!o.bite) continue;
+      o.ignoreUntil = 1e9;
+      o.attack.phase = 'idle';
+    }
+  });
+
+/** The predator hunts the creature from right on top of it, whatever its size; the creature is whole. */
+export const bringPredator = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { world } = currentSession();
+    const { creature: c, step } = world;
+    c.health = c.maxHealth;
+    const predator = world.organisms.find((o: { id: string }) => o.id === 'basic_predator');
+    Object.assign(predator, { x: c.x, y: c.y, denX: c.x, denY: c.y, health: predator.kind.health });
+    // PLAYER is -1.
+    Object.assign(predator, { sizeClass: 9, prey: -1, chaseUntil: step + 600 });
+    Object.assign(predator, { ignoreUntil: 0, stunnedUntil: 0, detourUntil: 0 });
+  });
+
+/** A small hunter gives chase from out of an upright phone's view, held there frame by frame while the page lives. */
+export const chaseFromAfar = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { world } = currentSession();
+    const hunter = world.organisms.find((o: { id: string }) => o.id === 'small_hunter');
+    // It notices the creature from 6 u; the phone sees 4.5 u to each side.
+    const AWAY = 5.7;
+    const hold = () => {
+      const { creature: c, map, step } = world;
+      const side = c.x < map.width / 2 ? 1 : -1;
+      Object.assign(hunter, {
+        x: c.x + side * AWAY,
+        y: c.y,
+        prey: -1,
+        chaseUntil: step + 600,
+        ignoreUntil: 0,
+      });
+      hunter.attack.phase = 'idle';
+      requestAnimationFrame(hold);
+    };
+    hold();
+  });

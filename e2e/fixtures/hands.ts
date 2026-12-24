@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 export interface Hands {
   /** Swims this way, x east and y south, at full speed; (0, 0) lets the creature come to rest. */
   steer(x: number, y: number): Promise<void>;
-  letGo(): Promise<void>;
+  /** `cancelled`: the touch is taken back, so that what lies under it now (a card just risen) is not pressed. */
+  letGo(cancelled?: boolean): Promise<void>;
 }
 
 /** How far the thumb goes from where it landed, in CSS pixels: beyond the stick's full reach. */
@@ -17,16 +18,18 @@ export async function thumbHands(page: Page): Promise<Hands> {
   const from = { x: Math.round(size.width / 2), y: Math.round(size.height * 0.7) };
   // Playwright's own touchscreen only taps.
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number }[]) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
+  const touch = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    ...points: { x: number; y: number }[]
+  ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
   await touch('touchStart', from);
   return {
     async steer(x, y) {
       const scale = REACH / (Math.hypot(x, y) || 1);
       await touch('touchMove', { x: from.x + x * scale, y: from.y + y * scale });
     },
-    async letGo() {
-      await touch('touchEnd');
+    async letGo(cancelled = false) {
+      await touch(cancelled ? 'touchCancel' : 'touchEnd');
       await cdp.detach();
     },
   };
