@@ -1,9 +1,18 @@
 // From the simulation's events to the effects they start, by kind only: no content id is read here.
 import { PLAYER, type SimEvent, type World } from '@eb/game-core';
 import { STEPS_PER_SECOND } from '@eb/shared/schemas';
-import { FAMILY } from '../palette';
+import { FAMILY, SCENE } from '../palette';
 import { WAKE_FADE } from './mutations';
 import type { Cue, EffectId, WarningOf } from './show';
+
+/** An event's tint by its effect kind (docs/game/compendium/effects.md#events): green, cold blue, yellow. */
+const EVENT_COLOR: Record<string, number> = {
+  bloom: SCENE.algae,
+  migration: FAMILY.mobility,
+  surge: SCENE.energy,
+};
+/** The tint covers the water this far round the event's place, in u. */
+const EVENT_RADIUS = 8;
 
 /** The effect an event of this world starts, or null. */
 export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
@@ -50,6 +59,17 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
       return ['fx_dissolve', { ...at, radius: radiusOf(e.who) }];
     case 'warning_started':
       return ['fx_warn', { ...at, radius: e.radius, angle: e.angle, reach: e.reach, who: e.who }];
+    case 'spore_burst':
+      return ['fx_spore_cloud', { ...at, radius: e.radius, seconds: e.steps / STEPS_PER_SECOND }];
+    case 'event_warned':
+    case 'event_started': {
+      // The tint is the kind's colour, so a new event of a known kind needs no change here.
+      const kind = content.events.get(e.id)?.effect.kind;
+      const color = kind === undefined ? undefined : EVENT_COLOR[kind];
+      if (color === undefined) return null;
+      const held = e.type === 'event_started';
+      return ['fx_event', { ...at, radius: EVENT_RADIUS, color, seconds: e.steps / STEPS_PER_SECOND, held }];
+    }
     default:
       return null;
   }

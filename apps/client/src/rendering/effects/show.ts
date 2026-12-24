@@ -17,6 +17,10 @@ export const EFFECTS = {
   // As long as the attack warns: `seconds` is only its fade once that is over.
   fx_warn: { seconds: 0.15, priority: 0 },
   fx_dissolve: { seconds: 1, priority: 6 },
+  fx_spore_cloud: { seconds: 2, priority: 6 },
+  fx_discovery: { seconds: 1.2, priority: 3 },
+  // An event's tint: as long as it warns, then as long as it lasts (`held`, the second part).
+  fx_event: { seconds: 2, priority: 7 },
   ...MUTATION_EFFECTS,
 } as const;
 export type EffectId = keyof typeof EFFECTS;
@@ -43,6 +47,8 @@ export interface Cue {
   tint?: number;
   /** How long it plays when the event tells (a charge, a burst); otherwise its line in `EFFECTS`. */
   seconds?: number;
+  /** `fx_event`: the event has begun (its warning was shown): it holds at full strength, then fades. */
+  held?: boolean;
 }
 
 /** The creature as it is drawn: what is absorbed flies to it wherever it swims. */
@@ -50,6 +56,10 @@ export interface Target {
   x: number;
   z: number;
   radius: number;
+  /** Its velocity in u per second and its top speed: what the wake follows (ambience.ts). */
+  vx?: number;
+  vz?: number;
+  top?: number;
 }
 
 /** How far a warning is, 0 to 1, or null when it is over or was broken off. */
@@ -66,7 +76,7 @@ export interface Playing extends Required<Cue> {
 export class EffectShow {
   private readonly places: Playing[] = Array.from({ length: PLACES }, () => ({
     ...{ id: null, age: 0, fill: 0, over: false },
-    ...{ x: 0, z: 0, radius: 0, angle: 0, reach: 0, who: 0, color: 0, tint: 0, seconds: 1 },
+    ...{ x: 0, z: 0, radius: 0, angle: 0, reach: 0, who: 0, color: 0, tint: 0, seconds: 1, held: false },
   }));
   /** Effects playing now. */
   live = 0;
@@ -78,9 +88,23 @@ export class EffectShow {
     const place = this.free(EFFECTS[id].priority);
     if (!place) return false;
     if (place.id === null) this.live++;
-    const { x, z, radius = 0, angle = 0, reach = 0, who = 0, color = 0, tint = 0 } = cue;
+    const { x, z, radius = 0, angle = 0, reach = 0, who = 0, color = 0, tint = 0, held = false } = cue;
     const seconds = cue.seconds ?? EFFECTS[id].seconds;
-    Object.assign(place, { id, age: 0, fill: 0, over: false, x, z, radius, angle, reach, who, color, tint });
+    Object.assign(place, {
+      id,
+      age: 0,
+      fill: 0,
+      over: false,
+      x,
+      z,
+      radius,
+      angle,
+      reach,
+      who,
+      color,
+      tint,
+      held,
+    });
     place.seconds = seconds;
     return true;
   }
@@ -215,6 +239,41 @@ const DRAW: Record<EffectId, Draw> = {
       );
     }
     to.disc(c.x, middle, c.z, c.radius * 0.6, SCENE.energy, 0.7 * Math.sin(Math.PI * t));
+  },
+
+  /** Spores of a burst: twelve discs swell out to the cloud's radius and hang there as long as it lasts. */
+  fx_spore_cloud(p, t, to, _c, still) {
+    const r = p.radius * (still ? 1 : 0.2 + 0.8 * out(t));
+    const fade = 1 - t ** 3;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU + (still ? 0 : t * 0.4);
+      const e = (spread(i * 3 + 1) - 0.5) * Math.PI * 0.8;
+      const x = p.x + Math.cos(a) * r * Math.cos(e);
+      const y = p.radius * MIDDLE + Math.sin(e) * r;
+      const z = p.z + Math.sin(a) * r * Math.cos(e);
+      to.disc(x, y, z, 0.12 + 0.1 * p.radius * (0.5 + spread(i)), SCENE.spore, 0.55 * fade);
+    }
+  },
+
+  /** A ring at the find and a star of five rays. Its event is the archive's (M4): nothing starts it yet. */
+  fx_discovery(p, t, to, _c, still) {
+    const r = (p.radius || 0.5) * (still ? 1.5 : 1 + 2 * out(t));
+    to.ring(p.x, p.z, r, 0.12, SCENE.rare, 0.9 * (1 - t));
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU - Math.PI / 2;
+      to.streak(p.x + (Math.cos(a) * r) / 2, 0.3, p.z + (Math.sin(a) * r) / 2, a, r, 0.08, SCENE.rare, 1 - t);
+    }
+  },
+
+  /**
+   * An event's tint over the water near where it is: it fades in while it warns, holds once it has begun and
+   * fades out at its end. Its colour is the kind's (cues.ts).
+   */
+  fx_event(p, t, to, _c, still) {
+    const on = p.held ? 1 : still ? 0.6 : smooth(t);
+    const off = p.held ? 1 - smooth(clamp((t - 0.85) / 0.15, 0, 1)) : 1;
+    const r = p.radius || 8;
+    to.streak(p.x, 0.14, p.z, 0, 2 * r, 2 * r, p.color, 0.2 * on * off);
   },
 
   /** Four small discs fly off, away from the hit. */

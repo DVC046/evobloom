@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import { attribute, length, smoothstep, uv, varying, vec2 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Session } from '../../game/session';
+import type { Placed } from '../pool/layout';
+import { AMBIENT_SPRITES, Ambience } from './ambience';
+import { Caustics } from './caustics';
 import { burstsIn, cueOf, warningIn } from './cues';
 import { EffectShow, MOST_SPRITES, PLACES, type Target, type WarningOf } from './show';
 import { noteEffect, noteLive } from './shown';
@@ -78,11 +81,12 @@ interface Props {
   target: Target;
   warning: WarningOf;
   still: boolean;
+  ambient?: Ambience;
 }
 
-/** Draws a show; `RunEffects` plays a run's, the field its own. */
-export function Effects({ show, hear, target, warning, still }: Props) {
-  const sprites = useMemo(() => new Sprites(PLACES * MOST_SPRITES), []);
+/** Draws a show and, after it, its ambience in the same batch; `RunEffects` plays a run's, the field its own. */
+export function Effects({ show, hear, target, warning, still, ambient }: Props) {
+  const sprites = useMemo(() => new Sprites(PLACES * MOST_SPRITES + AMBIENT_SPRITES), []);
   const group = useRef<THREE.Group>(null);
   const drawn = useRef<ReturnType<typeof batch>>(null);
   // Made where it is freed: a mesh mounted again after its disposal would write to destroyed buffers.
@@ -97,16 +101,26 @@ export function Effects({ show, hear, target, warning, still }: Props) {
     };
   }, [sprites]);
   useFrame((_, dt) => {
-    show.advance(hear(dt), warning);
+    const seconds = hear(dt);
+    show.advance(seconds, warning);
+    ambient?.advance(seconds);
     noteLive(show.live);
     show.draw(sprites, target, still);
+    ambient?.write(sprites, target, still);
     drawn.current?.sync();
   });
   return <group ref={group} />;
 }
 
-export function RunEffects({ session, still }: { session: Session; still: boolean }) {
-  const { show, target, warning, hear } = useMemo(() => {
+interface RunProps {
+  session: Session;
+  /** The pool's layout: where its vents are. */
+  vents: readonly Placed[];
+  still: boolean;
+}
+
+export function RunEffects({ session, vents, still }: RunProps) {
+  const { show, target, warning, hear, ambient } = useMemo(() => {
     const show = new EffectShow();
     const { world, view } = session;
     const target: Target = { x: view.x, z: view.y, radius: world.creature.radius };
@@ -118,11 +132,19 @@ export function RunEffects({ session, still }: { session: Session; still: boolea
       target.x = view.x;
       target.z = view.y;
       target.radius = world.creature.radius;
+      target.vx = view.vx;
+      target.vz = view.vy;
+      target.top = world.creature.speed;
       for (const e of session.heard) play(cueOf(e, world));
       play(burst());
       return seconds * session.pace;
     };
-    return { show, target, warning: warningIn(world), hear };
-  }, [session]);
-  return <Effects show={show} hear={hear} target={target} warning={warning} still={still} />;
+    return { show, target, warning: warningIn(world), hear, ambient: new Ambience(vents) };
+  }, [session, vents]);
+  return (
+    <>
+      <Caustics target={target} still={still} />
+      <Effects show={show} hear={hear} target={target} warning={warning} still={still} ambient={ambient} />
+    </>
+  );
 }

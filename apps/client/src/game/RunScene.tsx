@@ -78,7 +78,7 @@ export function RunScene({ session, layout, hud, children }: Props) {
         <>
           <Drive session={session} followed={followed} focus={focus} />
           <Creature session={session} model={model} lamp={lamps[0]} still={still} />
-          <RunEffects session={session} still={still} />
+          <RunEffects session={session} vents={layout.vents} still={still} />
           <CameraRig
             target={() => followed}
             sizeClass={() => session.world.creature.sizeClass}
