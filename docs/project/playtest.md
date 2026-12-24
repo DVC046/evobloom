@@ -131,3 +131,5 @@ For people to check: marked `CHECK`.
   passed (28); `effects` 4 of 5 before and after the change, the feedback run timing out both times (debt.md, M2.D4). Three projects at once in a
   measuring run: two pages took no step in 30 s; alone each passed. `pnpm balance`, a pool a seed: 600 of 600 won, medians 43, 53 and 59 s.
 - CHECK at M2.G1 and M3.G1: is a run too short? By scripted players 43 to 59 s; 100 energy and three evolutions would make it one to two.
+- 2026-12-24 M3.A8, growth waits for a way out: `test:slow` of game-core and worldgen green (13 min): 102 long runs (140 energy, five evolutions), 30 of them
+  begun in a chamber, all ended. `pnpm balance` as in M3.D3. Phone: run, life, pools, dev 16 passed, effects 5 of 5 on M2.D4's new runs. Not played by hand.
