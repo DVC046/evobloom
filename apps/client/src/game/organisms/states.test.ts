@@ -1,17 +1,23 @@
-import { BITE_STEPS, bite, createWorld, isBiter, type World } from '@eb/game-core';
+import { BITE_STEPS, bite, createWorld, type Dweller, isBiter, type World } from '@eb/game-core';
+import { STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import { sampleContent, sampleMap } from '../samples';
 import {
+  BURST_SECONDS,
   COOL_SECONDS,
   DISSOLVE_SECONDS,
-  dissolveShown,
+  DIVIDE_SECONDS,
+  deadShown,
+  divideShown,
   dwellerShown,
   foodSeen,
   foodShown,
+  isFleeing,
   LOOP_SECONDS,
   nodeShown,
   nodesGone,
   restShown,
+  SHIMMER_SECONDS,
   wakingOf,
 } from './states';
 
@@ -83,12 +89,79 @@ describe('an organism shows its state', () => {
     expect(bare.alert).toBeGreaterThan(0);
   });
 
-  it('dissolves for its seconds, then is gone', () => {
+  it('dissolves for its seconds, then is gone; without the clip it shrinks away', () => {
     const out = restShown();
-    expect(dissolveShown(HUNTER, DISSOLVE_SECONDS / 2, out)).toBe(true);
+    expect(deadShown(HUNTER, DISSOLVE_SECONDS / 2, out)).toBe(1);
     expect(out).toEqual({ clip: 'dissolve', share: 0.5, alert: 0 });
-    expect(dissolveShown(HUNTER, DISSOLVE_SECONDS, out)).toBe(false);
-    expect(dissolveShown([], 0, out)).toBe(false);
+    expect(deadShown(HUNTER, DISSOLVE_SECONDS, out)).toBe(0);
+    expect(deadShown(['swim', 'flee'], 0, out)).toBe(1);
+    expect(out.clip).toBeNull();
+    expect(deadShown(['swim', 'flee'], DISSOLVE_SECONDS / 2, out)).toBeCloseTo(0.75);
+    expect(deadShown(['swim', 'flee'], DISSOLVE_SECONDS, out)).toBe(0);
+  });
+});
+
+describe('the pool’s smaller lives', () => {
+  const SWIMMER = ['swim', 'flee', 'shimmer'];
+  const DRIFTER = ['drift', 'swell', 'burst'];
+
+  function first(w: World, found: (d: Dweller) => boolean): Dweller {
+    const d = w.organisms.find(found);
+    if (!d) throw new Error('the sample has none such');
+    return d;
+  }
+
+  it('flees with its loop only when it asks for its top speed', () => {
+    const w = world();
+    const d = first(w, (o) => o.kind.behaviours.some((b) => b.kind === 'flee'));
+    Object.assign(d, { wantX: d.kind.speed * 0.5, wantY: 0 });
+    expect(isFleeing(d)).toBe(false);
+    Object.assign(d, { wantX: 0, wantY: -d.kind.speed });
+    expect(isFleeing(d)).toBe(true);
+    const shown = dwellerShown(d, w.step, SWIMMER, 0.55, 0.5, false, restShown());
+    expect(shown.clip).toBe('flee');
+    expect(LOOP_SECONDS.flee).toBeDefined();
+    expect(isFleeing(first(w, (o) => o.bite !== null))).toBe(false);
+  });
+
+  it('shimmers now and then at ease, its light swelling, and never with reduced motion', () => {
+    const w = world();
+    const d = first(w, (o) => o.kind.behaviours.some((b) => b.kind === 'flee'));
+    Object.assign(d, { wantX: 0, wantY: 0 });
+    const shown = dwellerShown(d, w.step, SWIMMER, SHIMMER_SECONDS / 2, 0, false, restShown());
+    expect(shown).toEqual({ clip: 'shimmer', share: 0.5, alert: 1 });
+    expect(dwellerShown(d, w.step, SWIMMER, SHIMMER_SECONDS * 2, 0, false, restShown()).clip).toBe('swim');
+    expect(dwellerShown(d, w.step, SWIMMER, SHIMMER_SECONDS / 2, 0, true, restShown()).clip).toBe('swim');
+    expect(dwellerShown(d, w.step, ['swim'], SHIMMER_SECONDS / 2, 0, false, restShown()).clip).toBe('swim');
+  });
+
+  it('swells over its warning, lit as a biter warns, then bursts and holds while its cloud lasts', () => {
+    const w = world();
+    const d = first(w, (o) => o.kind.onTouch !== undefined);
+    const touch = d.kind.onTouch;
+    if (!touch) throw new Error('nothing bursts');
+    w.step = 1000;
+    expect(dwellerShown(d, w.step, DRIFTER, 0, 0, false, restShown()).clip).toBe('drift');
+    Object.assign(d, { swellFrom: w.step - touch.warn / 2, cloudUntil: w.step + touch.duration });
+    const swelling = dwellerShown(d, w.step, DRIFTER, 0, 0, true, restShown());
+    expect(swelling.clip).toBe('swell');
+    expect(swelling.share).toBeCloseTo(0.5, 1);
+    expect(swelling.alert).toBeGreaterThan(0.45);
+    const step = (seconds: number) => w.step + touch.warn / 2 + seconds * STEPS_PER_SECOND;
+    const burst = dwellerShown(d, step(BURST_SECONDS / 2), DRIFTER, 0, 0, false, restShown());
+    expect(burst).toEqual({ clip: 'burst', share: 0.5, alert: 1 });
+    expect(dwellerShown(d, step(BURST_SECONDS * 3), DRIFTER, 0, 0, false, restShown()).share).toBe(1);
+  });
+
+  it('divides for its seconds, when its model can', () => {
+    const out = restShown();
+    expect(divideShown(['drift', 'divide'], DIVIDE_SECONDS / 2, out)).toEqual({
+      clip: 'divide',
+      share: 0.5,
+      alert: 0,
+    });
+    expect(divideShown(['drift', 'divide'], DIVIDE_SECONDS, out)).toBeNull();
+    expect(divideShown(['drift'], 0, out)).toBeNull();
   });
 });
 

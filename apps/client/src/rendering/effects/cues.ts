@@ -1,5 +1,5 @@
 // From the simulation's events to the effects they start, by kind only: no content id is read here.
-import { PLAYER, type SimEvent, type World } from '@eb/game-core';
+import { PLAYER, type SimEvent, UNTOUCHED, type World } from '@eb/game-core';
 import { STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { FAMILY, SCENE } from '../palette';
 import { WAKE_FADE } from './mutations';
@@ -75,12 +75,21 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
   }
 }
 
-/** How far an organism's warning is: null once it lunges, was stunned or is dead. */
+/**
+ * How far an organism's warning is: a biter's until it lunges or is stunned, a swelling until it bursts
+ * (game-core's organisms/spores.ts); null after, and once it is dead.
+ */
 export function warningIn(world: World): WarningOf {
   return (who) => {
-    const biter = world.organisms[who];
-    if (!biter?.bite || biter.health <= 0 || biter.attack.phase !== 'warn') return null;
-    return (world.step - biter.attack.warned) / biter.bite.warn;
+    const d = world.organisms[who];
+    if (!d || d.health <= 0) return null;
+    const touch = d.kind.onTouch;
+    if (touch && d.swellFrom !== UNTOUCHED) {
+      const into = world.step - d.swellFrom;
+      return into < touch.warn ? into / touch.warn : null;
+    }
+    if (!d.bite || d.attack.phase !== 'warn') return null;
+    return (world.step - d.attack.warned) / d.bite.warn;
   };
 }
 

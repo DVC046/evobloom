@@ -124,6 +124,20 @@ describe('the cues', () => {
     biter.attack.phase = 'cooldown';
     expect(warning(biter.who)).toBeNull();
   });
+
+  it('follows a swelling until it bursts', () => {
+    const w = world();
+    const puff = w.organisms.find((o) => o.kind.onTouch);
+    const touch = puff?.kind.onTouch;
+    if (!puff || !touch) throw new Error('nothing bursts on touch');
+    const warning = warningIn(w);
+    expect(warning(puff.who)).toBeNull();
+    w.step = 500;
+    Object.assign(puff, { swellFrom: w.step - touch.warn / 2, cloudUntil: w.step + touch.duration });
+    expect(warning(puff.who)).toBeCloseTo(0.5);
+    w.step += touch.warn;
+    expect(warning(puff.who)).toBeNull();
+  });
 });
 
 describe("the creature's body", () => {

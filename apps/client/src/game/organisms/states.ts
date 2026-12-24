@@ -2,12 +2,21 @@
 // holds, stretched to the data's steps, and how brightly its danger glows. Plain functions of the world, no
 // three: the scene asks once a frame for each instance. Clips are matched by the asset contract's names
 // (an organism's `swim`, `warn`, …), never by content id.
-import { BITE_STEPS, type Dweller, type Food, isBiter, objectiveProgress, type World } from '@eb/game-core';
+import {
+  BITE_STEPS,
+  type Dweller,
+  type Food,
+  isBiter,
+  objectiveProgress,
+  UNTOUCHED,
+  type World,
+} from '@eb/game-core';
 import { MIN_WARNING_STEPS, STEPS_PER_SECOND } from '@eb/shared/schemas';
 
-/** Seconds of one loop of each looping clip, whatever the asset. */
+/** Seconds of one loop of each looping clip, whatever the asset. `flee` flicks its tail three times a loop. */
 export const LOOP_SECONDS: Readonly<Record<string, number>> = {
   swim: 1.1,
+  flee: 1.1,
   drift: 3.2,
   stunned: 1.6,
   sway: 3.4,
@@ -16,13 +25,21 @@ export const LOOP_SECONDS: Readonly<Record<string, number>> = {
 };
 /** The loop a living organism plays when nothing else does: the first its model has. */
 const AT_EASE = ['swim', 'drift', 'idle'] as const;
-/** Seconds the dead take to dissolve, and food to shake off a bite. */
+/** Seconds the dead take to dissolve (or, without the clip, to shrink away), and food to shake off a bite. */
 export const DISSOLVE_SECONDS = 0.8;
 export const BITTEN_SECONDS = 0.5;
 /** Seconds a biter's danger takes to go dark after its bite. */
 export const COOL_SECONDS = 0.5;
 /** A warning's light at its first step: seen at once, it brightens to the lunge. */
 const WARN_FROM = 0.45;
+/** Seconds of a cell's `divide`, and of the pop of a `burst`, which then holds while its cloud lasts. */
+export const DIVIDE_SECONDS = 0.9;
+export const BURST_SECONDS = 0.6;
+/** A `shimmer` every so many seconds while at ease, for so long. */
+export const SHIMMER_EVERY = 4;
+export const SHIMMER_SECONDS = 0.8;
+/** It flees when it asks for more than this share of its top speed: wandering and schooling ask for half. */
+const FLEEING = 0.75;
 
 /** A clip and how far into it (0 to 1); null clip is rest. `alert` lights `glow_danger`, 0 to 1. */
 export interface Shown {
@@ -76,8 +93,26 @@ export function dwellerShown(
     if (a.phase === 'bite') return into('bite', elapsed / BITE_STEPS, 1);
     if (a.phase === 'cooldown') out.alert = clamp01(1 - elapsed / (COOL_SECONDS * STEPS_PER_SECOND));
   }
+  const touch = d.kind.onTouch;
+  if (touch && d.swellFrom !== UNTOUCHED) {
+    // A warning like a biter's: never held for reduced motion. The burst pops, then holds while the cloud lasts.
+    const into = step - d.swellFrom;
+    if (into < touch.warn) {
+      const share = clamp01(into / Math.max(1, touch.warn));
+      out.clip = has('swell') ? 'swell' : null;
+      out.share = share;
+      out.alert = WARN_FROM + (1 - WARN_FROM) * share;
+      return out;
+    }
+    out.clip = has('burst') ? 'burst' : null;
+    out.share = clamp01((into - touch.warn) / STEPS_PER_SECOND / BURST_SECONDS);
+    out.alert = 1;
+    return out;
+  }
   const alert = out.alert;
   if (d.stunnedUntil > step && has('stunned')) loop(out, 'stunned', seconds, phase, still);
+  else if (has('flee') && isFleeing(d)) loop(out, 'flee', seconds, phase, still);
+  else if (!still && has('shimmer') && shimmered(seconds, phase, out)) return out;
   else {
     const ease = AT_EASE.find(has);
     if (ease) loop(out, ease, seconds, phase, still);
@@ -87,13 +122,48 @@ export function dwellerShown(
   return out;
 }
 
-/** The dead dissolve for `since` seconds; false once they are gone. */
-export function dissolveShown(clips: readonly string[], since: number, out: Shown): boolean {
-  if (!clips.includes('dissolve') || since >= DISSOLVE_SECONDS) return false;
-  out.clip = 'dissolve';
-  out.share = clamp01(since / DISSOLVE_SECONDS);
-  out.alert = 0;
+/** Does it flee now? What has a `flee` in its data asks for (nearly) its top speed only then. */
+export function isFleeing(d: Dweller): boolean {
+  if (!d.kind.behaviours.some((b) => b.kind === 'flee')) return false;
+  const most = d.kind.speed * FLEEING;
+  return d.wantX * d.wantX + d.wantY * d.wantY > most * most;
+}
+
+/** A `shimmer` for its seconds in every `SHIMMER_EVERY`, each at its own `phase`; its light swells and fades. */
+function shimmered(seconds: number, phase: number, out: Shown): boolean {
+  const into = fraction(seconds / SHIMMER_EVERY + phase) * SHIMMER_EVERY;
+  if (into >= SHIMMER_SECONDS) return false;
+  out.clip = 'shimmer';
+  out.share = into / SHIMMER_SECONDS;
+  out.alert = Math.sin(out.share * Math.PI);
   return true;
+}
+
+/**
+ * The dead for `since` seconds: their `dissolve`, or, as a model without one, at rest and shrinking away. Their
+ * size (a share of the living's), 0 once they are gone.
+ */
+export function deadShown(clips: readonly string[], since: number, out: Shown): number {
+  if (since >= DISSOLVE_SECONDS) return 0;
+  const share = clamp01(since / DISSOLVE_SECONDS);
+  out.alert = 0;
+  if (clips.includes('dissolve')) {
+    out.clip = 'dissolve';
+    out.share = share;
+    return 1;
+  }
+  out.clip = null;
+  out.share = 0;
+  return 1 - share * share;
+}
+
+/** A cell's `divide`, `since` seconds after it divided; null once it is over, or when its model has none. */
+export function divideShown(clips: readonly string[], since: number, out: Shown): Shown | null {
+  if (!clips.includes('divide') || since < 0 || since >= DIVIDE_SECONDS) return null;
+  out.clip = 'divide';
+  out.share = since / DIVIDE_SECONDS;
+  out.alert = 0;
+  return out;
 }
 
 /**
