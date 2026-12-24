@@ -41,8 +41,6 @@ test('a run with every mutation unlocked replays in Node and in the viewer to on
   game,
   shot,
 }, testInfo) => {
-  // Two pages with a pool each; six of them side by side load and step slowly.
-  test.setTimeout(240_000);
   const patient = { timeout: 90_000 };
   await game.play('first_pool', 7, 'dev&unlock=all');
   // Folded, the panel leaves the cards free on a small screen.

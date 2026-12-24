@@ -7,7 +7,6 @@ test('two seeds open two pools within the budget, and a run on one replays in No
   game,
   shot,
 }) => {
-  test.setTimeout(180_000);
   const places = [];
   for (const seed of [1, 2]) {
     const { map } = await game.play('seeded', seed);

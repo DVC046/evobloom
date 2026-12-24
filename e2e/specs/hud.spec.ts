@@ -55,8 +55,6 @@ for (const lang of ['en', 'qps'])
   });
 
 test('a meal fills the ring and the objective, and React rests between', async ({ page, game, shot }) => {
-  // Loading, the first frames' shaders and the swim take most of a minute on a busy machine.
-  test.setTimeout(120_000);
   await game.play('first_pool');
   const objective = page.getByTestId('hud-objective');
   const before = await objective.textContent();

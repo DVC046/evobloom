@@ -28,7 +28,6 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
   shot,
   hasTouch,
 }, testInfo) => {
-  test.setTimeout(120_000);
   await game.play('first_pool', SEED);
   let state = await game.state();
   for (const meal of MEALS) {
@@ -85,7 +84,6 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
 });
 
 test('the cards fit in the pseudo-locale, and tell what they change', async ({ game, page, shot }) => {
-  test.setTimeout(120_000);
   await game.play('first_pool', SEED, 'lang=qps&unlock=all');
   let state = await game.state();
   for (const meal of MEALS) {
@@ -117,7 +115,6 @@ test('the cards fit in the pseudo-locale, and tell what they change', async ({ g
 });
 
 test('Second Look draws the offer once more, and Node replays it', async ({ game, page, shot, hasTouch }) => {
-  test.setTimeout(120_000);
   await game.play('first_pool', SEED, 'unlock=all');
   const before = await game.feedUntil(() => false, { stopAtOffer: true });
   const shown = (before.offer ?? []).map((c) => c.id);
@@ -163,7 +160,6 @@ test('Second Look draws the offer once more, and Node replays it', async ({ game
 const SYNERGY_SEED = 51;
 
 test('a card that opens a synergy says so, and once taken the HUD names it', async ({ game, page, shot }) => {
-  test.setTimeout(240_000);
   await game.play('first_pool', SYNERGY_SEED, 'unlock=all');
   game.prefer(['propulsion_tail']);
   let state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= 1);

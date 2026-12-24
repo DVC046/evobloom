@@ -35,7 +35,6 @@ test('what is unlocked changes the next run: its offers, its reroll and what it 
   shot,
   hasTouch,
 }) => {
-  test.setTimeout(120_000);
   const press = async (id: string) => {
     const button = page.getByTestId(id);
     if (hasTouch) return button.tap();

@@ -69,7 +69,6 @@ test('a species renamed and made the favourite is still so after a reload', asyn
   shot,
   hasTouch,
 }) => {
-  test.setTimeout(120_000);
   const press = async (selector: string) => {
     const button = page.locator(selector);
     if (hasTouch) return button.tap();

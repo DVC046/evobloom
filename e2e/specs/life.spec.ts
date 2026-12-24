@@ -38,7 +38,6 @@ test('food and organisms are drawn within the budget', async ({ game, page, shot
 });
 
 test('a warning shows on the one that warns', async ({ game, page, shot }) => {
-  test.setTimeout(120_000);
   await game.play('first_pool', 1);
   // Toward the predator's den: whatever hunts on the way warns first.
   const swim = game.swimTo(DEN).catch(() => null);
@@ -67,7 +66,6 @@ test('a warning shows on the one that warns', async ({ game, page, shot }) => {
 });
 
 test('the creature shows in the light of the closed Genesis Node', async ({ game, shot }) => {
-  test.setTimeout(180_000);
   const { map } = await game.play('first_pool', 1);
   // Behind the node, as the camera stands: its petals are between.
   await game.swimTo({ x: map.goal.x, y: map.goal.y - 1 });
@@ -92,7 +90,6 @@ test('a hurt organism flashes', async ({ game, page, shot }) => {
 const CROWD = 5;
 
 test('a crowded pool is drawn within the budget', async ({ game, page, shot }) => {
-  test.setTimeout(240_000);
   await game.play('first_pool', 1);
   // Its cells divide every ten seconds or so: a while in, the pool is fuller than at its start.
   await page.waitForFunction(() => ((window as unknown as Handle).__game.world()?.step ?? 0) >= 1200, null, {

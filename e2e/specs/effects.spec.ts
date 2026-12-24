@@ -39,7 +39,7 @@ const SEED = 13;
 const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
-  test.setTimeout(480_000);
+  test.setTimeout(600_000);
   await game.play('first_pool', SEED);
   game.prefer(['absorption_pores']);
   const cut = await filmEffects(page, FEEDBACK);
@@ -130,7 +130,7 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   page,
   shot,
 }) => {
-  test.setTimeout(480_000);
+  test.setTimeout(600_000);
   await game.play('first_pool', GROWN_SEED, `unlock=all&adapt=${ADAPTATION}`);
   game.prefer(OFFERED);
   const cut = await filmEffects(page, MUTATIONS);

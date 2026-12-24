@@ -70,16 +70,20 @@ start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, n
 `e2e/fixtures/driver.ts` plays for a spec: `open`, `screen`, `renderer`; `play(sample, seed)` opens a run and waits until it
 steps; `swimTo(cell)` finds the way on the map (`way.ts`) and swims it with a thumb, or keys without a touch screen (`hands.ts`),
 until the creature rests there, taking the first card of an offer on the way, or the first that `prefer(ids)` names (`stopAtOffer` ends the swim there instead,
-`until` once it holds); its thumb goes down only while no offer is open, never on the middle card. It holds under load: it steers for where the creature will be when its next look comes (as late as
-the last one), and its time is counted in looks, not steps. `feedUntil(enough)` swims through the nearest food that can be
+`until` once it holds); its thumb goes down only while no offer is open, and is taken back (`touchCancel`) when one opens under it. It holds under load: while it steers, the run waits for a look
+that comes late (the dev panel's `rate`, 0 from three steps after the look is due), and its time is counted in looks, not steps. `feedUntil(enough)` swims through the nearest food that can be
 bitten and has a way that fits the creature, one after the other, until `enough` holds for the run; `waitFor(type, { count })` waits until the run has had so many events of a type (`mutated`,
-`run_ended` …), taking offers on the way;
+`run_ended` …; `damaged` counts what the creature hurts too), taking offers on the way, for at most 15,000 steps (`most`);
 `choose(card, by)` takes a card through the choice on screen (`tap`, `click`, or `keys`: its number and Enter, the second press once the card shows it is selected, a first press lost under load pressed again; the project's way by
 default; it returns once the run has taken the card, which is a step after the choice closes); `state()` is the run now; `log()` its log with the seed, step and hash of the same moment, and `left()` the same of
 the last run that was left (once the result shows), which `replay` (`replay.ts`) plays again in Node: equal hashes, equal
 runs. `run.spec.ts` plays a run to each end this way: fed, evolved twice and won at the Node, and lost in the predator's den.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
 Wait on steps or states, never on time.
+
+**Time under load.** A frame takes at most 5 steps, so on a busy machine a run goes slower than the clock: limits in seconds
+only catch what hangs. A spec counts in steps, takes the seed that gets there soonest, and what play brings only in its
+own time (an event, a hunter out of view, a second bite) is set up through `fixtures/stage.ts`.
 
 ## The dev handle
 

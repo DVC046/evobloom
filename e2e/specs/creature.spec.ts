@@ -14,7 +14,6 @@ async function sheet(game: { open(o: { query: string }): Promise<void> }, query:
 
 for (const rank of [1, 3])
   test(`every set of the parts on the body, at rank ${rank}`, async ({ game, page, shot }, testInfo) => {
-    test.setTimeout(180_000);
     for (let p = 0; p < PAGES; p++) {
       await sheet(game, `creatures=${p}&rank=${rank}`);
       await expect(page.getByTestId('creature-sheet')).toHaveAttribute('data-ready', 'true', {

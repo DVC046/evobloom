@@ -76,8 +76,6 @@ async function atGoal(page: Page) {
 
 test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTouch }) => {
   test.skip(!hasTouch, 'a touch screen');
-  // Under load the page takes half a minute to start, and the swim as long.
-  test.setTimeout(120_000);
   await game.open({ query: 'play=first_pool' });
   const { calls, budget } = await game.renderer();
   expect(calls).toBeLessThanOrEqual(budget);
@@ -192,8 +190,6 @@ test('a hidden tab pauses the run', async ({ page, game }) => {
 });
 
 test('leaving and coming back leaks nothing', async ({ page, game }) => {
-  // Six starts of the run: under load each may take half a minute.
-  test.setTimeout(240_000);
   // The development server's hot reload keeps every root React ever made; without it, only what we keep is left.
   await page.addInitScript(() => {
     Object.assign(window, { __REACT_DEVTOOLS_GLOBAL_HOOK__: { isDisabled: true } });
@@ -252,7 +248,6 @@ const DEN = { x: 8, y: 24, seed: 14 };
 const ended = (state: RunState) => state.ended !== null;
 
 test('a run grows, evolves three times and wakes the Genesis Node', async ({ game, page, shot }) => {
-  test.setTimeout(240_000);
   const { map } = await game.play('first_pool', WIN);
   // Food first: enough energy and three evolutions bring the Node's step.
   // The hundredth energy opens an offer too: a thumb put down to swim on while it stands would tap a card.
@@ -278,8 +273,6 @@ test('a run grows, evolves three times and wakes the Genesis Node', async ({ gam
 });
 
 test('a run that waits in the den dies to the predator', async ({ game, page, shot }) => {
-  // Under load the run goes slower than the clock.
-  test.setTimeout(240_000);
   await game.play('first_pool', DEN.seed);
   await game.swimTo(DEN, { until: ended });
   const state = await game.waitFor('run_ended');

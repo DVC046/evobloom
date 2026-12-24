@@ -46,7 +46,6 @@ const misplaced = (page: Page) =>
 
 for (const kind of ['bloom', 'surge', 'migration'] as const)
   test(`the ${kind} warns on the HUD`, async ({ page, game, shot }) => {
-    test.setTimeout(120_000);
     await game.play('first_pool');
     await callEvent(page, kind);
     const banner = page.getByTestId('hud-event');
@@ -67,7 +66,6 @@ test("a bloom's food lies there while it lasts, and its leftovers are gone at it
   game,
   shot,
 }) => {
-  test.setTimeout(120_000);
   await game.play('first_pool');
   await callEvent(page, 'bloom');
   const banner = page.getByTestId('hud-event');

@@ -7,8 +7,6 @@ test('the first pool is crossed, and its log leads to the same world in Node', a
   shot,
   hasTouch,
 }) => {
-  // Under load (other projects' e2e on the same machine) the crossing took past a minute.
-  test.setTimeout(150_000);
   const { map, seed } = await game.play('first_pool', 7);
   expect(seed).toBe(7);
   const { creature, device } = await game.swimTo(map.goal);
