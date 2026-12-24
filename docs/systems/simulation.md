@@ -89,11 +89,11 @@ choose and before they absorb: it answers with their `who`.
 ## Input
 
 `input.ts`. `InputFrame { x, y, buttons, choose? }`: `x` and `y` −127..127 (east and south positive, the length the
-strength), `buttons` a mask of `BUTTON` (`pause`, `quit`), `choose` for an open offer: 0..2 a card, 3 (`REROLL`) a new draw, which is no step.
+strength), `buttons` a mask of `BUTTON` (`pause`, `quit`), `choose` for an open offer: 0..2 a card, 3 (`REROLL`) a new draw, no step.
 
 - Before the boundary (the client, scripted players): `quantizeMove`, `buttonsOf`.
 - Inside it: `step` clamps every frame (`clampFrame`), so no bad frame breaks a run; `moveVector` is never longer than 1.
-- `isInputFrame` checks stored frames; `packFrame` and `unpackFrame` make one 32-bit word for the log.
+- `isInputFrame` checks stored frames; `packFrame` and `unpackFrame` make a 32-bit word for the log.
 - `quit` gives the run up (#the-objective); no device sends it. `pause` is only recorded: whoever drives the steps stops calling `step`.
 
 ## The log
