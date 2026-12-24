@@ -63,6 +63,9 @@ the HUD and in the world, then runs its course.
 | **Predator Migration** | 4 s | 30 s | Two Basic Predators enter at an edge and cross the pool | 40 s |
 | **Energy Surge** | 3 s | 25 s | Three crystals sprout at each crystal spot; a Prism Swimmer may come | 30 s |
 
+One at a time, 5 to 15 seconds between two. What a bloom or a surge leaves uneaten goes with it; who came with an event leaves
+out of sight. A pool without crystal spots gets its surge in one module.
+
 Later events (full game): Spore Release (an area turns dangerous but rich), Environmental Shift (a part of the map
 changes its conditions for a while).
 

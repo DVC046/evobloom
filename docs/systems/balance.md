@@ -35,6 +35,9 @@ Every run ended by itself; the slow test holds that too. Measured again with eve
 never swim into a spore drifter and leave its cloud once they see it swell, so the cautious one, which keeps its berth, takes 15 s more;
 the random one walks into them (unhurt for 20 s: 93.5 % before).
 
+With the events (M3.A3), 200 seeds each: medians 86, 72 and 108 s, every band held. Won: 200, 200 and 196; the random player's four deaths
+are all by a Basic Predator, whom a migration brings. Overcharge turns on in 136 greedy runs.
+
 **The objective sets the length** (M3.A7): 100 energy and three evolutions, by default; the director decides at M3.G1. With 40 and
 two the medians were 43, 53 and 59 s (23, 33 and 39 s on the first pool). Energy is what counts: 100 of it brings the fifth offer, so the
 step of three evolutions is always done when it comes up (M5.A2). Growth waits for a way out (M3.A8), so a long run is not shut in.

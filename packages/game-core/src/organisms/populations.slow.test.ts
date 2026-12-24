@@ -20,7 +20,7 @@ it(`on pools by seed, every population holds its band over ${MINUTES} minutes`, 
       (most, b) => (b.kind === 'divide' ? Math.max(most, b.cap) : most),
       max,
     );
-    return [{ organism, min, top: cap, under: 0, samples: 0, run: 0, longest: 0 }];
+    return [{ organism, min, top: cap, under: 0, samples: 0, raided: 0, raids: 0, run: 0, longest: 0 }];
   });
   for (let seed = 1; seed <= 3; seed++) {
     const world = createWorld({ map: poolOf(seed), content, seed });
@@ -34,15 +34,17 @@ it(`on pools by seed, every population holds its band over ${MINUTES} minutes`, 
       }
       step(world, world.offer ? { ...frame, choose: 0 } : frame);
       if (i % SAMPLE_EVERY !== 0) continue;
+      // Predators that a migration brought eat those who live here: that time is counted apart.
+      const raid = world.organisms.some((o) => o.health > 0 && o.visit !== 'lives' && o.kind.attack);
       for (const band of bands) {
         if (i === 0) band.run = 0;
         let alive = 0;
         for (const o of world.organisms)
           if (o.id === band.organism && o.health > 0 && o.visit === 'lives') alive++;
         expect(alive, `${band.organism} on seed ${seed}`).toBeLessThanOrEqual(band.top);
-        band.samples++;
         band.run = alive < band.min ? band.run + 1 : 0;
-        if (band.run > 0) band.under++;
+        band[raid ? 'raids' : 'samples']++;
+        if (band.run > 0) band[raid ? 'raided' : 'under']++;
         band.longest = Math.max(band.longest, band.run);
       }
     }
@@ -52,5 +54,7 @@ it(`on pools by seed, every population holds its band over ${MINUTES} minutes`, 
     // Under its min only until the next refill, and seldom.
     expect(band.longest, band.organism).toBeLessThanOrEqual(REFILL_EVERY / SAMPLE_EVERY);
     expect(band.under / band.samples, band.organism).toBeLessThan(0.05);
+    // Measured: up to 10 % (the small hunters).
+    expect(band.raided / band.raids, `${band.organism} in a raid`).toBeLessThan(0.15);
   }
 }, 600_000);

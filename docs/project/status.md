@@ -9,11 +9,11 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 - **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the pool of its
   seed, 4 × 3 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md).
-- **The pool fills:** six of seven organisms live there and come back out of sight (M3.A2); the rare one and the events come with M3.A3.
+- **The pool changes:** all seven organisms, and three events that warn (M3.A3); the HUD does not announce them yet (M3.C2).
 
 ## Next
 
-M3: the maps are in the game. Longest way: A2 → A3 → A6.
+M3: the maps are in the game. Longest way: A6, then the gate.
 
 ## Waits on the director
 
@@ -23,7 +23,7 @@ domain (M5.G1).
 
 ## Top risks
 
-- Scripted players now take 65–113 s (medians), but nearly nobody dies: 1 of 600 (M3.A6).
+- Scripted players take 72–108 s (medians), but nearly nobody dies: 4 of 600, all by predators (M3.A6).
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things at 60 fps on a mid phone is an aim, not a measurement (M0.G1, M3.D1).
 - Generated maps that are fair and varied at once (M3.A4, A5).

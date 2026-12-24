@@ -61,7 +61,8 @@ killed it. A meal's `count` is what it ate up whole, its `biomass` counts single
 
 ## Food
 
-`food/food.ts`. `world.food` holds typed arrays with one index per `map.spots`, in the map's order: the resource (`kinds`, from the
+`food/food.ts`. `world.food` holds typed arrays with one index per `map.spots`, in the map's order, then (from `food.spots` on) the places
+kept for each bloom and surge of the biome, empty until it begins and never grown back (`layOut`, `clearAway`): the resource (`kinds`, from the
 biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the first step it can be bitten again.
 
 - It lies in the centre of its cell; what is wider than the cell is pushed clear of the rock beside it where there is room.
@@ -71,7 +72,7 @@ biome's `spots`), the centre, the bites `left` (0 is eaten) and `ready`, the fir
 - Eaten whole at step s, it can be eaten again at step s + `regrow`; without `regrow` never (`NEVER`). `left` is full again
   after the step before, so a picture shows it in time.
 - The magnet moves food (creature.md#the-magnet); eaten, it grows back at its spot (`homeX`, `homeY`). Whoever moves it fills
-  `food.grid` again. None is added yet: a bloom will do so too.
+  `food.grid` again.
 
 ## What is near
 
@@ -107,12 +108,12 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step: read it after each. `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
 once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `synergy_on`, `charge_left`, `charge_fired` (creature.md#synergies), `damaged` and `died`
-(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks). A new kind is one entry in `SimEvent`, added by the system that emits it.
+(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks), `event_warned`, `event_started` and `event_ended` (ecosystem.md#events). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
 `hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature with its mutations, the thresholds passed, the pity counter, the bias and the open offer, the objective, the food's places, bites and returns, the organisms, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+hash of every frame (the trail), the creature with its mutations, the thresholds passed, the pity counter, the bias and the open offer, the objective, the food's places, bites and returns, the organisms, the director, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -120,7 +121,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 14: spores) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 15: events) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs
