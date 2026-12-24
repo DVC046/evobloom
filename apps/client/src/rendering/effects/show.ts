@@ -255,7 +255,7 @@ const DRAW: Record<EffectId, Draw> = {
     }
   },
 
-  /** A ring at the find and a star of five rays. Its event is the archive's (M4): nothing starts it yet. */
+  /** A ring at the find and a star of five rays: a rare one (cues.ts). */
   fx_discovery(p, t, to, _c, still) {
     const r = (p.radius || 0.5) * (still ? 1.5 : 1 + 2 * out(t));
     to.ring(p.x, p.z, r, 0.12, SCENE.rare, 0.9 * (1 - t));

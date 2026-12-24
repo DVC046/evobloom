@@ -34,7 +34,7 @@ run({ map, content, seed, start, log }); // the same world again
 → `world.step + 1`. With an open offer only a frame that chooses is a step (creature.md#evolution). During a step `world.step` is the index of the one being taken.
 
 `SYSTEMS` is the order of the rules: creature → behaviours → organisms → contacts → foraging → effects → growth → evolution → director → spawns →
-objective. So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
+objective → discoveries (#discoveries). So far there are the creature's (creature.md), the organisms' (`behave`, `moveOrganisms`, `forage` after the contacts: ecosystem.md),
 `feed` in the contacts, `playEffects` in the effects (creature.md#the-effects-line), `grow`, `evolve`, `regrow` in the spawns and `pursue` for the objective; the director is
 empty (`none`) until its card comes. A world with `ended` set no
 longer changes; a further step only empties the events.
@@ -56,8 +56,17 @@ the goal's light (`held`). `pursue` runs last in the step.
 
 `summary.ts`. `RunTally`: `take(world)` once after every `step` (live, or in `run`'s `onStep`), then `summary(world)` gives a `RunSummary`,
 plain data: outcome (null while it goes on), steps, size class, energy, biomass, mutations, objective, what it ate, what hurt it and what
-killed it. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0. The host's
-`RunSummary` (host.md) is another, older type: M4.A1 makes them one.
+killed it, and its `discoveries`. A meal's `count` is what it ate up whole, its `biomass` counts single bites too, so bites alone are a count of 0.
+The type is a Zod schema in @eb/shared (`schemas/summary.ts`), so the host's `finishRun` takes the same (host.md).
+
+## Discoveries
+
+`discover.ts`, last in the step: what the run meets for the first time (docs/game/08-discovery.md#what-can-be-discovered) emits
+`discovered` (`kind`, `id`) once a run. An organism eaten by the creature, or seen: any of its kind with its edge within `SEEN_RADIUS`
+(5 u) of the creature's centre for `SEEN_STEPS` (30) steps, together over the run; a mutation grown (`mutated`), a synergy turned on, an
+event lived through (`event_ended`), food with `discovery` eaten up. `world.discovering` keeps what was met; it follows from the events and
+is not hashed. The run lists all it met; what is new to the player is the host's, against the archive. Each golden file lists its
+run's discoveries.
 
 ## Food
 
@@ -108,7 +117,7 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step: read it after each. `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
 once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `synergy_on`, `charge_left`, `charge_fired` (creature.md#synergies), `damaged` and `died`
-(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks), `event_warned`, `event_started` and `event_ended` (ecosystem.md#events). A new kind is one entry in `SimEvent`, added by the system that emits it.
+(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks), `event_warned`, `event_started` and `event_ended` (ecosystem.md#events), `discovered` (#discoveries). A new kind is one entry in `SimEvent`, added by the system that emits it.
 
 ## Hashing
 
@@ -126,7 +135,7 @@ and the golden runs, and say why in the commit. A hash that changes by accident 
 
 ## Golden runs
 
-`src/golden/<name>.json`: a map sample, a content (`plain` when left out; `whole` can be won), a seed, a log and the hash it ends on, played by `run.test.ts`. The samples and the
+`src/golden/<name>.json`: a map sample, a content (`plain` when left out; `whole` can be won), a seed, a log, the hash it ends on and what it discovered, played by `run.test.ts`. The samples and the
 content are frozen in `golden/fixture.ts`, so tuning a content file moves no hash. A new one is a file and its line in `GOLDEN`. `run_won`, `run_lost` and `run_quit` are the three endings.
 After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run src/run.test.ts -u` pins them again; run it once more without `-u`.
 

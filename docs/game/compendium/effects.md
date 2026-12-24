@@ -17,7 +17,7 @@ swap any of them for a particle or shader effect behind the same id.
 | `fx_energy` | `energy_collected` | 4 |
 | `fx_hurt` | `damaged` | 5 |
 | `fx_warn` | `warning_started` | 6 |
-| `fx_discovery` | `discovered` (rare) | 7 |
+| `fx_discovery` | `discovered` of a rare find: a rare or ancient organism, food that is a discovery, a hidden synergy | 7 |
 | `fx_event` | `event_warned`, `event_started` | 8 |
 | `fx_pulse_charge` | `pulse_charging` until it fires | with its mutation |
 | `fx_pulse` | `pulse_fired` | with its mutation |

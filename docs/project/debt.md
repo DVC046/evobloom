@@ -33,7 +33,7 @@ ship with it).
 - [M4.D3] The hunter's arrow (hud spec, phone) was again not seen in 240 s in a whole `pnpm e2e` (2026-12-24, M3.A7: 49 passed, 1 failed); alone it
   passed in 19 s. Cause not looked for.
 - [M4.D3] No screenshot yet of the migration's or the surge's tint (only the bloom's, seed 29); `pnpm e2e effects -g "event tints"` takes a seed that starts them.
-- [M4.A1] `fx_discovery` (compendium/effects.md) is built, but nothing starts it: the `discovered` event does not exist yet, so the cue is still to add in `cues.ts`.
 - [M4.D3] `pnpm e2e --all` (2026-12-24, M4.G0): 359 passed, 1 failed in 44 min: the den run on sideways (`run.spec.ts`, "dies to the predator") was
   not killed in 240 s; alone it passed in 48 s. `pnpm check`'s slow tier: the board's two-clones test (a wait closes) timed out at 30 s; alone 4 of 4 in 22 s.
 - [M5.B2] The caustics' pale streaks cover the whole pool even at rest and read busy beside the food on the small phone (`e2e-pools-fed-small.png`, M4.G0).
+- [M5.B2] `fx_discovery` plays its ring and rays at a rare find (M4.A1), but not the short label its Compendium entry names (compendium/effects.md#rare-discovery-fx_discovery): a text key over the scene, through the HUD.

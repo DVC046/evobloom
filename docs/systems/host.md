@@ -16,7 +16,8 @@ What lasts between runs, and where it is kept (ADR 0006, 0023). The client asks 
 
 `load` and `saveSettings` work. `finishRun`, `research`, `renameSpecies`, `favourite`, `exportProfile` and `importProfile` are
 typed and answer `{ ok: false, reason: 'not_yet' }` until M4.D1. No op rejects. A change always holds for the visit; the
-answer's `saved` and `problem` say whether it reached the device.
+answer's `saved` and `problem` say whether it reached the device. `finishRun` takes game-core's `RunSummary`, a schema of
+@eb/shared (simulation.md#the-summary): one type for both.
 
 `main.tsx` awaits `openProfile()` before the first render, so that it is already in the player's language.
 

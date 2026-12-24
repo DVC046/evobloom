@@ -7,7 +7,7 @@ events. Every run adds to the Archive, the lost ones too.
 
 | Kind | Discovered when | In the MVP |
 | ---- | --------------- | ---------- |
-| Organism | seen within the creature's view (the screen) for a moment; eaten counts too | 7 (one rare) |
+| Organism | seen within the creature's view (the screen) for a moment (5 u round it, half a second: docs/systems/simulation.md#discoveries); eaten counts too | 7 (one rare) |
 | Mutation | chosen once | 6 |
 | Synergy | turned on once | 4 (one hidden) |
 | Event | lived through to its end | 3 |
@@ -24,7 +24,8 @@ found, known characteristics (what it eats, what it does, how to deal with it), 
 its relationships (which mutations pair with it, what hunts it, what it hunts).
 
 **Undiscovered entries give a hint, not a padlock:** "An unusual organism has been reported near high-energy crystal
-formations." A hint names where or when to look. Hints are content keys (`*.clue`, card M4.A1).
+formations." A hint names where or when to look. Clues are content keys (`<kind>.<id>.clue`): every organism, mutation, synergy and event has one, and so does food that is a
+discovery (the schema refuses one without).
 
 ## Rare discoveries
 
