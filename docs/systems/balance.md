@@ -48,6 +48,20 @@ too, without the medians leaving their bands.
 two the medians were 43, 53 and 59 s (23, 33 and 39 s on the first pool). Energy is what counts: 100 of it brings the fifth offer, so the
 step of three evolutions is always done when it comes up (M5.A2). Growth waits for a way out (M3.A8), so a long run is not shut in.
 
+## Insight
+
+What a won run pays without new entries (`insightFor`, docs/game/09-progression.md#insight); the median's band is the design's 12–18 for every
+player. The runner prints it and `balance.csv` has it by run. 200 seeds each, 2026-12-24, at 5 / 50 / 95 %:
+
+| Player | Energy | 1 for 20 energy | 1 for 30 (built) |
+| ------ | ------ | --------------- | ---------------- |
+| cautious | 101 / 116 / 164 | 15 / 15 / 19 | 13 / 13 / 16 |
+| greedy | 120 / 193 / 379 | 16 / 20 / 29 | 14 / 17 / 23 |
+| random | 102 / 118 / 170 | 15 / 15 / 19 | 13 / 13 / 16 |
+
+The greedy player eats on past the 100 it needs, so M4.G0's 1 for 20 paid it too much; 1 for 25 would leave its median on the edge (18).
+New entries are not in it yet: M4.A1's discoveries, wired in M4.D1.
+
 ## What a mutation is worth
 
 `players/hunted.slow.test.ts`: two minutes as small prey that never grows, greedy, 80 seeds. Hits are a minute, missing is the mean health lost.

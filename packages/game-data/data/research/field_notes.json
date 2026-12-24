@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "field_notes",
+  "name": "research.field_notes.name",
+  "hint": "research.field_notes.hint",
+  "cost": 15,
+  "unlocks": {
+    "kind": "precise_clues"
+  }
+}

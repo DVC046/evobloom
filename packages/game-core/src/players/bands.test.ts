@@ -7,7 +7,7 @@ import type { Played } from './play';
 const played = (seconds: number, outcome: 'goal' | 'died' | null, taken: string[], hurt: number | null) =>
   ({
     summary: {
-      ...{ steps: seconds * STEPS_PER_SECOND, outcome, sizeClass: 3 },
+      ...{ steps: seconds * STEPS_PER_SECOND, outcome, sizeClass: 3, energy: 100 },
       killedBy: outcome === 'died' ? 'hunter' : null,
     } as RunSummary,
     firstHurt: hurt === null ? null : hurt * STEPS_PER_SECOND,
@@ -25,6 +25,8 @@ it('measures medians, shares and what each mutation led to', () => {
     played(600, null, [], 20),
   ]);
   expect(m).toMatchObject({ runs: 4, length: [20, 40, 600], size: 3, won: 0.5, died: 0.25, calm: 0.75 });
+  // 3 for 100 energy, 5 for the objective, 1 for each card taken; the lost runs do not count.
+  expect(m.insight).toEqual([11, 11, 11]);
   expect(m.killedBy).toEqual({ hunter: 1 });
   expect(m.shown).toEqual({ fin: 4, shell: 4, pore: 4 });
   expect(m.taken).toEqual({ fin: 3, shell: 4 });

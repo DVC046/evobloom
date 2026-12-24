@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "chromatophores",
+  "name": "research.chromatophores.name",
+  "hint": "research.chromatophores.hint",
+  "cost": 20,
+  "unlocks": {
+    "kind": "mutation",
+    "mutation": "camouflage_skin"
+  }
+}

@@ -105,10 +105,12 @@ function report(name, m, bands, broken, mutations) {
       ['won', percent(m.won), `≥ ${percent(bands.won)}`, mark('won')],
       ['died', percent(m.died), `≤ ${percent(bands.died)}`, mark('died')],
       ['unhurt for 20 s', percent(m.calm), `≥ ${percent(bands.calm)}`, mark('calm')],
+      ['Insight of a won run, median', m.insight[1], range(bands.insight), mark('insight')],
     ]),
   );
   console.log(
     `  seconds at 5 / 50 / 95 %: ${m.length.map((s) => s.toFixed(0)).join(' / ')} · killed by: ${counts(m.killedBy)}` +
+      ` · Insight at 5 / 50 / 95 %: ${m.insight.join(' / ')}` +
       ` · synergies: ${counts(m.synergies)}\n`,
   );
   const of = (what, id) => what[id] ?? 0;
@@ -124,25 +126,29 @@ function report(name, m, bands, broken, mutations) {
 }
 
 /** A row for every run; lists are joined by spaces, so no cell needs quotes. */
-function csv(runs) {
+function csv(runs, insightOf) {
   const rows = [
     ['player', 'seed', 'outcome', 'steps', 'size', 'energy', 'biomass', 'first_hurt', 'killed_by'].concat([
       'offered',
       'taken',
       'synergies',
+      'insight',
     ]),
   ];
   for (const [player, list] of Object.entries(runs))
-    for (const { summary: s, firstHurt, offered, taken, synergies } of list)
+    for (const run of list) {
+      const { summary: s, firstHurt, offered, taken, synergies } = run;
       rows.push([
         ...[player, s.seed, s.outcome ?? 'unended', s.steps, s.sizeClass, s.energy, s.biomass],
         ...[firstHurt ?? '', s.killedBy ?? '', offered.join(' '), taken.join(' '), synergies.join(' ')],
+        insightOf(run),
       ]);
+    }
   return `${rows.map((row) => row.join(',')).join('\n')}\n`;
 }
 
 async function main() {
-  const [{ PROFILES }, { CONTENT }, { BANDS, measure, outside }] = await Promise.all([
+  const [{ PROFILES }, { CONTENT }, { BANDS, insightOf, measure, outside }] = await Promise.all([
     load('index.ts'),
     load('players/real.ts'),
     load('players/bands.ts'),
@@ -166,7 +172,7 @@ async function main() {
     report(name, measured, BANDS[name], broken, mutations);
   }
   mkdirSync(join(root, '.logs'), { recursive: true });
-  writeFileSync(join(root, '.logs', 'balance.csv'), csv(runs));
+  writeFileSync(join(root, '.logs', 'balance.csv'), csv(runs, insightOf));
   console.log(
     `\n${off === 0 ? '✔ every band holds' : `✖ ${off} outside its band`} · ${players.length * seeds} runs in ` +
       `${took.toFixed(1)} s · .logs/balance.csv`,

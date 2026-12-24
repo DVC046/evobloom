@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "bioelectric_studies",
+  "name": "research.bioelectric_studies.name",
+  "hint": "research.bioelectric_studies.hint",
+  "cost": 20,
+  "unlocks": {
+    "kind": "mutation",
+    "mutation": "electric_membrane"
+  }
+}

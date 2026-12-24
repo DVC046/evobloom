@@ -11,6 +11,7 @@ import {
   moduleProblems,
   Objective,
   Organism,
+  Research,
   Resource,
   Synergy,
 } from '@eb/shared/schemas';
@@ -56,6 +57,7 @@ export const KINDS: Kind[] = [
   kind('biomes', 'Biome', Biome, 'BIOMES', 'biome'),
   { ...kind('modules', 'MapModule', MapModule, 'MODULES', 'module'), check: moduleProblems },
   kind('objectives', 'Objective', Objective, 'OBJECTIVES', 'objective'),
+  kind('research', 'Research', Research, 'RESEARCH', 'research'),
 ];
 
 /** Extra JSON Schemas for files that are not content kinds. */

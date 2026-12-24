@@ -459,6 +459,36 @@ export const Objective = z
   .strict();
 export type Objective = z.infer<typeof Objective>;
 
+/**
+ * What a research node opens (docs/game/09-progression.md#2-research): a choice, never a bigger number of the
+ * creature (ADR 0021). The run and the host match the `kind`, never a node's id.
+ */
+export const Unlock = z.discriminatedUnion('kind', [
+  /** A mutation with `unlock: "research"` joins the offer. */
+  z.object({ kind: z.literal('mutation'), mutation: ContentId }).strict(),
+  /** Each run may begin with one mutation of this rarity at rank I, chosen before it. */
+  z.object({ kind: z.literal('starting_adaptation'), rarity: Rarity.exclude(['ancient']) }).strict(),
+  /** An offer may be drawn again, so many times a run. */
+  z.object({ kind: z.literal('reroll'), perRun: z.number().int().min(1).max(3) }).strict(),
+  /** Rank III is offered; without it a mutation stops at rank II. */
+  z.object({ kind: z.literal('deep_ranks') }).strict(),
+  /** The Archive's clues name the module and the event. */
+  z.object({ kind: z.literal('precise_clues') }).strict(),
+]);
+export type Unlock = z.infer<typeof Unlock>;
+
+/** A node of the research, bought once with Insight (docs/game/09-progression.md#the-research-of-the-mvp). */
+export const Research = z
+  .object({
+    $schema: z.string().optional(),
+    ...named,
+    /** In Insight. */
+    cost: z.number().int().min(1).max(200),
+    unlocks: Unlock,
+  })
+  .strict();
+export type Research = z.infer<typeof Research>;
+
 function ascending(list: readonly number[]): boolean {
   return list.every((v, i) => i === 0 || v > (list[i - 1] as number));
 }

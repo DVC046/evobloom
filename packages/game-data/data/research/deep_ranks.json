@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "deep_ranks",
+  "name": "research.deep_ranks.name",
+  "hint": "research.deep_ranks.hint",
+  "cost": 35,
+  "unlocks": {
+    "kind": "deep_ranks"
+  }
+}

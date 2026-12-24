@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "second_look",
+  "name": "research.second_look.name",
+  "hint": "research.second_look.hint",
+  "cost": 30,
+  "unlocks": {
+    "kind": "reroll",
+    "perRun": 1
+  }
+}

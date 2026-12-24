@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/research.json",
+  "id": "starting_adaptation",
+  "name": "research.starting_adaptation.name",
+  "hint": "research.starting_adaptation.hint",
+  "cost": 40,
+  "unlocks": {
+    "kind": "starting_adaptation",
+    "rarity": "common"
+  }
+}

@@ -1,5 +1,6 @@
 // What many runs of one scripted player come to, and the bands it stays in on the real data
 // (docs/systems/balance.md). For `pnpm balance` and the slow tests, not for the game.
+import { insightFor } from '@eb/shared/rules/insight';
 import { STEPS_PER_SECOND } from '@eb/shared/schemas';
 import type { Played } from './play';
 import type { ProfileName } from './player';
@@ -19,13 +20,42 @@ export interface Bands {
   readonly died: number;
   /** Not hurt in the first 20 seconds. */
   readonly calm: number;
+  /** Insight of a won run without new entries, the median (docs/game/09-progression.md#insight). */
+  readonly insight: readonly [number, number];
 }
+
+/** The design's, the same for every player. */
+const INSIGHT_BAND = [12, 18] as const;
 
 /** Round what was measured with 200 seeds; fewer runs may stray out of them by chance. */
 export const BANDS: Readonly<Record<ProfileName, Bands>> = {
-  cautious: { length: [78, 108], mutations: [4, 6], size: [3, 4], won: 0.98, died: 0.01, calm: 0.97 },
-  greedy: { length: [60, 78], mutations: [5, 6], size: [4, 5], won: 0.98, died: 0.02, calm: 0.96 },
-  random: { length: [92, 136], mutations: [4, 6], size: [3, 4], won: 0.95, died: 0.05, calm: 0.7 },
+  cautious: {
+    length: [78, 108],
+    mutations: [4, 6],
+    size: [3, 4],
+    won: 0.98,
+    died: 0.01,
+    calm: 0.97,
+    insight: INSIGHT_BAND,
+  },
+  greedy: {
+    length: [60, 78],
+    mutations: [5, 6],
+    size: [4, 5],
+    won: 0.98,
+    died: 0.02,
+    calm: 0.96,
+    insight: INSIGHT_BAND,
+  },
+  random: {
+    length: [92, 136],
+    mutations: [4, 6],
+    size: [3, 4],
+    won: 0.95,
+    died: 0.05,
+    calm: 0.7,
+    insight: INSIGHT_BAND,
+  },
 };
 
 export type Counts = Readonly<Record<string, number>>;
@@ -41,6 +71,8 @@ export interface Measured {
   readonly won: number;
   readonly died: number;
   readonly calm: number;
+  /** Insight of the won runs at 5, 50 and 95 %, without new entries; zeros when none won. */
+  readonly insight: readonly [number, number, number];
   readonly killedBy: Counts;
   readonly synergies: Counts;
   /** By mutation: how often its card was shown and taken, how many runs had it and how many of those won. */
@@ -62,11 +94,18 @@ function count(values: readonly string[]): Counts {
   return counts;
 }
 
+/** The Insight a run pays by itself: nothing it met is new. */
+export function insightOf({ summary, taken }: Played): number {
+  const { outcome, energy } = summary;
+  return insightFor({ outcome, energy, choices: taken.length, discoveries: [] }, { discovered: [] });
+}
+
 export function measure(runs: readonly Played[]): Measured {
   const share = (of: (r: Played) => boolean) => runs.filter(of).length / runs.length;
   const won = (r: Played) => r.summary.outcome === 'goal';
   const had = (some: readonly Played[]) => count(some.flatMap((r) => [...new Set(r.taken)]));
   const lengths = runs.map((r) => r.summary.steps / STEPS_PER_SECOND);
+  const insight = runs.filter(won).map(insightOf);
   return {
     runs: runs.length,
     length: [at(0.05, lengths), at(0.5, lengths), at(0.95, lengths)],
@@ -81,6 +120,7 @@ export function measure(runs: readonly Played[]): Measured {
     won: share(won),
     died: share((r) => r.summary.outcome === 'died'),
     calm: share((r) => r.firstHurt === null || r.firstHurt >= CALM * STEPS_PER_SECOND),
+    insight: insight.length ? [at(0.05, insight), at(0.5, insight), at(0.95, insight)] : [0, 0, 0],
     killedBy: count(runs.flatMap((r) => r.summary.killedBy ?? [])),
     synergies: count(runs.flatMap((r) => r.synergies)),
     shown: count(runs.flatMap((r) => r.offered)),
@@ -100,6 +140,8 @@ export function outside(m: Measured, bands: Bands): (keyof Bands)[] {
     won: m.won >= bands.won,
     died: m.died <= bands.died,
     calm: m.calm >= bands.calm,
+    // Without a won run there is nothing to measure: `won` breaks already.
+    insight: m.won === 0 || within(m.insight[1], bands.insight),
   };
   return (Object.keys(holds) as (keyof Bands)[]).filter((band) => !holds[band]);
 }

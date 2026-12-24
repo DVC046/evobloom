@@ -34,7 +34,7 @@ possibilities, and a successful run records a species the player can name and ke
   docs/systems/balance.md#whole-runs
 - do: The rule `insightFor(summary, archive)` by the table; the kind `research` (cost, unlocks: a mutation, the starting
   adaptation, a reroll, deep ranks, precise clues) with the six nodes as data. M4.G0 set the table for runs of 100 energy
-  (M3.A7): 1 Insight a 20 energy, not a 10. What the run does with Second Look and Deep Ranks: M4.A4.
+  (M3.A7): 1 Insight a 20 energy, not a 10 (built: 30, balance.md#insight). What the run does with Second Look and Deep Ranks: M4.A4.
 - done when: Tests for each row of the table and the failed-run rule; `pnpm balance` reports Insight per won run: 12–18 without
   new entries (a first win with its entries about 25–40, counted once M4.A1's discoveries exist).
 
@@ -128,7 +128,8 @@ possibilities, and a successful run records a species the player can name and ke
 - touches: packages/host/src/**, packages/shared/src/schemas/profile.ts
 - read: docs/systems/host.md · docs/adr/0023-a-versioned-profile-behind-the-host-seam.md
 - do: Profile v2 (archive, research, Insight, species, favourite) with the migration from v1; `finishRun` (game-core's summary,
-  one type since M4.A1: the new entries against the archive, Insight, a species on success), `research`, `renameSpecies`,
+  one type since M4.A1: the new entries against the archive, Insight by `insightFor`, which wants the cards taken as `choices`
+  (count `mutated` in the tally), then `pnpm balance` checks a first win's 25–40; a species on success), `research`, `renameSpecies`,
   `favourite`; `runStartOf` from the research (the mutations, the starting adaptation, M4.A4's rerolls and deep ranks); export
   to a file and import with checks; a run's result is applied once (by its seed and step).
   Two tabs must not undo each other: today the last one to write wins (reread before a change, or a lock). Ask the browser
