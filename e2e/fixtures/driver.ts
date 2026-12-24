@@ -238,8 +238,9 @@ export class GameDriver {
   /**
    * While a swim steers, the run waits for looks that come late: its time stops (the dev panel's `rate`) `SWIM.grace`
    * steps after the one it waits for, and goes on with the next look. The steps and the log are the same as ever.
+   * A spec with a finger of its own holds the run by `window.__pace.limit = 0`, and lets it go with `unpace`.
    */
-  private async pace(): Promise<void> {
+  async pace(): Promise<void> {
     await this.page.evaluate(async () => {
       const page = window as unknown as { __pace?: Pace };
       if (page.__pace) return;
@@ -261,7 +262,7 @@ export class GameDriver {
   }
 
   /** The run goes on by itself again. */
-  private async unpace(): Promise<void> {
+  async unpace(): Promise<void> {
     await this.page.evaluate(() => {
       const { __pace: pace } = window as unknown as { __pace?: Pace };
       if (pace) pace.limit = Number.POSITIVE_INFINITY;
