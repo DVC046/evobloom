@@ -39,3 +39,5 @@ ship with it).
   passed in 19 s. Cause not looked for.
 - [M3.D1] The living pool's step costs 122–132 of the yardstick against a `usual` of 91 and a limit of 136.5 (`cost.slow.test.ts`, 2026-12-24): the same before and
   after M3.A3, so older. Find what made it dearer, or set a new `usual`, before a busy machine turns it red.
+- [M3.B3] No screenshot yet of the migration's or the surge's tint (only the bloom's, seed 29); `pnpm e2e effects -g "event tints"` takes a seed that starts them.
+- [M4.A1] `fx_discovery` (compendium/effects.md) is built, but nothing starts it: the `discovered` event does not exist yet, so the cue is still to add in `cues.ts`.

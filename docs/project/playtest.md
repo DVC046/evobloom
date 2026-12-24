@@ -154,3 +154,6 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M3.A3, events (rules 15): `pnpm balance` 596 of 600 won, 4 died (random, by predators), medians 86, 72 and 108 s, every band held. Phone:
   life 4, pools 1, run 9, swim 1 passed. Slow: a migration's predators eat small hunters (under their min 9.6 % of that time, 4.6 % else), so the band test
   counts raids apart (< 15 %); the full pool's cost test timed out once beside other work, alone it passed. No event was looked at on screen.
+- 2026-12-24 M3.B3, ambience and events: `pnpm e2e effects -g "event tints"` on the phone, the first pool (seed 29): a nutrient bloom's
+  green tint fades in while it warns and holds at its start; the spec's two screenshots looked at (screenshots/e2e-event-*.png). Caustics read as
+  bright streaks, so their opacity was lowered once. Frame 17.9 ms at 125 draws, headless. Migration and surge not seen on screen yet (debt.md).

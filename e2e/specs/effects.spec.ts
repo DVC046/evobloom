@@ -277,3 +277,22 @@ test("the mutations' effects show round the field's swimmer (motion: reduce)", a
   await shot('effects-mutations-reduce', strip);
   expect(strip.drawn).toBe(MUTATIONS.length);
 });
+
+test('an event tints the water as it warns and as it begins (screenshots of both)', async ({
+  game,
+  shot,
+}) => {
+  test.setTimeout(300_000);
+  await game.play('first_pool', SEED + 1);
+  await game.waitFor('event_warned');
+  await expect
+    .poll(async () => Object.keys((await game.effects()).shown), { timeout: 30_000 })
+    .toContain('fx_event');
+  await shot('event-warned');
+  await game.waitFor('event_started');
+  await shot('event-started');
+  // With the ambience on: within the draw budget, and the frame time for the record (client.md#what-a-frame-costs).
+  const r = await game.renderer();
+  expect(r.calls).toBeLessThanOrEqual(r.budget);
+  test.info().annotations.push({ type: 'frame-ms', description: r.frameMs.toFixed(1) });
+});

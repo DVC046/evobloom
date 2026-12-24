@@ -81,6 +81,9 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
 - `cues.ts` turns an event into an effect, by kind only; `show.ts` holds the table (`EFFECTS`: seconds, priority), 24 places and how
   each looks; with all places taken the least important gives way, a warning never. A new effect: a line in `EFFECTS`, one in `DRAW`, its cue.
 - `mutations.ts`: mutations; `veil.ts`: camouflage.
+- `ambience.ts`: what drifts all the time (200 motes round the camera, a wake behind a creature above 80 % of its top speed, bubbles from
+  the vents in view); written into the same batch after the effects. `caustics.tsx`: the surface light on the floor, one plane in TSL.
+  An event's tint (`fx_event`) takes its colour by the event's effect kind (`cues.ts`).
 - `sprites.ts` and `Effects.tsx`: discs, streaks, rings and lanes in **one** instanced mesh, one draw call however many play. No `select` in
   its shader: what the branches share came out as 0 in one of them.
 - `body.ts`: the creature swells 8 % past a new size and settles, flashes (a hit, a family's colour) and is squashed away from a hit.
@@ -134,6 +137,7 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
 | The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
 | The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |
 | The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |
+| 2026-12-24, the first pool with the ambience and a nutrient bloom, `pnpm e2e effects` (headless, the local GPU) | 125 | 17.9 ms (not the reference phone: M0.G1) |
 | The reference phone | | not measured yet (M0.G1, M1.G1) |
 
 ## The dev handle

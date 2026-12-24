@@ -26,7 +26,7 @@ function causticsMaterial(still: boolean): THREE.MeshBasicNodeMaterial {
     blending: THREE.AdditiveBlending,
   });
   m.color = new THREE.Color(SCENE.surface);
-  m.opacityNode = band.mul(still ? 0.12 : 0.3);
+  m.opacityNode = band.mul(still ? 0.08 : 0.2);
   return m;
 }
 
