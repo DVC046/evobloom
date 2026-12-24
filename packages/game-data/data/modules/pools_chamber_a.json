@@ -3,7 +3,7 @@
   "id": "pools_chamber_a",
   "biome": "primordial_pools",
   "role": "chamber",
-  "weight": 1,
+  "weight": 3,
   "doors": ["w"],
   "cells": [
     "################",

@@ -3,7 +3,7 @@
   "id": "pools_crystal_a",
   "biome": "primordial_pools",
   "role": "crystal",
-  "weight": 1,
+  "weight": 3,
   "doors": ["n", "s", "w"],
   "cells": [
     "######....######",

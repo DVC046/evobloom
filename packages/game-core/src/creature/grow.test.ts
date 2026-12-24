@@ -136,7 +136,7 @@ describe('growth', () => {
     const rng = new Rng('ways out');
     let grown = 0;
     let shut = 0;
-    for (let seed = 1; seed <= 6; seed++) {
+    for (let seed = 1; seed <= 11; seed++) {
       const map = poolOf(seed);
       for (let i = 0; i < 100; i++) {
         const world = worldOf(map);

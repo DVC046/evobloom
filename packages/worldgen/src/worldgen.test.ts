@@ -82,6 +82,13 @@ describe('orientations', () => {
   });
 });
 
+it('variants share their role’s weight: two basins to one of each other filling', () => {
+  const share = (role: MapModule['role']) =>
+    MODULES.filter((m) => m.role === role).reduce((sum, m) => sum + m.weight, 0);
+  const one = share('tunnels');
+  expect([share('basin'), share('crystal'), share('chamber')]).toEqual([2 * one, one, one]);
+});
+
 describe('the first pool', () => {
   const assembly = firstPool(MODULES);
   const map = mapOf(assembly);

@@ -3,7 +3,7 @@
   "id": "pools_tunnels_a",
   "biome": "primordial_pools",
   "role": "tunnels",
-  "weight": 1,
+  "weight": 2,
   "doors": ["e", "w"],
   "cells": [
     "################",

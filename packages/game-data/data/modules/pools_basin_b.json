@@ -3,7 +3,7 @@
   "id": "pools_basin_b",
   "biome": "primordial_pools",
   "role": "basin",
-  "weight": 1,
+  "weight": 4,
   "doors": ["e", "s", "w"],
   "cells": [
     "################",
