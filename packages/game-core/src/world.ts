@@ -15,7 +15,9 @@ import {
   type Resource,
   type Synergy,
 } from '@eb/shared/schemas';
+import type { Reach } from '@eb/worldgen';
 import { type Creature, createCreature } from './creature/creature';
+import { waysOut } from './creature/way-out';
 import type { Grown } from './effects/stats';
 import type { EndReason, SimEvent } from './events';
 import { createFood, type Food } from './food/food';
@@ -30,7 +32,7 @@ import { populate } from './organisms/populate';
  * Rises with every change that alters a golden hash (docs/systems/simulation.md#the-rules-version). A log
  * carries it; a log of another version does not replay.
  */
-export const RULES_VERSION = 12;
+export const RULES_VERSION = 13;
 
 /**
  * What the simulation reads of a map so far. `@eb/worldgen` makes the full `PoolMap`; this is the part the
@@ -98,6 +100,8 @@ export interface World {
   readonly origin: string;
   /** Who the player started as. */
   readonly body: Body;
+  /** For every size the body may grow to, smallest first: from where it reaches the goal. Follows from the map. */
+  readonly waysOut: readonly Reach[];
   /** Every mutation the offer may draw from, in the content's order. */
   readonly pool: readonly Mutation[];
   /** The starting adaptation, or null. */
@@ -221,6 +225,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     seed,
     origin: origin.digest(),
     body,
+    waysOut: waysOut(map, body),
     pool,
     adaptation,
     creature: createCreature(body, map, adaptation),

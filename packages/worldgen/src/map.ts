@@ -49,8 +49,13 @@ export interface PoolMap extends GridSize {
   readonly modules: readonly (PlacedModule | null)[];
 }
 
+/** The part of a map that says where rock is. */
+export interface RockMap extends GridSize {
+  readonly cells: ArrayLike<number>;
+}
+
 /** Rock, and everything off the map. */
-export function isRock(map: PoolMap, x: number, y: number): boolean {
+export function isRock(map: RockMap, x: number, y: number): boolean {
   return !inBounds(map, x, y) || map.cells[cellIndex(map, x, y)] === CELL.rock;
 }
 
