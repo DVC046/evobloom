@@ -27,35 +27,40 @@ const MUTATIONS = [
   'fx_discharge',
 ];
 
-/** With this seed the first offer opens with Absorption Pores. */
-const SEED = 29;
-/** What grows round the start: algae, two nutrients, and algae again to absorb with the pores. */
-const MEALS = [
-  { x: 10, y: 2 },
-  { x: 11, y: 4 },
-  { x: 7, y: 8 },
-  { x: 5, y: 13 },
-];
-/** Where the predator lives. */
+/**
+ * Two runs on the first pool (seeds by run, from this one): the first grows, takes Absorption Pores (its first offer
+ * opens with them) and feeds with them; restarted, the second swims straight to the predator's den and dies there.
+ * One run cannot do both since nutrient cells divide (M3.A1): with the pores it grows past the predator's size
+ * on its way down (the algae round the den) and is no longer hunted.
+ */
+const SEED = 28;
+/** Where the predator lives; with the next seed it is home at the start and bites a small creature within 30 s. */
 const DEN = { x: 8, y: 24 };
 
 test('a run from the first bite to its end shows every feedback effect', async ({ game, page, shot }) => {
   test.setTimeout(480_000);
   await game.play('first_pool', SEED);
-  // The cells heal between the predator's hunts and the membrane softens its bites: either may outlast the wait.
-  game.prefer(['absorption_pores', 'propulsion_tail']);
+  game.prefer(['absorption_pores']);
   const cut = await filmEffects(page, FEEDBACK);
-  for (const meal of MEALS) await game.swimTo(meal);
+  const pores = await game.feedUntil((s) => s.creature.mutations.some((m) => m.id === 'absorption_pores'));
+  await game.feedUntil((s) => s.creature.sizeClass >= 2 && (s.events.fed ?? 0) > (pores.events.fed ?? 0));
   await expect
     .poll(async () => Object.keys((await game.effects()).shown), { timeout: 30_000 })
     .toEqual(expect.arrayContaining(['fx_feed', 'fx_absorb', 'fx_grow', 'fx_mutation', 'fx_energy']));
+
+  await page.getByTestId('pause').click();
+  await page.getByTestId('restart').click();
+  await expect
+    .poll(async () => (await game.state().catch(() => null))?.seed, { timeout: 30_000 })
+    .toBe(SEED + 1);
+  // The cells heal between the predator's hunts, the membrane softens its bites and the pores grow it: the tail does neither.
+  game.prefer(['propulsion_tail']);
   // It may not get there: what hunts on the way ends the run as well.
   await game.swimTo(DEN).catch((e: Error) => {
     if (!e.message.includes('the run ended')) throw e;
   });
-  // Waiting for the predator, it may evolve again: an offer waits for its card. The death's result (1.6 s)
-  // takes the run away, under load before a look at it: so the wait ends at the result, and the run is read
-  // as it was left.
+  // Waiting for the predator, it may evolve: an offer waits for its card. The death's result (1.6 s) takes the
+  // run away, under load before a look at it: so the wait ends at the result, and the run is read as it was left.
   await expect
     .poll(
       async () => {
@@ -65,7 +70,7 @@ test('a run from the first bite to its end shows every feedback effect', async (
         return state?.ended ?? null;
       },
       // The predator comes in its own time, slower on a busy machine and slower still on WebGL 2.
-      { timeout: 360_000 },
+      { timeout: 240_000 },
     )
     .toBe('result');
   await expect(page.getByTestId('result')).toHaveAttribute('data-outcome', 'died');
@@ -161,19 +166,32 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   // membrane pulses meanwhile. Each round starts whole, so two bites never end it.
   const full = state.creature.health;
   const shown = async (id: string) => !(await missing()).includes(id);
+  // Where each round stopped short, so that a miss says why.
+  const why: string[] = [];
+  const swim = (place: { x: number; y: number }) =>
+    game.swimTo(place).catch((e: Error) => {
+      why.push(e.message);
+      return null;
+    });
   for (let round = 0; round < ROUNDS && (await missing()).length > 0; round++) {
-    if (!(await until(game, (s) => s.creature.health >= full, 180_000))) break;
-    const before = await game.swimTo(NEAR_DEN).catch(() => null);
+    if (!(await until(game, (s) => s.creature.health >= full, 180_000))) {
+      why.push(`round ${round}: not whole`);
+      break;
+    }
+    const before = await swim(NEAR_DEN);
     const bitten = before && (await until(game, (s) => s.creature.health < before.creature.health));
-    if (!bitten) break;
+    if (!bitten) {
+      why.push(`round ${round}: no bite by the den`);
+      break;
+    }
     for (let leg = 0; leg < DODGES && !(await shown('fx_discharge')); leg++) {
-      const now = await game.swimTo(leg % 2 === 0 ? DODGE : NEAR_DEN).catch(() => null);
+      const now = await swim(leg % 2 === 0 ? DODGE : NEAR_DEN);
       if (!now || now.creature.health < bitten.creature.health) break;
     }
-    if (!(await game.swimTo(AWAY).catch(() => null))) break;
+    if (!(await swim(AWAY))) break;
     await until(game, (s) => (s.events.healed ?? 0) > (bitten.events.healed ?? 0));
   }
-  expect(await missing()).toEqual([]);
+  expect(await missing(), why.join('; ')).toEqual([]);
   const strip = await cut();
   await shot('effects-mutations-run', strip);
   expect(strip.drawn).toBe(MUTATIONS.length);
