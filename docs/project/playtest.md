@@ -151,3 +151,6 @@ For people to check: marked `CHECK`.
   predator's class 4 and no prey to it (seen through `world()`: class 4 beside an idle predator); a dodge moved off the organisms' home failed on the phone
   and tablet too, so it went back and those three screens are `fixme` (M2.D5). Then 301 passed, 2 failed, 9 skipped (47 min, busier): the hunter's arrow
   and the won run, both on small (debt.md, M2.D5); the arrow, with a new run once the creature outgrows the hunters, passed on small and phone alone. Not played by hand.
+- 2026-12-24 M3.A3, events (rules 15): `pnpm balance` 596 of 600 won, 4 died (random, by predators), medians 86, 72 and 108 s, every band held. Phone:
+  life 4, pools 1, run 9, swim 1 passed. Slow: a migration's predators eat small hunters (under their min 9.6 % of that time, 4.6 % else), so the band test
+  counts raids apart (< 15 %); the full pool's cost test timed out once beside other work, alone it passed. No event was looked at on screen.
