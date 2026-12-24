@@ -87,3 +87,33 @@ test('a hurt organism flashes', async ({ game, page, shot }) => {
   expect((await game.effects()).shown.fx_hurt).toBeGreaterThan(0);
   await shot('life-hurt', strip);
 });
+
+/** Living organisms within this many u of one another count as one crowd. */
+const CROWD = 5;
+
+test('a crowded pool is drawn within the budget', async ({ game, page, shot }) => {
+  test.setTimeout(240_000);
+  await game.play('first_pool', 1);
+  // Its cells divide every ten seconds or so: a while in, the pool is fuller than at its start.
+  await page.waitForFunction(() => ((window as unknown as Handle).__game.world()?.step ?? 0) >= 1200, null, {
+    timeout: 120_000,
+  });
+  const run = await page.evaluate(() => (window as unknown as Handle).__game.world());
+  const living = (run?.organisms ?? []).filter((o) => o.health > 0);
+  const near = (o: Seen) => living.filter((p) => Math.hypot(p.x - o.x, p.y - o.y) < CROWD).length;
+  const crowd = living.reduce((best, o) => (near(o) > near(best) ? o : best));
+  test.info().annotations.push({ type: 'crowd', description: `${near(crowd)} of ${living.length} alive` });
+  await game.swimTo({ x: Math.floor(crowd.x), y: Math.floor(crowd.y) }, {
+    until: (s) => Math.hypot(s.creature.x - crowd.x, s.creature.y - crowd.y) < CROWD / 2,
+  });
+  // The frame time while it runs, for the record (client.md#what-a-frame-costs); then held still for the shot.
+  const { frameMs } = await game.renderer();
+  test.info().annotations.push({ type: 'frame-ms', description: frameMs.toFixed(1) });
+  await hide(page, true);
+  await page.waitForTimeout(200);
+  const { calls, budget } = await game.renderer();
+  expect(calls).toBeLessThanOrEqual(budget);
+  test.info().annotations.push({ type: 'draw calls', description: `${calls} of ${budget}` });
+  await shot('life-crowd');
+  await hide(page, false);
+});
