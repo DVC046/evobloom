@@ -80,6 +80,15 @@ export function unlocksAll(search: string, dev: boolean): boolean {
 }
 
 /**
+ * `?adapt=<mutation id>` in a development build: the run begins with it at rank I, as a starting adaptation will
+ * (M4), so that a spec meets a mutation without feeding, and growing, to its offer. Null otherwise; an id that is
+ * no mutation is refused by `createWorld`.
+ */
+export function adaptationOf(search: string, dev: boolean): string | null {
+  return (dev && new URLSearchParams(search).get('adapt')) || null;
+}
+
+/**
  * Every run of the client starts here (title, play again, restart, the dev routes): the page's sample and seed,
  * and the profile's start (packages/host/src/start.ts). `dev` is `import.meta.env.DEV`, which Node has not.
  */
@@ -91,10 +100,12 @@ export function runOptions(
 ): WorldOptions & { readonly map: PoolMap } {
   const content = sampleContent();
   const seed = seedOf(search, run);
+  const start = runStartOf(profile, content.mutations, { unlockAll: unlocksAll(search, dev) });
+  const adaptation = adaptationOf(search, dev);
   return {
     map: sampleMap(sampleOf(search), seed),
     content,
     seed,
-    start: runStartOf(profile, content.mutations, { unlockAll: unlocksAll(search, dev) }),
+    start: adaptation ? { ...start, adaptation } : start,
   };
 }

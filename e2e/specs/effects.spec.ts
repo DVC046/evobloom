@@ -108,12 +108,15 @@ for (const motion of ['no-preference', 'reduce'] as const)
   });
 
 /**
- * With this seed and every mutation in the pool (`?unlock=all`, M2.D2) the offers bring these, in this order: the
- * tail bursts on a turn, the membrane pulses, the two together open Arc Wake (a charge left where a burst starts),
- * and the cells heal what a bite took.
+ * The run begins small with the cells (`?adapt=`, M2.D5), which heal what a bite took: fed to three offers it grew to
+ * the predator's class before the bite on purpose on some screens, and a creature as big is no prey to it. With this
+ * seed and every mutation in the pool (`?unlock=all`, M2.D2) the first two offers bring the rest, in this order: the
+ * tail bursts on a turn, the membrane pulses, and the two together open Arc Wake (a charge left where a burst starts).
  */
 const GROWN_SEED = 51;
-const GROWN = ['propulsion_tail', 'electric_membrane', 'regenerative_cells'];
+const ADAPTATION = 'regenerative_cells';
+const OFFERED = ['propulsion_tail', 'electric_membrane'];
+const GROWN = [ADAPTATION, ...OFFERED];
 /**
  * Within sight of the predator's den (29.5, 3.5; the small hunters leave a creature this big alone), a dodge a few
  * cells west still inside its territory (10 u), and a rest west of the gap between the rocks, out of its reach.
@@ -124,11 +127,6 @@ const DODGE = { x: 21, y: 4 };
 /** The predator's size class: a creature as big is no prey to it. */
 const PREDATOR_CLASS = 4;
 const AWAY = { x: 13, y: 7 };
-/**
- * The screens where the run has grown to the predator's class by its first or second round, every time in M2.D4's
- * runs: the film there waits on a start that begins small with the three (M2.D5).
- */
-const OUTGROWN = ['small', 'sideways', 'webgl2'];
 /** Rounds of a bite on purpose, and dodges in each, before it gives up. */
 const ROUNDS = 6;
 const DODGES = 8;
@@ -156,16 +154,12 @@ test("a run that grows the tail, the membrane and the cells shows the mutations'
   game,
   page,
   shot,
-}, testInfo) => {
-  test.fixme(
-    OUTGROWN.includes(testInfo.project.name),
-    'grows to the predator class before the bite on purpose (M2.D5)',
-  );
+}) => {
   test.setTimeout(600_000);
-  await game.play('first_pool', GROWN_SEED, 'unlock=all');
-  game.prefer(GROWN);
+  await game.play('first_pool', GROWN_SEED, `unlock=all&adapt=${ADAPTATION}`);
+  game.prefer(OFFERED);
   const cut = await filmEffects(page, MUTATIONS);
-  const state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= GROWN.length);
+  const state = await game.feedUntil((s) => (s.events.mutated ?? 0) >= OFFERED.length);
   expect(state.creature.mutations.map((m) => m.id)).toEqual(GROWN);
   const missing = async () => {
     const { shown } = await game.effects();

@@ -233,7 +233,7 @@ export class GameDriver {
     let state = await this.state();
     const passed: Place[] = [];
     // Food passed over by where the creature stood may be reached from elsewhere, and eaten food grows back: the
-    // list starts afresh, a few times between two bites.
+    // list starts afresh, a few times between two bites, and with none left at all it waits for some to grow.
     const AFRESH = 12;
     let afresh = AFRESH;
     const same = (a: Place, b: Place) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
@@ -244,7 +244,7 @@ export class GameDriver {
       const food = state.food
         .filter((f) => !passed.some((p) => same(p, f)))
         .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
-      if (!food && passed.length > 0 && afresh-- > 0) {
+      if (!food && afresh-- > 0) {
         passed.length = 0;
         state = await this.past(state.step + SWIM.second);
         continue;
