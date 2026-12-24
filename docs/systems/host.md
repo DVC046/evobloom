@@ -26,7 +26,9 @@ answer's `saved` and `problem` say whether it reached the device.
 `start` ones, the starting adaptation (game-core's `RunStart`, by shape: the host does not import game-core). Research widens the
 pool, never the creature's numbers (ADR 0021). The profile keeps no research before M4.D1, so a fresh profile and every other one
 unlock nothing and start bare; `unlockAll` (`?unlock=all` in development) unlocks every `research` mutation. The client's
-`runOptions` (`apps/client/src/game/samples.ts`) starts every run through it, with `currentProfile()` (`platform/host.ts`).
+`runOptions` (`apps/client/src/game/samples.ts`) starts every run through it, with `currentProfile()` (`platform/host.ts`);
+`?adapt=<mutation id>` in development adds a starting adaptation (rank I) before research gives one (M4), for specs that need a mutation
+without feeding, and growing, to its offer.
 
 ## The profile
 

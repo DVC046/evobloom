@@ -35,6 +35,8 @@ test('an offer stops the pool, its card is taken, and the part grows on', async 
     state = await game.swimTo(meal, { stopAtOffer: true });
     if (state.offer) break;
   }
+  // The pool's food divides and blooms (M3.A1, A3): where the meals had gone, the nearest food brings the offer.
+  if (!state.offer) state = await game.feedUntil(() => false, { stopAtOffer: true });
   expect(state.offer, 'an offer opened on the way').not.toBeNull();
   const offer = state.offer ?? [];
   expect(offer.length).toBeGreaterThan(0);
