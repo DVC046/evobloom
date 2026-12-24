@@ -133,7 +133,7 @@ For people to check: marked `CHECK`.
   begun in a chamber, all ended. `pnpm balance` as in M3.D3. Phone: run, life, pools, dev 16 passed, effects 5 of 5 on M2.D4's new runs. Not played by hand.
 - 2026-12-24 M3.A7, 100 energy and three evolutions: `pnpm balance` 599 of 600 won, 1 died, none unended, medians 76, 65 and 113 s; the slow balance and
   hunted tests green. The won run on every screen: first 3 of 6 failed (the driver's thumb tapped a card of an open offer; food ran out), 6 of 6 once
-  fixed. The other specs not run whole; not played by hand.
+  fixed. `pnpm e2e` on the phone: 49 passed, 1 failed (the hunter's arrow, not seen in 240 s; alone it passed in 19 s: debt.md, M2.D4). Not played by hand.
 - CHECK at M3.G1: is a run of 100 energy the right length for people? Scripted players take one to two minutes.
 - 2026-12-24 M2.D4, busy machine: phone alone, the feedback run passed and the mutations' run 4 of 4 at once; `run` (desktop), `swim` (tablet), `hud`
   (small) passed alone. `pnpm e2e --all` 291 passed, 3 failed (37 min; fixed), then 288 passed, 6 failed (52 min, heavier load; debt.md, M2.D4).

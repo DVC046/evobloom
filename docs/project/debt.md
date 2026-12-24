@@ -21,3 +21,8 @@ ship with it).
 - [M2.D4] The mutations' run (effects spec, `GROWN_SEED`): 4 of 4 at once on the phone, but on the tablet in the full run the
   predator bit once (round 0, no `fx_discharge`) and never again by its den in five rounds of 60 s: why it leaves a creature it bit
   alone (its rest, the creature's class after healing, or an empty den) is to look at with `window.__game` before more rounds.
+- [M2.D4] With M3.A1's rules 12 and the bite on purpose merged, the mutations' run passed 2 of 6 (phone, busy machine; not measured without M3.A1).
+  It misses `fx_discharge`, mostly `fx_heal` too. One miss traced: bitten at the den, class 3, and still there at the end, so `swimTo(DODGE)` threw
+  at once and the loop's `catch` hid why.
+- [M2.D4] The hunter's arrow (hud spec, phone) was again not seen in 240 s in a whole `pnpm e2e` (2026-12-24, M3.A7: 49 passed, 1 failed); alone it
+  passed in 19 s. Cause not looked for.
