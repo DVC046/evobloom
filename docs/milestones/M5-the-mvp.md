@@ -5,7 +5,7 @@ simple, every setting and accessibility need is met, it installs and plays offli
 is released as a static site. It ends at **M5.G1, the MVP gate**; chained work stops there.
 
 ### M5.G0 · Re-read the plan before the last stretch
-- lane: G · size: S · needs: M4.C4, M4.D2, M4.B2
+- lane: G · size: S · needs: M4.C4, M4.D2, M4.B2, M4.A4, M4.D3
 - touches: docs/milestones/**, docs/game/**
 - read: docs/game/15-scope.md#the-mvp · docs/project/playtest.md
 - do: As M2.G0 (for M4.G1). Compare docs/game/15-scope.md with the game and make a card for each gap; ask the director for the
@@ -28,7 +28,8 @@ is released as a static site. It ends at **M5.G1, the MVP gate**; chained work s
 - touches: packages/game-data/data/**, packages/game-core/src/balance.slow.test.ts
 - read: docs/game/10-design-guidance.md#what-we-measure · docs/systems/simulation.md
 - do: With `pnpm balance` and the playtest notes: run length 1–3 minutes (docs/game/02-core-loop.md), first win within three runs for a cautious player, every
-  mutation picked in 10–30 % of offers, no synergy winning more than 1.5× the average. Tune data only. The
+  mutation picked in 10–30 % of offers, no synergy winning more than 1.5× the average; the cautious player dies now and then (none died in M3.A6's
+  200 seeds: tune the pressure, the medians staying in their bands). Tune data only. The
   objective's second step never shows: 100 energy comes with the fifth evolution, so `Evolve 3` passes at once.
 - done when: The slow tier asserts the targets; the GDD tables equal the data.
 

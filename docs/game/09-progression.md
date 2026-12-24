@@ -16,13 +16,14 @@ One currency, **Insight**, buys research. A research node unlocks a choice, neve
 
 | From a run | Insight |
 | ---------- | ------- |
-| Every 10 evolution energy gathered | 1 |
+| Every 20 evolution energy gathered | 1 |
 | Each mutation chosen | 1 |
 | The objective completed | 5 |
 | Each new Archive entry | 2 |
 | A failed run | half of the above, rounded up; new entries in full |
 
-A typical successful first run pays 12–18; a node costs 15 to 60. Numbers are data (`research/*.json`, card M4.A2)
+A run gathers 100 energy to win (M3.A7), so a won run pays 12–18 without new entries, a first win about 25–40 with them;
+a node costs 15 to 60. Numbers are data (`research/*.json`, card M4.A2)
 and tuned by the scripted players.
 
 ### The research of the MVP

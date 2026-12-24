@@ -6,25 +6,26 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Where we are
 
-- **M0 to M2 are built** but for M2.D4 and the gates: a run plays from the title to its result on the pool of its
-  seed, 4 × 3 modules (playable.md): food, growth, hunters and a predator that warn, six mutations with ranks and synergies.
-- **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md).
-- **The pool changes:** all seven organisms, and three events that warn (M3.A3); the HUD does not announce them yet (M3.C2).
+- **M0 to M3 are built** but for the gates: a run plays from the title to its result on a pool made by seed, 4 × 3 modules out
+  of twenty (playable.md): all seven organisms, three events that warn on screen, six mutations with ranks and synergies, an
+  objective of 100 energy and three evolutions with its compass.
+- **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md); 10,000 seeds pass the fairness checks.
+- **Nothing lasts between runs yet:** the Archive, Insight, research and species are M4.
 
 ## Next
 
-M3: the maps are in the game. Longest way: A6, then the gate.
+M4: the archive. Longest way: A1, A2, A3 → D1 → C1 → D2 → the gate; C5 → C4 beside it.
 
 ## Waits on the director
 
 Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone, M1.G1 is it fun, M2.G1 does evolving feel like
-discovering. To decide (a default is built meanwhile): how long a run is, by its objective (built: 100 energy, three evolutions; M3.G1). Later: a static host and a
-domain (M5.G1).
+discovering, M3.G1 is the pool alive. To decide (a default is built meanwhile): how long a run is, by its objective (built: 100
+energy, three evolutions; M3.G1). Later: a static host and a domain (M5.G1).
 
 ## Top risks
 
-- Scripted players take 72–108 s (medians), but nearly nobody dies: 4 of 600, all by predators (M3.A6).
+- Scripted players take 72–108 s (medians), but nearly nobody dies: 4 of 600, all by predators (M5.A2).
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things holds 75 Hz on a desktop within the draw budget, but with the processor 4 times slower a frame takes 27–40 ms;
   a mid phone is not measured (M0.G1, M3.G1). A run stands 2.5 s on its shaders as it opens (M5.D2).
-- Generated maps that are fair and varied at once (M3.A4, A5).
+- `pnpm e2e --all` beside other work still fails a few specs that pass alone (M4.D3).

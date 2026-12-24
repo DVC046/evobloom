@@ -15,22 +15,22 @@ ship with it).
 - [M2.G1] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver (fixed in M2.D4: a late read, a thumb down on an
   open offer; a first press lost under load is now pressed again); look again before M2.G1.
-- [M2.D4] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
+- [M4.D3] Under load, one tap on a card once took it at once (the e2e driver saw the choice gone after its first tap, about 1 in
   10 offers); the client's choice wants two (`MutationChoice`'s `pick`). Likely the driver: it read a taken card's offer a step late and
   pressed again (fixed in M2.D4); look again before M2.G1. One more way, seen in M3.A7: `swim` puts its thumb down before it looks
   for an open offer, on the middle card of an upright phone; a second swim then takes it. The run spec avoids it, the driver still does it.
-- [M2.D4] **`pnpm e2e --all` on a machine shared with other projects' e2e** (2026-12-24, after M3.A1 and M3.D3): 291 passed, 3 failed
+- [M4.D3] **`pnpm e2e --all` on a machine shared with other projects' e2e** (2026-12-24, after M3.A1 and M3.D3): 291 passed, 3 failed
   (37 min; the three fixed since: the hunter's arrow's swims stopped in silence once a death left no run, the held mouse was half way
   at the first look, a film read a cleared canvas), then 288 passed, 6 failed (52 min, the load heavier): the feedback run (phone,
   card 2's button not seen in 15 s), the hunter's arrow again (phone, 240 s), the win run's `swimTo` out of looks in `feedUntil`
   (sideways, desktop; `feedUntil` changed in M3.A7 since), the crossing (webgl2), the mutations' run (tablet). All pass alone; twice in a row needs a quieter machine.
-- [M2.D4] The mutations' run (effects spec, `GROWN_SEED`): 4 of 4 at once on the phone, but on the tablet in the full run the
+- [M4.D3] The mutations' run (effects spec, `GROWN_SEED`): 4 of 4 at once on the phone, but on the tablet in the full run the
   predator bit once (round 0, no `fx_discharge`) and never again by its den in five rounds of 60 s: why it leaves a creature it bit
   alone (its rest, the creature's class after healing, or an empty den) is to look at with `window.__game` before more rounds.
-- [M2.D4] With M3.A1's rules 12 and the bite on purpose merged, the mutations' run passed 2 of 6 (phone, busy machine; not measured without M3.A1).
+- [M4.D3] With M3.A1's rules 12 and the bite on purpose merged, the mutations' run passed 2 of 6 (phone, busy machine; not measured without M3.A1).
   It misses `fx_discharge`, mostly `fx_heal` too. One miss traced: bitten at the den, class 3, and still there at the end, so `swimTo(DODGE)` threw
   at once and the loop's `catch` hid why.
-- [M2.D4] The hunter's arrow (hud spec, phone) was again not seen in 240 s in a whole `pnpm e2e` (2026-12-24, M3.A7: 49 passed, 1 failed); alone it
+- [M4.D3] The hunter's arrow (hud spec, phone) was again not seen in 240 s in a whole `pnpm e2e` (2026-12-24, M3.A7: 49 passed, 1 failed); alone it
   passed in 19 s. Cause not looked for.
-- [M3.B3] No screenshot yet of the migration's or the surge's tint (only the bloom's, seed 29); `pnpm e2e effects -g "event tints"` takes a seed that starts them.
+- [M4.D3] No screenshot yet of the migration's or the surge's tint (only the bloom's, seed 29); `pnpm e2e effects -g "event tints"` takes a seed that starts them.
 - [M4.A1] `fx_discovery` (compendium/effects.md) is built, but nothing starts it: the `discovered` event does not exist yet, so the cue is still to add in `cues.ts`.
