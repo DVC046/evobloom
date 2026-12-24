@@ -88,13 +88,13 @@ choose and before they absorb: it answers with their `who`.
 
 ## Input
 
-`input.ts`. `InputFrame { x, y, buttons, choose? }`: `x` and `y` −127..127 (east and south positive, the length is the
-strength), `buttons` a mask of `BUTTON` (`pause`, `quit`), `choose` 0..2 only in the frame that takes a mutation card.
+`input.ts`. `InputFrame { x, y, buttons, choose? }`: `x` and `y` −127..127 (east and south positive, the length the
+strength), `buttons` a mask of `BUTTON` (`pause`, `quit`), `choose` for an open offer: 0..2 a card, 3 (`REROLL`) a new draw, which is no step.
 
 - Before the boundary (the client, scripted players): `quantizeMove`, `buttonsOf`.
-- Inside it: `step` clamps every frame (`clampFrame`), so a bad frame cannot break a run; `moveVector` is never longer than 1.
-- `isInputFrame` is the strict check for stored frames; `packFrame` and `unpackFrame` make one 32-bit word for the log.
-- `quit` gives the run up (#the-objective); no device sends it. `pause` is only recorded: no system reads it, and whoever drives the steps stops calling `step`.
+- Inside it: `step` clamps every frame (`clampFrame`), so no bad frame breaks a run; `moveVector` is never longer than 1.
+- `isInputFrame` checks stored frames; `packFrame` and `unpackFrame` make one 32-bit word for the log.
+- `quit` gives the run up (#the-objective); no device sends it. `pause` is only recorded: whoever drives the steps stops calling `step`.
 
 ## The log
 
@@ -111,13 +111,13 @@ then `*<count>` when there is more than one. Two minutes of a stick that changes
 ## Events
 
 `events.ts`. `emit(world, …)` stamps the step; every event has a place in u. The buffer holds one step: read it after each. `run_ended` (`goal`, `died` or `quit`), sent by `endRun`, which ends a run
-once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready` and `mutated` (creature.md#evolution), `synergy_on`, `charge_left`, `charge_fired` (creature.md#synergies), `damaged` and `died`
-(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks), `event_warned`, `event_started` and `event_ended` (ecosystem.md#events), `discovered` (#discoveries). A new kind is one entry in `SimEvent`, added by the system that emits it.
+once, `objective_step` (#the-objective), `module_entered` (creature.md#modules), `fed`, `eaten` and `energy_collected` (creature.md#feeding), `grew` (creature.md#growth), `evolution_ready`, `offer_rerolled` and `mutated` (creature.md#evolution), `synergy_on`, `charge_left`, `charge_fired` (creature.md#synergies), `damaged` and `died`
+(creature.md#health), `healed` (creature.md#regeneration), `pulse_charging` and `pulse_fired` (creature.md#the-pulse), `warning_started` (ecosystem.md#attacks), `event_warned`, `event_started` and `event_ended` (ecosystem.md#events), `discovered` (#discoveries). A new kind is one entry in `SimEvent`.
 
 ## Hashing
 
-`hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation), the step, the input, a running
-hash of every frame (the trail), the creature with its mutations, the thresholds passed, the pity counter, the bias and the open offer, the objective, the food's places, bites and returns, the organisms, the director, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
+`hash.ts`. `hashWorld` covers the origin (rules version, seed, map with its spots and homes, body, pool, adaptation, rerolls, deep ranks), the step, the input, a running
+hash of every frame (the trail), the creature with its mutations, the thresholds passed, the pity counter, the rerolls used, the bias and the open offer, the objective, the food's places, bites and returns, the organisms, the director, and the end. Numbers count by their 64 bits, unrounded; −0 is 0.
 
 - A system that adds state a later step reads adds its line to `hashWorld`.
 - Events are output and are not hashed. Content is not in the origin: two runs with different numbers in the data differ only
@@ -125,7 +125,7 @@ hash of every frame (the trail), the creature with its mutations, the thresholds
 
 ## The rules version
 
-`RULES_VERSION` (now 15: events) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
+`RULES_VERSION` (now 16: rerolls, deep ranks) rises with every change that alters a golden hash on purpose; re-pin `GOLDEN` in `step.test.ts`
 and the golden runs, and say why in the commit. A hash that changes by accident is a bug.
 
 ## Golden runs

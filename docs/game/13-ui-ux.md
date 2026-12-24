@@ -42,7 +42,8 @@ phone keeps the bottom 40 % free for the thumb.
 When an evolution comes, the pool slows to a stop over 0.3 s and dims; three cards rise. Each card: the family's colour
 and icon, the rarity, the name, the one-line effect, what it changes in numbers (from the rank before on a rank up), the
 rank it would reach, the synergy it would open (not a hidden one: that is found), and a small preview of the part on the
-creature. A synergy that turns on is named under the HUD's bar for a moment. Tap a card to select, tap again (or the Evolve button) to confirm; 1, 2, 3 and Enter on a keyboard. After the
+creature. A synergy that turns on is named under the HUD's bar for a moment. Tap a card to select, tap again (or the Evolve button) to confirm; 1, 2, 3 and Enter on a keyboard. With
+Second Look researched, a Look again button beside Evolve (R) draws the cards once more a run. After the
 choice the creature glows, the part grows in, the pool resumes. Never a long description during a run: the details are
 in the Archive.
 

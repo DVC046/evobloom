@@ -37,3 +37,4 @@ ship with it).
   not killed in 240 s; alone it passed in 48 s. `pnpm check`'s slow tier: the board's two-clones test (a wait closes) timed out at 30 s; alone 4 of 4 in 22 s.
 - [M5.B2] The caustics' pale streaks cover the whole pool even at rest and read busy beside the food on the small phone (`e2e-pools-fed-small.png`, M4.G0).
 - [M5.B2] `fx_discovery` plays its ring and rays at a rare find (M4.A1), but not the short label its Compendium entry names (compendium/effects.md#rare-discovery-fx_discovery): a text key over the scene, through the HUD.
+- [M5.B2] On a phone on its side the banner of an event going on lies over the middle card of the mutation choice and hides its rarity (`e2e-choice-synergy-offer-sideways.png`, M4.A4); it could wait while an offer is open.

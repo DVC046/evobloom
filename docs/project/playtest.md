@@ -181,3 +181,5 @@ For people to check: marked `CHECK`.
 - 2026-12-24 M4.B1: `pnpm e2e stage --all` 12 passed (57 s), `pnpm e2e flow` 2 passed. Looked at the won and the lost stage on phone, sideways,
   desktop (and the rest): the creature and its parts read well, the awake Node behind it, the fog hides the silt's edge; the motes of a
   death are small but seen. On a busy machine the stage's chunk took over 5 s at first (its wait is 30 s now).
+- 2026-12-24 M4.A4: `pnpm e2e choice --all`: 24 passed (3.9 min); `pnpm e2e dev`: 2 passed. Looked at the choice with Look again on the phone, also in the
+  pseudo-locale: nothing cut off. `pnpm balance` (1200 runs, 113 s): every band holds, and without Deep Ranks nothing moves (balance.md).

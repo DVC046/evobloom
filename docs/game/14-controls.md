@@ -15,7 +15,7 @@ desktop. Every device feeds one boundary: input → InputState → one InputFram
 ## Keyboard
 
 - WASD or arrows to swim (eight directions; by `event.code`, so any layout works).
-- 1, 2, 3 to select a mutation card, Enter to confirm; Escape to pause and to go back; Space to resume.
+- 1, 2, 3 to select a mutation card, Enter to confirm, R to draw them again (Second Look); Escape to pause and to go back; Space to resume.
 
 ## Mouse
 

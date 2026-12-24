@@ -99,7 +99,7 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
 - `advance(seconds, aim)`, once a drawn frame, takes the 60 Hz steps owed, at most 5 (`MAX_CATCH_UP`), and drops the rest. Then
   `view` holds the creature between the last two steps: read it by reference, never `world.creature`'s place, for a picture.
 - `pause()` and `resume()` let the input go; the pause is no time of the run. `RunScreen` calls them for a hidden tab, the pause
-  button and Escape; a tab that comes back does not end the player's own pause.
+  button and Escape; a tab that comes back keeps the player's own pause.
 - An open offer stops the steps: `choosing` is true until `choose(card)` picks one, which the next step takes as its frame's
   `choose`; the log holds no frame of the wait, and the input is let go when it opens. `subscribe` tells when an offer opens or
   closes. `pace` (1 to 0) is how fast all that keeps its own time is drawn: 0 while paused, slowing to 0 over `SLOW_SECONDS`
@@ -122,8 +122,8 @@ run and calls it too; Quit the run is `session.quit()`. An ended run stays `END_
 outcome, time, size class and the mutations taken; Play again has the focus, Escape goes to the title. M4.C1 makes it the full results.
 
 **The mutation choice**, `src/ui/choice/MutationChoice.tsx` (docs/game/13-ui-ux.md#the-mutation-choice), over the pool and under
-the HUD, gone while paused; it only calls `session.choose`. `change.ts`: a card's line by effect kind, the synergies it opens.
-Upright, the line is beside the icon; under 700 px high (a container query) the title is for screen readers only. Not yet: the preview of the part on the card (M4.C5).
+the HUD, gone while paused; it only calls `session.choose` and `session.reroll` (a frame, logged at once). `change.ts`: a card's line by effect kind, the synergies it opens.
+Upright, the line is beside the icon; on its side or under 700 px high the title is for screen readers only. Not yet: the preview of the part on the card (M4.C5).
 
 ## What a frame costs
 
@@ -134,7 +134,7 @@ Upright, the line is beside the icon; under 700 px high (a container query) the 
 | ----------------------------------- | ----- | ---------- |
 | Desktop (Radeon RX 580), 390 × 844 at ×2 and 1440 × 900 | 73 | 1.2–1.4 ms, WebGPU and WebGL 2 alike |
 | Pools by seed: 100k triangles, as the first | 101 | 75 Hz held |
-| The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | holds the display's 75 Hz, as without it; WebGL 2 the same |
+| The first pool with its life (15 organisms, 31 food, the node), 390 × 844 at ×2 | 97 | 75 Hz held; WebGL 2 the same |
 | The creature, 2026-12-23 (`window.__game.creature()`): the Blob alone, and with each part | 7; pores +2, tail +3, plates +3: 15 with all three | |
 | The first pool swum start to goal after M1.C4, 9 runs, processor 70–90 % busy, headless | 97–103 | median 13.3 ms (the 75 Hz screen); 99 % within 13.6 ms in 7 runs, within 27 and 53 ms in two at 390 × 844; longest 27–440 ms |
 | The same with no frame cap | 97 | median 7.8 ms (390 × 844), 9.6 (WebGL 2), 8.3 (1440 × 900) |

@@ -105,25 +105,27 @@ mutations' effects. `completesSynergy(world, mutation)` is what the offer leans 
 ## Evolution
 
 `evolve/evolve.ts`, after the growth. With `energy` at the body's next `evolveAt` an offer opens: `world.offer` holds its cards
-and `evolution_ready { evolution, cards }` is sent. The run then waits: `step` changes nothing but empties the events, until a
+and `evolution_ready { evolution, cards }` is sent. The run then waits until a
 frame's `choose` names a card. That frame is a step of its own: `mutated { id, rank }`, then the systems. Frames that only waited
-may be in the log or not, the run is the same. Two thresholds crossed at once are two offers in a row.
+change nothing. Two thresholds crossed at once are two offers in a row.
 
 ## The offer
 
 `evolve/offer.ts`, its numbers in `@eb/shared/rules/offer`. Up to three different mutations from `world.pool` (`candidates`), from the
-stream `offer`, each at the rank it would reach; never one at its highest rank, with an effect not in `PLAYED`, of weight 0 or
-whose part's socket holds another's (the skin holds several, ADR 0015). The run's first is of the start pool's commons.
+stream `offer`, each at its next rank; never one at its highest, with an effect not in `PLAYED`, of weight 0 or
+whose socket holds another's part (the skin holds several, ADR 0015). The run's first is of the start pool's commons.
 
 - **Weight** (`offerWeight`): rarity (6, 3, 1) × the biome's `familyWeights` (1 when left out) × 2 for the family of `world.bias`
   × 2 for one that would complete a synergy the creature half has (`completesSynergy`, #synergies).
 - **Families:** the last card is never of the one family the others share; two cards when nothing else is left.
-- **Pity:** `world.pity` counts offers in a row without an uncommon or rare; at 4 the next draws one of those first (when one is
-  left) and puts it at a place the stream picks.
-- **Bias:** feeding on a food or organism with `bias` sets `world.bias`; `noteOffer` spends it and counts pity when an offer opens.
+- **Pity:** `world.pity` counts offers in a row without an uncommon or rare; at 4 the next draws one first (when one is
+  left), at a place the stream picks.
+- **Bias:** a meal with `bias` sets `world.bias`; `noteOffer` spends it and counts pity when a card is taken.
+- **Deep Ranks** (`start.deepRanks`): without it `topRank` is II at most.
+- **Second Look** (`start.rerolls`): `reroll` draws the open offer again, pity and bias unspent, one card at least new,
+  the first from the whole pool; `canReroll`.
 
-Fewer than three when no more are left; with none the threshold passes. `offer.test.ts` checks 100,000 seeded offers on the real
-data against odds worked out apart (within 1 %) and that pity fires by the fifth offer.
+Fewer than three when no more are left; with none the threshold passes. `offer.test.ts` checks the odds over 100,000 seeds.
 
 ## Feeding
 

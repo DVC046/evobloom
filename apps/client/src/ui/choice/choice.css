@@ -117,10 +117,11 @@
   text-overflow: ellipsis;
 }
 
-/* A short window (the small phone): the title would sit under the HUD's objective, and the cards need the room.
+/* A short window (the small phone, any phone on its side): the title would sit under the HUD's objective, and the cards need the room.
    It stays for screen readers, which name the dialog by it. */
 @container (max-height: 700px) {
-  [data-layout="column"] .eb-choice-title {
+  [data-layout="column"] .eb-choice-title,
+  [data-layout="sideways"] .eb-choice-title {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -130,13 +131,12 @@
   }
 }
 
-/* A phone on its side has little height: the hint goes, the cards stay. */
+/* A phone on its side has little height: the hint goes, the cards stay, at the bottom clear of the HUD. */
 [data-layout="sideways"] .eb-choice-hint {
   display: none;
 }
 
 [data-layout="sideways"] .eb-choice {
-  justify-content: center;
   padding-block: calc(env(safe-area-inset-top) + var(--eb-gap-2))
     calc(env(safe-area-inset-bottom) + var(--eb-gap-2));
 }

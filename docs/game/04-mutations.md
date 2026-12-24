@@ -21,6 +21,7 @@ is controlled, not dice (ADR 0022):
 - All of it from the run's named random fork: the same seed and the same choices give the same offers.
 
 The first offer of a run is always among the start pool's commons, so a first-time player meets a clear choice.
+Drawn again (Second Look, 09-progression.md), an offer has at least one card it had not, and the first then draws from every mutation.
 
 ## Ranks
 

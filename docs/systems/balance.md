@@ -16,10 +16,10 @@ What scripted players find on the real data (`packages/game-core/src/players`). 
 
 ## The runner
 
-`pnpm balance [--player cautious|greedy|random] [--seeds 200]` (`tools/scripts/balance.mjs`) plays seeds 1 to n with all six unlocked, in a
-worker thread per core but one. For each player it prints the bands (`players/bands.ts`, which the slow test holds too; ✖ marks a broken one,
+`pnpm balance [--player cautious|greedy|random] [--seeds 200]` (`tools/scripts/balance.mjs`) plays seeds 1 to n with all six unlocked and
+deep ranks (`FULL`), and again without deep ranks (the last column; no bands), in a worker thread per core but one. For each player it prints the bands (`players/bands.ts`, which the slow test holds too; ✖ marks a broken one,
 the exit code stays 0), and by mutation the pick rate (taken of the cards shown) and the wins of the runs that had it. `.logs/balance.csv`
-gets a row for every run. 600 runs on pools by seed took 60 s on a busy six-core desktop.
+gets a row for every run. 1200 runs on pools by seed took 113 s on a six-core desktop.
 
 ## Whole runs
 
@@ -48,8 +48,10 @@ too, without the medians leaving their bands.
 two the medians were 43, 53 and 59 s (23, 33 and 39 s on the first pool). Energy is what counts: 100 of it brings the fifth offer, so the
 step of three evolutions is always done when it comes up (M5.A2). Growth waits for a way out (M3.A8), so a long run is not shut in.
 
-## Insight
+**Without Deep Ranks** (M4.A4, 200 seeds each, 2026-12-24) nothing moves: medians 87, 73 and 108 s (86, 72, 108 with), the same wins,
+deaths, sizes and Insight. For the scripted players rank III is a wider choice, not strength; they never use the reroll.
 
+## Insight\n
 What a won run pays without new entries (`insightFor`, docs/game/09-progression.md#insight); the median's band is the design's 12–18 for every
 player. The runner prints it and `balance.csv` has it by run. 200 seeds each, 2026-12-24, at 5 / 50 / 95 %:
 
