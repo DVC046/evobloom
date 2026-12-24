@@ -2,6 +2,7 @@
 // kind, out of the creature's sight. The events (events/director.ts) bring their own organisms through `spawnOrganism` too.
 import { type Cell, TAU } from '@eb/shared';
 import type { Organism } from '@eb/shared/schemas';
+import { targetOf } from '../pressure';
 import { stream, type World } from '../world';
 import { createDweller, type Dweller } from './organism';
 import { elsewhere, homesOf, placeAt } from './populate';
@@ -44,11 +45,12 @@ export function spawnOrganism(world: World, kind: Organism): Dweller | null {
 export function keepPopulations(world: World): void {
   if (world.step % REFILL_EVERY !== REFILL_EVERY - 1) return;
   const { content, organisms } = world;
-  for (const { organism, min } of content.biome.populations) {
+  for (const { organism, min, max } of content.biome.populations) {
     const kind = content.organisms.get(organism);
     if (!kind || kind.appearsWhen || min === 0) continue;
+    const target = targetOf(world, min, max, kind);
     let alive = 0;
     for (const d of organisms) if (d.id === organism && d.health > 0 && d.visit === 'lives') alive++;
-    while (alive < min && spawnOrganism(world, kind)) alive++;
+    while (alive < target && spawnOrganism(world, kind)) alive++;
   }
 }

@@ -67,6 +67,7 @@ const CONTENT: Content = {
       events: [],
       familyWeights: {},
       calm: 0,
+      pressure: { from: 36_000, full: 36_000, cooldown: 1 },
       available: true,
     }),
     populations: [],

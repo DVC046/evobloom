@@ -69,7 +69,10 @@ function watch(world: World, seed: number, steps: number, begun: Map<string, num
         expect(now).toBeNull();
         expect(e.steps).toBe(data.warn);
         expect(e.step).toBeGreaterThanOrEqual(Math.max(biome.calm, data.earliest, lastEnd + REST.min));
-        expect(e.step).toBeGreaterThanOrEqual((over.get(e.id) ?? Number.NEGATIVE_INFINITY) + data.cooldown);
+        // the pressure shortens a cooldown to `biome.pressure.cooldown` of it at most
+        expect(e.step).toBeGreaterThanOrEqual(
+          (over.get(e.id) ?? Number.NEGATIVE_INFINITY) + Math.round(data.cooldown * biome.pressure.cooldown),
+        );
         now = { id: e.id, warned: e.step, steps: e.steps, started: -1 };
       } else if (e.type === 'event_started') {
         expect(now?.id).toBe(e.id);

@@ -77,4 +77,5 @@ evolutions and size (06-generation.md does the space; this is the time):
 - **Early** (the first 20 s, the biome's `calm`): no events, hunters do not spawn in the start module.
 - **Mid:** events every 35–50 s, chosen by weight among those whose earliest step has passed and whose cooldown is over.
 - **Late** (after about 3 minutes): migrations weigh more and hunters give up later. Difficulty grows by new
-  behaviours and combinations of threats, never by inflating health.
+  behaviours and combinations of threats, never by inflating health. The pressure's numbers live in the biome
+  (`pressure`: hunters refill toward their max, cooldowns shorten; docs/systems/balance.md has what it does).

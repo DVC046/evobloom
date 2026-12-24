@@ -6,6 +6,7 @@ import { emit } from '../events';
 import { clearAway, layOut } from '../food/food';
 import { createDweller } from '../organisms/organism';
 import { isOutOfSight, spawnOrganism } from '../organisms/spawn';
+import { cooldownOf } from '../pressure';
 import { stream, type World } from '../world';
 import { planOf } from './plan';
 import type { Director, Happening } from './state';
@@ -87,7 +88,7 @@ function end(world: World, director: Director, now: Happening): void {
     clearAway(world.food, director.larder[index] as number, places.length);
   for (const d of world.organisms) if (d.visit === 'visits') d.visit = 'leaves';
   director.now = null;
-  director.readyAt[index] = world.step + event.cooldown;
+  director.readyAt[index] = world.step + cooldownOf(world, event.cooldown);
   director.nextAt = world.step + streamOf(world).int(REST.min, REST.max);
   emit(world, { type: 'event_ended', x: now.x, y: now.y, id: event.id });
 }

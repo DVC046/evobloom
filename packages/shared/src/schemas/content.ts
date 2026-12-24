@@ -422,6 +422,12 @@ export const Biome = z
     familyWeights: z.partialRecord(Family, z.number().min(0).max(4)),
     /** Steps of calm before the first event may come. */
     calm: steps,
+    /**
+     * How the pool grows harder over a run (docs/game/05-ecosystem.md#pressure): from `from` steps the pressure
+     * rises to 1 at `full`; hunters refill toward their max and events come back sooner, down to `cooldown` of their
+     * cooldown at full pressure.
+     */
+    pressure: z.object({ from: steps, full: steps, cooldown: z.number().min(0.2).max(1) }).strict(),
     available: z.boolean(),
   })
   .strict();
