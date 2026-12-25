@@ -296,10 +296,10 @@
   border: 3px solid var(--eb-text);
   border-radius: var(--eb-radius-sm);
   mask:
-    linear-gradient(#000 0 0) 0 0 / var(--eb-corner) var(--eb-corner) no-repeat,
-    linear-gradient(#000 0 0) 100% 0 / var(--eb-corner) var(--eb-corner) no-repeat,
-    linear-gradient(#000 0 0) 0 100% / var(--eb-corner) var(--eb-corner) no-repeat,
-    linear-gradient(#000 0 0) 100% 100% / var(--eb-corner) var(--eb-corner) no-repeat;
+    linear-gradient(var(--eb-text) 0 0) 0 0 / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(var(--eb-text) 0 0) 100% 0 / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(var(--eb-text) 0 0) 0 100% / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(var(--eb-text) 0 0) 100% 100% / var(--eb-corner) var(--eb-corner) no-repeat;
   mask-clip: border-box;
   mask-origin: border-box;
   transition: translate var(--eb-follow) linear;
