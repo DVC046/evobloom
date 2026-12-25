@@ -219,3 +219,5 @@ For people to check: marked `CHECK`.
   dead one gave chase (reproduced at 300 to 2,000 steps: no arrow; now it is kept whole: the arrow in every look). `hud` on the three upright phones: 21 passed. Not yet twice green.
 - 2026-12-25 M4.D3, `pnpm e2e --all` twice in a row at d5b6e7d: 462 passed, 6 skipped, both times (49 min, then 38 min; the runs before took 61 to 67).
   Twice green. What else ran on the machine was not measured, and the shorter times suggest less of it than before.
+- 2026-12-25 M5.G0, the machine half of M4.G1: `pnpm check` green, slow tier too (457 s); `pnpm e2e --all` not run again: green twice at d5b6e7d (M4.D3), only
+  docs and the board changed since. From the balance run of 2026-12-24: the cautious and greedy players never take some mutations, so their picks do not measure the offer (M5.A2).
