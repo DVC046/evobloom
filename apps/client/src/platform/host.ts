@@ -13,6 +13,7 @@ import {
 } from '@eb/host';
 import { newProfile, type Profile, type Settings } from '@eb/shared/schemas/profile';
 import { create } from 'zustand';
+import { metrics } from './metrics';
 import { databaseStore, localStore, oneTabAtATime } from './storage';
 
 /** `/?fresh`: a new profile in memory; the one on the device is neither read nor written. */
@@ -85,6 +86,9 @@ export interface Kept {
 export async function recordRun(summary: RunSummary, recorded: Recorded): Promise<Kept> {
   const answer = await host.finishRun(summary, recorded);
   settle(answer);
+  // Opt-in playtest metrics (metrics.ts): a run counted before is not sent again.
+  if (answer.ok || answer.reason !== 'counted')
+    metrics.runEnded(summary, answer.ok ? answer.gains.entries : []);
   if (!answer.ok) return { gains: NO_GAINS, profile: answer.profile };
   if (answer.saved && answer.gains.insight > 0) void askToPersist();
   return { gains: answer.gains, profile: answer.profile };

@@ -19,12 +19,13 @@ import { frameReport, recordFrames, stopFrames, timeOpening } from './perf/frame
 import { awakeWhile } from './platform/awake';
 import { openProfile } from './platform/host';
 import { watchInstall } from './platform/install';
+import { metrics, startMetrics } from './platform/metrics';
 import { keepOffline } from './platform/offline';
 import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/shown';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
 import { watchLook } from './settings/motion';
-import { adoptSettings } from './settings/settings';
+import { adoptSettings, useSettings } from './settings/settings';
 import { renderCount } from './ui/hud/renders';
 
 if (import.meta.env.DEV) {
@@ -52,6 +53,8 @@ if (import.meta.env.DEV) {
     renders: renderCount,
     /** The creature on screen: its draw calls, its body's and each grown part's; null without a run. */
     creature: creatureStats,
+    /** The playtest metrics waiting to be sent, and whether the switch is on (platform/metrics.ts). */
+    metrics: () => ({ active: metrics.active, waiting: metrics.waiting }),
     /** Frame by frame (perf/frames.ts): `record()` from now, `report()` so far, `stop()`. */
     perf: {
       record: recordFrames,
@@ -80,6 +83,12 @@ if (!root) throw new Error('#root missing from index.html');
 // The profile first: the first render already speaks the player's language.
 adoptSettings((await openProfile()).settings);
 watchLook();
+// Opt-in playtest metrics follow the Settings switch; nothing leaves before it.
+startMetrics(useSettings.getState().metrics, (changed) =>
+  useSettings.subscribe((s, before) => {
+    if (s.metrics !== before.metrics) changed(s.metrics);
+  }),
+);
 // The development sheets stay silent: the gallery has a player of its own.
 if (['title', 'run', 'watch'].includes(useFlow.getState().screen)) startAudio();
 createRoot(root).render(

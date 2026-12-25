@@ -21,6 +21,7 @@ import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
 import { crowdOf, crowdPool } from '../perf/crowd';
 import { changeProfile, currentProfile, type Kept, recordRun } from '../platform/host';
+import { metrics } from '../platform/metrics';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
 import { HudFeed } from '../ui/hud/feed';
@@ -71,6 +72,9 @@ export default function RunScreen() {
       void changeProfile((h) => h.learnLessons(fresh));
     });
   }, [session]);
+
+  // Opt-in playtest metrics: once a run, the profile's very first marked.
+  useEffect(() => metrics.runStarted(session, currentProfile().counted.length === 0), [session]);
 
   useEffect(() => {
     setCurrentSession(session);

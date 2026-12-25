@@ -2,12 +2,14 @@
 // and, from the title only, the profile's file. Every change applies at once and is kept at once. The pause menu
 // opens it over a paused run (`inRun`), which goes on when it closes.
 import type { Refusal } from '@eb/host';
+import { METRIC_TYPES } from '@eb/shared/schemas/metrics';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { languageOptions, useI18n, useT } from '../../i18n/i18n';
 import { profileFileName, saveFile } from '../../platform/files';
 import { changeProfile, exportProfile } from '../../platform/host';
 import { install, useInstall } from '../../platform/install';
+import { metrics } from '../../platform/metrics';
 import { adoptSettings, updateSettings, useSettings } from '../../settings/settings';
 import { Button, Choices, Group, IconButton, Panel, Slider, Toggle } from '../kit/kit';
 
@@ -128,6 +130,7 @@ export function Settings({ inRun = false, onBack }: SettingsProps) {
             onChange={(vibration) => updateSettings({ vibration })}
           />
         </Group>
+        {inRun || !metrics.available ? null : <Playtest />}
         {inRun ? null : <ProfileFile />}
         {inRun ? null : <Install />}
         <Panel>
@@ -135,6 +138,27 @@ export function Settings({ inRun = false, onBack }: SettingsProps) {
         </Panel>
       </div>
     </section>
+  );
+}
+
+/** Opt-in playtest metrics (platform/metrics.ts): the switch, and every event it sends, listed. Only where a build has a collector. */
+function Playtest() {
+  const t = useT();
+  const on = useSettings((s) => s.metrics);
+  return (
+    <Group title={t('ui.settings.metrics_title')}>
+      <Toggle
+        label={t('ui.settings.metrics')}
+        checked={on}
+        onChange={(value) => updateSettings({ metrics: value })}
+      />
+      <p className="eb-note">{t('ui.settings.metrics_note')}</p>
+      <ul className="eb-note" data-testid="metrics-list">
+        {METRIC_TYPES.map((type) => (
+          <li key={type}>{t(`ui.settings.metrics_sends.${type}`)}</li>
+        ))}
+      </ul>
+    </Group>
   );
 }
 

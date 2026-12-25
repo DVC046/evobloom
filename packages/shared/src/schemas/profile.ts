@@ -38,6 +38,8 @@ export const Settings = z.object({
   leftHanded: z.boolean().catch(false),
   /** A short buzz when hurt and when a mutation grows, where the device can. */
   vibration: z.boolean().catch(true),
+  /** Playtest metrics sent (schemas/metrics.ts): off until the player turns them on. */
+  metrics: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof Settings>;
 
