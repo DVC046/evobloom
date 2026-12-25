@@ -35,9 +35,9 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 
 ## Tiny Swimmer
 
-`tiny_swimmer` · organism · radius 0.3 · slots: `flesh`, `eye` · nodes: `root`, `body`, `tail` · clips: `swim`, `flee`
+`tiny_swimmer` · organism · radius 0.3 · slots: `shell`, `eye` · nodes: `root`, `body`, `tail` · clips: `swim`, `flee`
 
-- **Now:** a teardrop (`flesh`) with a flat triangle tail and one big eye each side. `swim`: the tail flicks. `flee`: the
+- **Now:** a teardrop in pale `shell` (harmless; the hunters wear `flesh`) with a flat triangle tail and one big eye each side. `swim`: the tail flicks. `flee`: the
   body stretches and the tail flicks fast (a loop: it holds the stretch from end to end).
 - **Redesign:** a little darting fish-like cell, sky blue with a white belly, oversized eyes, a tail like a flicked
   brushstroke. They swim in loose schools that burst apart when something big comes.

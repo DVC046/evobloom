@@ -1,5 +1,6 @@
 // The Tiny Swimmer (docs/game/compendium/organisms.md#tiny-swimmer): a teardrop, a flat triangle of a tail
-// and an eye each side that bulges out of the outline.
+// and an eye each side that bulges out of the outline. Pale sky blue, as harmless as its redesign: the pink of flesh is the
+// hunters' (M5.B2).
 import { defineAsset, icosphere, lathe, prism, type Vec3 } from '@eb/assetkit';
 import { TAU } from '@eb/shared';
 
@@ -10,7 +11,7 @@ export const tinySwimmer = defineAsset({
   id: 'tiny_swimmer',
   category: 'organism',
   size: [0.4, 0.28, 0.6],
-  slots: ['flesh', 'eye'],
+  slots: ['shell', 'eye'],
   nodes: { body: [0, MID, 0], tail: TAIL },
   clips: {
     swim: {
@@ -57,7 +58,7 @@ export const tinySwimmer = defineAsset({
     )
       .rotate(0, TAU / 4)
       .translate([0, MID, 0]);
-    m.part(body, { slot: 'flesh', node: 'body' });
+    m.part(body, { slot: 'shell', node: 'body' });
     const eye = icosphere(0.07).translate([0.125, MID + 0.05, 0.15]);
     m.part(eye.symmetric(), { slot: 'eye', node: 'body' });
 
@@ -70,6 +71,6 @@ export const tinySwimmer = defineAsset({
       ],
       0.03,
     ).translate([0, MID - 0.015, TAIL[2]]);
-    m.part(tail, { slot: 'flesh', node: 'tail' });
+    m.part(tail, { slot: 'shell', node: 'tail' });
   },
 });
