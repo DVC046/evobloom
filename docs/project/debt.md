@@ -4,14 +4,10 @@ Detail that does not fit a task card (every open item has one: workflow.md#open-
 when fixed: `- [<the card that fixes it>] what, where, how bad` (tag `mvp` if the MVP gate must not
 ship with it).
 
-- [M5.B2] The Spore Drifter's portrait (`{ kind: 'model', asset: 'spore_drifter' }`, rendering/portrait) is drawn empty: its card in the Archive shows nothing (`e2e-archive-full.png`); the other six organisms draw. Small, but the Archive is where it shows.
-- [M5.B2] A spore drifter goes from its flat `burst` pose back to `drift` in one frame when its cloud ends (apps/client/src/game/organisms/states.ts): a pop, small; a regrowing clip or an eased return would fix it.
-
 - [M5.D2] The three.js chunk is 1,632 kB (443 kB gzipped), over Vite's 1,500 kB warning; it was so before the run came (M0.C3).
 - [M5.D2] A run's first frames compile its shaders on screen: the picture stands for 0.5–0.8 s after about 7 steps, on a desktop
   (`/?play=first_pool`, tablet project; the same before and after M0.C4). On a generated pool's build, 2026-12-24 (M3.D1): two frames of 0.8 and
   1.7–1.8 s after the files are in, a run smooth 3.1–3.6 s after Play (performance.md#opening-a-run).
-- [M5.B2] The caustics' pale streaks cover the whole pool even at rest and read busy beside the food on the small phone (`e2e-pools-fed-small.png`, M4.G0).
 - [M5.C3] On a phone on its side the banner of an event that warns, with its hint, covers the top of a danger beside the creature
   (`e2e-dangers-warned-sideways.png`, M5.B3): it could stand at the side, or leave its hint out there.
 - [M5.D2] A run's opening time has no budget of its own: `perf.spec.ts` times the development server, 2 to 13 s with the machine's load, and only catches

@@ -119,6 +119,7 @@ swap any of them for a particle or shader effect behind the same id.
 ## Ambience: `fx_wake`, `fx_motes`, `fx_caustics`
 
 - **Now:** a short trail of three fading discs behind a creature swimming above 80 % of its speed; motes as one instanced
-  cloud of 200 points around the camera; caustics as a moving texture-free pattern in the silt material (TSL noise).
+  cloud of 200 points around the camera; caustics as a texture-free TSL pattern on a plane over the silt: thin glints along two families of wavy lines, only in
+  broad slow patches, so most of the floor is calm and food reads on it (M5.B2).
 - **Redesign:** a proper wake with small bubbles; motes with depth of field; caustics that brighten near the surface vents.
 - **Image prompt:** Soft dancing caustic light on sandy silt under shallow teal water, glowing motes drifting, seen from above.

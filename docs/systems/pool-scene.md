@@ -65,7 +65,8 @@ filled with the pieces round the view (`patchFor`, again after 2 u): the cost do
   to the data's `warn` steps, its `glow_danger` from 0.45 to full; `lunge` by how far along its reach; `bite` over `BITE_STEPS`; the danger
   dark again over `COOL_SECONDS`; `stunned`; `flee` while it asks for over ¾ of its top speed (wandering and schooling ask for half);
   `shimmer` for 0.8 s in every 4 at ease, its glow swelling; what bursts on touch `swell`s over its `onTouch.warn` steps (lit like a
-  warning, and the effects' `fx_warn` follows it: `warningIn`), then `burst`s in `BURST_SECONDS` and holds flat while its cloud lasts;
+  warning, and the effects' `fx_warn` follows it: `warningIn`), then `burst`s in `BURST_SECONDS`, holds flat while its cloud lasts and `regrow`s over its last `REGROW_SECONDS` (at most half the
+  cloud), its danger going dark, so it never pops back;
   the dead `dissolve`, or without the clip (the four smaller kinds) shrink away over the same `DISSOLVE_SECONDS`, then go. Loops last
   `LOOP_SECONDS`; reduced motion holds them and leaves out the shimmer, never a warning.
 - A `divided` event (`Organisms.tsx`): the cell that divided plays `divide` over `DIVIDE_SECONDS`, turned so that its bud is drawn out
@@ -102,6 +103,9 @@ core's lamp dim and green. **Quit:** the creature alone. Reduced motion holds it
 - **The drawer** (`drawer.ts`, in the three chunk): one renderer, white light, each model loaded once and its shaders compiled together
   (`compileAsync`), a creature put together for its picture and taken apart. Sixteen pictures share a sheet, read back once: a read waits for the
   graphics card. It draws some 12 ms at a time. A new colour: a line in its `COLOURS`.
+  three leaves out of a frame a mesh whose shader another model's `compileAsync` is still building (a pipeline is shared, and each
+  waits only for those it began): a picture is drawn again, 16 ms later and up to 60 times, until its draw calls reach one per mesh
+  in view plus the empty frame's. Without it the Spore Drifter and the Basic Predator came out empty in the Archive (M5.B2).
 - **The mutation cards** show the kit's still, then, 0.7 s after they rise, the part on the creature as it is.
 - **Two renderers live at once** here: a renderer frees only its own copy of a texture (`releaseTextures`), never `texture.dispose()`.
 

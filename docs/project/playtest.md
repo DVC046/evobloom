@@ -240,3 +240,7 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.B3: `pnpm e2e` `effects`, `hud` and `choice` (upright phone) and the two new specs on all six projects pass. Looked at: a lunge, a swelling
   and a migration at once, then the cloud, plain and with patterns, in colour and grey (`e2e-dangers-*.png`): each told apart. Before, the
   cloud did not show how far it hurts, and in grey a lane was hardly seen.
+- 2026-12-25 M5.B2: `pnpm e2e` `archive`, `portrait`, `life` (upright phone) and `pools` on all six projects pass. Before and after
+  (`e2e-pools-look-<seed>*.png`, seeds 3, 8, 21, 55, 144): before, pale caustic streaks covered the floor and food barely stood out from the
+  silt; after, the floor is darker and calm, the light thin glints in patches, the food, the glows and the creature read at once. All eight
+  Archive organisms now have their portrait (`e2e-archive-full.png`); the Basic Predator was empty too. The tiny swimmers read as harmless.
