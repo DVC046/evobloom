@@ -35,6 +35,8 @@ const WARN_FROM = 0.45;
 /** Seconds of a cell's `divide`, and of the pop of a `burst`, which then holds while its cloud lasts. */
 export const DIVIDE_SECONDS = 0.9;
 export const BURST_SECONDS = 0.6;
+/** Seconds of a `regrow` back to rest as the cloud thins, at most half the cloud: no pop when it ends. */
+export const REGROW_SECONDS = 0.8;
 /** A `shimmer` every so many seconds while at ease, for so long. */
 export const SHIMMER_EVERY = 4;
 export const SHIMMER_SECONDS = 0.8;
@@ -95,13 +97,22 @@ export function dwellerShown(
   }
   const touch = d.kind.onTouch;
   if (touch && d.swellFrom !== UNTOUCHED) {
-    // A warning like a biter's: never held for reduced motion. The burst pops, then holds while the cloud lasts.
+    // A warning like a biter's: never held for reduced motion. The burst pops, holds while the cloud lasts, and
+    // regrows over its last moments, its danger going dark.
     const into = step - d.swellFrom;
     if (into < touch.warn) {
       const share = clamp01(into / Math.max(1, touch.warn));
       out.clip = has('swell') ? 'swell' : null;
       out.share = share;
       out.alert = WARN_FROM + (1 - WARN_FROM) * share;
+      return out;
+    }
+    const regrow = Math.min(REGROW_SECONDS * STEPS_PER_SECOND, touch.duration / 2);
+    const left = d.cloudUntil - step;
+    if (has('regrow') && left < regrow) {
+      out.clip = 'regrow';
+      out.share = clamp01(1 - left / regrow);
+      out.alert = 1 - out.share;
       return out;
     }
     out.clip = has('burst') ? 'burst' : null;

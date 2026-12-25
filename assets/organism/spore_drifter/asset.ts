@@ -1,6 +1,7 @@
 // The Spore Drifter (docs/game/compendium/organisms.md#spore-drifter): a squat cap on a stalk, four puffs
 // standing out round its rim. `swell` is its warning: the whole outline grows and the puffs are pushed out.
-// It ends in the pose `burst` starts from.
+// It ends in the pose `burst` starts from; `regrow` takes it from the flat end of `burst` back to rest as its cloud
+// thins (M5.B2: it popped back in one frame).
 import { cylinder, defineAsset, dome, icosphere, merge, type Vec3 } from '@eb/assetkit';
 
 const RIM = 0.3;
@@ -59,6 +60,23 @@ export const sporeDrifter = defineAsset({
         { t: 0, scale: [1.2, 1.3, 1.2] },
         { t: 0.25, scale: 0.01 },
         { t: 1, scale: 0.01 },
+      ],
+    },
+    // From the end of `burst` back to the rest `drift` starts from: it rises, overshoots a little, the puffs bud.
+    regrow: {
+      root: [
+        { t: 0, scale: [1.3, 0.2, 1.3] },
+        { t: 0.7, scale: [0.94, 1.08, 0.94], ease: 'out-back' },
+        { t: 1, scale: 1 },
+      ],
+      cap: [
+        { t: 0, scale: 1 },
+        { t: 1, scale: 1 },
+      ],
+      puffs: [
+        { t: 0, scale: 0.01 },
+        { t: 0.4, scale: 0.01 },
+        { t: 1, scale: 1, ease: 'out-back' },
       ],
     },
   },

@@ -16,6 +16,7 @@ import {
   LOOP_SECONDS,
   nodeShown,
   nodesGone,
+  REGROW_SECONDS,
   restShown,
   SHIMMER_SECONDS,
   wakingOf,
@@ -103,7 +104,7 @@ describe('an organism shows its state', () => {
 
 describe('the pool’s smaller lives', () => {
   const SWIMMER = ['swim', 'flee', 'shimmer'];
-  const DRIFTER = ['drift', 'swell', 'burst'];
+  const DRIFTER = ['drift', 'swell', 'burst', 'regrow'];
 
   function first(w: World, found: (d: Dweller) => boolean): Dweller {
     const d = w.organisms.find(found);
@@ -151,6 +152,25 @@ describe('the pool’s smaller lives', () => {
     const burst = dwellerShown(d, step(BURST_SECONDS / 2), DRIFTER, 0, 0, false, restShown());
     expect(burst).toEqual({ clip: 'burst', share: 0.5, alert: 1 });
     expect(dwellerShown(d, step(BURST_SECONDS * 3), DRIFTER, 0, 0, false, restShown()).share).toBe(1);
+  });
+
+  it('regrows over the last of its cloud, its danger going dark, and is at ease once the cloud is gone', () => {
+    const w = world();
+    const d = first(w, (o) => o.kind.onTouch !== undefined);
+    const touch = d.kind.onTouch;
+    if (!touch) throw new Error('nothing bursts');
+    w.step = 1000;
+    const end = w.step + touch.warn + touch.duration;
+    Object.assign(d, { swellFrom: w.step, cloudUntil: end });
+    const regrow = Math.min(REGROW_SECONDS * STEPS_PER_SECOND, touch.duration / 2);
+    const half = dwellerShown(d, end - regrow / 2, DRIFTER, 0, 0, false, restShown());
+    expect(half.clip).toBe('regrow');
+    expect(half.share).toBeCloseTo(0.5, 5);
+    expect(half.alert).toBeCloseTo(0.5, 5);
+    expect(dwellerShown(d, end - regrow - 1, DRIFTER, 0, 0, false, restShown()).clip).toBe('burst');
+    // A model without the clip holds its burst to the end.
+    const old = dwellerShown(d, end - 1, ['drift', 'swell', 'burst'], 0, 0, false, restShown());
+    expect(old).toEqual({ clip: 'burst', share: 1, alert: 1 });
   });
 
   it('divides for its seconds, when its model can', () => {

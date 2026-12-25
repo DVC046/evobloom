@@ -48,11 +48,12 @@ outline and the motion first; `glow_danger` lights only while it warns or attack
 
 ## Spore Drifter
 
-`spore_drifter` · organism · radius 0.7 · slots: `spore`, `flesh`, `glow_danger` · nodes: `root`, `body`, `cap`, `puffs` · clips: `drift`, `swell`, `burst`
+`spore_drifter` · organism · radius 0.7 · slots: `spore`, `flesh`, `glow_danger` · nodes: `root`, `body`, `cap`, `puffs` · clips: `drift`, `swell`, `burst`, `regrow`
 
 - **Now:** a squat mushroom-like dome (`cap`, `spore`) over a short stalk body (`flesh`) with four small balls (`puffs`)
   standing out round the rim. `swell`: over its warning steps it grows to 1.4×, the puffs are pushed out and light
-  `glow_danger`. `burst`, from the pose `swell` ends in: it squashes flat and the puffs vanish (the cloud is an effect).
+  `glow_danger`. `burst`, from the pose `swell` ends in: it squashes flat and the puffs vanish (the cloud is an effect). `regrow`, from
+  there back to rest as the cloud thins: it rises with a small overshoot and the puffs bud again.
 - **Redesign:** a floating puffball with a frilled ochre cap and dusty spots, little stubby legs it never uses. When
   touched it inflates like an offended pufferfish, its spots glowing, then bursts in a soft cloud.
 - **Image prompt:** A floating ochre puffball creature with a frilled cap and dusty spots, inflating and glowing at the
