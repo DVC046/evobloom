@@ -25,6 +25,8 @@ function setPlaces(mesh: THREE.InstancedMesh, places: readonly Placed[], lean?: 
 }
 
 interface BatchProps {
+  /** Its asset, look and slot: what `window.__game.perf.draws()` calls it. */
+  name: string;
   piece: Piece;
   places: readonly Placed[];
   focus: Focus;
@@ -34,7 +36,7 @@ interface BatchProps {
   lean?: (p: Placed, seconds: number) => number;
 }
 
-function Batch({ piece, places, focus, flat = false, lean }: BatchProps) {
+function Batch({ name, piece, places, focus, flat = false, lean }: BatchProps) {
   const { slots } = useMaterials();
   const mesh = useRef<THREE.InstancedMesh>(null);
   const time = useRef(0);
@@ -53,6 +55,7 @@ function Batch({ piece, places, focus, flat = false, lean }: BatchProps) {
   return (
     <instancedMesh
       ref={mesh}
+      name={name}
       args={[piece.geometry, undefined, places.length]}
       material={slots[piece.slot]}
       castShadow={!flat}
@@ -67,12 +70,20 @@ function Batches({
   asset,
   places,
   ...rest
-}: { asset: KitAsset; places: Placed[] } & Omit<BatchProps, 'piece' | 'places'>) {
+}: { asset: KitAsset; places: Placed[] } & Omit<BatchProps, 'name' | 'piece' | 'places'>) {
   const parts = useMemo(() => byLook(places, asset.looks.length), [places, asset]);
   return asset.looks.flatMap((pieces, look) => {
     const some = parts[look];
     if (!some?.length) return [];
-    return pieces.map((piece) => <Batch key={piece.geometry.uuid} piece={piece} places={some} {...rest} />);
+    return pieces.map((piece) => (
+      <Batch
+        key={piece.geometry.uuid}
+        name={`${asset.id} ${look} ${piece.slot}`}
+        piece={piece}
+        places={some}
+        {...rest}
+      />
+    ));
   });
 }
 

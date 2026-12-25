@@ -61,8 +61,8 @@ settings.md: the store, the screen, what reads each setting. Reduced motion is a
   lead, longer in a burst: `lagOf`), `CameraRig.tsx` follows a target read by reference and
   writes `focus`, and the fog by its distance.
 - **Light**, `rendering/scene/Lights.tsx`: the key with shadows over what `focus` sees, the blue fill, four lamps always there.
-- **Pixel ratio**, `rendering/quality/pixel-ratio.ts`: the device's, up to 2; at the automatic quality a quarter less whenever 45 frames average under
-  45 a second, never back up in a visit.
+- **Automatic quality**, `rendering/quality/governor.ts`: the pixel ratio falls, then the shadows go, when frames run long
+  (performance.md#the-automatic-quality).
 - **Colours**: `rendering/palette.ts`, nowhere else.
 
 **Leaving frees everything.** A canvas owns its geometries; `createRenderer` also disposes the textures its renderer uploaded,

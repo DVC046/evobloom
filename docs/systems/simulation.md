@@ -140,8 +140,9 @@ After a change of the rules on purpose, `pnpm -F @eb/game-core exec vitest run s
 
 The test plays one run 40 times and takes each batch's fastest time: others only make a step look dearer. It fails when
 
-- **the dearest 100 steps** pass 62.5 µs a step, the aim for a phone taken as 8 times slower (a guess until M0.G1);
-- **the cost** passes 1.5 times its `usual`. The cost is the mean step in thousandths of a yardstick (fixed work timed beside it), so a slower
+- **the dearest 100 steps** pass 62.5 µs a step, the aim for a phone taken as 8 times slower (a guess until M0.G1),
+  in yardsticks (140 µs here);
+- **the cost** passes 1.5 times its `usual`. The cost is the mean step in thousandths of a yardstick (fixed work timed beside it): a slower
   or busier machine moves both. A step dearer on purpose gets a new `usual` and a row here.
 
 | Pool, rules 15, i5-10400, 2026-12-24 | Step | Dearest 100 | Cost | Usual, limit |
@@ -149,7 +150,7 @@ The test plays one run 40 times and takes each batch's fastest time: others only
 | first pool | 1.7–2.1 µs | 2.0–3.3 µs | 13.9–15.1 | 14, 21 |
 | living pool | 15.4–18.8 µs | 17.8–21.8 µs | 127–131 | 128, 192 |
 
-The processor was 40–70 % busy; at 100 % the times near double, the costs hold. It misses a slowdown under 1.5 times and
+40–70 % busy; at 100 % times near double, costs hold. It misses a slowdown under 1.5 times and
 garbage-collection pauses.
 
 **A full pool** (rules 12, `full_pool`: 64 × 64 u, 52 organisms, as many as the biome holds, 248 foods): 23.8 µs a step, the dearest 100 steps

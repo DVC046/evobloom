@@ -1,5 +1,5 @@
 // The one canvas (ADR 0007), the root of the lazy three.js chunk: the renderer, the material library, the
-// frame probe with the falling pixel ratio, and `?perf`. A scene brings its own camera and lights
+// frame probe with the automatic quality, and `?perf`. A scene brings its own camera and lights
 // (rendering/camera/CameraRig.tsx, rendering/scene/Lights.tsx) and takes its materials from `useMaterials()`.
 import { Canvas, extend } from '@react-three/fiber';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -8,7 +8,7 @@ import { FOV_DEG } from '../rendering/camera/view';
 import { createMaterialLibrary, MaterialsContext } from '../rendering/materials/library';
 import { PerfOverlay } from '../rendering/perf/PerfOverlay';
 import { wantsPerf } from '../rendering/probe/probe-store';
-import { fixedRatio, usePixelRatio } from '../rendering/quality/pixel-ratio';
+import { fixedRatio, governor, shadowsAt, useGoverned } from '../rendering/quality/governor';
 import { CanvasBoundary, createRenderer, FrameProbe } from '../rendering/renderer';
 import { useSettings } from '../settings/settings';
 
@@ -22,10 +22,11 @@ interface Props {
 
 export function GameCanvas({ children, onDemand = false }: Props) {
   const quality = useSettings((s) => s.quality);
-  const governed = usePixelRatio((s) => s.ratio);
+  const governed = useGoverned((s) => s.ratio);
   const ratio = quality === 'auto' ? governed : fixedRatio(quality, devicePixelRatio);
-  // For the canvas's life: materials are built with their shadows or without.
-  const [shadows] = useState(quality !== 'low');
+  // For the canvas's life: materials are built with their shadows or without. Shadows the governor took
+  // mid-run are only switched off (Lights); the next canvas is built without them.
+  const [shadows] = useState(() => shadowsAt(quality, governor.shadows));
   const library = useMemo(createMaterialLibrary, []);
   useEffect(() => () => library.dispose(), [library]);
   return (

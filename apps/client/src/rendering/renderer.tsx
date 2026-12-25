@@ -1,10 +1,11 @@
 // What a canvas stands on (ADR 0007): three's WebGPURenderer with the WebGL 2 fallback, the boundary for
 // a device with no 3D, and the probe that counts frames and lets the pixel ratio fall.
-import { useFrame } from '@react-three/fiber';
-import { Component, type ReactNode, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Component, type ReactNode, useEffect, useRef } from 'react';
 import * as THREE from 'three/webgpu';
+import { watchScene } from '../perf/draws';
 import { noteFrame, noteStats, setBackend, wantsWebGL2 } from './probe/probe-store';
-import { governor, usePixelRatio } from './quality/pixel-ratio';
+import { governor, noteStep } from './quality/governor';
 
 /** R3F's `gl` factory: the renderer, initialised, with its backend named for the probe. */
 export async function createRenderer(props: unknown): Promise<THREE.WebGPURenderer> {
@@ -85,9 +86,15 @@ export class CanvasBoundary extends Component<{ children: ReactNode }, { failed:
   }
 }
 
-/** Inside a canvas: counts frames, notes what the last one cost, and steps the pixel ratio down. */
+/** Inside a canvas: counts frames, notes what the last one cost, and steps the automatic quality down. */
 export function FrameProbe({ govern }: { govern: boolean }) {
   const span = useRef({ time: 0, frames: 0 });
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    watchScene(scene);
+    return () => watchScene(null);
+  }, [scene]);
   useFrame((state, dt) => {
     noteFrame();
     const { info } = state.gl as unknown as THREE.WebGPURenderer;
@@ -105,8 +112,7 @@ export function FrameProbe({ govern }: { govern: boolean }) {
       w.time = 0;
       w.frames = 0;
     }
-    const ratio = govern ? governor.frame(dt * 1000) : null;
-    if (ratio !== null) usePixelRatio.setState({ ratio });
+    if (govern && governor.frame(dt * 1000)) noteStep();
   });
   return null;
 }

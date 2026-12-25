@@ -106,3 +106,59 @@ for (const [name, short, use] of [
     });
   });
 }
+
+/** A run as it comes, the processor this many times slower (Chrome's throttling), watched this long once it is smooth. */
+const SLOWED = 4;
+const SLOWED_MS = 10_000;
+/** The time the automatic quality takes to step down to what the slowed processor holds. */
+const SETTLING_MS = 8_000;
+/** 30 frames a second: the median frame within it. */
+const SLOWED_FRAME_MS = 1000 / 30;
+
+test(`a run holds 30 fps with the processor ${SLOWED} times slower`, async ({ page, shot }) => {
+  await title(page, '?seed=7');
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('hud-vitals')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-screen="run"] canvas[data-prepared]')).toBeAttached({ timeout: 30_000 });
+  await page.waitForTimeout(1_500);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWED });
+  // The automatic quality takes its steps (quality/governor.ts: some 5 s), then every frame while the creature swims a
+  // square by the keys.
+  await page.waitForTimeout(SETTLING_MS);
+  await page.evaluate(() => {
+    const w = window as unknown as { __frames: number[] };
+    w.__frames = [];
+    const each = (now: number) => {
+      w.__frames.push(now);
+      requestAnimationFrame(each);
+    };
+    requestAnimationFrame(each);
+  });
+  for (const key of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(SLOWED_MS / 4);
+    await page.keyboard.up(key);
+  }
+  const { frames, ratio } = await page.evaluate(() => ({
+    frames: (window as unknown as { __frames: number[] }).__frames,
+    ratio: (() => {
+      const canvas = document.querySelector('[data-screen="run"] canvas') as HTMLCanvasElement | null;
+      return canvas ? Math.round((canvas.width / canvas.clientWidth) * 100) / 100 : 0;
+    })(),
+  }));
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const gaps = frames
+    .slice(1)
+    .map((t, i) => t - (frames[i] as number))
+    .sort((a, b) => a - b);
+  const at = (share: number) =>
+    Math.round(gaps[Math.min(gaps.length - 1, Math.ceil(share * gaps.length) - 1)] ?? 0);
+  const median = gaps[Math.floor(gaps.length / 2)] ?? Infinity;
+  const fps = Math.round((1000 * gaps.length) / ((frames.at(-1) ?? 0) - (frames[0] ?? 0)));
+  const description = `${gaps.length} frames, ${fps} fps; median ${Math.round(median * 10) / 10} ms, 95 % within ${at(0.95)}, 99 % within ${at(0.99)}, longest ${at(1)}; pixel ratio ${ratio}`;
+  test.info().annotations.push({ type: 'slowed', description });
+  console.log(`slowed ${SLOWED}×: ${description}`);
+  await shot('perf-slowed');
+  expect(median).toBeLessThanOrEqual(SLOWED_FRAME_MS);
+});

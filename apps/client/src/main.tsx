@@ -14,6 +14,7 @@ import { audioStats, startAudio } from './audio/audio';
 import { keptRuns } from './dev/recorder';
 import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
+import { drawGroups } from './perf/draws';
 import { frameReport, recordFrames, stopFrames, timeOpening } from './perf/frames';
 import { awakeWhile } from './platform/awake';
 import { openProfile } from './platform/host';
@@ -56,6 +57,8 @@ if (import.meta.env.DEV) {
       record: recordFrames,
       report: frameReport,
       stop: stopFrames,
+      /** What the canvas draws now, grouped by name (perf/draws.ts). */
+      draws: () => drawGroups(),
       /** Call it as play is pressed: the ms until the run's first frame is drawn with its creature. */
       opening: () => timeOpening(() => currentSession() !== null && creatureStats() !== null, probeFrames),
     },

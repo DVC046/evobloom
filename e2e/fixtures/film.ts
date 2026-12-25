@@ -28,7 +28,7 @@ export async function filmEffects(page: Page, ids: readonly string[]): Promise<(
       strip.width = cell * moments.length * Math.min(2, ids.length);
       strip.height = cell * Math.ceil(ids.length / 2);
       const to = strip.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-      // Read at each frame: under load the renderer lowers its pixel ratio (quality/pixel-ratio.ts).
+      // Read at each frame: under load the renderer lowers its pixel ratio (quality/governor.ts).
       const crop = () => {
         const side = Math.min(canvas.width, canvas.height) * 0.6;
         const top = canvas.height * (canvas.height > canvas.width ? 0.41 : 0.5) - side / 2;
@@ -121,7 +121,7 @@ export async function film(
       strip.height = cell * Math.ceil(count / columns);
       const to = strip.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
       // Round the creature, which stands a little above an upright window's middle.
-      // Read at each frame: under load the renderer lowers its pixel ratio (quality/pixel-ratio.ts).
+      // Read at each frame: under load the renderer lowers its pixel ratio (quality/governor.ts).
       const crop = () => {
         const side = Math.min(canvas.width, canvas.height) * (shot?.side ?? 0.3);
         const left = canvas.width * (shot?.x ?? 0.5) - side / 2;

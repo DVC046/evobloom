@@ -1,11 +1,14 @@
 // The light (docs/game/11-art-direction.md#light): a cool key from the surface, the only one that casts
 // shadows, following the camera's focus; the deep's blue fill; and a fixed pool of four small point
-// lights for the glows that matter. The pool is always there, so lighting one compiles nothing.
+// lights for the glows that matter. The pool is always there, so lighting one compiles nothing. When the automatic
+// quality takes the shadows (quality/governor.ts), the key light stops drawing its shadow map and its shadow fades
+// to nothing: a uniform, so nothing compiles either.
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import type { Focus } from '../camera/view';
 import { SCENE } from '../palette';
+import { useShadows } from '../quality/governor';
 
 /** From the focus to the key light: high, a little right and toward the camera, so shadows fall up the screen. */
 const KEY = new THREE.Vector3(3, 18, 6);
@@ -35,6 +38,14 @@ export function Lights({ focus, lamps = [] }: Props) {
   const pool = useRef<(THREE.PointLight | null)[]>([]);
   const covered = useRef(0);
   const at = useMemo(() => new THREE.Vector3(), []);
+  const shadows = useShadows();
+  useEffect(() => {
+    const shadow = key.current?.shadow;
+    if (!shadow) return;
+    shadow.intensity = shadows ? 1 : 0;
+    shadow.autoUpdate = shadows;
+    shadow.needsUpdate = shadows;
+  }, [shadows]);
   // The shadow map's own axes across the floor.
   const [across, along] = useMemo(() => {
     const toward = KEY.clone().normalize();

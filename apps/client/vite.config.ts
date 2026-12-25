@@ -60,8 +60,16 @@ export default defineConfig(({ command, mode }) => {
     build: {
       target: 'es2023',
       sourcemap: true,
-      // three.js is one lazy chunk behind the title (docs/adr/0007-webgpu-renderer-and-tsl.md).
+      // three.js is lazy, behind the title (docs/adr/0007-webgpu-renderer-and-tsl.md), in two chunks fetched side by
+      // side: its core (maths, objects, loaders) and the rest (the renderer and its nodes, R3F). Each under the warning.
       chunkSizeWarningLimit: 1500,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{ name: 'three-core', test: /[\\/]three[\\/]build[\\/]three\.core\.js$/ }],
+          },
+        },
+      },
     },
   };
 });

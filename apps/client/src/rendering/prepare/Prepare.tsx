@@ -6,6 +6,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import type * as THREE from 'three/webgpu';
+import { governor } from '../quality/governor';
 
 /** Pieces compiled at once: fewer wait longer, more hold a frame longer as they start (M5.D2, 4–8 tried). */
 const SIDE_BY_SIDE = 6;
@@ -48,9 +49,12 @@ export function piecesOf(scene: THREE.Object3D): THREE.Object3D[] {
   return pieces;
 }
 
-/** While mounted, the canvas draws nothing: a frame callback with a priority takes the drawing from R3F. */
+/**
+ * While mounted, the canvas draws nothing: a frame callback with a priority takes the drawing from R3F. Its slow
+ * frames are not the scene's: the automatic quality does not judge them.
+ */
 function Hold() {
-  useFrame(() => undefined, 1);
+  useFrame(() => governor.hold(), 1);
   return null;
 }
 

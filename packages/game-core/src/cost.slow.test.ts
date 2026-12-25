@@ -1,6 +1,7 @@
 // What a step costs here (docs/systems/simulation.md#the-cost). Other programs can only make a step look dearer,
 // never cheaper: every round plays the same run, and each batch of steps counts with its fastest round. A fixed
-// piece of work timed beside it, the yardstick, takes the machine's own speed out of the comparison.
+// piece of work timed beside it, the yardstick, takes the machine's own speed out of the comparison, and its load:
+// a machine busy with other work (an e2e run beside it) slows both alike, so the aim is counted in yardsticks too.
 import type { Organism } from '@eb/shared/schemas';
 import { expect, it } from 'vitest';
 import wander from './golden/first_pool_wander.json';
@@ -19,6 +20,8 @@ const { performance, console } = globalThis as unknown as {
 const AIM_MS = 0.5;
 /** A mid phone is taken as up to this many times slower: a guess until M0.G1 measures one. */
 const PHONE = 8;
+/** The yardstick's time on the machine the aim was set on (i5-10400, 2026-12-25, beside other work): the aim in yardsticks. */
+const YARDSTICK_MS = 0.14;
 const BATCH = 100;
 const ROUNDS = 40;
 /** A step may cost this many times its `usual` before the test fails: under 2, so a step twice as dear does. */
@@ -117,7 +120,7 @@ it.each([
     );
     // Vitest wraps every import, which makes the full pool some five times dearer than the built game: its time against the
     // aim is measured on a bundle (docs/systems/simulation.md#the-cost), here only its cost.
-    if (name !== 'full_pool') expect(dearest).toBeLessThan(AIM_MS / PHONE);
+    if (name !== 'full_pool') expect(dearest / mean(yards)).toBeLessThan(AIM_MS / PHONE / YARDSTICK_MS);
     expect(cost).toBeLessThan(usual * SLOWER);
   },
 );

@@ -12,6 +12,7 @@ export interface Piece {
 }
 
 export interface KitAsset {
+  id: string;
   entry: ManifestEntry;
   /** One list of pieces per look, in the manifest's order. */
   looks: Piece[][];
@@ -46,7 +47,7 @@ async function loadPoolKit(signal: AbortSignal): Promise<PoolKit> {
     Object.entries(KIT).map(async ([name, id]) => {
       const entry = entryOf(manifest, id);
       const looks = await Promise.all(entry.models.map((m) => loadLook(`${MODELS_URL}${m.file}`, signal)));
-      return [name, { entry, looks }] as const;
+      return [name, { id, entry, looks }] as const;
     }),
   );
   return Object.fromEntries(assets) as PoolKit;
