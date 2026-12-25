@@ -211,3 +211,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M4.D3, `pnpm e2e --all` at f0f6e39 beside other projects' work: test 61 failed on the phone (the keys' crossing ended 2.8 u from
   the goal, 1.5 allowed) and the run was stopped after some 100 tests. The watch that lets the key go was sent after the press; 1.1 s late it
   fails the same (2.4 u). Now it runs before the press, for keys, thumb and mouse: passed with the driver 3 s late (keys, thumb), and twice on every screen. Not yet twice green.
+- 2026-12-25 M4.D3: the other specs searched for a watch sent after what it waits for: found in `life` (the warning), `hud-events` (the banners), `effects` (the event
+  tints), `choice` (the synergy's 3 s line) and `hud` (renders and steps read at two moments). Fixed; `pnpm e2e hud life effects choice` (phone): 28 passed, and 28 with
+  4.5 s waits put in after the inputs. Looked at: the warning, the migration's banner and arrow, the surge's tint.

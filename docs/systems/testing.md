@@ -79,7 +79,8 @@ default; it returns once the run has taken the card, which is a step after the c
 the last run that was left (once the result shows), which `replay` (`replay.ts`) plays again in Node: equal hashes, equal
 runs. `run.spec.ts` plays a run to each end this way: fed, evolved twice and won at the Node, and lost in the predator's den.
 It acts only through real pointer and key events of its project and reads only the dev handle; it never calls the game.
-Wait on steps or states, never on time.
+Wait on steps or states, never on time. What passes by itself (a warning, a banner, a crossing) is watched in the page *before* the input that starts it, or the run
+is held: `hold()`, set it up, `runOn(steps)`, look, `unpace()`.
 
 **Time under load.** A frame takes at most 5 steps, so on a busy machine a run goes slower than the clock: limits in seconds
 only catch what hangs. A spec counts in steps, takes the seed that gets there soonest, and what play brings only in its
