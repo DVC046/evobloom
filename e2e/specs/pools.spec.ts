@@ -27,8 +27,17 @@ test('two seeds open two pools within the budget, and a run on one replays in No
 });
 
 test('two visits that name no seed open two pools, and a run on a drawn seed replays in Node', async ({
+  page,
   game,
 }) => {
+  // A profile that has played: a new one's first run is always on the gentle seed (lessons.spec.ts).
+  await game.open();
+  await page.evaluate(() => {
+    const copy = JSON.parse(localStorage.getItem('eb.profile') ?? 'null');
+    copy.rev += 1;
+    copy.profile.counted = ['1:1'];
+    localStorage.setItem('eb.profile', JSON.stringify(copy));
+  });
   const visits = [];
   for (let visit = 0; visit < 2; visit++) {
     await game.open({ query: 'play' });

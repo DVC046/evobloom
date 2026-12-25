@@ -37,7 +37,7 @@ export function HudDrive({ session, feed }: { session: Session; feed: HudFeed })
         },
       };
     };
-    return { read: () => hudOf(session.world, sight(), finds.now), finds };
+    return { read: () => hudOf(session.world, sight(), finds.now, session.lesson?.lights), finds };
   }, [get, session, feed]);
   useFrame((_, dt) => {
     finds.tick(dt * session.pace, session.heard, session.world);

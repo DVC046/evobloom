@@ -137,6 +137,7 @@
   "ui.hud.leave": "Quit the run",
   "ui.hud.synergy": "Synergy: {name}",
   "ui.hud.find": "Rare find: {name}",
+  "ui.hud.lesson.skip": "Skip",
   "ui.hud.event.warned": "in {seconds} s",
   "ui.hud.event.begun": "{seconds} s left",
   "ui.hud.event.arrow": "Something enters the pool from this way",

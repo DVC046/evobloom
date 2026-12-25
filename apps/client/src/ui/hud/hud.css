@@ -219,6 +219,67 @@
   }
 }
 
+/* The first session's line, and a way to skip it. */
+.eb-hud-lesson-slot {
+  display: flex;
+  justify-content: center;
+  max-inline-size: 100%;
+}
+
+.eb-hud-lesson {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-3);
+  max-inline-size: min(100%, 480px);
+  padding: var(--eb-gap-1) var(--eb-gap-1) var(--eb-gap-1) var(--eb-gap-4);
+  border: 1px solid var(--eb-accent);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel-strong);
+  font-weight: 700;
+  line-height: 1.3;
+  animation: eb-hud-event-in var(--eb-slow) var(--eb-ease) both;
+}
+
+.eb-hud-lesson > [role="status"] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eb-hud-lesson-skip {
+  flex: none;
+  pointer-events: auto;
+}
+
+/* What the line is about, lit: a part of the HUD … */
+.eb-hud[data-lit="energy"] .eb-hud-ring,
+.eb-hud[data-lit="health"] .eb-hud-vitals .eb-meter,
+.eb-hud[data-lit="objective"] .eb-hud-objective {
+  outline: 2px solid var(--eb-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 14px var(--eb-accent);
+}
+
+/* … or a place in the pool: four corners, drawn as a square's outline with the middle of each side masked away. */
+.eb-hud-mark {
+  --eb-side: calc(2 * max(var(--eb-half), 14px) + 16px);
+  --eb-corner: 10px;
+  position: fixed;
+  inset-block-start: calc(var(--eb-side) / -2);
+  left: calc(var(--eb-side) / -2);
+  inline-size: var(--eb-side);
+  block-size: var(--eb-side);
+  border: 3px solid var(--eb-text);
+  border-radius: var(--eb-radius-sm);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(#000 0 0) 100% 0 / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(#000 0 0) 0 100% / var(--eb-corner) var(--eb-corner) no-repeat,
+    linear-gradient(#000 0 0) 100% 100% / var(--eb-corner) var(--eb-corner) no-repeat;
+  mask-clip: border-box;
+  mask-origin: border-box;
+  transition: translate var(--eb-follow) linear;
+}
+
 /* A rare find's name, its foot at the find: a box without a size at its place, the label over it (200 px at most:
    projection.ts#LABEL). */
 .eb-hud-find {

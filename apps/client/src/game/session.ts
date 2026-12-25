@@ -16,11 +16,16 @@ import {
   type RunSummary,
   RunTally,
   type SimEvent,
+  showing,
+  skipLesson,
   step,
+  type Teaching,
+  teach,
   type World,
   type WorldOptions,
 } from '@eb/game-core';
 import { TAU } from '@eb/shared';
+import type { Lesson } from '@eb/shared/schemas';
 import type { Aim, InputState } from '../input/state';
 
 export const STEP_SECONDS = 1 / 60;
@@ -85,8 +90,14 @@ export class Session {
   /** The offer and the end the listeners were last told of. */
   private told: World['offer'] = null;
   private toldEnd: World['ended'] = null;
+  /** The lessons that watch this run, or null when none does. */
+  private readonly teaching: Teaching | null;
+  /** The line that shows now, and how many are done or skipped, as the listeners were last told. */
+  private toldLesson: Lesson | null = null;
+  private toldLearned = 0;
 
-  constructor(options: WorldOptions, input: InputState) {
+  constructor(options: WorldOptions, input: InputState, teaching: Teaching | null = null) {
+    this.teaching = teaching;
     this.world = createWorld(options);
     this.input = input;
     const { x, y, vx, vy, facing } = this.world.creature;
@@ -114,6 +125,23 @@ export class Session {
     if (!this.choosing) return this.rate;
     const left = Math.max(0, 1 - this.waited / SLOW_SECONDS);
     return left * left * this.rate;
+  }
+
+  /** The lesson whose line shows now; none once the run has ended. The same object while it is the same lesson. */
+  get lesson(): Lesson | null {
+    return this.teaching && this.world.ended === null ? showing(this.teaching) : null;
+  }
+
+  /** The ids of the lessons this run has taught or the player skipped, in that order: it only grows. */
+  get learned(): readonly string[] {
+    return this.teaching?.learned ?? [];
+  }
+
+  /** Skips the lesson that shows: it counts as learned, and the next one that is ready shows. */
+  skipLesson(): void {
+    if (!this.teaching || !this.lesson) return;
+    skipLesson(this.teaching);
+    this.tell();
   }
 
   /** Picks a card of the open offer: the next step takes it. False when there is no such card, or one is picked. */
@@ -152,7 +180,10 @@ export class Session {
     return this.tally.summary(this.world);
   }
 
-  /** `listener` is called when an offer opens or closes, at a pause and its end, and when the run ends; returns how to stop. */
+  /**
+   * `listener` is called when an offer opens or closes, at a pause and its end, when a lesson shows, goes or is
+   * learned, and when the run ends; returns how to stop.
+   */
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -213,11 +244,16 @@ export class Session {
     this.heard.push(...this.world.events);
     for (const { type } of this.world.events) this.seen[type] = (this.seen[type] ?? 0) + 1;
     this.tally.take(this.world);
+    if (this.teaching) teach(this.teaching, this.world);
   }
 
   private tell(): void {
     const { offer, ended } = this.world;
-    if (offer === this.told && ended === this.toldEnd) return;
+    const { lesson, learned } = this;
+    const taught = lesson !== this.toldLesson || learned.length !== this.toldLearned;
+    if (offer === this.told && ended === this.toldEnd && !taught) return;
+    this.toldLesson = lesson;
+    this.toldLearned = learned.length;
     if (offer !== this.told) {
       this.told = offer;
       this.waited = 0;
@@ -294,6 +330,11 @@ export class Session {
       paused: this.stopped,
       ended: world.ended,
       device: this.input.device,
+      /** A profile's first run, its calm lengthened. */
+      gentle: world.gentle,
+      /** The id of the lesson that shows, and those done or skipped in this run. */
+      lesson: this.lesson?.id ?? null,
+      learned: [...this.learned],
       creature: {
         ...{ x, y, vx, vy, facing, health, sizeClass, radius, module, energy },
         mutations: grownOf(mutations),

@@ -3,11 +3,14 @@
 // evolves. While the run has a reroll, a button beside Evolve or R draws the cards again. It only tells the session which card: the choice is a frame like any other input (ADR 0004).
 import type { Grown, World } from '@eb/game-core';
 import { BODIES } from '@eb/game-data';
+import type { Lesson } from '@eb/shared/schemas';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../i18n/i18n';
 import type { Device } from '../../input/state';
 import { creaturePortrait } from '../../rendering/portrait/spec';
 import { usePortraits } from '../../rendering/portrait/usePortraits';
+import { lineOf } from '../hud/lesson';
+import { cx } from '../kit/format';
 import { Button, MutationCard } from '../kit/kit';
 import { partPicture } from '../kit/pictures';
 import { changeOf, opensOf } from './change';
@@ -19,6 +22,8 @@ interface Props {
   world: World;
   /** The device used last: it picks the hint. */
   device: Device;
+  /** The lesson of the offer while it shows: its line stands in the hint's place, and the cards are lit. */
+  lesson?: Lesson | null;
   onChoose(card: number): void;
   /** Draws the offer again (Second Look); left out when the run may not. */
   onReroll?: (() => void) | undefined;
@@ -36,7 +41,7 @@ export function cardOfKey(code: string): number {
   return found ? Number(found[1]) - 1 : -1;
 }
 
-export function MutationChoice({ offer, world, device, onChoose, onReroll }: Props) {
+export function MutationChoice({ offer, world, device, lesson = null, onChoose, onReroll }: Props) {
   const t = useT();
   // The pool stands still while the choice is open: the world does not change under it.
   const opens = useMemo(() => opensOf(world, offer), [world, offer]);
@@ -94,7 +99,7 @@ export function MutationChoice({ offer, world, device, onChoose, onReroll }: Pro
   return (
     <div
       ref={dialog}
-      className="eb-choice"
+      className={cx('eb-choice', lesson && 'eb-choice--lesson')}
       role="dialog"
       aria-modal="true"
       aria-labelledby="eb-choice-title"
@@ -139,7 +144,13 @@ export function MutationChoice({ offer, world, device, onChoose, onReroll }: Pro
           })}
         </div>
         <p className="eb-choice-hint">
-          {t(device === 'keys' ? 'ui.choice.hint_keys' : 'ui.choice.hint_tap')}
+          {lesson ? (
+            <span data-testid="choice-lesson" data-lesson={lesson.id}>
+              {t(lineOf(lesson, device))}
+            </span>
+          ) : (
+            t(device === 'keys' ? 'ui.choice.hint_keys' : 'ui.choice.hint_tap')
+          )}
           {device === 'keys' && onReroll ? ` ${t('ui.choice.hint_reroll')}` : null}
         </p>
         <div className="eb-choice-actions">

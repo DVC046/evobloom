@@ -9,9 +9,10 @@ import {
   PLAYER,
   type World,
 } from '@eb/game-core';
-import { type EcoEvent, STEPS_PER_SECOND } from '@eb/shared/schemas';
+import { type EcoEvent, type Lesson, STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { type Box, edgeOf, isInside, type Point, within } from './edge';
 import type { Find } from './find';
+import { type Mark, markOf } from './lesson';
 
 /** An arrow at the edge: something out of view hunts the creature, or already warns that it will lunge. */
 export interface Threat {
@@ -75,6 +76,8 @@ export interface HudState {
   readonly event: EventBanner | null;
   readonly eventArrow: EventArrow | null;
   readonly find: FindLabel | null;
+  /** Round what the lesson that shows is about, when that is in the pool. */
+  readonly mark: Mark | null;
 }
 
 /** What the arrows need to know of the window: all of it, the part they keep to, and where a place is drawn. */
@@ -195,7 +198,12 @@ function evolutionOf({ body, creature, evolutions, offer }: World): HudState['ev
 }
 
 /** Without a `sight` (nothing is drawn yet) there are no arrows. */
-export function hudOf(world: World, sight: Sight | null, find: Find | null = null): HudState {
+export function hudOf(
+  world: World,
+  sight: Sight | null,
+  find: Find | null = null,
+  lights: Lesson['lights'] | null = null,
+): HudState {
   const { health, maxHealth } = world.creature;
   const objective = objectiveProgress(world);
   return {
@@ -209,5 +217,6 @@ export function hudOf(world: World, sight: Sight | null, find: Find | null = nul
     event: eventOf(world),
     eventArrow: sight && eventArrowOf(world, sight),
     find: sight && find && world.offer === null ? findOf(find, sight) : null,
+    mark: sight && lights && markOf(world, sight, lights),
   };
 }

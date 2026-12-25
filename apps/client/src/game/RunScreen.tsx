@@ -20,7 +20,7 @@ import { likelyDevice } from '../input/devices';
 import { PlayArea } from '../input/PlayArea';
 import { InputState } from '../input/state';
 import { crowdOf, crowdPool } from '../perf/crowd';
-import { currentProfile, type Kept, recordRun } from '../platform/host';
+import { changeProfile, currentProfile, type Kept, recordRun } from '../platform/host';
 import { poolLayout } from '../rendering/pool/layout';
 import { MutationChoice } from '../ui/choice/MutationChoice';
 import { HudFeed } from '../ui/hud/feed';
@@ -32,7 +32,7 @@ import { GameCanvas } from './GameCanvas';
 import { RunScene } from './RunScene';
 import { dayOf, END_SHOWN_MS, resultOf } from './result';
 import './run.css';
-import { runOptions, sampleOf } from './samples';
+import { runOptions, sampleOf, teachingOf } from './samples';
 import { Session } from './session';
 
 // Development only: Vite drops the imports from production builds.
@@ -46,8 +46,10 @@ export default function RunScreen() {
   const [runs] = useState(() => useFlow.getState().runs);
   const { session, sample, layout, hud } = useMemo(() => {
     const sample = sampleOf(location.search);
-    const options = runOptions(location.search, runs, currentProfile(), import.meta.env.DEV);
-    const session = new Session(options, new InputState(likelyDevice()));
+    const profile = currentProfile();
+    const options = runOptions(location.search, runs, profile, import.meta.env.DEV);
+    const teaching = teachingOf(location.search, profile);
+    const session = new Session(options, new InputState(likelyDevice()), teaching);
     // `?crowd=<things>` in development: a full pool for the perf spec, before the scene counts its herds.
     const things = crowdOf(location.search, import.meta.env.DEV);
     if (things) crowdPool(session.world, things);
@@ -57,6 +59,18 @@ export default function RunScreen() {
   const offer = useSyncExternalStore(session.subscribe, () => session.world.offer);
   const device = useSyncExternalStore(session.input.subscribe, () => session.input.device);
   const ended = useSyncExternalStore(session.subscribe, () => session.world.ended);
+  const lesson = useSyncExternalStore(session.subscribe, () => session.lesson);
+
+  // Each lesson is kept as it is learned: a tab closed in the middle of the first run does not teach it again.
+  useEffect(() => {
+    let kept = 0;
+    return session.subscribe(() => {
+      const fresh = session.learned.slice(kept);
+      if (fresh.length === 0) return;
+      kept += fresh.length;
+      void changeProfile((h) => h.learnLessons(fresh));
+    });
+  }, [session]);
 
   useEffect(() => {
     setCurrentSession(session);
@@ -136,11 +150,22 @@ export default function RunScreen() {
             offer={offer}
             world={session.world}
             device={device}
+            lesson={lesson?.lights === 'offer' ? lesson : null}
             onChoose={(card) => session.choose(card)}
             onReroll={canReroll(session.world) ? () => session.reroll() : undefined}
           />
         ) : null}
-        <Hud feed={hud} paused={paused} onPause={setPaused} onLeave={leave} onRestart={restart} />
+        <Hud
+          feed={hud}
+          paused={paused}
+          // The offer's own line stands with its cards, and no other shows over them.
+          lesson={offer ? null : lesson}
+          device={device}
+          onSkipLesson={() => session.skipLesson()}
+          onPause={setPaused}
+          onLeave={leave}
+          onRestart={restart}
+        />
         {dev && DevPanel ? (
           <Suspense fallback={null}>
             <DevPanel session={session} sample={sample} />

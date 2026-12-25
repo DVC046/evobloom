@@ -35,6 +35,11 @@ export interface RunState {
   paused: boolean;
   ended: string | null;
   device: 'touch' | 'mouse' | 'keys';
+  /** A profile's first run. */
+  gentle: boolean;
+  /** The lesson that shows, and those learned in this run. */
+  lesson: string | null;
+  learned: string[];
   /** Places in u, speeds in u per second. */
   creature: {
     x: number;
@@ -181,6 +186,19 @@ export class GameDriver {
     return this.past(5);
   }
 
+  /** Presses Play on the title, as a player does, and waits until the run steps: the profile and the visit give its seed. */
+  async playFromTitle(more = ''): Promise<RunState> {
+    this.sample = 'seeded';
+    await this.open({ query: more });
+    const play = this.page.getByTestId('play');
+    if (this.touch) await play.tap();
+    else {
+      await play.focus();
+      await this.page.keyboard.press('Enter');
+    }
+    return this.past(5);
+  }
+
   /**
    * Which card an offer met on the way (`swimTo`, `feedUntil`, `waitFor`) takes: the first of these mutations it
    * shows as new, else the first of them it shows at a higher rank, else its first card.
@@ -230,8 +248,8 @@ export class GameDriver {
       const [state, log] = [game.world(), game.log()];
       if (!state || log === null) return null;
       // The start's own mutations among them do no harm.
-      const { pool: unlocked, rerolls, deepRanks } = state;
-      const start = { unlocked, rerolls, deepRanks };
+      const { pool: unlocked, rerolls, deepRanks, gentle } = state;
+      const start = { unlocked, rerolls, deepRanks, gentle };
       return { seed: state.seed, start, step: state.step, hash: state.hash, log };
     });
     if (!now) throw new Error('GameDriver: no run on screen');

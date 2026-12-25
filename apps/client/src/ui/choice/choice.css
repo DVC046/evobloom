@@ -141,6 +141,18 @@
     calc(env(safe-area-inset-bottom) + var(--eb-gap-2));
 }
 
+/* The first offer's lesson: its line in the hint's place, on a phone on its side too, and the cards lit. */
+.eb-choice--lesson .eb-choice-hint {
+  display: block;
+  color: var(--eb-text);
+  font-size: var(--eb-text-md);
+  font-weight: 700;
+}
+
+.eb-choice--lesson .eb-choice-card .eb-card {
+  box-shadow: 0 0 14px var(--eb-accent);
+}
+
 @keyframes eb-choice-dim {
   from {
     background: transparent;

@@ -1,9 +1,10 @@
 // The map of a run: the pool of its seed, or a fixed one that the specs know (`/?play=<sample>` in development).
-import type { Content, WorldOptions } from '@eb/game-core';
+import { type Content, createTeaching, GENTLE_SEED, type Teaching, type WorldOptions } from '@eb/game-core';
 import {
   BIOMES,
   BODIES,
   EVENTS,
+  LESSONS,
   MODULES,
   MUTATIONS,
   OBJECTIVES,
@@ -12,7 +13,7 @@ import {
   RESOURCES,
   SYNERGIES,
 } from '@eb/game-data';
-import { runStartOf } from '@eb/host';
+import { isFirstRun, runStartOf } from '@eb/host';
 import type { Profile } from '@eb/shared/schemas/profile';
 import { type Assembly, firstPool, generateMap, type PoolMap } from '@eb/worldgen';
 
@@ -45,6 +46,16 @@ export function sampleOf(search: string): string {
  */
 export function seedOf(search: string, run = 1): number {
   return Number(new URLSearchParams(search).get('seed') || visitSeed) + run - 1;
+}
+
+/** A page that names its own seed or a fixed sample plays as it says: no gentle first run, and no lessons. */
+function namesItsPool(search: string): boolean {
+  return Boolean(new URLSearchParams(search).get('seed')) || sampleOf(search) !== USUAL;
+}
+
+/** The lessons that watch a run: those the profile has not learned yet, in any run until it has. */
+export function teachingOf(search: string, profile: Profile): Teaching | null {
+  return namesItsPool(search) ? null : createTeaching(LESSONS, profile.lessons);
 }
 
 let last: { readonly name: string; readonly seed: number; readonly map: PoolMap } | null = null;
@@ -95,7 +106,7 @@ export function adaptationOf(search: string, dev: boolean): string | null {
 
 /**
  * Every run of the client starts here (title, play again, restart, the dev routes): the page's sample and seed,
- * and the profile's start (packages/host/src/start.ts). `dev` is `import.meta.env.DEV`, which Node has not.
+ * and the profile's start (packages/host/src/start.ts), a new profile's first on the gentle seed. `dev` is `import.meta.env.DEV`, which Node has not.
  */
 export function runOptions(
   search: string,
@@ -104,7 +115,8 @@ export function runOptions(
   dev: boolean,
 ): WorldOptions & { readonly map: PoolMap } {
   const content = sampleContent();
-  const seed = seedOf(search, run);
+  const gentle = isFirstRun(profile) && !namesItsPool(search);
+  const seed = gentle ? GENTLE_SEED : seedOf(search, run);
   const start = runStartOf(
     profile,
     { mutations: content.mutations, research: RESEARCH },
@@ -115,6 +127,6 @@ export function runOptions(
     map: sampleMap(sampleOf(search), seed),
     content,
     seed,
-    start: adaptation ? { ...start, adaptation } : start,
+    start: { ...start, ...(adaptation ? { adaptation } : {}), gentle },
   };
 }

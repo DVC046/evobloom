@@ -1,7 +1,7 @@
-import { createWorld } from '@eb/game-core';
+import { createWorld, GENTLE_SEED } from '@eb/game-core';
 import { newProfile } from '@eb/shared/schemas/profile';
 import { describe, expect, it } from 'vitest';
-import { adaptationOf, runOptions, unlocksAll } from './samples';
+import { adaptationOf, runOptions, teachingOf, unlocksAll } from './samples';
 
 const poolOf = (search: string, dev = true) =>
   createWorld(runOptions(search, 1, newProfile(), dev)).pool.map((m) => m.id);
@@ -52,5 +52,23 @@ describe('runOptions', () => {
     const options = runOptions('?seed=40', 3, newProfile(), true);
     expect(options.seed).toBe(42);
     expect(options.map.width).toBeGreaterThan(0);
+  });
+
+  it("opens a profile's first run on the gentle seed, unless the page names its pool", () => {
+    const first = runOptions('', 1, newProfile(), true);
+    expect(first.seed).toBe(GENTLE_SEED);
+    expect(first.start?.gentle).toBe(true);
+    expect(runOptions('?lang=qps', 1, { ...newProfile(), counted: ['9:1'] }, true).start?.gentle).toBe(false);
+    for (const search of ['?seed=1', '?play=first_pool'])
+      expect(runOptions(search, 1, newProfile(), true).start?.gentle).toBe(false);
+  });
+
+  it('teaches what the profile has not learned, and nothing on a pool the page names', () => {
+    const waiting = teachingOf('', { ...newProfile(), lessons: ['swim', 'eat'] })?.lessons.filter(
+      (l) => l.status === 'waiting',
+    );
+    expect(waiting?.map((l) => l.lesson.id).sort()).toEqual(['beware', 'evolve', 'grow']);
+    expect(teachingOf('?seed=1', newProfile())).toBeNull();
+    expect(teachingOf('?play=first_pool', newProfile())).toBeNull();
   });
 });

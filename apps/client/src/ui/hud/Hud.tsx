@@ -1,7 +1,8 @@
 // The HUD of a run (docs/game/13-ui-ux.md#the-hud): health, the evolution ring, the objective, the arrows and
 // pause. It reads the feed's store, never the world; each part renders only when its own numbers change. The
 // pause menu opens the settings over the paused run; Escape goes back from them to the menu.
-import { useEffect, useRef, useState } from 'react';
+import type { HintDevice, Lesson } from '@eb/shared/schemas';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useT } from '../../i18n/i18n';
 import { PAUSE_KEY } from '../../input/controls';
@@ -10,6 +11,7 @@ import { Icon, type IconName } from '../kit/icons';
 import { Button, IconButton, Meter, Panel, Ring } from '../kit/kit';
 import { Settings } from '../screens/Settings';
 import type { HudFeed } from './feed';
+import { lineOf } from './lesson';
 import type { EventBanner } from './projection';
 import './hud.css';
 
@@ -227,6 +229,50 @@ function FindLine({ feed }: { feed: HudFeed }) {
   );
 }
 
+interface LessonLineProps {
+  lesson: Lesson | null;
+  device: HintDevice;
+  onSkip(): void;
+}
+
+/** The first session's line: what to do, for the device used last, and a way to skip it. Read out as it comes. */
+function LessonLine({ lesson, device, onSkip }: LessonLineProps) {
+  const t = useT();
+  return (
+    <div className="eb-hud-lesson-slot">
+      <div
+        key={lesson?.id}
+        className={cx(lesson && 'eb-hud-lesson')}
+        data-testid={lesson ? 'hud-lesson' : undefined}
+        data-lesson={lesson?.id}
+      >
+        <span role="status">{lesson ? t(lineOf(lesson, device)) : null}</span>
+        {lesson ? (
+          <Button className="eb-hud-lesson-skip" data-testid="skip-lesson" onClick={onSkip}>
+            {t('ui.hud.lesson.skip')}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Four corners round what the lesson is about: no ring, which in the pool means danger. */
+function LessonMark({ feed }: { feed: HudFeed }) {
+  const mark = useStore(feed.store, (s) => s.mark);
+  if (!mark) return null;
+  const { key, x, y, half } = mark;
+  return (
+    <span
+      key={key}
+      className="eb-hud-mark"
+      style={{ translate: `${x}px ${y}px`, '--eb-half': `${half}px` } as CSSProperties}
+      aria-hidden="true"
+      data-mark={key}
+    />
+  );
+}
+
 interface PausedProps {
   onResume(): void;
   onSettings(): void;
@@ -268,6 +314,10 @@ function Paused({ onResume, onSettings, onRestart, onLeave }: PausedProps) {
 interface HudProps {
   feed: HudFeed;
   paused: boolean;
+  /** The lesson whose line shows, and the device its hint is for. */
+  lesson?: Lesson | null;
+  device?: HintDevice;
+  onSkipLesson?(): void;
   onPause(paused: boolean): void;
   /** Gives the run up and opens a new one. */
   onRestart(): void;
@@ -275,7 +325,16 @@ interface HudProps {
   onLeave(): void;
 }
 
-export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
+export function Hud({
+  feed,
+  paused,
+  lesson = null,
+  device = 'touch',
+  onSkipLesson = () => {},
+  onPause,
+  onRestart,
+  onLeave,
+}: HudProps) {
   const t = useT();
   const [settings, setSettings] = useState(false);
   useEffect(() => {
@@ -293,7 +352,9 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
   };
   return (
     <>
-      <div className="eb-hud" inert={paused}>
+      <div className="eb-hud" inert={paused} data-lit={lesson?.lights}>
+        {/* Under everything else: it only points. */}
+        {lesson ? <LessonMark feed={feed} /> : null}
         <div className="eb-hud-bar">
           <Vitals feed={feed} />
           <Objective feed={feed} />
@@ -304,12 +365,13 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
             data-testid="pause"
             onClick={() => onPause(true)}
           />
-          {/* Under the bar, the event above a synergy's line: both live regions. */}
+          {/* Under the bar, one under the other: the event, a synergy's line, the lesson. */}
           <div className="eb-hud-notes">
             <div className="eb-hud-event-slot" role="status">
               <EventLine feed={feed} />
             </div>
             <SynergyLine feed={feed} />
+            <LessonLine lesson={lesson} device={device} onSkip={onSkipLesson} />
           </div>
         </div>
         {/* Under the threats: a hunter's arrow is never covered. */}
