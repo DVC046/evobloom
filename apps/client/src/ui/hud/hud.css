@@ -240,6 +240,8 @@
   gap: var(--eb-gap-2);
   inline-size: max-content;
   max-inline-size: 200px;
+  /* Clear of the find and its ring. */
+  margin-block-end: 28px;
   padding: var(--eb-gap-1) var(--eb-gap-3);
   border: 1px solid var(--eb-rare);
   border-radius: var(--eb-radius-md);

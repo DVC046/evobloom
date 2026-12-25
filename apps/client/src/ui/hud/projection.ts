@@ -61,7 +61,7 @@ export interface FindLabel {
 }
 
 /** Half the widest label, and its height over its place (hud.css). */
-const LABEL = { half: 100, height: 64 };
+const LABEL = { half: 100, height: 88 };
 
 export interface HudState {
   readonly health: { readonly now: number; readonly of: number };

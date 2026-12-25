@@ -237,3 +237,6 @@ For people to check: marked `CHECK`.
   cautious player died in none of the trials (balance.md#the-balance-pass-m5a2). Arc Wake at 1.2 u: hunted bites −10 % (−6 % before).
 - 2026-12-25 M5.C1: `pnpm e2e` `audio` (three times), `run`, `hud`, `smoke`, `settings` and `flow` (upright phone): all pass. The mix at the first settings:
   a warning 4 times as loud as the loops, 3.3 times from the edge of the view; the music at a third under the chime. Measured, not listened to (M5.G1).
+- 2026-12-25 M5.B3: `pnpm e2e` `effects`, `hud` and `choice` (upright phone) and the two new specs on all six projects pass. Looked at: a lunge, a swelling
+  and a migration at once, then the cloud, plain and with patterns, in colour and grey (`e2e-dangers-*.png`): each told apart. Before, the
+  cloud did not show how far it hurts, and in grey a lane was hardly seen.

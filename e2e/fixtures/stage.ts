@@ -115,3 +115,22 @@ export const setPatterns = (page: Page, patterns: boolean): Promise<void> =>
     const { updateSettings } = await import(/* @vite-ignore */ path);
     updateSettings({ patterns });
   }, patterns);
+
+/** Every organism of this id swims beside the creature, held there frame by frame for so many steps. */
+export const keepBeside = (page: Page, id: string, steps: number): Promise<void> =>
+  page.evaluate(
+    async ({ id, steps }) => {
+      const path = '/src/game/current.ts';
+      const { currentSession } = await import(/* @vite-ignore */ path);
+      const { world } = currentSession();
+      const until = world.step + steps;
+      const hold = () => {
+        const { creature: c } = world;
+        for (const o of world.organisms)
+          if (o.id === id && o.health > 0) Object.assign(o, { x: c.x + 1.5, y: c.y });
+        if (world.step < until) requestAnimationFrame(hold);
+      };
+      hold();
+    },
+    { id, steps },
+  );

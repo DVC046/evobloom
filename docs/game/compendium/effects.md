@@ -77,14 +77,15 @@ swap any of them for a particle or shader effect behind the same id.
 ## Warnings: `fx_warn`
 
 - **Now:** the organism's own `warn` clip, plus the lane of its lunge on the floor in the colour of `glow_danger`: a thin outline round
-  everything the bite can touch, filling from back to front over the warning's steps. A warning broken off fades at once. Off screen: an edge arrow (HUD).
+  everything the bite can touch, filling from back to front over the warning's steps. A dark rim outside the line. A warning broken off fades at once.
+  With patterns: arrowheads along a lunge, rings round a swelling. Off screen: an edge arrow (HUD).
 - **Redesign:** the water darkens slightly in the arc, sand lifts along its edge; the arc is still the readable shape.
 - **Image prompt:** A small predator creature flaring its fins, a soft red arc glowing on the sand in front of it showing where
   it will lunge, a tiny creature beside it, seen from above.
 
 ## Rare discovery: `fx_discovery`
 
-- **Now:** a `glow_rare` ring and a star of 5 short rays at the find; a short label rises (a key, not text in the effect).
+- **Now:** a `glow_rare` ring and a star of 5 short rays at the find; a short label with its name rises over it (HUD).
 - **Redesign:** the water around the find turns prismatic, small motes of violet light spiral up and form, for a second, the
   shape of the Network's sigil.
 - **Image prompt:** A tiny creature discovering an ancient glowing fragment, violet prismatic light spiralling up around it in
@@ -93,7 +94,7 @@ swap any of them for a particle or shader effect behind the same id.
 ## Events: `fx_event`
 
 - **Now:** the banner (HUD) and a tint over the water that fades in during the warning: green for a nutrient bloom, cold
-  blue for a migration, yellow for an energy surge; the surge also pulses the crystals.
+  blue for a migration, yellow for an energy surge; the surge also pulses the crystals. With patterns, while it warns: dots, stripes, waves.
 - **Redesign:** a bloom fills the water with drifting green specks; a migration casts large shadows from above; a surge sends
   light running along veins in the rock.
 - **Image prompt:** A shallow alien pool during an energy surge, honey-yellow light running along veins in the rocks, crystals
@@ -106,7 +107,8 @@ swap any of them for a particle or shader effect behind the same id.
   organisms hit or stunned flash (the hurt also show their `fx_hurt`). `fx_heal`: a soft `glow_bio` glow over the body and three
   motes rising. `fx_synergy`: two rings in its two mutations' family colours and eight rays between them. `fx_burst`: discs in
   the mobility colour from where the burst began to the body, the tail catching up as it fades. `fx_charge`: a breathing spark
-  and the ring of its reach where the burst left it; `fx_discharge`: a ring past that reach and three zig-zag lines. `fx_spore_cloud`: a sphere of 12 `spore` discs expanding to the cloud's radius, lingering as long as the cloud.
+  and the ring of its reach where the burst left it; `fx_discharge`: a ring past that reach and three zig-zag lines. `fx_spore_cloud`: a sphere of 12 `spore` discs expanding to the cloud's radius, lingering as long as the cloud, and a
+  `glow_danger` line on the floor at the edge of what it hurts (with patterns: a net).
   Camouflage: the membrane's opacity falls toward 35 % as `detection` falls (deepest while still), with slow bands of light
   sliding over it (two material uniforms, no effect object; reduced motion keeps the bands still).
 - **Redesign:** the pulse as forked lightning along the membrane before it leaps out; spores as a soft ochre fog with drifting

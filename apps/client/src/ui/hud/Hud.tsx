@@ -214,14 +214,8 @@ function FindLine({ feed }: { feed: HudFeed }) {
   return (
     <div role="status">
       {find ? (
-        <span
-          key={find.key}
-          className="eb-hud-find"
-          style={{ translate: `${find.x}px ${find.y}px` }}
-          data-testid="hud-find"
-          data-find={find.key}
-        >
-          <span>
+        <span key={find.key} className="eb-hud-find" style={{ translate: `${find.x}px ${find.y}px` }}>
+          <span data-testid="hud-find" data-find={find.key}>
             <Icon name="discovery" size={18} />
             {t('ui.hud.find', { name: t(find.name) })}
           </span>

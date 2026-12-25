@@ -1,7 +1,7 @@
 // The events on the HUD (docs/game/13-ui-ux.md#the-hud): each one's banner as it warns, out of the thumb's place
 // and clear of the bar; the migration's arrow where it will enter; a bloom on screen, and its leftovers gone at its end.
 import type { Page } from '@playwright/test';
-import { callEvent, goToEvent } from '../fixtures/stage';
+import { callEvent, calm, goToEvent, keepBeside } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
 /** Runs `change` on the event of the pool now (null when there is none), in the page. */
@@ -85,4 +85,46 @@ test("a bloom's food lies there while it lasts, and its leftovers are gone at it
   await expect(banner).toHaveCount(0, { timeout: 30_000 });
   expect(await onEvent(page, 'leftovers')).toBe(0);
   await shot('hud-event-bloom-ended');
+});
+
+test("a rare find is named over its place, and an offer hides the event's banner", async ({
+  page,
+  game,
+  shot,
+}) => {
+  await game.play('first_pool', 51);
+  await game.hold();
+  await calm(page);
+  // With this seed the surge brings the rare swimmer (it may bring none).
+  await callEvent(page, 'surge');
+  await game.unpace();
+  await game.waitFor('event_started');
+  const label = page.getByTestId('hud-find');
+  await keepBeside(page, 'prism_swimmer', 240);
+  await expect(label).toBeVisible({ timeout: 30_000 });
+  await game.hold();
+  await label.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))),
+  );
+  await shot('hud-find');
+  const inside = await label.evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight;
+  });
+  expect(inside).toBe(true);
+
+  const banner = page.getByTestId('hud-event');
+  await expect(banner).toBeVisible();
+  await page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { world } = currentSession();
+    world.creature.energy = world.body.evolveAt[0];
+  });
+  await game.unpace();
+  await expect.poll(async () => (await game.state()).offer !== null, { timeout: 30_000 }).toBe(true);
+  await expect(banner).toHaveCount(0);
+  await shot('hud-event-offer');
+  await game.choose(0);
+  await expect(banner).toBeVisible();
 });

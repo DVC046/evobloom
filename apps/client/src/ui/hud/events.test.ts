@@ -64,7 +64,7 @@ describe("a rare find's label", () => {
     finds.tick(FIND_SECONDS, [], world);
     expect(label()).toBeNull();
     finds.tick(0.1, [found(rare.id, x - 18, y - 30)], world);
-    expect(label()).toMatchObject({ x: 100, y: 64 });
+    expect(label()).toMatchObject({ x: 100, y: 88 });
   });
 });
 

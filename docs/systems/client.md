@@ -81,12 +81,12 @@ Change a material, a light or the camera there first; `pnpm e2e canvas --all` ta
 
 - `cues.ts` turns an event into an effect, by kind only; `show.ts` holds the table (`EFFECTS`: seconds, priority), 24 places and how
   each looks; with all places taken the least important gives way, a warning never. A new effect: a line in `EFFECTS`, one in `DRAW`, its cue.
-- `mutations.ts`: mutations; `veil.ts`: camouflage.
 - `ambience.ts`: what drifts all the time (200 motes round the camera, a wake behind a creature above 80 % of its top speed, bubbles from
-  the vents in view); written into the same batch after the effects. `caustics.tsx`: the surface light on the floor, one plane in TSL.
+  the vents in view); written into the same batch after the effects. `caustics.tsx`: the light on the floor, one plane in TSL.
   An event's tint (`fx_event`) takes its colour by the event's effect kind (`cues.ts`).
-- `sprites.ts` and `Effects.tsx`: discs, streaks, rings and lanes in **one** instanced mesh, one draw call however many play. No `select` in
+- `sprites.ts` and `Effects.tsx`: discs, streaks, rings and lanes in **one** instanced mesh, one draw call. No `select` in
   its shader: what the branches share came out as 0 in one of them.
+- `mutations.ts`; `veil.ts`: camouflage. Order: `show.ts#LAYER`. Patterns: settings.md.
 - `body.ts`: the creature swells 8 % past a new size and settles, flashes (a hit, a family's colour) and is squashed away from a hit.
 - Reduced motion: nothing flies, swells or squashes; it fades in place; a warning's lane still fills.
 
