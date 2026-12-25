@@ -1,5 +1,5 @@
 import { hashWorld, run } from '@eb/game-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { InputState } from '../input/state';
 import { sampleContent, sampleMap, sampleOf, seedOf } from './samples';
 import { MAX_CATCH_UP, Session, SLOW_SECONDS, STEP_SECONDS } from './session';
@@ -189,12 +189,32 @@ describe('the session', () => {
   });
 
   it('takes its seed from the address, and refuses what is none', () => {
-    expect(seedOf('?play')).toBe(1);
     expect(seedOf('?play&seed=7')).toBe(7);
     expect(seedOf('?play&seed=7', 3)).toBe(9);
-    expect(seedOf('', 2)).toBe(2);
     expect(() => new Session({ ...options, seed: seedOf('?seed=x') }, new InputState('keys'))).toThrow(
       'seed',
     );
+  });
+
+  it('draws the first seed of a visit when the address has none, and goes on from it', async () => {
+    let drawn = 0;
+    const draw = vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
+      (array as unknown as Uint32Array)[0] = drawn;
+      return array;
+    });
+    const visit = async (random: number) => {
+      drawn = random;
+      vi.resetModules();
+      return (await import('./samples')).seedOf;
+    };
+    try {
+      const [one, other] = [await visit(41), await visit(0xffffffff)];
+      expect([one(''), one('?play'), one('?seed='), one('', 3)]).toEqual([42, 42, 42, 44]);
+      expect(other('')).not.toBe(one(''));
+      expect(other('')).toBeLessThanOrEqual(1_000_000);
+      expect(other('?seed=7')).toBe(7);
+    } finally {
+      draw.mockRestore();
+    }
   });
 });

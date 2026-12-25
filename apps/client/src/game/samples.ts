@@ -28,7 +28,11 @@ const SAMPLES: Readonly<Record<string, (seed: number) => Assembly>> = {
   first_pool: () => firstPool(MODULES),
 };
 const USUAL = 'seeded';
-const SAMPLE_SEED = 1;
+/** First seeds are drawn from 1 to this: short enough to read out, and far from the last seed there is. */
+const FIRST_SEEDS = 1_000_000;
+
+/** Drawn once a visit, outside the simulation: a run only ever sees the seed it is given. */
+const visitSeed = 1 + ((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % FIRST_SEEDS);
 
 /** The sample a page asks for; `?play` alone, or no `play`, is the pool of the run's seed. */
 export function sampleOf(search: string): string {
@@ -36,11 +40,11 @@ export function sampleOf(search: string): string {
 }
 
 /**
- * The seed of a visit's `run`th run (from 1): the one a page asks for with `?seed=`, then the next ones, so
- * play again and restart open a pool that lives otherwise. What is no seed is refused by `createWorld`.
+ * The seed of a visit's `run`th run (from 1): the one a page asks for with `?seed=`, else the visit's own, then
+ * the next ones, so play again and restart open a pool that lives otherwise. What is no seed is refused by `createWorld`.
  */
 export function seedOf(search: string, run = 1): number {
-  return Number(new URLSearchParams(search).get('seed') || SAMPLE_SEED) + run - 1;
+  return Number(new URLSearchParams(search).get('seed') || visitSeed) + run - 1;
 }
 
 let last: { readonly name: string; readonly seed: number; readonly map: PoolMap } | null = null;

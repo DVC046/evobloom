@@ -52,7 +52,7 @@ that names its seed plays as it says. The client wires it (M5.C4).
 `finishRun` works it out by the shared rules (`newEntries`, `insightFor`, `speciesOf`) against the profile before the run. The run
 screen calls it (`recordRun`) once, as the run ends, not when its result shows; a restart skips the results but counts as a run
 given up. `resultOf` (`game/result.ts`) makes the results of the answer. The profile remembers the last 20 runs (`counted`: seed,
-step and a hash of the summary, since every visit starts at the same seed), so a run told twice counts once. After the first gain
+step and a hash of the summary, since a page that names its seed starts every visit at it), so a run told twice counts once. After the first gain
 saved, the client asks the browser for persistent storage.
 
 ## Export and import

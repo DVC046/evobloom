@@ -8,7 +8,7 @@ test('the title opens a run, quitting shows its result, and play again opens the
   shot,
   hasTouch,
 }) => {
-  await game.open();
+  await game.open({ query: 'seed=1' });
   const press = async (id: string) => {
     const button = page.getByTestId(id);
     if (hasTouch) await button.tap();

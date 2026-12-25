@@ -227,3 +227,5 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.A1, scripted players on a gentle run (calm 3,600 steps) of seeds 1–150, 3 min each: the cautious and greedy players win nearly
   every pool unhurt, evolving first within 3–4 s; the random one is hurt on most (warned 4–90 s in). Seed 9: all three win unhurt (74, 57, 68 s),
   so it is `GENTLE_SEED`. The lessons over the golden runs: each of the five done in one at least; a watched run keeps its hash.
+- 2026-12-25 M5.C6: `pnpm e2e` `flow`, `run`, `pools`, `research` and `hud` (upright phone): all pass. Two visits without `?seed=` drew two seeds,
+  and the second's run replayed in Node to the page's hash.

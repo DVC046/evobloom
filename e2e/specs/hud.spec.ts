@@ -44,7 +44,7 @@ const misfits = (page: Page) =>
 
 for (const lang of ['en', 'qps'])
   test(`the HUD fits (${lang})`, async ({ page, game, shot }) => {
-    await game.open({ query: `play=first_pool&lang=${lang}` });
+    await game.open({ query: `play=first_pool&seed=1&lang=${lang}` });
     await expect.poll(() => steps(page), { timeout: 30_000 }).toBeGreaterThan(5);
     await expect(page.getByTestId('hud-objective')).toHaveAttribute('data-step', 'collect_energy');
     expect(await misfits(page)).toEqual([]);

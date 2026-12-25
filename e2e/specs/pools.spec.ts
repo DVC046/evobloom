@@ -25,3 +25,22 @@ test('two seeds open two pools within the budget, and a run on one replays in No
   expect(played).toMatchObject({ sample: 'seeded', seed: 2 });
   expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
 });
+
+test('two visits that name no seed open two pools, and a run on a drawn seed replays in Node', async ({
+  game,
+}) => {
+  const visits = [];
+  for (let visit = 0; visit < 2; visit++) {
+    await game.open({ query: 'play' });
+    await expect
+      .poll(async () => (await game.state().catch(() => null))?.step ?? 0, { timeout: 30_000 })
+      .toBeGreaterThan(30);
+    visits.push(await game.state());
+  }
+  const [one, other] = visits;
+  expect(one?.seed).not.toBe(other?.seed);
+  expect(one?.hash).not.toBe(other?.hash);
+  const played = { ...(await game.log()), sample: 'seeded' };
+  expect(played.seed).toBe(other?.seed);
+  expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
+});

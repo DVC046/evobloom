@@ -49,7 +49,7 @@ export interface Recorded {
 /** So many runs are remembered as counted: a run comes twice at once or never. */
 const REMEMBERED = 20;
 
-/** The seed and the step alone would refuse an honest run: every visit starts at the same seed. */
+/** The seed and the step alone would refuse an honest run: a page that names its seed starts every visit at it. */
 const markOf = (run: RunSummary) =>
   `${run.seed}:${run.steps}:${hashString(JSON.stringify(run)).toString(16)}`;
 

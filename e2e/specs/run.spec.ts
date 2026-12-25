@@ -94,7 +94,7 @@ async function atGoal(page: Page) {
 
 test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTouch }) => {
   test.skip(!hasTouch, 'a touch screen');
-  await game.open({ query: 'play=first_pool' });
+  await game.open({ query: 'play=first_pool&seed=1' });
   const { calls, budget } = await game.renderer();
   expect(calls).toBeLessThanOrEqual(budget);
   await started(page);
@@ -133,7 +133,7 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
 });
 
 test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) => {
-  await game.open({ query: 'play=first_pool' });
+  await game.open({ query: 'play=first_pool&seed=1' });
   await started(page);
   if (!hasTouch) await shot('run-start');
   for (const leg of WAY) {
@@ -148,7 +148,7 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
 });
 
 test('the creature swims, turns and stops alive', async ({ page, game, shot }) => {
-  await game.open({ query: 'play=first_pool' });
+  await game.open({ query: 'play=first_pool&seed=1' });
   await started(page, 30);
   const strip = await film(page, 40, 3, async () => {
     for (const key of ['KeyD', 'KeyS', 'KeyA']) {
@@ -162,7 +162,7 @@ test('the creature swims, turns and stops alive', async ({ page, game, shot }) =
 });
 
 test('the held mouse steers to a place in the pool', async ({ page, game }) => {
-  await game.open({ query: 'play' });
+  await game.open({ query: 'play&seed=1' });
   await started(page);
   const { width, height } = page.viewportSize() as { width: number; height: number };
   const from = await world(page);
@@ -177,18 +177,18 @@ test('the held mouse steers to a place in the pool', async ({ page, game }) => {
 
 test('only ?unlock=all puts the research mutations in the pool', async ({ page, game }) => {
   const research = ['camouflage_skin', 'electric_membrane'];
-  await game.open({ query: 'play&fresh' });
+  await game.open({ query: 'play&seed=1&fresh' });
   await started(page);
   const fresh = (await world(page))?.pool ?? [];
   expect(fresh).toContain('propulsion_tail');
   for (const id of research) expect(fresh).not.toContain(id);
-  await game.open({ query: 'play&fresh&unlock=all' });
+  await game.open({ query: 'play&seed=1&fresh&unlock=all' });
   await started(page);
   expect((await world(page))?.pool).toEqual(expect.arrayContaining(research));
 });
 
 test('a hidden tab pauses the run', async ({ page, game }) => {
-  await game.open({ query: 'play' });
+  await game.open({ query: 'play&seed=1' });
   await started(page);
   const hide = (hidden: boolean) =>
     page.evaluate((h) => {
@@ -213,7 +213,7 @@ test('leaving and coming back leaks nothing', async ({ page, game }) => {
   await page.addInitScript(() => {
     Object.assign(window, { __REACT_DEVTOOLS_GLOBAL_HOOK__: { isDisabled: true } });
   });
-  await game.open({ query: 'play' });
+  await game.open({ query: 'play&seed=1' });
   const cdp = await page.context().newCDPSession(page);
   const { result: proto } = await cdp.send('Runtime.evaluate', { expression: 'HTMLCanvasElement.prototype' });
   /** One visit to the run and back to settings, which has no canvas; then what is still alive. */

@@ -50,14 +50,14 @@ test('what is unlocked changes the next run: its offers, its reroll and what it 
   };
   const insight = page.getByTestId('insight');
 
-  await game.open();
+  await game.open({ query: 'seed=1' });
   const before = await run();
   expect(before.pool).not.toContain('electric_membrane');
   expect(before).toMatchObject({ rerolls: 0, creature: { mutations: [] } });
 
   await game.open();
   await giveInsight(page, 95);
-  await game.open();
+  await game.open({ query: 'seed=1' });
   await press('open-main');
   await press('open-research');
   await expect(insight).toHaveAttribute('data-insight', '95');
