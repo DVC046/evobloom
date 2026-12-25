@@ -4,7 +4,7 @@
 
 export const SCENE = {
   /** The pool's floor and its rocks. */
-  silt: 0x5c7f73,
+  silt: 0x506a60,
   siltDark: 0x34524d,
   rock: 0x4b5d66,
   rockDark: 0x2e3b44,

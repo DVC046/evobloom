@@ -44,3 +44,14 @@ test('two visits that name no seed open two pools, and a run on a drawn seed rep
   expect(played.seed).toBe(other?.seed);
   expect(replay(played)).toEqual({ step: played.step, hash: played.hash });
 });
+
+// The look of the pool (M5.B2): five seeds as they open, for the eye, side by side before and after a pass on light
+// and colour. `pnpm e2e pools -g "look" --all` shoots them on every screen.
+test('five seeds show the look of the pool', async ({ game, shot }) => {
+  for (const seed of [3, 8, 21, 55, 144]) {
+    await game.play('seeded', seed);
+    const { calls, budget } = await game.renderer();
+    expect(calls).toBeLessThanOrEqual(budget);
+    await shot(`pools-look-${seed}`);
+  }
+});

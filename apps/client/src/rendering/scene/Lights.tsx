@@ -10,6 +10,8 @@ import { SCENE } from '../palette';
 /** From the focus to the key light: high, a little right and toward the camera, so shadows fall up the screen. */
 const KEY = new THREE.Vector3(3, 18, 6);
 const SHADOW_MAP = 1024;
+/** The deep's fill: low enough that the floor sits back and food, glows and the creature read on it (M5.B2). */
+const FILL = 1.9;
 export const LAMPS = 4;
 
 /** A small light of the game's: the creature's core, the node, a pulse. */
@@ -75,7 +77,7 @@ export function Lights({ focus, lamps = [] }: Props) {
 
   return (
     <>
-      <hemisphereLight args={[SCENE.fill, SCENE.deep, 2.4]} />
+      <hemisphereLight args={[SCENE.fill, SCENE.deep, FILL]} />
       <directionalLight
         ref={key}
         color={SCENE.surface}
