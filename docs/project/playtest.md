@@ -217,3 +217,5 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M4.D3, `pnpm e2e --all` twice in a row at 9be10ee: 462 passed (63 min), then 461 passed, 1 failed (67 min): the arrow at a hunter out of view
   on the small phone never showed. The stage took the first small hunter, which dies in a fight of its own within 300 steps: set up later than that, a
   dead one gave chase (reproduced at 300 to 2,000 steps: no arrow; now it is kept whole: the arrow in every look). `hud` on the three upright phones: 21 passed. Not yet twice green.
+- 2026-12-25 M4.D3, `pnpm e2e --all` twice in a row at d5b6e7d: 462 passed, 6 skipped, both times (49 min, then 38 min; the runs before took 61 to 67).
+  Twice green. What else ran on the machine was not measured, and the shorter times suggest less of it than before.

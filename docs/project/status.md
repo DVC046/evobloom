@@ -1,20 +1,20 @@
 # Status
 
-Counts and free cards: the board (`pnpm work`), never copied here. Updated 2026-12-24.
+Counts and free cards: the board (`pnpm work`), never copied here. Updated 2026-12-25.
 
 A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Where we are
 
-- **M0 to M3 are built** but for the gates: a run plays from the title to its result on a pool made by seed, 4 × 3 modules out
+- **M0 to M4 are built** but for the gates: a run plays from the title to its result on a pool made by seed, 4 × 3 modules out
   of twenty (playable.md): all seven organisms, three events that warn on screen, six mutations with ranks and synergies, an
   objective of 100 energy and three evolutions with its compass.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md); 10,000 seeds pass the fairness checks.
-- **What lasts between runs:** discoveries, Insight, research, and species in a collection behind the main screen; the Archive's screen is M4.C2.
+- **What lasts between runs:** discoveries, Insight, research, and species in a collection, and the Archive, behind the main screen.
 
 ## Next
 
-M4: the archive. Longest way: A1, A2, A3 → D1 → C1 → D2 → the gate; C2 beside it.
+M5: the MVP. M5.G0 re-reads its cards first; every other M5 card waits on it.
 
 ## Waits on the director
 
@@ -28,4 +28,4 @@ energy, three evolutions; M3.G1). Later: a static host and a domain (M5.G1).
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things holds 75 Hz on a desktop within the draw budget, but with the processor 4 times slower a frame takes 27–40 ms;
   a mid phone is not measured (M0.G1, M3.G1). A run stands 2.5 s on its shaders as it opens (M5.D2).
-- `pnpm e2e --all` beside other work still fails a few specs that pass alone (M4.D3).
+- `pnpm e2e --all` is green twice in a row (M4.D3), but the machine's load was not measured in those two runs.
