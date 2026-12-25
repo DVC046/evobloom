@@ -22,11 +22,11 @@ run({ map, content, seed, start, log }); // the same world again
 - **`Content`** is passed in, never imported: bodies, mutations, organisms, resources and events as `@eb/game-data` lists
   them, the map's one `biome`, the run's one `objective`. The world holds it by id (`ContentIndex`); look things up there,
   never iterate a `Map`.
-- **`start`** is what the profile brings: `body` (default: the first), `unlocked` (researched mutations; order and repeats do
-  not matter), `adaptation`. `world.pool` is every mutation the offer may draw from: those with `unlock: "start"` and the
+- **`start`** is what the profile brings: `body` (default: the first), `unlocked` (researched mutations, in any order, repeats
+  too), `adaptation`, `gentle` (lessons.md). `world.pool` is every mutation the offer may draw from: those with `unlock: "start"` and the
   researched ones, in the content's order.
-- **Randomness:** `stream(world, 'offer')` is a named fork of the seed that goes on where it stopped. A new name never
-  shifts another stream.
+- **Randomness:** `stream(world, 'offer')` is a named fork of the seed that goes on where it stopped. A new name
+  shifts no other.
 
 ## The step
 

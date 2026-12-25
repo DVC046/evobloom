@@ -46,6 +46,13 @@ predator-held area. Each is a new step kind in the schema and one rule in the ru
 - From the results to the next run: one tap.
 - The pause menu stops the simulation; a hidden tab pauses it too.
 
+## The first run
+
+Five lessons, one short line at a time (M5.A1, on screen M5.C4): **swim**, **eat**, **grow** from the start in that order, **evolve** at the
+first offer, **beware** at the first warning near the creature. What the player already did is learned without its line; any line
+can be skipped; none comes back in a later run. A profile's first run is gentle: a pool chosen for it, where every scripted player
+wins unhurt, and a minute of calm before the first event may come.
+
 ## Feedback rhythm
 
 Small rewards every few seconds (a particle absorbed: a blip and a pulse of the energy ring), a medium one every

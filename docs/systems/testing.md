@@ -103,7 +103,7 @@ back (violet). **Save run** downloads the run so far, **Save last** the one left
 ## A recorded run
 
 A small JSON file, `RunFile` in `packages/shared/src/schemas/run-file.ts`: sample (`seeded`: the pool of the seed; or `first_pool`), seed, the run's start (body, researched
-mutations, starting adaptation), log, and the step and hash it led to. Version 2; files of version 1 had no start and are refused.
+mutations, starting adaptation, rerolls, deep ranks, `gentle`), log, and the step and hash it led to. Version 4; older files are refused.
 `pnpm play <file>` replays it in Node and prints the `RunSummary` and the hash; it exits 1 when the hash is another (the content or
 the map changed since, or an engine disagrees) or the log is of other rules. A bug on a phone: save the run, send the file, play it.
 

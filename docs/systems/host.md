@@ -23,6 +23,7 @@ What lasts between runs, and where it is kept (ADR 0006, 0023). The client asks 
 | `research(node)` | pays the node's cost | `researched`, `insight` |
 | `renameSpecies(id, name)` | a name another has gets a numeral | `unknown`, `name` |
 | `favourite(id)`, `chooseAdaptation(mutation)` | null for none | `unknown` (a species) |
+| `learnLessons(ids)` | keeps the lessons a run taught or the player skipped, each once | |
 | `exportProfile`, `importProfile` | [a file](#export-and-import) | `not_a_profile`, `tampered`, `corrupt`, `newer` |
 
 No op rejects: an answer is `ok` or a `reason`, and always has the latest profile. A change holds for the visit; the answer's
@@ -43,6 +44,9 @@ adaptation is the profile's `adaptation`, given only while the research allows i
 `?adapt=<mutation id>` in development adds a starting adaptation (rank I) without research, for specs that need a mutation
 without feeding, and growing, to its offer.
 
+`isFirstRun(profile)`: no run counted yet, so the run is gentle (lessons.md#the-gentle-first-run); apart from `runStartOf`, since a page
+that names its seed plays as it says. The client wires it (M5.C4).
+
 ## What a run adds
 
 `finishRun` works it out by the shared rules (`newEntries`, `insightFor`, `speciesOf`) against the profile before the run. The run
@@ -59,8 +63,8 @@ migrated. The buttons come with the settings screen (M5).
 
 ## The profile
 
-Version 2: `settings`, `archive` (`discovered`), `insight`, `research` (node ids), `adaptation`, `species`, `favourite`, `counted`; version 1
-had the first three. A setting that cannot be read, or is not there yet, falls back alone, so a new
+Version 3: `settings`, `archive` (`discovered`), `insight`, `research` (node ids), `adaptation`, `species`, `favourite`, `counted`, `lessons`
+(ids learned); version 2 had all but the last (it migrates with none learned), version 1 the first three. A setting that cannot be read, or is not there yet, falls back alone, so a new
 setting needs no new version; anything else malformed makes the profile corrupt.
 
 **A new version:** raise `PROFILE_VERSION`, change the schema, add `MIGRATIONS[n]` (n → n + 1) and its test. A released migration is

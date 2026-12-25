@@ -106,7 +106,7 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 - lane: C · size: S · needs: M5.A1
 - touches: apps/client/src/ui/hud/**, apps/client/src/game/session.ts, apps/client/src/game/samples.ts,
   packages/game-data/locales/en/ui.json, e2e/specs/**
-- read: docs/game/13-ui-ux.md#the-hud · docs/game/14-controls.md#rules · docs/systems/hud.md
+- read: docs/game/13-ui-ux.md#the-hud · docs/game/14-controls.md#rules · docs/systems/hud.md · docs/systems/lessons.md
 - do: M5.A1's lessons in the run: one short line at a time, clear of the thumb and the event banner, what it is about lit up, the hint
   for the device used last (a thumb, keys, a mouse); a way to skip. A new profile's first run is the gentle one; a lesson done is saved
   and never comes back.
