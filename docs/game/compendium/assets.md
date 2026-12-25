@@ -29,5 +29,5 @@ entry in this folder.
 | `silt_floor` | terrain | 68 / 200 | `silt` | — | — | — | `a`, `b`, `c`, `d` |
 | `silt_shoal` | terrain | 84 / 200 | `silt`, `rock` | — | — | — | `a`, `b` |
 | `small_hunter` | organism | 408 / 700 | `flesh`, `eye`, `glow_danger` | `body`, `jaw`, `fin_l`, `fin_r`, `tail` | `swim`, `warn`, `lunge`, `bite`, `stunned`, `dissolve` | — | — |
-| `spore_drifter` | organism | 406 / 700 | `flesh`, `spore`, `glow_danger` | `body`, `cap`, `puffs` | `drift`, `swell`, `burst` | — | — |
-| `tiny_swimmer` | organism | 248 / 700 | `flesh`, `eye` | `body`, `tail` | `swim`, `flee` | — | — |
+| `spore_drifter` | organism | 406 / 700 | `flesh`, `spore`, `glow_danger` | `body`, `cap`, `puffs` | `drift`, `swell`, `burst`, `regrow` | — | — |
+| `tiny_swimmer` | organism | 248 / 700 | `shell`, `eye` | `body`, `tail` | `swim`, `flee` | — | — |
