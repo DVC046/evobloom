@@ -15,7 +15,10 @@ import { keptRuns } from './dev/recorder';
 import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
 import { frameReport, recordFrames, stopFrames, timeOpening } from './perf/frames';
+import { awakeWhile } from './platform/awake';
 import { openProfile } from './platform/host';
+import { watchInstall } from './platform/install';
+import { keepOffline } from './platform/offline';
 import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/shown';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
@@ -58,6 +61,16 @@ if (import.meta.env.DEV) {
     },
   };
 }
+
+// The browser's install prompt can come at once: it is kept for Settings. A build plays offline.
+watchInstall();
+if (import.meta.env.PROD) keepOffline();
+// The screen stays on during a run.
+awakeWhile(useFlow.getState().screen === 'run', (changed) =>
+  useFlow.subscribe((s, before) => {
+    if (s.screen !== before.screen) changed(s.screen === 'run');
+  }),
+);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');

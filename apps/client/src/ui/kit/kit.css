@@ -776,3 +776,29 @@ p {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+
+/* The quiet notice of a new version (ui/UpdateNotice.tsx): at the top, clear of the thumb. */
+.eb-update {
+  position: fixed;
+  inset-block-start: calc(env(safe-area-inset-top) + var(--eb-gap-1));
+  inset-inline: calc(env(safe-area-inset-left) + var(--eb-gap-1))
+    calc(env(safe-area-inset-right) + var(--eb-gap-1));
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eb-gap-1);
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  padding: var(--eb-gap-1) var(--eb-gap-2);
+  border: 1px solid var(--eb-line);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-panel-strong);
+  box-shadow: var(--eb-shadow);
+  color: var(--eb-text);
+  font-size: var(--eb-text-sm);
+}
+
+.eb-update > p {
+  flex: 1 1 12rem;
+}

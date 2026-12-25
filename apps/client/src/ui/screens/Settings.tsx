@@ -7,6 +7,7 @@ import { useFlow } from '../../app/flow';
 import { languageOptions, useI18n, useT } from '../../i18n/i18n';
 import { profileFileName, saveFile } from '../../platform/files';
 import { changeProfile, exportProfile } from '../../platform/host';
+import { install, useInstall } from '../../platform/install';
 import { adoptSettings, updateSettings, useSettings } from '../../settings/settings';
 import { Button, Choices, Group, IconButton, Panel, Slider, Toggle } from '../kit/kit';
 
@@ -120,10 +121,27 @@ export function Settings({ inRun = false, onBack }: SettingsProps) {
         </Group>
         {inRun ? null : <ProfileFile />}
         <Panel>
+          {inRun ? null : <Install />}
           <p className="eb-note">{t('ui.settings.about', { version: __APP_VERSION__ })}</p>
         </Panel>
       </div>
     </section>
+  );
+}
+
+/** The one row of installing: the browser's prompt behind a button, or what to do, or that it is done. */
+function Install() {
+  const t = useT();
+  const state = useInstall((s) => s.state);
+  return (
+    <div className="eb-stack" data-install={state}>
+      <p className="eb-note">{t(`ui.settings.install_note.${state}`)}</p>
+      {state === 'prompt' ? (
+        <Button wide data-testid="install" onClick={() => void install()}>
+          {t('ui.settings.install')}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 

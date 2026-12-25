@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { I18nProvider } from '../i18n/i18n';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
+import { UpdateNotice } from '../ui/UpdateNotice';
 import { useFlow } from './flow';
 import { useScreen, watchScreen } from './screen-class';
 
@@ -101,6 +102,7 @@ export function App() {
             <Bench />
           </Suspense>
         ) : null}
+        <UpdateNotice />
       </main>
     </I18nProvider>
   );
