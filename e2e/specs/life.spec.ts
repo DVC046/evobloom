@@ -39,26 +39,37 @@ test('food and organisms are drawn within the budget', async ({ game, page, shot
 
 test('a warning shows on the one that warns', async ({ game, page, shot }) => {
   await game.play('first_pool', 1);
-  // Toward the predator's den: whatever hunts on the way warns first.
-  const swim = game.swimTo(DEN).catch(() => null);
-  await page.waitForFunction(
-    () => {
-      const run = (window as unknown as Handle).__game.world();
-      if (!run) return false;
-      const { creature: c } = run;
-      return run.organisms.some(
+  // The page itself holds the run in the frame that shows a warning, and watches before the swim begins: a look
+  // or a hold sent from here comes late under load, when the warning is over.
+  await page.evaluate(() => {
+    const view = window as unknown as Handle & { __warned?: boolean };
+    const look = () => {
+      const run = view.__game.world();
+      const c = run?.creature;
+      const warns = run?.organisms.some(
         // Some way into its warning, where the jaw is out and lit: the shortest warns 36 steps.
         (o) =>
+          c &&
           o.health > 0 &&
           o.phase === 'warn' &&
           run.step - o.since >= 18 &&
           Math.hypot(o.x - c.x, o.y - c.y) < 5,
       );
-    },
-    null,
-    { timeout: 90_000, polling: 'raf' },
-  );
-  await hide(page, true);
+      if (!warns) {
+        requestAnimationFrame(look);
+        return;
+      }
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      view.__warned = true;
+    };
+    look();
+  });
+  // Toward the predator's den: whatever hunts on the way warns first.
+  const swim = game.swimTo(DEN).catch(() => null);
+  await page.waitForFunction(() => (window as unknown as { __warned?: boolean }).__warned, null, {
+    timeout: 90_000,
+  });
   await page.waitForTimeout(200);
   await shot('life-warning');
   await hide(page, false);

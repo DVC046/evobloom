@@ -4,8 +4,14 @@ import type { Page } from '@playwright/test';
 import { chaseFromAfar } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
-const renders = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __game: { renders(): number } }).__game.renders());
+/** Renders and steps of one moment: read one after the other, the run goes on between the two looks. */
+const rendersAndSteps = (page: Page) =>
+  page.evaluate(() => {
+    const { __game: game } = window as unknown as {
+      __game: { renders(): number; world(): { step: number } | null };
+    };
+    return { renders: game.renders(), step: game.world()?.step ?? 0 };
+  });
 
 /** Steps taken so far, 0 before there is a run. */
 const steps = (page: Page) =>
@@ -58,12 +64,12 @@ test('a meal fills the ring and the objective, and React rests between', async (
   await game.play('first_pool');
   const objective = page.getByTestId('hud-objective');
   const before = await objective.textContent();
-  const [from, step] = [await renders(page), (await game.state()).step];
+  const from = await rendersAndSteps(page);
   await game.swimTo({ x: 11, y: 4 });
   await expect(objective).not.toHaveText(before ?? '');
-  const taken = (await game.state()).step - step;
+  const to = await rendersAndSteps(page);
   // Ten writes a second are one in six steps; a step more or less at both ends.
-  expect((await renders(page)) - from).toBeLessThanOrEqual(taken / 6 + 2);
+  expect(to.renders - from.renders).toBeLessThanOrEqual((to.step - from.step) / 6 + 2);
   await shot('hud-fed');
 });
 

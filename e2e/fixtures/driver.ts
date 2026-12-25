@@ -261,6 +261,35 @@ export class GameDriver {
     });
   }
 
+  /** Holds the run where it is, until `runOn` or `unpace`: what is set up next is seen from its first step. */
+  async hold(): Promise<void> {
+    await this.pace();
+    await this.page.evaluate(() => {
+      (window as unknown as { __pace: Pace }).__pace.limit = 0;
+    });
+    await this.page.waitForFunction(() => (window as unknown as { __pace: Pace }).__pace.held, undefined, {
+      timeout: 60_000,
+    });
+  }
+
+  /** Lets the run take so many steps more (a frame's worth over at most) and holds it there, however late the next look. */
+  async runOn(steps: number): Promise<void> {
+    await this.pace();
+    const to = await this.page.evaluate((steps) => {
+      const { __game: game, __pace: pace } = window as unknown as { __game: Handle; __pace: Pace };
+      pace.limit = (game.world()?.step ?? 0) + steps;
+      return pace.limit;
+    }, steps);
+    await this.page.waitForFunction(
+      (to) => {
+        const { __game: game, __pace: pace } = window as unknown as { __game: Handle; __pace: Pace };
+        return pace.held && (game.world()?.step ?? 0) >= to;
+      },
+      to,
+      { timeout: 60_000 },
+    );
+  }
+
   /** The run goes on by itself again. */
   async unpace(): Promise<void> {
     await this.page.evaluate(() => {

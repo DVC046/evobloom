@@ -193,24 +193,23 @@ test("the mutations' effects show round the field's swimmer (motion: reduce)", a
 for (const kind of ['bloom', 'surge', 'migration'] as const)
   test(`an event tints the water as it warns and as it begins (${kind})`, async ({ game, page, shot }) => {
     await game.play('first_pool');
+    // Held at each picture: taken late under load, it would show the next phase.
+    await game.hold();
     await callEvent(page, kind);
+    await game.runOn(5);
     await game.waitFor('event_warned');
     await expect
       .poll(async () => Object.keys((await game.effects()).shown), { timeout: 30_000 })
       .toContain('fx_event');
     // The tint lies round the event's place, and fades in over the warning (180 steps or more).
     await goToEvent(page);
-    const after = async (steps: number) => {
-      const { step } = await game.state();
-      await expect
-        .poll(async () => (await game.state()).step, { timeout: 60_000 })
-        .toBeGreaterThan(step + steps);
-    };
-    await after(100);
+    await game.runOn(100);
     await shot(`event-${kind}-warned`);
+    await game.unpace();
     await game.waitFor('event_started');
-    await after(20);
+    await game.runOn(20);
     await shot(`event-${kind}-started`);
+    await game.unpace();
     // With the ambience on: within the draw budget, and the frame time for the record (client.md#what-a-frame-costs).
     const r = await game.renderer();
     expect(r.calls).toBeLessThanOrEqual(r.budget);

@@ -47,7 +47,10 @@ const misplaced = (page: Page) =>
 for (const kind of ['bloom', 'surge', 'migration'] as const)
   test(`the ${kind} warns on the HUD`, async ({ page, game, shot }) => {
     await game.play('first_pool');
+    // Held a little way into its warning: looked for late under load, the warning was over.
+    await game.hold();
     await callEvent(page, kind);
+    await game.runOn(30);
     const banner = page.getByTestId('hud-event');
     await expect(banner).toHaveAttribute('data-phase', 'warned');
     await expect(banner.locator('.eb-hud-event-hint')).toBeVisible();
@@ -57,6 +60,7 @@ for (const kind of ['bloom', 'surge', 'migration'] as const)
     // Shot once it has faded in.
     await banner.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     await shot(`hud-event-${kind}`);
+    await game.unpace();
     await expect(banner).toHaveAttribute('data-phase', 'begun', { timeout: 30_000 });
     await expect(banner.locator('.eb-hud-event-hint')).toHaveCount(0);
   });
@@ -67,10 +71,13 @@ test("a bloom's food lies there while it lasts, and its leftovers are gone at it
   shot,
 }) => {
   await game.play('first_pool');
+  await game.hold();
   await callEvent(page, 'bloom');
+  await game.runOn(30);
   const banner = page.getByTestId('hud-event');
   await expect(banner).toHaveAttribute('data-phase', 'warned');
   await goToEvent(page);
+  await game.unpace();
   await expect(banner).toHaveAttribute('data-phase', 'begun', { timeout: 30_000 });
   await expect.poll(() => onEvent(page, 'leftovers')).toBeGreaterThan(0);
   await shot('hud-event-bloom-begun');

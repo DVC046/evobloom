@@ -174,9 +174,22 @@ test('a card that opens a synergy says so, and once taken the HUD names it', asy
   await page.waitForTimeout(400);
   await shot('choice-synergy-offer');
 
+  // The line stands for 3 s of the clock: the page notes it as it comes, for a look that is late under load.
+  await page.evaluate(() => {
+    const view = window as unknown as { __synergy?: string };
+    const note = new MutationObserver(() => {
+      const line = document.querySelector('[data-testid="hud-synergy"]');
+      const box = line?.getBoundingClientRect();
+      if (!line?.textContent || !box?.width || !box.height) return;
+      view.__synergy = line.textContent;
+      note.disconnect();
+    });
+    note.observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   state = await game.choose(card);
   expect(state.creature.mutations.map((m) => m.id)).toContain('electric_membrane');
-  // The line stands for 3 s: shot as soon as it shows.
-  await expect(page.getByTestId('hud-synergy')).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __synergy?: string }).__synergy ?? ''))
+    .not.toBe('');
   await shot('choice-synergy-hud');
 });
