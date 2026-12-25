@@ -221,3 +221,6 @@ For people to check: marked `CHECK`.
   Twice green. What else ran on the machine was not measured, and the shorter times suggest less of it than before.
 - 2026-12-25 M5.G0, the machine half of M4.G1: `pnpm check` green, slow tier too (457 s); `pnpm e2e --all` not run again: green twice at d5b6e7d (M4.D3), only
   docs and the board changed since. From the balance run of 2026-12-24: the cautious and greedy players never take some mutations, so their picks do not measure the offer (M5.A2).
+- 2026-12-25 M5.C2: `pnpm e2e settings`, `ui-gallery` and `smoke` with `--all`: 24, 6 and 36 passed; on the phone `stage`, `results`, `creature`, `canvas`,
+  `effects`, `choice`, `hud`, `run` and `return`: 43 passed. Looked at: Settings at 360 × 640 and on the desktop; the title with the largest text in the
+  pseudo-locale, whose name leaves the small phone (M5.C3).
