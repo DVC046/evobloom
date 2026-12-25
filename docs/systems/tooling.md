@@ -78,6 +78,8 @@ Biome adds the headless rule: `packages/**` and `tools/assetkit/**` may not impo
   needs (docs only: the docs tests; code: gen, typecheck, lint on changed files, affected tests,
   the rule tests, content, i18n): a card's full check (testing.md#three-tiers). `SKIP_VERIFY=1`
   skips it once.
+- `tools/scripts/icons.mjs`: the web app's PNG icons from `apps/client/public/icons/icon.svg`, drawn by the e2e package's
+  Chrome (client.md#offline). Run it again when the SVG changes.
 - `tools/scripts/sync.mjs`: pulls with rebase when `origin` exists, installs when dependencies
   changed, regenerates, prints the inbox. Without a remote it only regenerates.
 

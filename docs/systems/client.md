@@ -46,7 +46,20 @@ settings.md: the store, the screen, what reads each setting. Reduced motion is a
 ## Platform
 
 `src/platform/`: `platform.ts` (web, android, ios, desktop: Capacitor and `window.evobloomDesktop` are detected by their
-globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs (ADR 0009).
+globals), `host.ts` and `storage.ts` (host.md), `files.ts`, `vibration.ts`, `install.ts`, `awake.ts`, `offline.ts`. No other code
+asks where it runs (ADR 0009).
+
+## Offline
+
+The web build installs and plays without a network (M5.D1). `vite build` writes `sw.js` from `src/platform/sw.js`
+(vite.config.ts, `offlinePlugin`): every file of the build but the source maps, models too, kept in one cache named after
+their hash (`evobloom-<12 hex>`). Pages are always its `index.html`; a miss goes to the network. A new version installs
+beside the old one and waits; `offline.ts` puts it in `useUpdate` and `ui/UpdateNotice.tsx` says so at the top of the
+title only, with Restart (`skip-waiting`, then a reload) and Later. The new worker drops the old cache as it takes over, so
+a page never mixes two versions; another tab whose worker changed under it reloads once it is out of a run and its result.
+The development server has no worker. `install.ts` keeps the browser's install prompt for Settings' row (Safari: Share,
+then Add to Home Screen; installed: says so). `awake.ts` holds a screen wake lock while the screen is `run`. Icons:
+`public/icons/` (the SVG, PNGs drawn from it by `node tools/scripts/icons.mjs`: 32, 192, 512, maskable, Apple's 180).
 
 ## Rendering
 

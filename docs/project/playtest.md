@@ -250,3 +250,7 @@ For people to check: marked `CHECK`.
   foreign and an edited file are refused with their texts. `input` and `hud` (upright phone) pass. Vibration is not felt here (M5.G1).
 - 2026-12-25 M5.C4: `pnpm e2e lessons --all`: 23 pass (touch does not apply on the desktop). Looked at in each layout and the pseudo-locale. Found and
   fixed: line and event together lay over the creature; a mouse press on Skip was lost as the line changed its width.
+- 2026-12-25 M5.D1: `pnpm e2e offline` (project `build`, a production build under `vite preview`): a run plays with the network off after one
+  visit, every response from the service worker (`e2e-offline-run-build` looked at: the pool and its models drawn); a new version waits
+  through a run and takes over whole from the title's notice. Found and fixed: the server's `Vary: Origin` made every module script miss the
+  cache; the notice over Settings hid its Back button (it shows on the title only now). `settings` and `smoke` (phone, desktop) pass.
