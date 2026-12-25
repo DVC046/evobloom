@@ -254,3 +254,7 @@ For people to check: marked `CHECK`.
   visit, every response from the service worker (`e2e-offline-run-build` looked at: the pool and its models drawn); a new version waits
   through a run and takes over whole from the title's notice. Found and fixed: the server's `Vary: Origin` made every module script miss the
   cache; the notice over Settings hid its Back button (it shows on the title only now). `settings` and `smoke` (phone, desktop) pass.
+- 2026-12-25 M5.D2: `pnpm e2e perf.build -j 1` (the build, phone and desktop): a run opened with frames of 2.1–2.3 s, three building each
+  instanced mesh's nodes as it drew; prepared before its first frame, the longest is 150–200 ms and the pool moves 5.0–5.3 s after Play
+  (about 10 fps of still water meanwhile). First visit 615 kB, the game 1,667 kB gzip. Found and fixed: a refused service worker threw on
+  the page. `run`, `swim` and `flow` pass on the phone.
