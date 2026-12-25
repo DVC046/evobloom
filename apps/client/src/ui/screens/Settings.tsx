@@ -42,14 +42,14 @@ export function Settings() {
         <Group title={t('ui.settings.picture')}>
           <Choices
             label={t('ui.settings.quality')}
-            options={QUALITIES.map((value) => ({ value, label: t(`ui.settings.quality_${value}`) }))}
+            options={QUALITIES.map((value) => ({ value, label: t(`ui.settings.quality.${value}`) }))}
             value={settings.quality}
             onChange={(quality) => updateSettings({ quality })}
           />
           <p className="eb-note">{t('ui.settings.quality_note')}</p>
           <Choices
             label={t('ui.settings.motion')}
-            options={MOTIONS.map((value) => ({ value, label: t(`ui.settings.motion_${value}`) }))}
+            options={MOTIONS.map((value) => ({ value, label: t(`ui.settings.motion.${value}`) }))}
             value={settings.motion}
             onChange={(motion) => updateSettings({ motion })}
           />
@@ -62,7 +62,7 @@ export function Settings() {
         <Group title={t('ui.settings.text')}>
           <Choices
             label={t('ui.settings.text_size')}
-            options={TEXT_SIZES.map((value) => ({ value, label: t(`ui.settings.text_size_${value}`) }))}
+            options={TEXT_SIZES.map((value) => ({ value, label: t(`ui.settings.text_size.${value}`) }))}
             value={settings.textSize}
             onChange={(textSize) => updateSettings({ textSize })}
           />

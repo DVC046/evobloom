@@ -112,7 +112,7 @@ export default function Gallery() {
               label={t('ui.settings.text_size')}
               options={['normal', 'large', 'largest'].map((value) => ({
                 value,
-                label: t(`ui.settings.text_size_${value}`),
+                label: t(`ui.settings.text_size.${value}`),
               }))}
               value={size}
               onChange={(value) => setSize(value)}
