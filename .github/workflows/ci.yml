@@ -40,4 +40,27 @@ jobs:
             playwright-report/
             screenshots/
           retention-days: 7
-      # The release is packed by `pnpm release` (card M5.D4).
+
+  # The release of this commit, packed and kept, never deployed (docs/systems/release.md).
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release --skip-checks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: releases/
+          retention-days: 30
