@@ -278,7 +278,7 @@
   max-inline-size: 30%;
 }
 
-[data-layout="sideways"] .eb-hud-lesson-slot {
+[data-layout="sideways"] .eb-hud[data-lit] .eb-hud-lesson-slot {
   flex: 0 1 560px;
   min-inline-size: 0;
 }

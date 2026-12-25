@@ -36,7 +36,11 @@ async function giveProfile(
 async function fits(page: Page): Promise<void> {
   const cut = await page.getByTestId('archive').evaluate((root) => {
     const wide = [...root.querySelectorAll<HTMLElement>('*')].filter(
-      (e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1,
+      // Not the words for a screen reader alone (1 px), nor a clue that ends after three lines.
+      (e) =>
+        e.clientWidth > 1 &&
+        e.scrollWidth > e.clientWidth + 1 &&
+        getComputedStyle(e).webkitLineClamp === 'none',
     );
     const out = [...root.querySelectorAll('button')].filter((b) => {
       const r = b.getBoundingClientRect();

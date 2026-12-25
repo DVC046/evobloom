@@ -745,8 +745,19 @@ p {
   margin-inline-start: clamp(var(--eb-gap-6), 7vw, 128px);
 }
 
+/* Little height: text too tall for it scrolls from its top. */
 [data-layout="sideways"] .eb-title {
+  justify-content: safe center;
   gap: var(--eb-gap-3);
+  overflow-y: auto;
+}
+
+:root[data-text="largest"] [data-layout="sideways"] .eb-title {
+  gap: var(--eb-gap-1);
+}
+
+:root[data-text="largest"] [data-layout="sideways"] .eb-title-brand h1 {
+  font-size: 5vw;
 }
 
 [data-layout="sideways"] :is(.eb-title-brand, .eb-title-actions) {

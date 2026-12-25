@@ -33,10 +33,8 @@ test('the title opens a run, quitting shows its result, and play again opens the
   if (hasTouch) await page.getByTestId('pause').tap();
   else await page.keyboard.press('Escape');
   await expect(page.getByTestId('resume')).toBeFocused();
-  if (!hasTouch) {
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-  }
+  // Past the settings and restart.
+  if (!hasTouch) for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   await press('leave');
 
   await expect.poll(() => game.screen()).toBe('result');

@@ -18,6 +18,9 @@ const goBack = (page: Page) => page.keyboard.press('Escape');
 async function menus(page: Page, game: GameDriver, look: Look): Promise<void> {
   await expect(page.getByTestId('play')).toBeVisible();
   await look('title');
+  // All of it in the window, down to the last line.
+  for (const part of ['.eb-title-brand', '.eb-status'])
+    await expect.soft(page.locator(part)).toBeInViewport({ ratio: 0.99 });
 
   await enter(page, 'open-settings');
   await expect(page.getByTestId('settings')).toBeVisible();

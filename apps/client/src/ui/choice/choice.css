@@ -115,7 +115,9 @@
   order: 0;
   flex: 1 1 0;
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* A short window (the small phone, any phone on its side): the title would sit under the HUD's objective, and the cards need the room.
@@ -142,7 +144,17 @@
     calc(env(safe-area-inset-bottom) + var(--eb-gap-2));
 }
 
-/* The largest text: the words take the picture's place, and cards that still do not fit scroll from under the HUD. */
+/* Larger text: what it changes is told whole, in two lines where one does not hold it. */
+:root:is([data-text="large"], [data-text="largest"]) [data-layout="column"] .eb-choice-card .eb-card-change {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The largest text on a phone: the words take the picture's place, and cards that still do not fit scroll from under the HUD. */
+:root[data-text="largest"] [data-layout="sideways"] .eb-choice {
+  padding-block-start: calc(env(safe-area-inset-top) + 72px);
+}
+
 :root[data-text="largest"] [data-layout="column"] .eb-choice {
   padding-block-start: calc(env(safe-area-inset-top) + 116px);
 }
@@ -155,7 +167,10 @@
   grid-column: 1;
 }
 
-:root[data-text="largest"] [data-layout="column"] .eb-choice-card .eb-card-slide {
+:root[data-text="largest"]
+  :is([data-layout="column"], [data-layout="sideways"])
+  .eb-choice-card
+  .eb-card-slide {
   display: none;
 }
 
