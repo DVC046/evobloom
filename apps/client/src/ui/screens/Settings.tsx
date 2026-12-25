@@ -120,8 +120,8 @@ export function Settings({ inRun = false, onBack }: SettingsProps) {
           />
         </Group>
         {inRun ? null : <ProfileFile />}
+        {inRun ? null : <Install />}
         <Panel>
-          {inRun ? null : <Install />}
           <p className="eb-note">{t('ui.settings.about', { version: __APP_VERSION__ })}</p>
         </Panel>
       </div>
@@ -134,14 +134,16 @@ function Install() {
   const t = useT();
   const state = useInstall((s) => s.state);
   return (
-    <div className="eb-stack" data-install={state}>
-      <p className="eb-note">{t(`ui.settings.install_note.${state}`)}</p>
+    <Group title={t('ui.settings.install_title')}>
+      <p className="eb-note" data-install={state}>
+        {t(`ui.settings.install_note.${state}`)}
+      </p>
       {state === 'prompt' ? (
         <Button wide data-testid="install" onClick={() => void install()}>
           {t('ui.settings.install')}
         </Button>
       ) : null}
-    </div>
+    </Group>
   );
 }
 

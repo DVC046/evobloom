@@ -45,6 +45,8 @@ const args = process.argv.slice(2).filter((a) => {
 });
 const all = args.includes('--all');
 const rest = [];
+/** The spec files and filters named, apart from the options. */
+const named = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--all') continue;
@@ -55,13 +57,23 @@ for (let i = 0; i < args.length; i++) {
   }
   // A bare area (no path, location or regex): the spec files whose name contains it, each named whole.
   const hits = /^[\w.-]+$/.test(a) ? specs.filter((f) => f.toLowerCase().includes(a.toLowerCase())) : [];
-  if (hits.length) rest.push(...hits);
-  else rest.push(a);
+  const files = hits.length ? hits : [a];
+  rest.push(...files);
+  named.push(...files);
 }
-if (!all && !rest.some((a) => a.startsWith('--project'))) rest.push('--project=phone');
+// The build's specs (`*.build.spec.ts`) run on their own project and server, a production build under `vite preview`;
+// the others on the dev server. Playwright starts the servers E2E_SERVERS names.
+const isBuildSpec = (a) => a.endsWith('.build.spec.ts');
+const onlyBuild = named.length > 0 && named.every(isBuildSpec);
+if (!all && !rest.some((a) => a.startsWith('--project')))
+  rest.push(onlyBuild ? '--project=build' : '--project=phone');
+const at = rest.findIndex((a) => a.startsWith('--project'));
+const project = at < 0 ? undefined : rest[at].includes('=') ? rest[at].split('=')[1] : rest[at + 1];
+const servers = all ? 'dev,build' : project === 'build' ? 'build' : 'dev';
 const quote = (a) => (/[\s"&|<>^()]/.test(a) ? `"${a.replaceAll('"', '\\"')}"` : a);
 const env = { ...process.env };
 if (!watching) delete env.PWDEBUG; // PWDEBUG opens a headed browser too
+env.E2E_SERVERS = servers;
 const r = spawnSync(`pnpm -F @eb/e2e exec playwright test ${rest.map(quote).join(' ')}`, {
   stdio: 'inherit',
   shell: true,

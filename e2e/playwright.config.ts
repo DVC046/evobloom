@@ -14,6 +14,12 @@ if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));
 const slot = Number(process.env.DEV_SLOT ?? 0) || 0;
 const clientPort = 5495 + 10 * slot;
 const ci = !!process.env.CI;
+// The build's own specs (`*.build.spec.ts`: offline, updates) run on `vite preview` of a production build in
+// `.build/e2e-client-s<slot>`, project `build`; `pnpm e2e` starts that server only when they run (E2E_SERVERS).
+const previewPort = 5497 + 10 * slot;
+export const BUILD_DIR = join(root, '.build', `e2e-client-s${slot}`);
+const servers = (process.env.E2E_SERVERS ?? 'dev').split(',');
+const BUILD_SPECS = /\.build\.spec\.ts$/;
 
 const touch = (width: number, height: number) => ({
   viewport: { width, height },
@@ -56,23 +62,43 @@ export default defineConfig<GameOptions>({
   },
   projects: [
     // The reference phone: every spec runs here unless a project is named.
-    { name: 'phone', use: touch(390, 844) },
+    { name: 'phone', use: touch(390, 844), testIgnore: BUILD_SPECS },
     // The smallest screen the game supports.
-    { name: 'small', use: touch(360, 640) },
-    { name: 'sideways', use: touch(844, 390) },
-    { name: 'tablet', use: touch(820, 1180) },
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'webgl2', use: { ...touch(390, 844), gl: 'webgl2' } },
+    { name: 'small', use: touch(360, 640), testIgnore: BUILD_SPECS },
+    { name: 'sideways', use: touch(844, 390), testIgnore: BUILD_SPECS },
+    { name: 'tablet', use: touch(820, 1180), testIgnore: BUILD_SPECS },
+    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } }, testIgnore: BUILD_SPECS },
+    { name: 'webgl2', use: { ...touch(390, 844), gl: 'webgl2' }, testIgnore: BUILD_SPECS },
+    // The production build on the upright phone: no dev handle, a service worker.
+    {
+      name: 'build',
+      use: { ...touch(390, 844), baseURL: `http://localhost:${previewPort}` },
+      testMatch: BUILD_SPECS,
+    },
   ],
   webServer: [
-    {
-      // `--bypass-lock`: Vite 8 refuses a second dev server of the project, and a developer's `pnpm dev`
-      // may be running on its own port.
-      command: 'pnpm -F @eb/client dev --bypass-lock',
-      url: `http://localhost:${clientPort}`,
-      reuseExistingServer: false,
-      timeout: 60_000,
-      env: { CLIENT_PORT: String(clientPort) },
-    },
+    ...(servers.includes('build')
+      ? [
+          {
+            command: `pnpm -F @eb/client exec vite build --outDir "${BUILD_DIR}" --emptyOutDir && pnpm -F @eb/client exec vite preview --outDir "${BUILD_DIR}" --port ${previewPort} --strictPort`,
+            url: `http://localhost:${previewPort}`,
+            reuseExistingServer: false,
+            timeout: 300_000,
+          },
+        ]
+      : []),
+    ...(servers.includes('dev')
+      ? [
+          {
+            // `--bypass-lock`: Vite 8 refuses a second dev server of the project, and a developer's `pnpm dev`
+            // may be running on its own port.
+            command: 'pnpm -F @eb/client dev --bypass-lock',
+            url: `http://localhost:${clientPort}`,
+            reuseExistingServer: false,
+            timeout: 60_000,
+            env: { CLIENT_PORT: String(clientPort) },
+          },
+        ]
+      : []),
   ],
 });

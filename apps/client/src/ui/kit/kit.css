@@ -785,7 +785,6 @@ p {
     calc(env(safe-area-inset-right) + var(--eb-gap-1));
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--eb-gap-1);
   max-inline-size: 32rem;
@@ -800,5 +799,10 @@ p {
 }
 
 .eb-update > p {
-  flex: 1 1 12rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.eb-update > .eb-button {
+  flex: none;
 }

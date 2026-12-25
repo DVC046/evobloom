@@ -258,6 +258,7 @@
   "ui.settings.refused.corrupt": "This profile is damaged: it cannot be loaded.",
   "ui.settings.refused.newer": "This profile comes from a newer EvoBloom: update the game, then load it.",
   "ui.settings.refused.other": "The profile could not be loaded.",
+  "ui.settings.install_title": "Play anywhere",
   "ui.settings.install": "Install EvoBloom",
   "ui.settings.install_note.prompt": "Install it to play from your home screen, without a network.",
   "ui.settings.install_note.manual": "To install it: Share, then Add to Home Screen. It plays without a network.",

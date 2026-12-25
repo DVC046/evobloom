@@ -40,11 +40,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      // Every page of the game is the one page: its version's index.html, whatever the query.
+      // Every page of the game is the one page: its version's index.html, whatever the query. A server's
+      // `Vary` (Origin, for module scripts) never splits one file in two.
       const kept =
         request.mode === 'navigate'
-          ? await cache.match(new URL('index.html', scope))
-          : await cache.match(request, { ignoreSearch: true });
+          ? await cache.match(new URL('index.html', scope), { ignoreVary: true })
+          : await cache.match(request, { ignoreSearch: true, ignoreVary: true });
       return kept ?? fetch(request);
     }),
   );
