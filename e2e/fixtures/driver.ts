@@ -5,7 +5,7 @@ import { sampleMap } from '@eb/client/samples';
 import type { Cell } from '@eb/shared';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { type Hands, keyHands, thumbHands } from './hands';
+import { canDrag, type Hands, keyHands, thumbHands } from './hands';
 import type { Recording } from './replay';
 import { hasWay, wayTo } from './way';
 
@@ -454,7 +454,8 @@ export class GameDriver {
     const { length } = way;
     let looks = Math.ceil((length * SWIM.perCell + SWIM.settle) / SWIM.look);
     let lead: number = SWIM.lead;
-    const grab = async (): Promise<Hands> => (this.touch ? await thumbHands(this.page) : keyHands(this.page));
+    const thumb = this.touch && canDrag(this.page);
+    const grab = async (): Promise<Hands> => (thumb ? await thumbHands(this.page) : keyHands(this.page));
     // The thumb goes down only while no offer is open: on an upright phone it would land on the middle card.
     let hands: Hands | null = null;
     await this.pace();

@@ -4,6 +4,7 @@
 import type { Page } from '@playwright/test';
 import type { RunState } from '../fixtures/driver';
 import { film } from '../fixtures/film';
+import { canDrag } from '../fixtures/hands';
 import { replay } from '../fixtures/replay';
 import { expect, test } from '../fixtures/test';
 
@@ -93,7 +94,7 @@ async function atGoal(page: Page) {
 }
 
 test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTouch }) => {
-  test.skip(!hasTouch, 'a touch screen');
+  test.skip(!hasTouch || !canDrag(page), 'a touch screen, and a finger that can be dragged');
   await game.open({ query: 'play=first_pool&seed=1' });
   const { calls, budget } = await game.renderer();
   expect(calls).toBeLessThanOrEqual(budget);
@@ -208,7 +209,8 @@ test('a hidden tab pauses the run', async ({ page, game }) => {
   await expect.poll(async () => (await world(page))?.step ?? 0, patient).toBeGreaterThan(before?.step ?? 0);
 });
 
-test('leaving and coming back leaks nothing', async ({ page, game }) => {
+test('leaving and coming back leaks nothing', async ({ page, game, browserName }) => {
+  test.skip(browserName !== 'chromium', "counts what is alive through Chrome's debugger");
   // The development server's hot reload keeps every root React ever made; without it, only what we keep is left.
   await page.addInitScript(() => {
     Object.assign(window, { __REACT_DEVTOOLS_GLOBAL_HOOK__: { isDisabled: true } });

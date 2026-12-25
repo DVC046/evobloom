@@ -11,6 +11,9 @@ export interface Hands {
 /** How far the thumb goes from where it landed, in CSS pixels: beyond the stick's full reach. */
 const REACH = 60;
 
+/** Only Chromium can be sent a finger that moves; the other engines' fingers only tap. */
+export const canDrag = (page: Page) => page.context().browser()?.browserType().name() === 'chromium';
+
 /** A thumb that lands on the lower half of the screen and stays down until it lets go. */
 export async function thumbHands(page: Page): Promise<Hands> {
   const size = page.viewportSize();

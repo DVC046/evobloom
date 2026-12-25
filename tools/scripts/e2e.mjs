@@ -1,7 +1,7 @@
 // `pnpm e2e <area> [Playwright options]`: the specs whose file name matches, on the phone project
 // (390×844, touch) unless a `--project` is named. `--all` runs every project (the five screens,
 // webgl2): at a card's end when it changed input or layout, and at the major points
-// (docs/systems/testing.md#three-tiers).
+// (docs/systems/testing.md#three-tiers). The other engines run by name only: `pnpm e2e run --project=firefox` (or `webkit`).
 // An area is matched against the spec file names in `e2e/specs/` only: Playwright matches its file filters
 // against the whole path, where a word of the clone's folder (`evobloom`) would match every spec.
 import { spawnSync } from 'node:child_process';
@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const specs = readdirSync(fileURLToPath(new URL('../../e2e/specs/', import.meta.url))).filter((f) =>
   f.endsWith('.ts'),
 );
+/** What `--all` runs: every project but the other engines. Keep in step with e2e/playwright.config.ts. */
+const ALL = ['phone', 'small', 'sideways', 'tablet', 'desktop', 'webgl2', 'build'];
 // Playwright options whose value is the next argument (not a file filter).
 const takesValue = new Set([
   '-g',
@@ -67,6 +69,7 @@ const isBuildSpec = (a) => a.endsWith('.build.spec.ts');
 const onlyBuild = named.length > 0 && named.every(isBuildSpec);
 if (!all && !rest.some((a) => a.startsWith('--project')))
   rest.push(onlyBuild ? '--project=build' : '--project=phone');
+if (all && !rest.some((a) => a.startsWith('--project'))) rest.push(...ALL.map((p) => `--project=${p}`));
 const at = rest.findIndex((a) => a.startsWith('--project'));
 const project = at < 0 ? undefined : rest[at].includes('=') ? rest[at].split('=')[1] : rest[at + 1];
 const servers = all ? 'dev,build' : project === 'build' ? 'build' : 'dev';
