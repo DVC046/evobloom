@@ -197,10 +197,9 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
   domain; then its adapter (docs/systems/release.md), the deploy, CI on every push (`ci.yml`). On a real Android phone and an iPhone: installed, a run in flight mode, 60 fps
   and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker, the vibration felt and the fixed stick by thumb (warnings win over music; every
   recipe by ear in `/?gallery`, the six chimes told apart); on the iPhone, sound also after a call and a locked screen, and
-  a whole run in Safari: the stick dragged by a thumb, WebGPU, the speed (Playwright's WebKit swam by keys, on WebGL 2: M5.D5). The menus once with TalkBack and VoiceOver; whether the page may pinch-zoom (off:
+  a run in Safari (dragged stick, WebGPU, speed). The menus once with TalkBack and VoiceOver; whether the page may pinch-zoom (off:
   docs/systems/menus.md#accessibility). A stranger
   names each danger from a still. The metrics' wording and data reviewed by whoever answers for data protection. Then a closed circle
-  of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. Do careful people die now and then? No data
-  tried killed the cautious scripted player (M5.A2, docs/systems/balance.md#the-balance-pass-m5a2): a size-4 creature is hunted by
-  nothing; if they should, the measured lever is the Basic Predator's size class 5. What follows: docs/roadmap-full.md.
+  of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. Do careful people die now and then? The cautious
+  scripted player never does (docs/systems/balance.md#the-balance-pass-m5a2); the measured lever is the Basic Predator's size class 5. What follows: docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**
