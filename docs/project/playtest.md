@@ -214,3 +214,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M4.D3: the other specs searched for a watch sent after what it waits for: found in `life` (the warning), `hud-events` (the banners), `effects` (the event
   tints), `choice` (the synergy's 3 s line) and `hud` (renders and steps read at two moments). Fixed; `pnpm e2e hud life effects choice` (phone): 28 passed, and 28 with
   4.5 s waits put in after the inputs. Looked at: the warning, the migration's banner and arrow, the surge's tint.
+- 2026-12-25 M4.D3, `pnpm e2e --all` twice in a row at 9be10ee: 462 passed (63 min), then 461 passed, 1 failed (67 min): the arrow at a hunter out of view
+  on the small phone never showed. The stage took the first small hunter, which dies in a fight of its own within 300 steps: set up later than that, a
+  dead one gave chase (reproduced at 300 to 2,000 steps: no arrow; now it is kept whole: the arrow in every look). `hud` on the three upright phones: 21 passed. Not yet twice green.

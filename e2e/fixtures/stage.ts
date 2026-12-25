@@ -54,7 +54,10 @@ export const bringPredator = (page: Page): Promise<void> =>
     Object.assign(predator, { ignoreUntil: 0, stunnedUntil: 0, detourUntil: 0 });
   });
 
-/** A small hunter gives chase from out of an upright phone's view, held there frame by frame while the page lives. */
+/**
+ * A small hunter gives chase from out of an upright phone's view, held there frame by frame while the page lives, and
+ * whole: the first pool's first hunter dies in a fight of its own within 300 steps, and a call may come later.
+ */
 export const chaseFromAfar = (page: Page): Promise<void> =>
   page.evaluate(async () => {
     const path = '/src/game/current.ts';
@@ -69,6 +72,7 @@ export const chaseFromAfar = (page: Page): Promise<void> =>
       Object.assign(hunter, {
         x: c.x + side * AWAY,
         y: c.y,
+        health: hunter.kind.health,
         prey: -1,
         chaseUntil: step + 600,
         ignoreUntil: 0,
