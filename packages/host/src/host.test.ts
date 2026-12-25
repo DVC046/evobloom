@@ -1,4 +1,4 @@
-import { newProfile, PROFILE_VERSION, type Profile } from '@eb/shared/schemas/profile';
+import { DEFAULT_SETTINGS, newProfile, PROFILE_VERSION, type Profile } from '@eb/shared/schemas/profile';
 import { describe, expect, it } from 'vitest';
 import {
   ASIDE_KEY,
@@ -28,7 +28,8 @@ class TestStore implements KeyStore {
 
 const named = (name: string) => Object.assign(new Error(name), { name });
 const FULL = 'QuotaExceededError';
-const rich: Profile = { ...newProfile(), settings: { language: 'hu' }, insight: 40 };
+const speaking = (language: string) => ({ ...DEFAULT_SETTINGS, language });
+const rich: Profile = { ...newProfile(), settings: speaking('hu'), insight: 40 };
 const copy = (profile: unknown, save = 'a', rev = 5) => JSON.stringify({ save, rev, profile });
 
 function setup(first?: string, second?: string) {
@@ -53,7 +54,7 @@ describe('a new profile', () => {
     const { open } = setup();
     const host = open();
     await host.load();
-    expect(await host.saveSettings({ language: 'hu' })).toMatchObject({ ok: true, saved: true });
+    expect(await host.saveSettings(speaking('hu'))).toMatchObject({ ok: true, saved: true });
     expect((await open().load()).profile.settings.language).toBe('hu');
   });
 
@@ -61,8 +62,8 @@ describe('a new profile', () => {
     const { open } = setup();
     const host = open();
     void host.load();
-    void host.saveSettings({ language: 'hu' });
-    await host.saveSettings({ language: 'de' });
+    void host.saveSettings(speaking('hu'));
+    await host.saveSettings(speaking('de'));
     expect((await open().load()).profile.settings.language).toBe('de');
   });
 });
@@ -72,7 +73,7 @@ describe('an old profile', () => {
     const { idb, local, open } = setup();
     local.texts.set(OLD_SETTINGS_KEY, JSON.stringify({ version: 1, language: 'hu' }));
     const { profile, problems } = await open().load();
-    expect(profile).toEqual({ ...newProfile(), settings: { language: 'hu' } });
+    expect(profile).toEqual({ ...newProfile(), settings: speaking('hu') });
     expect(problems).toEqual([]);
     expect(profileIn(idb)).toEqual(profile);
   });
@@ -87,7 +88,7 @@ describe('an old profile', () => {
     const one = { version: 1, settings: { language: 'hu' }, archive: { discovered: ['grazer'] }, insight: 7 };
     const { idb, open } = setup(copy(one));
     const { profile, problems } = await open().load();
-    expect(profile).toEqual({ ...newProfile(), ...one, version: PROFILE_VERSION });
+    expect(profile).toEqual({ ...newProfile(), ...one, settings: speaking('hu'), version: PROFILE_VERSION });
     expect(problems).toEqual([]);
     expect(profileIn(idb)).toEqual(profile);
   });
@@ -145,7 +146,7 @@ describe('a corrupt profile', () => {
     const host = open();
     expect(await host.load()).toMatchObject({ saved: false, problems: ['set_aside', 'full'] });
     idb.writeFails = null;
-    await host.saveSettings({ language: 'hu' });
+    await host.saveSettings(speaking('hu'));
     expect(idb.texts.get(PROFILE_KEY)).toBe('broken');
   });
 });
@@ -156,7 +157,7 @@ describe('a profile of a newer version', () => {
     const { idb, local, open } = setup(text);
     const host = open();
     expect(await host.load()).toMatchObject({ saved: false, problems: ['newer'] });
-    expect(await host.saveSettings({ language: 'hu' })).toMatchObject({ saved: false, problem: 'newer' });
+    expect(await host.saveSettings(speaking('hu'))).toMatchObject({ saved: false, problem: 'newer' });
     expect([...idb.texts]).toEqual([[PROFILE_KEY, text]]);
     expect(local.texts.size).toBe(0);
   });
@@ -169,9 +170,9 @@ describe('storage that fails', () => {
     await host.load();
     idb.writeFails = FULL;
     local.writeFails = FULL;
-    expect(await host.saveSettings({ language: 'de' })).toEqual({
+    expect(await host.saveSettings(speaking('de'))).toEqual({
       ok: true,
-      profile: { ...rich, settings: { language: 'de' } },
+      profile: { ...rich, settings: speaking('de') },
       saved: false,
       problem: 'full',
     });
@@ -183,7 +184,7 @@ describe('storage that fails', () => {
     const host = open();
     await host.load();
     idb.writeFails = FULL;
-    expect(await host.saveSettings({ language: 'de' })).toMatchObject({ saved: true, problem: null });
+    expect(await host.saveSettings(speaking('de'))).toMatchObject({ saved: true, problem: null });
     expect((await open().load()).profile.settings.language).toBe('de');
   });
 
@@ -202,7 +203,7 @@ describe('storage that fails', () => {
     idb.readFails = 'UnknownError';
     const host = open();
     expect((await host.load()).profile).toEqual(newProfile());
-    await host.saveSettings({ language: 'de' });
+    await host.saveSettings(speaking('de'));
     expect(profileIn(idb)).toEqual(rich);
 
     idb.readFails = null;
@@ -215,7 +216,7 @@ describe('the memory host', () => {
   it('keeps changes for the visit and says they are not saved', async () => {
     const host = new MemoryHost();
     expect(await host.load()).toEqual({ profile: newProfile(), saved: false, problems: [] });
-    await host.saveSettings({ language: 'hu' });
+    await host.saveSettings(speaking('hu'));
     expect((await host.load()).profile.settings.language).toBe('hu');
   });
 });

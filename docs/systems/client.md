@@ -29,7 +29,7 @@ the tokens.
 - `tokens.css`: every colour, size and duration as `--eb-*`: the abyss and foam, the bio-green action, the roles (life,
   evolution, warning, danger, rare) and a colour per mutation family. Reduced motion sets the durations to zero. A test
   refuses colour literals elsewhere in the client.
-- `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `MutationCard` (family, rarity, name, one line,
+- `kit.css` and `kit.tsx`: buttons, chips, meters, panels, toggles, options, `Choices`, `Slider`, `Group`, `MutationCard` (family, rarity, name, one line,
   rank, picture, change, synergy). Pieces take translated strings; they hold no text and no state of the game.
 - `icons.tsx`: line icons as inline SVG (docs/game/compendium/ui-and-audio.md#icons), per family and per mutation id.
 - `pictures/`: each mutation's card still, `partPicture(id)` (assets.md#the-stills); a test wants an icon and a still each. `biomes.tsx`: an open biome's render (`BiomePicture`), the outlines of those to come (`BiomeShape`, `LOCKED_BIOMES`) and an undiscovered organism's `Silhouette` (assets.md#the-pictures); a test wants a picture per open biome and a silhouette per organism.
@@ -41,7 +41,20 @@ the same change; `pnpm e2e ui-gallery` checks that it fits every screen and that
 ## Settings
 
 `src/settings/settings.ts`: a zustand store over the profile's settings, `updateSettings(patch)`. The host keeps them (host.md);
-the schema is `Settings` in `packages/shared/src/schemas/profile.ts`. Today: `language`.
+the schema is `Settings` in `packages/shared/src/schemas/profile.ts`, each field with its fallback. The screen
+(`ui/screens/Settings.tsx`) is in groups; a new setting is a field, a control in its group and its texts.
+
+| Setting | What reads it |
+| ------- | ------------- |
+| `music`, `effects` (percent), `muted` | nothing yet: M5.C1 |
+| `quality`: `auto`, `high`, `low` | `GameCanvas`: the pixel ratio at once; `low` has no shadows, from the next canvas on |
+| `motion`: `device`, `reduced` | `settings/motion.ts` |
+| `textSize`: `normal`, `large`, `largest` | `data-text` on the root: 100, 115 or 130 % of every `rem` |
+| `patterns` | nothing yet: M5.B3 |
+| `language` | i18n.md |
+
+**Reduced motion** is asked in `settings/motion.ts` alone, which joins the setting and the device: `useReducedMotion()` in
+React, `reducedMotion()` elsewhere, `data-motion="reduced"` on the root for CSS. Never `matchMedia`.
 
 ## Platform
 
@@ -61,7 +74,7 @@ globals), `host.ts` and `storage.ts` (host.md). No other code asks where it runs
   lead, longer in a burst: `lagOf`), `CameraRig.tsx` follows a target read by reference and
   writes `focus`, and the fog by its distance.
 - **Light**, `rendering/scene/Lights.tsx`: the key with shadows over what `focus` sees, the blue fill, four lamps always there.
-- **Pixel ratio**, `rendering/quality/pixel-ratio.ts`: the device's, up to 2; a quarter less whenever 45 frames average under
+- **Pixel ratio**, `rendering/quality/pixel-ratio.ts`: the device's, up to 2; at the automatic quality a quarter less whenever 45 frames average under
   45 a second, never back up in a visit.
 - **Colours**: `rendering/palette.ts`, nowhere else.
 

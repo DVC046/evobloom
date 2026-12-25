@@ -6,7 +6,19 @@ import { useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon } from '../kit/icons';
-import { Button, Chip, IconButton, Meter, MutationCard, Panel, Ring, Toggle } from '../kit/kit';
+import {
+  Button,
+  Chip,
+  Choices,
+  Group,
+  IconButton,
+  Meter,
+  MutationCard,
+  Panel,
+  Ring,
+  Slider,
+  Toggle,
+} from '../kit/kit';
 import { partPicture } from '../kit/pictures';
 import { BiomePicture, BiomeShape, LOCKED_BIOMES, Silhouette } from '../kit/pictures/biomes';
 
@@ -15,6 +27,8 @@ export default function Gallery() {
   const go = useFlow((s) => s.go);
   const [motion, setMotion] = useState(false);
   const [stick, setStick] = useState(true);
+  const [volume, setVolume] = useState(70);
+  const [size, setSize] = useState('normal');
   const [selected, setSelected] = useState(MUTATIONS[0]?.id ?? '');
 
   return (
@@ -89,6 +103,21 @@ export default function Gallery() {
           <p className="eb-label">{t('ui.gallery.toggles')}</p>
           <Toggle label={t('ui.gallery.toggle_motion')} checked={motion} onChange={setMotion} />
           <Toggle label={t('ui.gallery.toggle_stick')} checked={stick} onChange={setStick} />
+        </div>
+
+        <div data-piece="group">
+          <Group title={t('ui.settings.sound')}>
+            <Slider label={t('ui.settings.music')} value={volume} onChange={setVolume} />
+            <Choices
+              label={t('ui.settings.text_size')}
+              options={['normal', 'large', 'largest'].map((value) => ({
+                value,
+                label: t(`ui.settings.text_size_${value}`),
+              }))}
+              value={size}
+              onChange={(value) => setSize(value)}
+            />
+          </Group>
         </div>
 
         <div className="eb-stack" data-piece="icons">

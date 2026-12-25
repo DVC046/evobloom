@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three/webgpu';
 import { type Layout, useScreen } from '../../app/screen-class';
 import { GameCanvas } from '../../game/GameCanvas';
+import { useReducedMotion } from '../../settings/motion';
 import { distanceOf, type Focus, TOWARD_CAMERA } from '../camera/view';
 import { useMaterials } from '../materials/library';
 import { SCENE } from '../palette';
@@ -158,7 +159,7 @@ function Pool({ still }: { still: boolean }) {
 }
 
 export default function TitleCanvas() {
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useReducedMotion();
   return (
     // The blob breathes: frames are wanted. A still scene draws only when something changes.
     <GameCanvas onDemand={still}>

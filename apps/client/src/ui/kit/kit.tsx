@@ -1,7 +1,7 @@
 // The kit's pieces (docs/adr/0011-ui-membrane-and-abyss.md). Presentational only: no text
 // of their own (callers pass translated strings), no state beyond what a control needs. Every piece
 // is shown in the gallery (`/?gallery`).
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, useId } from 'react';
 import { amount, cx, percent } from './format';
 import { Icon, type IconName } from './icons';
 
@@ -172,6 +172,78 @@ export function Option({ label, checked, onSelect }: OptionProps) {
       <span>{label}</span>
       <span className="eb-option-mark" />
     </button>
+  );
+}
+
+interface ChoicesProps<T extends string | null> {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange(value: T): void;
+}
+
+/** A labelled single choice: its options side by side where they fit. */
+export function Choices<T extends string | null>({ label, options, value, onChange }: ChoicesProps<T>) {
+  const id = useId();
+  return (
+    <div className="eb-field">
+      <p id={id}>{label}</p>
+      <div className="eb-options eb-options--row" role="radiogroup" aria-labelledby={id}>
+        {options.map((o) => (
+          <Option
+            key={String(o.value)}
+            label={o.label}
+            checked={o.value === value}
+            onSelect={() => onChange(o.value)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface SliderProps {
+  label: string;
+  /** 0 to 100. */
+  value: number;
+  step?: number;
+  onChange(value: number): void;
+}
+
+/** A share in percent, by thumb, mouse or arrow keys. */
+export function Slider({ label, value, step = 10, onChange }: SliderProps) {
+  const shown = percent(value, 100);
+  return (
+    <label className="eb-field">
+      <span className="eb-slider-head">
+        <span>{label}</span>
+        <span aria-hidden="true">{shown}</span>
+      </span>
+      <input
+        type="range"
+        className="eb-slider"
+        min={0}
+        max={100}
+        step={step}
+        value={value}
+        aria-valuetext={shown}
+        style={{ '--eb-share': shown } as CSSProperties}
+        onChange={(e) => onChange(e.currentTarget.valueAsNumber)}
+      />
+    </label>
+  );
+}
+
+/** A titled group of settings. */
+export function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="eb-panel eb-stack" aria-labelledby={id}>
+      <h3 className="eb-label" id={id}>
+        {title}
+      </h3>
+      {children}
+    </section>
   );
 }
 

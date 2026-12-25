@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { GameCanvas } from '../../game/GameCanvas';
+import { useReducedMotion } from '../../settings/motion';
 import { CameraRig } from '../camera/CameraRig';
 import type { Focus, Followed } from '../camera/view';
 import { useMaterials } from '../materials/library';
@@ -72,7 +73,7 @@ function Follower({ at, lamp, still }: { at: Followed; lamp: Lamp; still: boolea
 function Scene() {
   const { slots } = useMaterials();
   const list = useMemo(batches, []);
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useReducedMotion();
   const size = useMemo(() => fieldSize(location.search), []);
   const focus = useMemo<Focus>(() => ({ x: 0, z: 0, reach: 0 }), []);
   const at = useMemo<Followed>(() => swim(0), []);

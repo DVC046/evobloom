@@ -98,7 +98,8 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 - touches: apps/client/src/ui/**, e2e/**
 - read: docs/game/13-ui-ux.md#rules · docs/game/14-controls.md#rules · docs/systems/menus.md
 - do: Focus order, names for screen readers in menus, contrast, 44 px targets, the largest text on 360 × 640; menus by keyboard alone:
-  every screen of 13-ui-ux.md, the pause menu, the lessons and the results too.
+  every screen of 13-ui-ux.md, the pause menu, the lessons and the results too. Met in M5.C2: with the largest text in the
+  pseudo-locale the title's name leaves the window at 360 × 640, and its lines touch both edges sideways.
 - done when: An automatic accessibility check passes on every screen; screenshots at 360 × 640 with large text.
 
 ### M5.C4 · The first session teaches: on screen

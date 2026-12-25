@@ -1,5 +1,5 @@
 import type { RunSummary } from '@eb/shared/schemas';
-import { newProfile, type Profile } from '@eb/shared/schemas/profile';
+import { DEFAULT_SETTINGS, newProfile, type Profile } from '@eb/shared/schemas/profile';
 import { describe, expect, it } from 'vitest';
 import { ASIDE_KEY, BrowserHost, type KeyStore, MemoryHost, PROFILE_KEY } from './index';
 
@@ -112,7 +112,7 @@ describe('research, species and the adaptation', () => {
 
 describe('export and import', () => {
   async function exported(): Promise<{ text: string; profile: Profile }> {
-    const host = new MemoryHost({ ...newProfile(), settings: { language: 'hu' } });
+    const host = new MemoryHost({ ...newProfile(), settings: { ...DEFAULT_SETTINGS, language: 'hu' } });
     const { profile } = await host.finishRun(RUN, RECORDED);
     return { text: await host.exportProfile(), profile };
   }
@@ -121,7 +121,7 @@ describe('export and import', () => {
     const { text, profile } = await exported();
     const { texts, tab } = device();
     const host = await tab();
-    await host.saveSettings({ language: 'de' });
+    await host.saveSettings({ ...DEFAULT_SETTINGS, language: 'de' });
     expect(await host.importProfile(text)).toMatchObject({ ok: true, profile, saved: true });
     expect(await now(await tab())).toEqual(profile);
     expect(texts.get(`${ASIDE_KEY}.1`)).toContain('"language":"de"');
@@ -160,7 +160,7 @@ describe('two tabs', () => {
     const { tab } = device();
     const [one, two] = [await tab(), await tab()];
     await one.finishRun(RUN, RECORDED);
-    await two.saveSettings({ language: 'hu' });
+    await two.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
     expect((await two.finishRun({ ...RUN, seed: 8 }, RECORDED)).profile.species).toHaveLength(2);
     expect(await one.finishRun({ ...RUN, seed: 8 }, RECORDED)).toMatchObject({ reason: 'counted' });
     const profile = await now(await tab());
@@ -174,10 +174,10 @@ describe('two tabs', () => {
     errors.write = true;
     expect(await one.finishRun(RUN, RECORDED)).toMatchObject({ ok: true, saved: false });
     errors.write = false;
-    await two.saveSettings({ language: 'hu' });
+    await two.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
     await one.chooseAdaptation('fin');
     expect(await now(await tab())).toMatchObject({
-      settings: { language: 'hu' },
+      settings: { ...DEFAULT_SETTINGS, language: 'hu' },
       adaptation: 'fin',
       species: [{ id: 'species_1' }],
     });
@@ -190,12 +190,12 @@ describe('two tabs', () => {
     const kept = texts.get(PROFILE_KEY) as string;
     texts.delete(PROFILE_KEY);
     const two = await tab();
-    await two.saveSettings({ language: 'hu' });
+    await two.saveSettings({ ...DEFAULT_SETTINGS, language: 'hu' });
     await one.chooseAdaptation('fin');
     const mine = JSON.parse(texts.get(`${ASIDE_KEY}.1`) as string);
     expect(mine).toEqual(JSON.parse(kept));
     expect(await now(await tab())).toMatchObject({
-      settings: { language: 'hu' },
+      settings: { ...DEFAULT_SETTINGS, language: 'hu' },
       adaptation: 'fin',
       species: [],
     });

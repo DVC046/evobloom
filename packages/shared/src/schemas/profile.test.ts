@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, newProfile, Profile, Settings } from './profile';
 
 describe('the settings', () => {
   it('keep a well-formed document', () => {
-    expect(Settings.parse({ language: 'hu' })).toEqual({ language: 'hu' });
+    expect(Settings.parse({ language: 'hu' })).toEqual({ ...DEFAULT_SETTINGS, language: 'hu' });
     expect(Settings.parse({ language: 'pt-BR' }).language).toBe('pt-BR');
   });
 
@@ -11,6 +11,9 @@ describe('the settings', () => {
     expect(Settings.parse({})).toEqual(DEFAULT_SETTINGS);
     expect(Settings.parse({ language: 42 })).toEqual(DEFAULT_SETTINGS);
     expect(Settings.parse({ language: '<script>' })).toEqual(DEFAULT_SETTINGS);
+    const kept = { ...DEFAULT_SETTINGS, music: 0, muted: true, quality: 'low', textSize: 'largest' };
+    expect(Settings.parse(kept)).toEqual(kept);
+    expect(Settings.parse({ ...kept, effects: 101, motion: 'fast' })).toEqual(kept);
   });
 });
 

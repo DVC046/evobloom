@@ -6,7 +6,13 @@ import { Species } from './species';
 
 export const PROFILE_VERSION = 3;
 
-/** The player's settings. A field that cannot be read falls back alone: it never condemns the archive. */
+/** A volume in percent. */
+const Volume = z.int().min(0).max(100);
+
+/**
+ * The player's settings. A field that cannot be read, or is not there yet, falls back alone: it never condemns
+ * the archive, and a new setting needs no new version.
+ */
 export const Settings = z.object({
   /** A locale code; null follows the device. */
   language: z
@@ -14,10 +20,21 @@ export const Settings = z.object({
     .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/)
     .nullable()
     .catch(null),
+  music: Volume.catch(70),
+  effects: Volume.catch(80),
+  /** Silences everything and keeps the volumes. */
+  muted: z.boolean().catch(false),
+  /** `auto` gives way when frames run long; the others are fixed. */
+  quality: z.enum(['auto', 'high', 'low']).catch('auto'),
+  motion: z.enum(['device', 'reduced']).catch('device'),
+  textSize: z.enum(['normal', 'large', 'largest']).catch('normal'),
+  /** Patterns beside the colours that mean something. */
+  patterns: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof Settings>;
 
-export const DEFAULT_SETTINGS: Settings = { language: null };
+/** Every field's fallback. */
+export const DEFAULT_SETTINGS: Settings = Settings.parse({});
 
 /** The Genetic Archive (docs/game/08-discovery.md#the-genetic-archive). */
 export const Archive = z.object({

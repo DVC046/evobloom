@@ -18,6 +18,7 @@ import { openProfile } from './platform/host';
 import { platform } from './platform/platform';
 import { effectStats } from './rendering/effects/shown';
 import { DRAW_BUDGET, probeFrames, probeStats, useProbe } from './rendering/probe/probe-store';
+import { watchLook } from './settings/motion';
 import { adoptSettings } from './settings/settings';
 import { renderCount } from './ui/hud/renders';
 
@@ -59,6 +60,7 @@ const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');
 // The profile first: the first render already speaks the player's language.
 adoptSettings((await openProfile()).settings);
+watchLook();
 createRoot(root).render(
   <StrictMode>
     <App />

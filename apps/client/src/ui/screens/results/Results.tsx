@@ -4,6 +4,7 @@
 import { type CSSProperties, lazy, type RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { type RunResult, useFlow } from '../../../app/flow';
 import { useT } from '../../../i18n/i18n';
+import { reducedMotion } from '../../../settings/motion';
 import { signed } from '../../kit/format';
 import { Icon, isIconName } from '../../kit/icons';
 import { Button, Meter, Panel } from '../../kit/kit';
@@ -35,7 +36,7 @@ function useCountUp(to: number, start: boolean): number {
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (!start) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(to);
+    if (reducedMotion()) return setShown(to);
     const from = performance.now();
     let frame = requestAnimationFrame(function count(now) {
       setShown(countAt(to, now - from));

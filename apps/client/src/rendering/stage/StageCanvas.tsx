@@ -15,6 +15,7 @@ import { createParts, type Parts } from '../../game/creature/parts';
 import { GameCanvas } from '../../game/GameCanvas';
 import { GOAL_ASSET } from '../../game/organisms/life';
 import { LOOP_SECONDS } from '../../game/organisms/states';
+import { useReducedMotion } from '../../settings/motion';
 import { FOV_DEG } from '../camera/view';
 import { type MaterialLibrary, useMaterials } from '../materials/library';
 import { entryOf, loadGlb, loadManifest, useLoaded } from '../models';
@@ -249,7 +250,7 @@ function Scene({
   onReady,
 }: StageProps & { onReady: (ready: boolean) => void }) {
   const { slots } = useMaterials();
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useReducedMotion();
   const radius = radiusOf(sizeClass);
   const grown = useMemo(() => grownOf(mutations), [mutations]);
   const held = heldOf(outcome, radius);

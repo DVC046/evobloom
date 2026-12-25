@@ -13,6 +13,7 @@ import { veilSkin } from '../../rendering/effects/veil';
 import { useMaterials } from '../../rendering/materials/library';
 import { SCENE } from '../../rendering/palette';
 import { Lights } from '../../rendering/scene/Lights';
+import { useReducedMotion } from '../../settings/motion';
 import { GameCanvas } from '../GameCanvas';
 import { createDrive, driveStep } from './drive';
 import { createFeel, feelStep, type Seen, type Shape, shapeOf, startAct, tuneOf, yawOf } from './feel';
@@ -164,7 +165,7 @@ function Framing({ cols, rows }: { cols: number; rows: number }) {
 function Scene({ onReady }: { onReady: (ready: boolean) => void }) {
   const { slots } = useMaterials();
   const { size } = useThree();
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useReducedMotion();
   const { sets, rank } = useMemo(() => {
     const { page, rank } = sheetOf(location.search, pagesOf(MUTATIONS.length));
     return { sets: pageOf(MUTATIONS, page), rank };

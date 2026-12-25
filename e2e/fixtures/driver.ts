@@ -16,6 +16,8 @@ export interface RendererInfo {
   /** The last frame's draw calls (the shadow pass included), and the most a frame may cost. */
   calls: number;
   budget: number;
+  /** The pixel ratio it drew at. */
+  ratio: number;
   /** Mean time from frame to frame, in ms; 0 until half a second was drawn. */
   frameMs: number;
 }
@@ -86,6 +88,8 @@ export interface CreatureStats {
   body: number;
   /** The most it may cost with all six parts, and one part. */
   budget: number;
+  /** The pixel ratio it drew at. */
+  ratio: number;
   partBudget: number;
   parts: { asset: string; calls: number; placeholder: boolean }[];
 }
@@ -562,7 +566,7 @@ export class GameDriver {
         const handle = (window as unknown as { __game?: { renderer(): { frames: number; backend: string } } })
           .__game;
         const probe = handle?.renderer();
-        const enough = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 3;
+        const enough = document.documentElement.dataset.motion === 'reduced' ? 1 : 3;
         return (
           probe !== undefined &&
           (probe.backend === 'none' || (probe.backend !== 'pending' && probe.frames >= enough))

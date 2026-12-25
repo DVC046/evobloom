@@ -109,6 +109,7 @@ p {
 }
 
 .eb-note {
+  overflow-wrap: anywhere;
   font-size: var(--eb-text-sm);
   color: var(--eb-text-dim);
 }
@@ -146,7 +147,7 @@ p {
   transform: scale(0.97);
 }
 
-:is(.eb-button, .eb-icon-button, .eb-toggle, .eb-option, .eb-card):focus-visible {
+:is(.eb-button, .eb-icon-button, .eb-toggle, .eb-option, .eb-card, .eb-slider):focus-visible {
   outline: 3px solid var(--eb-bio-300);
   outline-offset: 2px;
 }
@@ -401,6 +402,71 @@ p {
 
 .eb-option[aria-checked="true"] .eb-option-mark {
   background: var(--eb-accent);
+}
+
+/* Side by side where they fit, one under another where they do not. */
+.eb-options--row {
+  flex-flow: row wrap;
+}
+
+.eb-options--row > .eb-option {
+  flex: 1 1 8.5rem;
+  gap: var(--eb-gap-2);
+}
+
+/* ── Field: a control under its label ─────────────────────────────────────────────────────── */
+
+.eb-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-gap-2);
+}
+
+/* ── Slider: a share in percent ───────────────────────────────────────────────────────────── */
+
+.eb-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--eb-gap-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-slider {
+  appearance: none;
+  inline-size: 100%;
+  block-size: var(--eb-target);
+  margin: 0;
+  border-radius: var(--eb-radius-pill);
+  /* The line itself, 10 px of the touch target's height. */
+  background:
+    linear-gradient(var(--eb-accent), var(--eb-accent)) left center / var(--eb-share) 10px no-repeat,
+    linear-gradient(var(--eb-track), var(--eb-track)) center / 100% 10px no-repeat;
+  cursor: pointer;
+  /* A swipe up or down over it still scrolls the page. */
+  touch-action: pan-y;
+}
+
+[dir="rtl"] .eb-slider {
+  background-position:
+    right center,
+    center;
+}
+
+.eb-slider::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eb-foam-50);
+}
+
+.eb-slider::-moz-range-thumb {
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--eb-foam-50);
 }
 
 /* ── Mutation card: one of the offer (docs/game/13-ui-ux.md#the-mutation-choice) ──────────────── */

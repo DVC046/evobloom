@@ -18,6 +18,11 @@ export function startRatio(deviceRatio: number): number {
   return Math.min(RATIO_MAX, Math.max(RATIO_MIN, deviceRatio || 1));
 }
 
+/** The ratio of a fixed quality: `high` is the device's, `low` the least. `auto` has the governor's. */
+export function fixedRatio(quality: 'high' | 'low', deviceRatio: number): number {
+  return quality === 'high' ? startRatio(deviceRatio) : RATIO_MIN;
+}
+
 /** Counts frames and says when to step the ratio down. */
 export class PixelRatioGovernor {
   ratio: number;

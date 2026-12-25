@@ -60,8 +60,8 @@ migrated. The buttons come with the settings screen (M5).
 ## The profile
 
 Version 2: `settings`, `archive` (`discovered`), `insight`, `research` (node ids), `adaptation`, `species`, `favourite`, `counted`; version 1
-had the first three. A setting that cannot be read falls back alone; anything
-else malformed makes the profile corrupt.
+had the first three. A setting that cannot be read, or is not there yet, falls back alone, so a new
+setting needs no new version; anything else malformed makes the profile corrupt.
 
 **A new version:** raise `PROFILE_VERSION`, change the schema, add `MIGRATIONS[n]` (n → n + 1) and its test. A released migration is
 never edited. Version 0 is what came before the host: the settings alone, in localStorage's `eb.settings`.

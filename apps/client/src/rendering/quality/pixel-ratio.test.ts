@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAP_MS, PixelRatioGovernor, RATIO_MIN, SETTLE, startRatio, WINDOW } from './pixel-ratio';
+import { fixedRatio, GAP_MS, PixelRatioGovernor, RATIO_MIN, SETTLE, startRatio, WINDOW } from './pixel-ratio';
 
 const run = (g: PixelRatioGovernor, frames: number, ms: number) => {
   for (let i = 0; i < frames; i++) g.frame(ms);
@@ -9,6 +9,11 @@ const run = (g: PixelRatioGovernor, frames: number, ms: number) => {
 describe('the pixel ratio', () => {
   it("starts at the device's, between 1 and 2", () => {
     expect([0, 0.75, 1.5, 3].map(startRatio)).toEqual([1, 1, 1.5, 2]);
+  });
+
+  it("is the device's or the least at a fixed quality", () => {
+    expect([1, 1.5, 3].map((device) => fixedRatio('high', device))).toEqual([1, 1.5, 2]);
+    expect([1, 1.5, 3].map((device) => fixedRatio('low', device))).toEqual([1, 1, 1]);
   });
 
   it('holds while frames are short, whatever a hidden tab adds', () => {

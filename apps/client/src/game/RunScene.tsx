@@ -9,6 +9,7 @@ import { usePoolKit } from '../rendering/pool/kit';
 import type { PoolLayout } from '../rendering/pool/layout';
 import { Pool } from '../rendering/pool/Pool';
 import { type Lamp, Lights } from '../rendering/scene/Lights';
+import { useReducedMotion } from '../settings/motion';
 import type { HudFeed } from '../ui/hud/feed';
 import { HudDrive } from '../ui/hud/HudDrive';
 import { poolPoint } from './aim';
@@ -58,7 +59,7 @@ export function RunScene({ session, layout, hud, children }: Props) {
   const kit = usePoolKit();
   const model = useCreatureModel(session.world.body.asset);
   const life = useLife(session.world);
-  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const still = useReducedMotion();
   const focus = useMemo<Focus>(() => ({ x: 0, z: 0, reach: 0 }), []);
   const followed = useMemo<Followed>(() => ({ x: 0, z: 0, vx: 0, vz: 0 }), []);
   const lamps = useMemo<[Lamp, Lamp]>(() => {

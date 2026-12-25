@@ -63,7 +63,7 @@ test('with reduced motion the pool is drawn and then holds still', async ({ page
 });
 
 test('the settings survive a reload, and `?fresh` neither reads nor changes them', async ({ page, game }) => {
-  const chosen = page.getByRole('radio', { checked: true });
+  const chosen = page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { checked: true });
   const openSettings = async (query?: string) => {
     await game.open({ query });
     await page.getByTestId('open-settings').click();
