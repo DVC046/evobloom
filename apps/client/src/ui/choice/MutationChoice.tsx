@@ -74,7 +74,10 @@ export function MutationChoice({ offer, world, device, lesson = null, onChoose, 
     dialog.current?.focus();
     // Cards drawn again are not the one that was selected.
     setSelected(null);
-    const cardAt = (card: number) => dialog.current?.querySelectorAll<HTMLElement>('.eb-card')[card];
+    const cardAt = (card: number) => {
+      const cards = dialog.current?.querySelectorAll<HTMLElement>('.eb-card');
+      return cards?.[card];
+    };
     const onOther = (at: EventTarget | null, selected: number) =>
       at instanceof Element && at.matches('.eb-card') && at !== cardAt(selected);
     const keydown = (e: KeyboardEvent) => {

@@ -1,4 +1,4 @@
-// Accessibility (docs/systems/testing.md#accessibility): every screen passes the automatic check, also with the largest text
+// Accessibility (docs/systems/menus.md#accessibility): every screen passes the automatic check, also with the largest text
 // on the smallest phone in long words, and the menus are gone through by the keyboard alone.
 import type { Page } from '@playwright/test';
 import { accessible, enter, tabTo } from '../fixtures/a11y';

@@ -30,3 +30,13 @@ screen and the results, and goes back to the main screen.
 **Research**, `research/`: a node is bought on a second press; the starting adaptation is chosen in its node, first once bought.
 
 `pnpm e2e collection --all` (main, collection, biomes), `pnpm e2e archive --all` and `pnpm e2e research --all`.
+
+## Accessibility
+
+`pnpm e2e a11y --all` (`a11y.spec.ts`, `fixtures/a11y.ts`) goes through every menu and a run by the keyboard alone, and `accessible(page, where)`
+checks each screen: axe's rules, targets of 44 px, no words cut or out of the window. Again with the largest text, in English and in the pseudo-locale,
+at 360 × 640 on the phone. A new screen joins its way there. `enter(id)` tabs to a control, wants its focus ring and presses it;
+`giveProfile` with `RICH` (`fixtures/profile.ts`) fills every screen.
+
+Two of axe's rules are off, on purpose: `meta-viewport` (the page does not pinch-zoom, since the same fingers steer; the text size is a setting) and
+`page-has-heading-one`. axe cannot measure text over a gradient or the pool: `ui/kit/contrast.test.ts` holds the tokens' contrast.

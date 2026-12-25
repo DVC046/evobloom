@@ -1,4 +1,4 @@
-// The accessibility check of a screen (docs/systems/testing.md#accessibility): axe's rules, and what they do not measure:
+// The accessibility check of a screen (docs/systems/menus.md#accessibility): axe's rules, and what they do not measure:
 // touch targets of 44 px, and nothing cut or out of the window.
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
