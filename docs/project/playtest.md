@@ -268,3 +268,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.D3: `pnpm e2e metrics` (upright phone): nothing kept or sent before the switch, a quit run's batch reaches a routed
   collector after it; the Playtest group looked at (`e2e-settings-metrics.png`). A simulated week of 80 installs through `pnpm collector`
   gives every row of `pnpm metrics` a value. No real collector on a network was tried, nor a build with `VITE_METRICS_URL`.
+- 2026-12-25 M5.D4: two real releases (0.1.0-2acdf8c, 0.1.0-ad915ea; 3.9 MB, 73 s with `check:fast`) packed, put live in `releases/live` and rolled
+  back: the live folder was the first one's, file for file. `pnpm e2e release`: a player whose profile version 2 wrote goes to a second release and back,
+  the profile migrated and kept (one build under two names). `pnpm e2e offline` passes beside it. Not tried: a real host, CI's new job.
