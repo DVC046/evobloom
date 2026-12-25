@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_warn",
+  "kind": "cue",
+  "on": "warning_started",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "triangle",
+        "hz": 440,
+        "bend": {
+          "cents": 100,
+          "ms": 130
+        }
+      },
+      "notes": [
+        {
+          "at": 0,
+          "semitones": 0
+        },
+        {
+          "at": 150,
+          "semitones": 5
+        }
+      ],
+      "gain": 0.6,
+      "env": {
+        "attack": 18,
+        "hold": 90,
+        "decay": 90
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "square",
+        "hz": 440,
+        "bend": {
+          "cents": 100,
+          "ms": 130
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 2200,
+        "q": 0.7
+      },
+      "notes": [
+        {
+          "at": 0,
+          "semitones": 0
+        },
+        {
+          "at": 150,
+          "semitones": 5
+        }
+      ],
+      "gain": 0.12,
+      "env": {
+        "attack": 18,
+        "hold": 90,
+        "decay": 90
+      }
+    }
+  ],
+  "placed": true,
+  "jitter": {
+    "cents": 30,
+    "gain": 0
+  }
+}

@@ -229,3 +229,6 @@ For people to check: marked `CHECK`.
   so it is `GENTLE_SEED`. The lessons over the golden runs: each of the five done in one at least; a watched run keeps its hash.
 - 2026-12-25 M5.C6: `pnpm e2e` `flow`, `run`, `pools`, `research` and `hud` (upright phone): all pass. Two visits without `?seed=` drew two seeds,
   and the second's run replayed in Node to the page's hash.
+- 2026-12-25 M5.B1: `pnpm e2e sounds` and `ui-gallery` (upright phone): the 14 recipes render, none silent or clipping, the warning over
+  twice as loud as the bed and the music; the gallery plays each. Measured, not listened to: nobody has heard them yet.
+- CHECK `/?gallery`, Sounds, by ear and on a phone's speaker (M5.G1): is each pleasant, are the six chimes told apart.

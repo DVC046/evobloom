@@ -1,0 +1,104 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_mutation",
+  "kind": "cue",
+  "on": "mutated",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 523,
+        "fm": {
+          "ratio": 3.5,
+          "depth": 1.2
+        }
+      },
+      "notes": [
+        {
+          "at": 0,
+          "semitones": 0
+        },
+        {
+          "at": 140,
+          "semitones": 7
+        },
+        {
+          "at": 290,
+          "semitones": 12
+        }
+      ],
+      "gain": 0.34,
+      "env": {
+        "attack": 4,
+        "hold": 40,
+        "decay": 950
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 262
+      },
+      "gain": 0.16,
+      "env": {
+        "attack": 40,
+        "hold": 120,
+        "decay": 900
+      }
+    }
+  ],
+  "by": {
+    "kind": "family",
+    "timbres": {
+      "mobility": {
+        "semitones": 2,
+        "fm": {
+          "ratio": 2,
+          "depth": 0.8
+        }
+      },
+      "defense": {
+        "semitones": -5,
+        "fm": {
+          "ratio": 1.4,
+          "depth": 1.6
+        }
+      },
+      "absorption": {
+        "wave": "triangle",
+        "fm": {
+          "ratio": 1,
+          "depth": 0.7
+        }
+      },
+      "sensory": {
+        "semitones": 5,
+        "fm": {
+          "ratio": 5,
+          "depth": 0.6
+        }
+      },
+      "energy": {
+        "semitones": 4,
+        "fm": {
+          "ratio": 7,
+          "depth": 1.8
+        }
+      },
+      "symbiosis": {
+        "semitones": -2,
+        "wave": "triangle",
+        "fm": {
+          "ratio": 2.5,
+          "depth": 0.5
+        }
+      }
+    }
+  },
+  "duck": {
+    "gain": 0.35,
+    "ms": 1200
+  }
+}

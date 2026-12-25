@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_ui_tap",
+  "kind": "cue",
+  "on": "ui_tap",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 880,
+        "bend": {
+          "cents": -400,
+          "ms": 40
+        }
+      },
+      "gain": 0.22,
+      "env": {
+        "attack": 2,
+        "hold": 0,
+        "decay": 50
+      }
+    }
+  ],
+  "jitter": {
+    "cents": 25,
+    "gain": 0.05
+  }
+}

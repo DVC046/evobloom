@@ -75,10 +75,10 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 ### M5.C1 · Audio in the game
 - lane: C · size: M · needs: M5.B1, M5.C2
 - touches: apps/client/src/audio/**, apps/client/src/game/session.ts, apps/client/src/ui/kit/**
-- read: docs/systems/settings.md · docs/game/12-audio.md#rules · docs/architecture/technical-design.md#audio · docs/game/compendium/ui-and-audio.md#sounds
-- do: The synthesiser for recipes, buses (music, effects, ambience) on the volumes and mute of M5.C2, positions from the world (an
+- read: docs/systems/settings.md · docs/game/12-audio.md#rules · docs/systems/audio.md · docs/game/compendium/ui-and-audio.md#sounds
+- do: Play the recipes with the synthesiser of M5.B1 (a cue by its `on`, never by id): buses (music, effects, ambience) on the volumes and mute of M5.C2, positions from the world (an
   event's three sounds: `eventSoundOf` in `ui/hud/sounds.ts`), ducking under the mutation chime, a click on every kit button;
-  nothing before the first touch, a hidden tab and a paused run are silent. Write `docs/systems/audio.md`.
+  nothing before the first touch, a hidden tab and a paused run are silent. Complete `docs/systems/audio.md`.
 - done when: An e2e spec sees each event of the table start its sound, none before a touch, none when muted; the warning is louder
   than the music in a rendered mix. (Ten minutes on a phone's speaker: M5.G1.)
 
@@ -195,7 +195,8 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the `mvp` debt decided. **The director:** picks the static host and a
   domain; then the deploy, CI on every push (`ci.yml`). On a real Android phone and an iPhone: installed, a run in flight mode, 60 fps
-  and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker (warnings win over music). A stranger
+  and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker (warnings win over music; every
+  recipe by ear in `/?gallery`, the six chimes told apart). A stranger
   names each danger from a still. The metrics' wording and data reviewed by whoever answers for data protection. Then a closed circle
   of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. What follows: docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**

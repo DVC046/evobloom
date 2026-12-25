@@ -1,0 +1,69 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_grow",
+  "kind": "cue",
+  "on": "grew",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "triangle",
+        "hz": 262,
+        "bend": {
+          "cents": 500,
+          "ms": 380
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 300,
+        "q": 1,
+        "sweep": {
+          "hz": 2400,
+          "ms": 380
+        }
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 220,
+        "hold": 40,
+        "decay": 200
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sawtooth",
+        "hz": 393,
+        "detune": 8,
+        "bend": {
+          "cents": 500,
+          "ms": 380
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 250,
+        "q": 1,
+        "sweep": {
+          "hz": 1800,
+          "ms": 380
+        }
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 240,
+        "hold": 20,
+        "decay": 200
+      }
+    }
+  ],
+  "jitter": {
+    "cents": 20,
+    "gain": 0.05
+  },
+  "by": {
+    "kind": "size_class",
+    "semitones": -2
+  }
+}

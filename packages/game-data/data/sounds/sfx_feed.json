@@ -1,0 +1,33 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_feed",
+  "kind": "cue",
+  "on": "fed",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 620,
+        "bend": {
+          "cents": 500,
+          "ms": 60
+        }
+      },
+      "gain": 0.35,
+      "env": {
+        "attack": 4,
+        "hold": 10,
+        "decay": 90
+      }
+    }
+  ],
+  "jitter": {
+    "cents": 120,
+    "gain": 0.15
+  },
+  "by": {
+    "kind": "size_class",
+    "semitones": -3
+  }
+}

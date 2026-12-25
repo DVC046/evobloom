@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_energy",
+  "kind": "cue",
+  "on": "energy_collected",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "triangle",
+        "hz": 1175
+      },
+      "gain": 0.4,
+      "env": {
+        "attack": 2,
+        "hold": 0,
+        "decay": 220
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 2350
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 2,
+        "hold": 0,
+        "decay": 120
+      }
+    }
+  ],
+  "jitter": {
+    "cents": 60,
+    "gain": 0.1
+  },
+  "echo": {
+    "ms": 130,
+    "feedback": 0.35,
+    "gain": 0.4
+  }
+}

@@ -1,7 +1,18 @@
 // The interface kit in a screen class: every piece on one page, for the agent to read.
 import { expect, test } from '../fixtures/test';
 
-const PIECES = ['buttons', 'chips', 'meters', 'panels', 'mutations', 'toggles', 'group', 'icons', 'pictures'];
+const PIECES = [
+  'buttons',
+  'chips',
+  'meters',
+  'panels',
+  'mutations',
+  'toggles',
+  'group',
+  'sounds',
+  'icons',
+  'pictures',
+];
 
 test('the gallery shows every kit piece within the window', async ({ page, game, shot }) => {
   await game.open({ query: 'gallery' });

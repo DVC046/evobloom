@@ -4,5 +4,6 @@ export * from './lesson';
 export * from './locale';
 export * from './profile';
 export * from './run-file';
+export * from './sound';
 export * from './species';
 export * from './summary';

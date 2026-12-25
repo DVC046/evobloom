@@ -4,6 +4,7 @@
 import { BIOMES, MUTATIONS, ORGANISMS } from '@eb/game-data';
 import { useState } from 'react';
 import { useFlow } from '../../app/flow';
+import { GallerySounds } from '../../audio/GallerySounds';
 import { useT } from '../../i18n/i18n';
 import { ICON_NAMES, Icon } from '../kit/icons';
 import {
@@ -118,6 +119,11 @@ export default function Gallery() {
               onChange={(value) => setSize(value)}
             />
           </Group>
+        </div>
+
+        <div className="eb-stack" data-piece="sounds">
+          <p className="eb-label">{t('ui.gallery.sounds')}</p>
+          <GallerySounds />
         </div>
 
         <div className="eb-stack" data-piece="icons">

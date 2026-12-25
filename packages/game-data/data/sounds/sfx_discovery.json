@@ -1,0 +1,75 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_discovery",
+  "kind": "cue",
+  "on": "discovered",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "triangle",
+        "hz": 587
+      },
+      "notes": [
+        {
+          "at": 0,
+          "semitones": 0
+        },
+        {
+          "at": 120,
+          "semitones": 4
+        },
+        {
+          "at": 240,
+          "semitones": 7
+        },
+        {
+          "at": 360,
+          "semitones": 12
+        }
+      ],
+      "gain": 0.26,
+      "env": {
+        "attack": 12,
+        "hold": 40,
+        "decay": 520
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 1174
+      },
+      "notes": [
+        {
+          "at": 0,
+          "semitones": 0
+        },
+        {
+          "at": 120,
+          "semitones": 4
+        },
+        {
+          "at": 240,
+          "semitones": 7
+        },
+        {
+          "at": 360,
+          "semitones": 12
+        }
+      ],
+      "gain": 0.08,
+      "env": {
+        "attack": 30,
+        "hold": 40,
+        "decay": 600
+      }
+    }
+  ],
+  "echo": {
+    "ms": 240,
+    "feedback": 0.3,
+    "gain": 0.3
+  }
+}

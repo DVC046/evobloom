@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_hurt",
+  "kind": "cue",
+  "on": "damaged",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sine",
+        "hz": 190,
+        "bend": {
+          "cents": -1200,
+          "ms": 140
+        }
+      },
+      "gain": 0.6,
+      "env": {
+        "attack": 3,
+        "hold": 20,
+        "decay": 170
+      }
+    },
+    {
+      "source": {
+        "kind": "noise",
+        "color": "pink"
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 900,
+        "q": 0.7,
+        "sweep": {
+          "hz": 250,
+          "ms": 120
+        }
+      },
+      "gain": 0.5,
+      "env": {
+        "attack": 2,
+        "hold": 10,
+        "decay": 120
+      }
+    }
+  ],
+  "jitter": {
+    "cents": 80,
+    "gain": 0.1
+  },
+  "by": {
+    "kind": "size_class",
+    "semitones": -1
+  }
+}

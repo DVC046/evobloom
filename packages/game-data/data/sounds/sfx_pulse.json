@@ -1,0 +1,56 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_pulse",
+  "kind": "cue",
+  "on": "pulse_fired",
+  "voices": [
+    {
+      "source": {
+        "kind": "noise",
+        "color": "white"
+      },
+      "filter": {
+        "type": "bandpass",
+        "hz": 3200,
+        "q": 1.5,
+        "sweep": {
+          "hz": 500,
+          "ms": 170
+        }
+      },
+      "gain": 0.6,
+      "env": {
+        "attack": 2,
+        "hold": 20,
+        "decay": 170
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "square",
+        "hz": 330,
+        "bend": {
+          "cents": -1900,
+          "ms": 160
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 1500,
+        "q": 0.7
+      },
+      "gain": 0.12,
+      "env": {
+        "attack": 2,
+        "hold": 10,
+        "decay": 170
+      }
+    }
+  ],
+  "placed": true,
+  "jitter": {
+    "cents": 100,
+    "gain": 0.1
+  }
+}

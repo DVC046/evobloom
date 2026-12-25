@@ -1,0 +1,75 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "mus_pools",
+  "kind": "loop",
+  "bus": "music",
+  "biome": "primordial_pools",
+  "during": ["title", "run"],
+  "repeats": [
+    {
+      "voices": [
+        {
+          "source": {
+            "kind": "tone",
+            "wave": "triangle",
+            "hz": 147,
+            "detune": -5
+          },
+          "filter": {
+            "type": "lowpass",
+            "hz": 900,
+            "q": 0.7
+          },
+          "gain": 0.06,
+          "env": {
+            "attack": 2800,
+            "hold": 1500,
+            "decay": 5000
+          }
+        },
+        {
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "hz": 294,
+            "detune": 5
+          },
+          "gain": 0.03,
+          "env": {
+            "attack": 3200,
+            "hold": 1200,
+            "decay": 4800
+          }
+        }
+      ],
+      "every": {
+        "min": 6500,
+        "max": 9500
+      },
+      "semitones": [0, 2, 4, 7, 9, 12],
+      "together": 2
+    },
+    {
+      "voices": [
+        {
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "hz": 587
+          },
+          "gain": 0.03,
+          "env": {
+            "attack": 900,
+            "hold": 300,
+            "decay": 3800
+          }
+        }
+      ],
+      "every": {
+        "min": 2800,
+        "max": 7500
+      },
+      "semitones": [-5, -3, 0, 2, 4, 7, 9]
+    }
+  ]
+}

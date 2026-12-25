@@ -14,6 +14,7 @@ import {
   Organism,
   Research,
   Resource,
+  Sound,
   Synergy,
 } from '@eb/shared/schemas';
 import type { z } from 'zod';
@@ -60,6 +61,7 @@ export const KINDS: Kind[] = [
   kind('objectives', 'Objective', Objective, 'OBJECTIVES', 'objective'),
   kind('research', 'Research', Research, 'RESEARCH', 'research'),
   kind('lessons', 'Lesson', Lesson, 'LESSONS', 'lesson'),
+  kind('sounds', 'Sound', Sound, 'SOUNDS', 'sound'),
 ];
 
 /** Extra JSON Schemas for files that are not content kinds. */

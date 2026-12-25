@@ -1,9 +1,19 @@
 // References between content kinds (golden rule 2): every id a file names exists, every biome can
-// make a map (a start and a goal module), and research opens each mutation that waits for it, once. Reads the
-// data files directly, as content.ts does.
+// make a map (a start and a goal module), research opens each mutation that waits for it, once, and every
+// moment that sounds has one cue. Reads the data files directly, as content.ts does.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Biome, EcoEvent, MapModule, Mutation, Organism, Research, Synergy } from '@eb/shared/schemas';
+import {
+  type Biome,
+  type EcoEvent,
+  type MapModule,
+  type Mutation,
+  type Organism,
+  type Research,
+  type Sound,
+  SoundMoment,
+  type Synergy,
+} from '@eb/shared/schemas';
 import type { Problem } from './content.ts';
 import { GAME_DATA } from './paths.ts';
 
@@ -62,6 +72,16 @@ export function referenceProblems(): Problem[] {
     const roles = new Set(modules.filter((m) => m.entry.biome === entry.id).map((m) => m.entry.role));
     for (const role of ['start', 'goal'] as const)
       if (!roles.has(role)) problems.push({ file, problem: `no ${role} module of this biome` });
+  }
+  const sounds = load<Sound>('sounds');
+  for (const { file, entry } of sounds) if (entry.kind === 'loop') need(file, biomes, entry.biome, 'biome');
+  for (const moment of SoundMoment.options) {
+    const cues = sounds.filter((s) => s.entry.kind === 'cue' && s.entry.on === moment).length;
+    if (cues !== 1)
+      problems.push({
+        file: join(GAME_DATA, 'data', 'sounds'),
+        problem: `${cues} cues for "${moment}", not 1`,
+      });
   }
   return problems;
 }

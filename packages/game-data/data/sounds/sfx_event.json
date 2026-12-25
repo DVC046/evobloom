@@ -1,0 +1,82 @@
+{
+  "$schema": "../../schemas/sound.json",
+  "id": "sfx_event",
+  "kind": "cue",
+  "on": "event_warned",
+  "voices": [
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sawtooth",
+        "hz": 196,
+        "detune": -7,
+        "bend": {
+          "cents": 100,
+          "ms": 900
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 420,
+        "q": 1,
+        "sweep": {
+          "hz": 1100,
+          "ms": 900
+        }
+      },
+      "gain": 0.24,
+      "env": {
+        "attack": 450,
+        "hold": 500,
+        "decay": 1100
+      }
+    },
+    {
+      "source": {
+        "kind": "tone",
+        "wave": "sawtooth",
+        "hz": 294,
+        "detune": 7,
+        "bend": {
+          "cents": 100,
+          "ms": 900
+        }
+      },
+      "filter": {
+        "type": "lowpass",
+        "hz": 420,
+        "q": 1,
+        "sweep": {
+          "hz": 1100,
+          "ms": 900
+        }
+      },
+      "gain": 0.16,
+      "env": {
+        "attack": 550,
+        "hold": 400,
+        "decay": 1100
+      }
+    }
+  ],
+  "placed": true,
+  "by": {
+    "kind": "event_kind",
+    "timbres": {
+      "bloom": {
+        "semitones": 4,
+        "wave": "triangle"
+      },
+      "migration": {
+        "semitones": -3
+      },
+      "surge": {
+        "semitones": 7,
+        "fm": {
+          "ratio": 2,
+          "depth": 0.6
+        }
+      }
+    }
+  }
+}
