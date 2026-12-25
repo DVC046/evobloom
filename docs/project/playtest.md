@@ -248,3 +248,5 @@ For people to check: marked `CHECK`.
   the fixed stick (large, left: full speed only past its reach), the fixed stick steers a run, the settings open over a paused run that
   stands still and goes on; a profile exported from one fresh profile loads into another (settings, language) after a confirmation, a
   foreign and an edited file are refused with their texts. `input` and `hud` (upright phone) pass. Vibration is not felt here (M5.G1).
+- 2026-12-25 M5.C4: `pnpm e2e lessons --all`: 23 pass (touch does not apply on the desktop). Looked at in each layout and the pseudo-locale. Found and
+  fixed: line and event together lay over the creature; a mouse press on Skip was lost as the line changed its width.

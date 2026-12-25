@@ -135,9 +135,9 @@ const EVENT_ICON: Record<EventBanner['kind'], IconName> = {
 
 /**
  * The event of the pool: its icon, its name and how soon, and while it warns its one line. Read out as it warns and
- * as it begins; the countdown is not.
+ * as it begins; the countdown is not. `brief`, over a lesson's line: without its own, or the two would lie over the creature.
  */
-function EventLine({ feed }: { feed: HudFeed }) {
+function EventLine({ feed, brief }: { feed: HudFeed; brief: boolean }) {
   const t = useT();
   const event = useStore(feed.store, (s) => s.event);
   if (!event) return null;
@@ -145,7 +145,12 @@ function EventLine({ feed }: { feed: HudFeed }) {
   return (
     <div
       key={`${id}:${phase}`}
-      className={cx('eb-hud-event', `eb-hud-event--${kind}`, phase === 'begun' && 'eb-hud-event--begun')}
+      className={cx(
+        'eb-hud-event',
+        `eb-hud-event--${kind}`,
+        phase === 'begun' && 'eb-hud-event--begun',
+        brief && 'eb-hud-event--brief',
+      )}
       data-testid="hud-event"
       data-event={id}
       data-phase={phase}
@@ -157,7 +162,7 @@ function EventLine({ feed }: { feed: HudFeed }) {
           {t(`ui.hud.event.${phase}`, { seconds })}
         </span>
       </span>
-      {phase === 'warned' ? <span className="eb-hud-event-hint">{t(hint)}</span> : null}
+      {phase === 'warned' && !brief ? <span className="eb-hud-event-hint">{t(hint)}</span> : null}
     </div>
   );
 }
@@ -368,7 +373,7 @@ export function Hud({
           {/* Under the bar, one under the other: the event, a synergy's line, the lesson. */}
           <div className="eb-hud-notes">
             <div className="eb-hud-event-slot" role="status">
-              <EventLine feed={feed} />
+              <EventLine feed={feed} brief={lesson !== null} />
             </div>
             <SynergyLine feed={feed} />
             <LessonLine lesson={lesson} device={device} onSkip={onSkipLesson} />

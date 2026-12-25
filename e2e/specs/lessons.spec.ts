@@ -32,6 +32,10 @@ const misplaced = (page: Page) =>
       if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
         wrong.push(`covers ${part.className}`);
     }
+    // Nor over the creature, which the camera keeps in the middle.
+    const mark = document.querySelector('[data-mark="creature"]')?.getBoundingClientRect();
+    if (mark && a.bottom > mark.top + mark.height / 4 && a.top < mark.bottom)
+      wrong.push('covers the creature');
     return wrong;
   });
 

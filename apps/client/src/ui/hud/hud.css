@@ -157,6 +157,10 @@
   box-shadow: none;
 }
 
+.eb-hud-event--brief {
+  padding-block: var(--eb-gap-1);
+}
+
 .eb-hud-event-head {
   display: flex;
   flex-wrap: wrap;
@@ -223,14 +227,15 @@
 .eb-hud-lesson-slot {
   display: flex;
   justify-content: center;
-  max-inline-size: 100%;
+  inline-size: 100%;
 }
 
 .eb-hud-lesson {
   display: flex;
   align-items: center;
   gap: var(--eb-gap-3);
-  max-inline-size: min(100%, 480px);
+  /* One width for every line: a press on Skip may change the device and with it the line, and the button stays under it. */
+  inline-size: min(100%, 560px);
   padding: var(--eb-gap-1) var(--eb-gap-1) var(--eb-gap-1) var(--eb-gap-4);
   border: 1px solid var(--eb-accent);
   border-radius: var(--eb-radius-md);
@@ -241,13 +246,33 @@
 }
 
 .eb-hud-lesson > [role="status"] {
+  flex: 1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
 .eb-hud-lesson-skip {
   flex: none;
+  padding-inline: var(--eb-gap-3);
+  font-size: var(--eb-text-sm);
   pointer-events: auto;
+}
+
+/* Upright, two lines at most stand over the creature (three in a longer language). */
+[data-layout="column"] .eb-hud-lesson {
+  font-size: var(--eb-text-sm);
+}
+
+/* A phone on its side has little height over the creature: the event and the line stand side by side. */
+[data-layout="sideways"] .eb-hud[data-lit] .eb-hud-notes {
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+[data-layout="sideways"] .eb-hud-lesson-slot {
+  flex: 0 1 560px;
+  min-inline-size: 0;
 }
 
 /* What the line is about, lit: a part of the HUD … */

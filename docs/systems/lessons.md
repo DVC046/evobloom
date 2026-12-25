@@ -25,7 +25,18 @@ lesson never writes the world: a watched golden run ends on its hash.
 file) on `GENTLE_SEED`: the biome's calm lasts `GENTLE_CALM` (3,600 steps) at least. The origin hashes it only when on, so older runs
 keep theirs. A page that names its own seed plays as it says.
 
+## On screen
+
+- `Session` takes the run's `Teaching` (`teachingOf`, samples.ts), calls `teach` after each step and tells its listeners when `lesson` or
+  `learned` changes. `RunScreen` saves each lesson as it is learned. A page that names its seed or sample has no lessons.
+- The line (`LessonLine`, Hud.tsx) stands under the bar, below an event, with a Skip button; `lineOf` picks the text for the device used
+  last. Its width is fixed: a press on Skip may change the device and so the text, and the button must stay under the press.
+- While it shows, an event that warns leaves its hint out, and on a phone on its side the two stand side by side: neither covers the creature.
+- What it is about: a part of the HUD glows (`data-lit`), a thing in the pool gets four corners (`markOf`, lesson.ts), never a ring, which
+  means danger there. The offer's line takes the place of the choice's hint and the cards glow; it has no Skip, taking a card ends it.
+
 ## Tests
 
 `lessons.test.ts`: each lesson done in a golden run, one line at a time, a skip never blocks, `within` and `shown`, the profile's
-lessons never show; every scripted player wins `GENTLE_SEED` unhurt. `recorder.test.ts`: a gentle run saved replays to its hash.
+lessons never show; every scripted player wins `GENTLE_SEED` unhurt. `recorder.test.ts`: a gentle run saved replays to its hash. `lesson.test.ts` (client): the line, the mark, the session. `e2e lessons`: a new
+profile learns all five by touch and by keys, its next run shows none; the line's place on every screen.
