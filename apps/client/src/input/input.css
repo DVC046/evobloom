@@ -23,6 +23,20 @@
   pointer-events: none;
 }
 
+/* Where the fixed stick stands (the settings): a lower corner, clear of the edge and the safe area. Not drawn. */
+.eb-stick-dock {
+  position: absolute;
+  inset-block-end: calc(env(safe-area-inset-bottom) + var(--eb-gap-5));
+  right: calc(env(safe-area-inset-right) + var(--eb-gap-5));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.eb-stick-dock[data-side="left"] {
+  right: auto;
+  left: calc(env(safe-area-inset-left) + var(--eb-gap-5));
+}
+
 .eb-stick[hidden] {
   display: none;
 }

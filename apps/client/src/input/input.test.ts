@@ -111,6 +111,26 @@ describe('the thumb', () => {
     expect(input.stick).toBeNull();
   });
 
+  it('steers the fixed stick from its corner, wherever it lands', () => {
+    input.configure('fixed', 1);
+    input.anchor = () => ({ x: 300, y: 760 });
+    pointer('pointerdown', 'touch', 100, 700);
+    expect(input.stick?.from).toEqual({ x: 300, y: 760 });
+    pointer('pointermove', 'touch', 400, 760);
+    expect(frame()).toEqual(EAST);
+    pointer('pointerup', 'touch', 400, 760, { buttons: 0 });
+    expect(input.stick).toBeNull();
+  });
+
+  it('needs the reach of its size for full speed', () => {
+    input.configure('stick', 1.5);
+    pointer('pointerdown', 'touch', 100, 700);
+    pointer('pointermove', 'touch', 148, 700);
+    expect(frame().x).toBeLessThan(127);
+    pointer('pointermove', 'touch', 172, 700);
+    expect(frame().x).toBe(127);
+  });
+
   it('is one: a second finger neither steers nor stops the first', () => {
     pointer('pointerdown', 'touch', 100, 700);
     pointer('pointermove', 'touch', 160, 700);

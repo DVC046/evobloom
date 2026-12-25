@@ -30,6 +30,14 @@ export const Settings = z.object({
   textSize: z.enum(['normal', 'large', 'largest']).catch('normal'),
   /** Patterns beside the colours that mean something. */
   patterns: z.boolean().catch(false),
+  /** What a thumb does: a stick where it lands, the creature swims to it, or a stick fixed in a lower corner. */
+  touch: z.enum(['stick', 'follow', 'fixed']).catch('stick'),
+  /** How far a thumb goes on the stick for full speed, and how big the stick is drawn. */
+  stickSize: z.enum(['small', 'normal', 'large']).catch('normal'),
+  /** The fixed stick in the lower left corner rather than the right. */
+  leftHanded: z.boolean().catch(false),
+  /** A short buzz when hurt and when a mutation grows, where the device can. */
+  vibration: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof Settings>;
 

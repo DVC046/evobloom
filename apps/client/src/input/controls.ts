@@ -9,8 +9,12 @@ export const CONTROLS = {
   aim: { dead: 0.15, full: 1.5 },
 } as const;
 
-/** What a thumb does: a stick where it lands, or the creature swims to where it is held. */
-export type TouchMode = 'stick' | 'follow';
+/** What a thumb does: a stick where it lands, the creature swims to where it is held, or a stick fixed in a corner. */
+export type TouchMode = 'stick' | 'follow' | 'fixed';
+
+/** The stick's size setting: its full reach, and the stick drawn, scaled by this. */
+export const STICK_SCALE = { small: 0.75, normal: 1, large: 1.35 } as const;
+export type StickSize = keyof typeof STICK_SCALE;
 
 export interface Vec {
   x: number;
@@ -25,8 +29,9 @@ function ramp(x: number, y: number, { dead, full }: { dead: number; full: number
   return { x: (x / length) * strength, y: (y / length) * strength };
 }
 
-/** The move of a thumb (x, y) pixels from where it landed. */
-export const stickMove = (x: number, y: number): Vec => ramp(x, y, CONTROLS.stick);
+/** The move of a thumb (x, y) pixels from the stick's middle; `scale` sizes the stick (STICK_SCALE). */
+export const stickMove = (x: number, y: number, scale = 1): Vec =>
+  ramp(x, y, { dead: CONTROLS.stick.dead, full: CONTROLS.stick.full * scale });
 
 /** The move towards a place (x, y) world units from the creature. */
 export const aimMove = (x: number, y: number): Vec => ramp(x, y, CONTROLS.aim);

@@ -24,6 +24,10 @@ const STILL: Vec = { x: 0, y: 0 };
 
 export class InputState {
   touchMode: TouchMode = 'stick';
+  /** The stick's full reach is `CONTROLS.stick.full` times this (STICK_SCALE). */
+  stickScale = 1;
+  /** Where the fixed stick stands, in client pixels: asked as a thumb lands in `fixed` mode. */
+  anchor: (() => Vec | null) | null = null;
   private used: Device;
   private pointer: Held | null = null;
   private readonly keys = new Set<string>();
@@ -46,9 +50,17 @@ export class InputState {
     return this.pointer;
   }
 
-  /** The stick to draw: only a thumb in stick mode has one. */
+  /** The stick to draw: only a thumb has one, in stick or fixed mode. */
   get stick(): Held | null {
-    return this.pointer?.device === 'touch' && this.touchMode === 'stick' ? this.pointer : null;
+    return this.pointer?.device === 'touch' && this.touchMode !== 'follow' ? this.pointer : null;
+  }
+
+  /** How a thumb plays from now on (the settings); a thumb down keeps where it landed until it lifts. */
+  configure(touchMode: TouchMode, stickScale: number): void {
+    if (this.touchMode === touchMode && this.stickScale === stickScale) return;
+    this.touchMode = touchMode;
+    this.stickScale = stickScale;
+    this.tell();
   }
 
   /** Called when the device or the steering pointer changed. */
@@ -71,7 +83,9 @@ export class InputState {
   /** A pointer lands on the play area. False when another one steers already: one thumb plays. */
   point(id: number, device: 'touch' | 'mouse', x: number, y: number): boolean {
     if (this.pointer) return false;
-    this.pointer = { id, device, from: { x, y }, at: { x, y } };
+    // The fixed stick steers from its own middle, wherever the thumb lands.
+    const from = (device === 'touch' && this.touchMode === 'fixed' && this.anchor?.()) || { x, y };
+    this.pointer = { id, device, from, at: { x, y } };
     this.used = device;
     this.tell();
     return true;
@@ -126,7 +140,7 @@ export class InputState {
   private move(aim: Aim): Vec {
     const p = this.pointer;
     if (!p || (this.keys.size > 0 && this.used === 'keys')) return keysMove(this.keys);
-    if (this.stick) return stickMove(p.at.x - p.from.x, p.at.y - p.from.y);
+    if (this.stick) return stickMove(p.at.x - p.from.x, p.at.y - p.from.y, this.stickScale);
     const to = aim(p.at.x, p.at.y);
     return to ? aimMove(to.x, to.y) : STILL;
   }

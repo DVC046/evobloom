@@ -1,5 +1,5 @@
-// The input bench (development, `/?input`, `/?input=follow`): a marker driven by the same frames a run
-// gets, 60 a second, on flat water of 40 pixels a unit. Its place and last frame are data attributes.
+// The input bench (development: `/?input`, `/?input=follow`, `/?input=fixed`; else the settings' touch): a marker
+// driven by the same frames a run gets, 60 a second, on flat water of 40 pixels a unit. Its place and last frame are data attributes.
 import { type InputFrame, moveVector } from '@eb/game-core';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFlow } from '../app/flow';
@@ -17,11 +17,9 @@ export default function InputBench() {
   const t = useT();
   const go = useFlow((s) => s.go);
   const marker = useRef<HTMLDivElement>(null);
-  const input = useMemo(() => {
-    const state = new InputState(likelyDevice());
-    if (new URLSearchParams(location.search).get('input') === 'follow') state.touchMode = 'follow';
-    return state;
-  }, []);
+  const input = useMemo(() => new InputState(likelyDevice()), []);
+  const mode = new URLSearchParams(location.search).get('input');
+  const touchMode = mode === 'follow' || mode === 'fixed' ? mode : undefined;
 
   useEffect(() => {
     const at = { x: 0, y: 0 };
@@ -59,7 +57,7 @@ export default function InputBench() {
   return (
     <div className="eb-bench">
       <div ref={marker} className="eb-bench-marker" data-testid="marker" />
-      <PlayArea input={input} />
+      <PlayArea input={input} touchMode={touchMode} />
       <div className="eb-bench-hud">
         <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={() => go('title')} />
       </div>

@@ -1,7 +1,10 @@
-// What the run sounds like: every event it heard in the last frame, from its place round the creature.
+// What the run sounds like: every event it heard in the last frame, from its place round the creature. The
+// vibration rides along (platform/vibration.ts): the same frame, felt.
 import { useFrame } from '@react-three/fiber';
 import { useEffect } from 'react';
 import type { Session } from '../game/session';
+import { buzzOf, vibrate } from '../platform/vibration';
+import { useSettings } from '../settings/settings';
 import { hear, setPaused, setPool } from './audio';
 import { momentOf } from './moments';
 import { heardFrom } from './place';
@@ -24,6 +27,8 @@ export function RunAudio({ session }: { session: Session }) {
       const m = momentOf(e, world);
       if (m) hear(m.on, m.about, heardFrom(m.x - view.x, m.y - view.y, m.poolWide));
     }
+    const buzz = heard.length > 0 && useSettings.getState().vibration ? buzzOf(heard) : null;
+    if (buzz) vibrate(buzz);
   });
   return null;
 }
