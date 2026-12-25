@@ -102,6 +102,11 @@ export interface RunStart {
 
 /** A gentle run's calm before the first event may come (steps): a minute to learn to swim, eat and grow. */
 export const GENTLE_CALM = 3600;
+/**
+ * The pool by seed a first run plays (the client's `seeded` sample): every scripted player wins it unhurt, in a minute
+ * or two (lessons.test.ts holds it there). A change of the map's modules may call for another.
+ */
+export const GENTLE_SEED = 9;
 
 export interface World {
   readonly map: WorldMap;
