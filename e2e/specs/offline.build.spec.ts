@@ -1,6 +1,6 @@
 // The production build (project `build`, `vite preview`): after one visit a run plays with the network off,
 // every file from the service worker; a new version waits for a restart, never shows during a run, and
-// takes over whole (docs/systems/client.md#offline). `pnpm e2e offline`.
+// takes over whole (docs/systems/offline.md). `pnpm e2e offline`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';

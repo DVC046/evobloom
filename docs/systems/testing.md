@@ -52,18 +52,17 @@ by side on one dev server; a spec that measures time runs with `-j 1`.
 | `tablet` | 820 × 1180, touch | `wide` |
 | `desktop` | 1440 × 900, mouse and keyboard | `docked` |
 | `webgl2` | the phone with `gl: 'webgl2'`: every page gets `?gl=webgl2` | `column` |
-| `build` | the phone on a production build (`vite preview`, `.build/e2e-client-s<slot>`, port `5497 + 10 × DEV_SLOT`): only `*.build.spec.ts` | `column` |
+| `build` | a production build: `*.build.spec.ts` (offline.md#testing) | `column` |
 
 `playwright.config.ts` starts its own client on a dedicated port (`5495 + 10 × DEV_SLOT`), so a run never meets
 `pnpm dev`; `teardown.ts` frees those ports (Windows keeps
 pnpm's children). Locally it drives the installed Chrome with its GPU, always headless (`E2E_HEADED=1` to watch); CI
-drives Chromium on SwiftShader. `pnpm e2e` starts only the servers its specs need (`E2E_SERVERS`: `dev`, `build`, or both with
-`--all`); a build spec named alone runs on `build`. A build has no dev handle: its specs drive the page as a player does.
+drives Chromium on SwiftShader.
 
 `fixtures/test.ts`: every spec imports `test` from it. It fails any test that logs a page or console error, gives each
 spec a `game` and `shot(name)`, which writes `screenshots/e2e-<name>.png` (`-<project>` added off the phone).
 `fixtures/film.ts`: `shot(name, await film(page, count, every, act))` writes many moments of the canvas as one strip, to judge motion (its square is measured at each frame: under load the renderer lowers its pixel ratio). Specs
-today: `offline.build` (after one visit a run plays with the network off, every response from the service worker; a new version waits through a run, shows on the title, and takes over whole), `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, the settings after a
+today: `smoke` (the title on its layout, the renderer, turning the phone, reduced motion, the settings after a
 reload, a corrupt profile, settings in the pseudo-locale), `settings` (each kept over a reload; quality, motion and text size do what they say), `canvas` (the field within the draw-call budget), `input` (the bench's marker by touch, mouse and keys), `run` (the first pool swum from
 start to goal by touch and keys, the creature filmed, the mouse, a hidden tab, no leak after leaving), `effects` (a run that shows every feedback effect, filmed; more than ten at once in budget; the mutations' filmed in a run that begins small with the cells (`?adapt=`) and grows the tail and the membrane with `?unlock=all`, and in the field, still), `life` (food and organisms within the budget, a warning on screen), `swim` (the GameDriver crosses it, and Node replays the log to the browser's hash), `hud` (it fits with long text, few renders, pause, an arrow on the upright phone), `dev` (a run saved from the panel, played by `pnpm play` to the same hash; one with `?unlock=all` watched in the viewer too), `choice` (an offer stops the run, its cards fit, a card is taken by tap or click, each project another part, merged within its draw calls, replayed in Node; a second offer's card that opens Arc Wake, and the HUD's line once taken) and `sounds` (each recipe) and `audio` (the game's: audio.md#checking-a-change) and `ui-gallery` (every kit piece, nothing wider than the screen, targets ≥ 44 px) and `pools` (two seeds, two pools within the budget; a run on one replayed in Node; two visits without a seed, two pools) and `research` (Insight given to the saved profile, nodes bought, the next run's pool, reroll and starting mutation) and `collection` (species given to the saved profile: one renamed and made the favourite, two compared, a reload; the biomes) and `creature` (`/?creatures`: every set of the six parts, each page at rank I and III and still, the six-part creature within its draw calls) and `return` (the returning player: a run won on a new profile, its discoveries and Insight, a node bought with it, a second tab's setting saved over its stale profile, all found after a reload, the Archive's counts equal to what was new; the unlocked mutation taken in the next run; two runs, 900 s) and `perf` (a generated pool crowded to 300 things, its three events, played 1,800 steps within the draw budget, whole and the processor 4 times slower; the step timed in the page; a run's opening; `-j 1`; performance.md).
 

@@ -1,4 +1,4 @@
-// The service worker (docs/systems/client.md#offline): it keeps one version of the build, every file of
+// The service worker (docs/systems/offline.md): it keeps one version of the build, every file of
 // it, in one cache named after that version, and serves the pages from there, so a run plays without a
 // network after one visit. A new version installs beside the old one and waits; the page asks it to take
 // over (`skip-waiting`) only when the player restarts from the quiet notice, never during a run. The old

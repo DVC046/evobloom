@@ -1,4 +1,4 @@
-// The quiet notice of a new version (docs/systems/client.md#offline): a line and a button at the top of the
+// The quiet notice of a new version (docs/systems/offline.md): a line and a button at the top of the
 // title, where nothing of a run or of another screen's header is under it. Restarting reloads on the new version; "Later" hides it for this
 // visit. A page whose version changed under it (another tab restarted) reloads at the same calm moments.
 import { useEffect, useState } from 'react';

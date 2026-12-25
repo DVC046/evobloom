@@ -1,4 +1,4 @@
-// Offline play and updates (docs/systems/client.md#offline): a build registers its service worker
+// Offline play and updates (docs/systems/offline.md): a build registers its service worker
 // (sw.js, written by `vite build`), which keeps every file of its version. A new version waits until the
 // player restarts from the quiet notice (ui/UpdateNotice.tsx), which never shows during a run; then the
 // page reloads on it. A page whose worker changed under it (another tab restarted) reloads as soon as it

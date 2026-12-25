@@ -1,4 +1,4 @@
-// Installing the web build (docs/systems/client.md#offline): Chrome, Edge and Android offer a prompt
+// Installing the web build (docs/systems/offline.md): Chrome, Edge and Android offer a prompt
 // the page keeps for the Settings row; Safari on iPhone and iPad installs from its Share menu, which the
 // row explains; an installed game says so. The shells (after the MVP) are installed already.
 import { create } from 'zustand';

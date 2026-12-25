@@ -1,4 +1,4 @@
-// The screen stays on during a run (docs/systems/client.md#offline): a wake lock where the browser has
+// The screen stays on during a run (docs/systems/offline.md): a wake lock where the browser has
 // one, taken again when the page comes back (the browser lets it go when the page is hidden). Quiet where
 // there is none or it is refused (low battery).
 

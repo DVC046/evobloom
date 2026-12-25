@@ -6,7 +6,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { assetsPlugin } from '../../tools/pipeline/src/vite.ts';
 
 /**
- * The service worker of a build (src/platform/sw.js, docs/systems/client.md#offline): once every file is
+ * The service worker of a build (src/platform/sw.js, docs/systems/offline.md): once every file is
  * written, the models too, it lists them (not the source maps) and names the version by their hash.
  */
 function offlinePlugin() {
