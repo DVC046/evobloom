@@ -265,3 +265,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.C3: `pnpm e2e a11y --all` passes on the six projects: every menu, a run, its choice, pause and result by the keyboard alone, and with the
   largest text. Found and fixed: Enter on a second card evolved the first one selected; Escape did nothing in Settings from the title; the largest
   text put the cards under the HUD and cut the title's name; a warning event covered the danger on a phone on its side. No screen reader was tried.
+- 2026-12-25 M5.D3: `pnpm e2e metrics` (upright phone): nothing kept or sent before the switch, a quit run's batch reaches a routed
+  collector after it; the Playtest group looked at (`e2e-settings-metrics.png`). A simulated week of 80 installs through `pnpm collector`
+  gives every row of `pnpm metrics` a value. No real collector on a network was tried, nor a build with `VITE_METRICS_URL`.

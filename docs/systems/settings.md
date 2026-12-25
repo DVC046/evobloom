@@ -15,6 +15,7 @@ and the run goes on from Resume.
 | `patterns` | the effects: a mark of its own on every danger and coming event |
 | `language` | i18n.md |
 | `touch`: `stick`, `follow`, `fixed`; `stickSize`: `small`, `normal`, `large`; `leftHanded` | `PlayArea`, at once (input.md#the-devices) |
+| `metrics` | `platform/metrics.ts`: playtest metrics sent while on (metrics.md); its group shows only where the build has a collector |
 | `vibration` | `platform/vibration.ts`, from `RunAudio`'s frame: a buzz when the creature is hurt, a longer one when a mutation grows; silent where the browser has none |
 
 **The profile's file** (the Profile group, from the title only): Save writes `evobloom-profile-<day>.json` to the downloads

@@ -32,6 +32,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm e2e <area>` | Playwright specs whose file name matches, on the upright phone; `--all` runs all five screens and WebGL 2 (`tools/scripts/e2e.mjs`, docs/systems/testing.md) |
 | `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
 | `pnpm balance [--player x] [--seeds n]` | Scripted players in worker threads: bands, pick and win rates, a CSV (docs/systems/balance.md#the-runner) |
+| `pnpm collector` · `pnpm metrics [dir]` | The playtest's collector of opt-in metrics · the table of targets from what it kept (docs/systems/metrics.md) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 
 `pnpm e2e` is not part of `check:fast`: it needs a browser and its own dev server.

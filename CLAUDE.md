@@ -79,6 +79,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm gen` · `pnpm content:validate` · `pnpm i18n:report` · `pnpm fix` | regenerate · content · texts · Biome --write |
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |
 | `pnpm play <file>` | replay a run saved from `/?play&dev`: its summary and hash |
+| `pnpm collector` · `pnpm metrics` | the playtest's collector of opt-in metrics · its table of targets (docs/systems/metrics.md) |
 | `pnpm assets` · `pnpm asset <id>` | build assets · one review sheet (from M0.B2) |
 
 ## Where things live
@@ -86,7 +87,8 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 - `packages/shared` schemas, rules, Rng, math, the asset contract · `packages/i18n` messages ·
   `packages/game-data` data, locales · `packages/worldgen` modules → a map · `packages/game-core` the
   simulation · `packages/host` the host seam and the profile.
-- `apps/client` (docs/systems/client.md): shell, kit, rendering, input, session, screens.
+- `apps/client` (docs/systems/client.md): shell, kit, rendering, input, session, screens. `apps/collector`: the
+  playtest's metrics collector (docs/systems/metrics.md).
 - `tools/assetkit`, `assets/` models from code · `tools/validation` gen, validation, repo tests
   (docs/systems/tooling.md) · `tools/work` the board · `tools/scripts` sync, quick, quiet, hooks.
 - `e2e/` (docs/systems/testing.md) · `.github/workflows/` CI (run by hand until the MVP gate).

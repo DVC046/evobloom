@@ -201,4 +201,4 @@ version still replays with its own content.
 
 No account, no server, no tracking in the MVP. The profile stays on the device; export and import are files the player
 holds. Playtest metrics (M5.D3) are opt-in, anonymous (a random id per install), sent only to `VITE_METRICS_URL` when it is
-set, and list what they send in Settings.
+set, and list what they send in Settings (docs/systems/metrics.md).

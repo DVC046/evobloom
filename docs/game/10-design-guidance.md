@@ -60,4 +60,5 @@ The concept's success metrics are hypotheses to test with the first players (M5.
 mutation chosen 85 %, a rare discovery in the first few sessions, runs of 1–3 minutes, another run tried 60 %+, D1 35 %,
 D7 12 %. More important than any number: **why** players return. Track which mutations are chosen and never chosen,
 whether players try different families, how often they discover, where they lose health, and whether they repeat one
-build. If most always pick the same mutation, the system needs balance or a better alternative.
+build. If most always pick the same mutation, the system needs balance or a better alternative. `pnpm metrics` prints these
+against their targets from the playtest's opt-in metrics (docs/systems/metrics.md).
