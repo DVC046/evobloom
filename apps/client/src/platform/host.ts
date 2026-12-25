@@ -103,3 +103,8 @@ async function askToPersist(): Promise<void> {
     // The profile is saved all the same.
   }
 }
+
+/** The profile as the text of a file (host.md#export-and-import). */
+export function exportProfile(): Promise<string> {
+  return host.exportProfile();
+}

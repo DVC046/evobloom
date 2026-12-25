@@ -1,5 +1,6 @@
 // The HUD of a run (docs/game/13-ui-ux.md#the-hud): health, the evolution ring, the objective, the arrows and
-// pause. It reads the feed's store, never the world; each part renders only when its own numbers change.
+// pause. It reads the feed's store, never the world; each part renders only when its own numbers change. The
+// pause menu opens the settings over the paused run; Escape goes back from them to the menu.
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useT } from '../../i18n/i18n';
@@ -7,6 +8,7 @@ import { PAUSE_KEY } from '../../input/controls';
 import { cx, percent } from '../kit/format';
 import { Icon, type IconName } from '../kit/icons';
 import { Button, IconButton, Meter, Panel, Ring } from '../kit/kit';
+import { Settings } from '../screens/Settings';
 import type { HudFeed } from './feed';
 import type { EventBanner } from './projection';
 import './hud.css';
@@ -227,11 +229,12 @@ function FindLine({ feed }: { feed: HudFeed }) {
 
 interface PausedProps {
   onResume(): void;
+  onSettings(): void;
   onRestart(): void;
   onLeave(): void;
 }
 
-function Paused({ onResume, onRestart, onLeave }: PausedProps) {
+function Paused({ onResume, onSettings, onRestart, onLeave }: PausedProps) {
   const t = useT();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => panel.current?.querySelector('button')?.focus({ preventScroll: true }), []);
@@ -247,6 +250,9 @@ function Paused({ onResume, onRestart, onLeave }: PausedProps) {
         <h2>{t('ui.hud.paused')}</h2>
         <Button variant="primary" wide icon="play" data-testid="resume" onClick={onResume}>
           {t('ui.hud.resume')}
+        </Button>
+        <Button wide icon="settings" data-testid="pause-settings" onClick={onSettings}>
+          {t('ui.hud.settings')}
         </Button>
         <Button wide data-testid="restart" onClick={onRestart}>
           {t('ui.hud.restart')}
@@ -271,13 +277,20 @@ interface HudProps {
 
 export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
   const t = useT();
+  const [settings, setSettings] = useState(false);
   useEffect(() => {
     const toggle = (e: KeyboardEvent) => {
-      if (e.code === PAUSE_KEY && !e.repeat) onPause(!paused);
+      if (e.code !== PAUSE_KEY || e.repeat) return;
+      if (paused && settings) setSettings(false);
+      else onPause(!paused);
     };
     window.addEventListener('keydown', toggle);
     return () => window.removeEventListener('keydown', toggle);
-  }, [paused, onPause]);
+  }, [paused, settings, onPause]);
+  const resume = () => {
+    setSettings(false);
+    onPause(false);
+  };
   return (
     <>
       <div className="eb-hud" inert={paused}>
@@ -305,7 +318,23 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
         <EventArrow feed={feed} />
         <Threats feed={feed} />
       </div>
-      {paused ? <Paused onResume={() => onPause(false)} onRestart={onRestart} onLeave={onLeave} /> : null}
+      {paused && settings ? (
+        <div
+          className="eb-hud-paused eb-hud-settings"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('ui.hud.settings')}
+        >
+          <Settings inRun onBack={() => setSettings(false)} />
+        </div>
+      ) : paused ? (
+        <Paused
+          onResume={resume}
+          onSettings={() => setSettings(true)}
+          onRestart={onRestart}
+          onLeave={onLeave}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,4 +1,6 @@
-// The settings: each is kept over a reload, and quality, motion and text size do what they say.
+// The settings: each is kept over a reload, and quality, motion and text size do what they say; the profile goes
+// to a file and comes back from one. The controls: controls.spec.ts.
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 
@@ -23,22 +25,30 @@ test('every setting survives a reload', async ({ page, game, shot }) => {
   await page.getByRole('switch', { name: 'Patterns as well as colours' }).click();
   await choose(page, 'Text size', 'Large');
   await choose(page, 'Language', 'English');
+  await choose(page, 'Touch', 'Fixed stick');
+  await choose(page, 'Stick size', 'Small');
+  await page.getByRole('switch', { name: 'Fixed stick on the left' }).click();
+  await page.getByRole('switch', { name: 'Vibration' }).click();
   await kept(page, {
     ...{ music: 30, effects: 90, muted: true, quality: 'high', motion: 'reduced' },
     ...{ patterns: true, textSize: 'large', language: 'en' },
+    ...{ touch: 'fixed', stickSize: 'small', leftHanded: true, vibration: false },
   });
 
   await game.open();
   await page.getByTestId('open-settings').click();
   await expect(page.getByRole('slider', { name: 'Music' })).toHaveValue('30');
   await expect(page.getByRole('slider', { name: 'Effects' })).toHaveValue('90');
-  for (const name of ['Mute everything', 'Patterns as well as colours'])
+  for (const name of ['Mute everything', 'Patterns as well as colours', 'Fixed stick on the left'])
     await expect(page.getByRole('switch', { name })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Vibration' })).not.toBeChecked();
   await expect(page.getByRole('radio', { checked: true })).toHaveText([
     'High',
     'Reduced',
     'Large',
     'English',
+    'Fixed stick',
+    'Small',
   ]);
 });
 
@@ -107,4 +117,68 @@ test('the text grows with its size, and nothing leaves the window', async ({ pag
   await page.getByTestId('back').click();
   await game.renderer();
   await shot('settings-title-largest-qps');
+});
+
+test('a profile goes to a file and comes back in a fresh one; a wrong file is refused', async ({
+  page,
+  game,
+  shot,
+}) => {
+  await game.open({ query: 'fresh' });
+  await page.getByTestId('open-settings').click();
+  await choose(page, 'Text size', 'Largest');
+  await choose(page, 'Language', 'English');
+  await choose(page, 'Touch', 'Follow the finger');
+  const downloading = page.waitForEvent('download');
+  await page.getByTestId('export').click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^evobloom-profile-\d{4}-\d\d-\d\d\.json$/);
+  const text = await readFile((await download.path()) as string, 'utf8');
+  expect(JSON.parse(text)).toMatchObject({
+    kind: 'evobloom-profile',
+    profile: { settings: { textSize: 'largest', language: 'en', touch: 'follow' } },
+  });
+  await expect(page.getByTestId('profile-note')).toHaveText('The profile is saved to your downloads.');
+
+  // Another fresh profile: the file's, settings and language, after a confirmation.
+  await game.open({ query: 'fresh' });
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByRole('radio', { checked: true })).toHaveText([
+    'Automatic',
+    'Follow this device',
+    'Normal',
+    'Follow this device',
+    'Stick where the thumb lands',
+    'Normal',
+  ]);
+  const load = (name: string, body: string) =>
+    page
+      .getByTestId('import-file')
+      .setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(body) });
+  await load('notes.json', '{"hello": 1}');
+  await page.getByTestId('import-confirm').click();
+  await expect(page.getByTestId('profile-note')).toHaveText('This file is not an EvoBloom profile.');
+  await load('cut.json', text.replace('"largest"', '"large"'));
+  await page.getByTestId('import-confirm').click();
+  await expect(page.getByTestId('profile-note')).toHaveText(
+    'This file was changed or cut short: it cannot be loaded.',
+  );
+  await load('profile.json', text);
+  await shot('settings-import-confirm');
+  await page.getByTestId('import-cancel').click();
+  await expect(page.getByTestId('import-confirm')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Normal', exact: true }).first()).toBeChecked();
+  await load('profile.json', text);
+  await page.getByTestId('import-confirm').click();
+  await expect(page.getByTestId('profile-note')).toHaveText('The profile is loaded.');
+  await expect(page.getByRole('radio', { checked: true })).toHaveText([
+    'Automatic',
+    'Follow this device',
+    'Largest',
+    'English',
+    'Follow the finger',
+    'Normal',
+  ]);
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'largest');
+  await shot('settings-imported');
 });

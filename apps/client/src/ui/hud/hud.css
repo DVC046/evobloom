@@ -361,3 +361,12 @@
   font-family: var(--eb-font-display);
   font-size: var(--eb-text-xl);
 }
+
+/* The settings over a paused run (the pause menu's): the whole stage, as on the title, the pool dim behind. */
+.eb-hud-settings {
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
+  padding: 0;
+  background: color-mix(in srgb, var(--eb-abyss-950) 96%, transparent);
+}
