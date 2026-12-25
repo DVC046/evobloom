@@ -8,7 +8,7 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 - **M0 to M4 are built** but for the gates: a run plays from the title to its result on a pool made by seed, 4 × 3 modules out
   of twenty (playable.md): all seven organisms, three events that warn on screen, six mutations with ranks and synergies, an
-  objective of 100 energy and three evolutions with its compass.
+  objective of 60 energy and five evolutions (100 energy) with its compass.
 - **Scripted players** measure it (`pnpm balance`, docs/systems/balance.md); 10,000 seeds pass the fairness checks.
 - **What lasts between runs:** discoveries, Insight, research, and species in a collection, and the Archive, behind the main screen.
 
@@ -21,11 +21,12 @@ effects (B3), speed (D2), and the lessons (A1, C4) before accessibility (C3).
 
 Nothing blocks a card. Open on the gates: M0.G1 swim it on a phone, M1.G1 is it fun, M2.G1 does evolving feel like
 discovering, M3.G1 is the pool alive. To decide (a default is built meanwhile): how long a run is, by its objective (built: 100
-energy, three evolutions; M3.G1). Later: a static host and a domain (M5.G1).
+energy in five evolutions; M3.G1). Later: a static host and a domain (M5.G1).
 
 ## Top risks
 
-- Scripted players take 72–108 s (medians), but nearly nobody dies: 4 of 600, all by predators (M5.A2).
+- Scripted players take 73–109 s (medians), but nearly nobody dies: 3 of 600, all by predators. No data tried killed the careful player
+  (M5.A2): a creature of size 4 is hunted by nothing, so a run's second half has no danger; the director decides at M5.G1.
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
 - A pool of ~300 things holds 75 Hz on a desktop within the draw budget, but with the processor 4 times slower a frame takes 27–40 ms;
   a mid phone is not measured (M0.G1, M3.G1). A run stands 2.5 s on its shaders as it opens (M5.D2).

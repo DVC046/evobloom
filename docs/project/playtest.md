@@ -232,3 +232,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.B1: `pnpm e2e sounds` and `ui-gallery` (upright phone): the 14 recipes render, none silent or clipping, the warning over
   twice as loud as the bed and the music; the gallery plays each. Measured, not listened to: nobody has heard them yet.
 - CHECK `/?gallery`, Sounds, by ear and on a phone's speaker (M5.G1): is each pleasant, are the six chimes told apart.
+- 2026-12-25 M5.A2: `pnpm balance` ~20 times on trial data, 200 seeds; the final data: 597 of 600 won, 3 died (random, all by a Basic
+  Predator), medians 87, 73 and 109 s, every band held; random's picks 11–23 % per mutation. Slow `balance` and `players` green (355 s). The
+  cautious player died in none of the trials (balance.md#the-balance-pass-m5a2). Arc Wake at 1.2 u: hunted bites −10 % (−6 % before).
