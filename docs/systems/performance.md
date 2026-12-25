@@ -35,14 +35,36 @@ turn: drawn at once, a run's first frames stood 1 and 2 s. So the run's scene is
 while `compileAsync` builds every program, hidden and culled things too, six pieces side by side; then the frames draw.
 
 `e2e/specs/perf.build.spec.ts` (`pnpm e2e perf.build -j 1`, the build under `vite preview`, no service worker, seed 7)
-fails on a frame over 200 ms in the 6 s after Play, and on a first visit over 1.5 MB or a game over 4 MB, gzip. 2026-12-25:
+fails on a frame over 200 ms in the 6 s after Play, on a first visit over 1.5 MB or a game over 4 MB, gzip, and on a
+median frame over 33 ms with the processor 4 times slower (#the-automatic-quality). 2026-12-25:
 
 | The build | Before | Prepared |
 | --------- | ------ | -------- |
 | Longest frame after Play, phone and desktop | 2.1–2.3 s | 150–200 ms; about 10 fps while it prepares, the HUD over still water |
 | Smooth after Play | 4.0–4.3 s | 5.0–5.3 s (prepared in 3.5–4.4 s) |
 | First visit, the title drawn | 615 kB in 20 files | |
-| The whole game | 1,667 kB in 124 files; three's chunk 435 kB | |
+| The whole game | 1,667 kB in 124 files; three's chunk 435 kB | 1,668 kB in 125: three in two chunks, 100 and 342 kB |
 
 On the dev server, compiling counted: 3.6–5.0 s from the title to the first frame with the creature, 2.4–3.9 s from a
 link (`perf.spec.ts`).
+
+## The automatic quality
+
+`rendering/quality/governor.ts`, at the setting `auto`: when 45 frames average under 45 a second it takes a step. The
+pixel ratio falls a quarter, to 1; the key light's shadows go once the ratio is 1, or as soon as a step of the ratio did
+not help (the frames after it not 10 % shorter): then the processor is what is slow. Shadows off mid-run is a uniform
+(the shadow's intensity 0, its map no longer drawn), so nothing compiles; the next canvas is built without them. No step
+back in a visit; the frames Prepare holds are not judged (they had taken the ratio to 1 before a run was drawn).
+
+On a slow processor three's work per object is the cost, not the pixels: the shadow pass draws every caster again and
+every receiver updates its shadow's uniforms. The build, the processor 4 times slower (`perf.build.spec.ts`, seed 7, the
+creature swimming a square, 8 s after slowing), 2026-12-25:
+
+| A run as it comes | Frame, median | 95 % within | fps |
+| ----------------- | ------------- | ----------- | --- |
+| Ratio 1, shadows (before) | 40 ms | 93–159 ms | 19–25 |
+| Ratio 1, no shadows (the automatic quality's last step, or `low`) | 26.7 ms | 40–67 ms | 32–39 |
+
+The display is 75 Hz: a frame lasts 13.3, 26.7 or 40 ms. What a frame draws, grouped by asset, look and slot, for an
+agent: `window.__game.perf.draws()` (`perf/draws.ts`): some 60 meshes in a run, 24 of them throwing shadows.
+

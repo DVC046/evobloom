@@ -1,7 +1,7 @@
-// What the production build costs (M5.D2, docs/systems/performance.md#the-build): what a first visit downloads and
-// what the whole game weighs, compressed; how a run opens from the title, frame by frame. On `vite preview` of a
-// build (project `build`), no service worker: it would fetch every file beside the page. Measures time: run it alone,
-// `pnpm e2e perf.build -j 1`.
+// What the production build costs (M5.D2, docs/systems/performance.md#opening-a-run): what a first visit downloads and
+// what the whole game weighs, compressed; how a run opens from the title, frame by frame; whether it holds 30 fps with the
+// processor 4 times slower. On `vite preview` of a build (project `build`), no service worker: it would fetch every
+// file beside the page. Measures time: run it alone, `pnpm e2e perf.build -j 1`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';

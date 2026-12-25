@@ -258,3 +258,7 @@ For people to check: marked `CHECK`.
   instanced mesh's nodes as it drew; prepared before its first frame, the longest is 150–200 ms and the pool moves 5.0–5.3 s after Play
   (about 10 fps of still water meanwhile). First visit 615 kB, the game 1,667 kB gzip. Found and fixed: a refused service worker threw on
   the page. `run`, `swim` and `flow` pass on the phone.
+- 2026-12-25 M5.D2: `pnpm e2e perf.build -j 1`, now with a run played 10 s on the processor 4 times slower: 19–25 fps with shadows
+  (median 40 ms), 32–39 fps once the automatic quality takes them (26.7 ms). Found and fixed: Prepare's slow frames had taken the
+  pixel ratio to 1 before a run was drawn. The opening's longest frame passed 200 ms twice in five runs (213, 520 ms) with the
+  machine 80 % busy, 120–190 ms otherwise. `run` passes on the phone; `cost.slow.test.ts` passes beside other work.

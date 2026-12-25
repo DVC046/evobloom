@@ -28,6 +28,7 @@ energy in five evolutions; M3.G1). Later: a static host and a domain (M5.G1).
 - Scripted players take 73–109 s (medians), but nearly nobody dies: 3 of 600, all by predators. No data tried killed the careful player
   (M5.A2): a creature of size 4 is hunted by nothing, so a run's second half has no danger; the director decides at M5.G1.
 - Whether becoming something different in a few minutes is fun (M1.G1): nothing proves it yet.
-- A pool of ~300 things holds 75 Hz on a desktop within the draw budget, but with the processor 4 times slower a frame takes 27–40 ms;
-  a mid phone is not measured (M0.G1, M3.G1). A run stands 2.5 s on its shaders as it opens (M5.D2).
+- A pool of ~300 things holds 75 Hz on a desktop within the draw budget; on the build with the processor 4 times slower a run holds
+  30 fps once the automatic quality takes the shadows, and opens with no frame over 200 ms (performance.md). A mid phone is not
+  measured (M0.G1, M3.G1, M5.G1).
 - `pnpm e2e --all` is green twice in a row (M4.D3), but the machine's load was not measured in those two runs.
