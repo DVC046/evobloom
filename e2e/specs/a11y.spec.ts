@@ -185,6 +185,27 @@ test('a new profile: the empty screens and a lesson pass the check', async ({ pa
   await expect(page.locator('[data-lesson="swim"]')).toHaveCount(0);
 });
 
+test("a new version's notice passes the check, also with the largest text", async ({
+  page,
+  game,
+  shot,
+}, info) => {
+  if (info.project.name === 'phone') await page.setViewportSize({ width: 360, height: 640 });
+  await game.open();
+  await giveProfile(page, { ...RICH, settings: { textSize: 'largest' } });
+  await game.open({ query: 'lang=qps' });
+  // Only a build has a service worker to find one.
+  await page.evaluate(async () => {
+    const path = '/src/platform/offline.ts';
+    const { useUpdate } = await import(/* @vite-ignore */ path);
+    useUpdate.setState({ ready: true });
+  });
+  await expect(page.getByTestId('update')).toBeVisible();
+  await lookWith(page, shot, 'a11y')('update');
+  await enter(page, 'update-later');
+  await expect(page.getByTestId('update')).toHaveCount(0);
+});
+
 for (const [lang, query] of [
   ['', ''],
   ['-qps', 'lang=qps'],

@@ -25,7 +25,7 @@ export function UpdateNotice() {
 
   if (!ready || later || !shown) return null;
   return (
-    <aside className="eb-update" role="status" data-testid="update">
+    <div className="eb-update" role="status" data-testid="update">
       <p>{t('ui.update.ready')}</p>
       <Button variant="primary" data-testid="update-restart" onClick={applyUpdate}>
         {t('ui.update.restart')}
@@ -33,6 +33,6 @@ export function UpdateNotice() {
       <Button variant="quiet" data-testid="update-later" onClick={() => setLater(true)}>
         {t('ui.update.later')}
       </Button>
-    </aside>
+    </div>
   );
 }
