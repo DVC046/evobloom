@@ -1,0 +1,22 @@
+{
+  "name": "@eb/collector",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "The playtest's collector of opt-in metrics: a tool for the playtest, not a server the game needs (ADR 0006).",
+  "scripts": {
+    "start": "tsx src/serve.ts",
+    "report": "tsx src/report-cli.ts",
+    "test": "vitest run",
+    "test:slow": "vitest run --mode slow"
+  },
+  "dependencies": {
+    "@eb/game-data": "workspace:*",
+    "@eb/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.0.5"
+  }
+}
