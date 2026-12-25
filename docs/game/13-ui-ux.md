@@ -19,7 +19,7 @@ text from keys (ADR 0019).
 | Research | the nodes, Insight, unlock | M4.C3 |
 | Collection | the player's species: portrait, history, rename, favourite | M4.C4 |
 | Biomes | the Primordial Pools and four locked silhouettes | M4.C4 |
-| Settings | sound, quality, motion, patterns, text size, language; controls and vibration to come | M5.C2, M5.C5 |
+| Settings | sound, quality, motion, patterns, text size, language, controls, vibration, the profile's file; from the pause menu too | M5.C2, M5.C5 |
 
 ## The HUD
 

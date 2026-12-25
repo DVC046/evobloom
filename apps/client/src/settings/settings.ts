@@ -1,6 +1,5 @@
 // The player's settings (docs/systems/client.md#settings): part of the profile, kept by the host. A
-// zustand store holds them; every consumer reads them from here. The controls and
-// vibration join them with card M5.C5.
+// zustand store holds them; every consumer reads them from here (docs/systems/settings.md lists who reads which).
 import { DEFAULT_SETTINGS, type Settings } from '@eb/shared/schemas/profile';
 import { create } from 'zustand';
 import { saveSettings } from '../platform/host';

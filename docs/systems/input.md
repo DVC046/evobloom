@@ -29,7 +29,10 @@ step(world, input.takeFrame(aim));               // once a step, never more
 
 - **Touch, the stick** (`touchMode: 'stick'`): it appears where the thumb lands and stays there; strength rises from the dead
   zone to full reach. **Follow** (`touchMode: 'follow'`): the creature swims to where the finger is held, slower when near.
-  The setting that chooses is M5.C5's, with the fixed stick. A pen is a thumb.
+  **Fixed** (`touchMode: 'fixed'`): the stick stands in a lower corner (its dock, placed by CSS clear of the safe area; the left one
+  when left-handed) and is on show while touch is the device; a thumb landing anywhere steers from its middle (`InputState.anchor`).
+  The settings choose (`touch`, `stickSize`, `leftHanded`): `PlayArea` hands them to `input.configure(mode, scale)`;
+  `STICK_SCALE` sizes the full reach and the stick drawn. A pen is a thumb.
 - **Mouse:** the left button held steers as follow does. **Keys:** opposite keys cancel; a browser's shortcut
   (Ctrl, Command, Alt) lets all keys go; typing in a field is left alone.
 - **One pointer steers:** a second finger is ignored. With keys and a pointer held, the one used last steers; when the keys come
@@ -44,3 +47,5 @@ step(world, input.takeFrame(aim));               // once a step, never more
 
 `input.test.ts` sends each device's events to bare event targets and compares frames. `pnpm e2e input` swims the bench's
 marker with real touches, the mouse and keys; the marker's `data-x`, `data-y`, `data-frame` and `data-device` tell the rest.
+The bench plays as the settings say, or as `/?input=follow` and `/?input=fixed` say. `pnpm e2e controls` chooses each touch mode in
+Settings and swims the bench with it, the fixed stick in a run too.

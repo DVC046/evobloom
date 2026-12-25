@@ -244,3 +244,7 @@ For people to check: marked `CHECK`.
   (`e2e-pools-look-<seed>*.png`, seeds 3, 8, 21, 55, 144): before, pale caustic streaks covered the floor and food barely stood out from the
   silt; after, the floor is darker and calm, the light thin glints in patches, the food, the glows and the creature read at once. All eight
   Archive organisms now have their portrait (`e2e-archive-full.png`); the Basic Predator was empty too. The tiny swimmers read as harmless.
+- 2026-12-25 M5.C5: `pnpm e2e controls` and `settings` pass on all six projects: the bench swims with the floating stick, follow and
+  the fixed stick (large, left: full speed only past its reach), the fixed stick steers a run, the settings open over a paused run that
+  stands still and goes on; a profile exported from one fresh profile loads into another (settings, language) after a confirmation, a
+  foreign and an edited file are refused with their texts. `input` and `hud` (upright phone) pass. Vibration is not felt here (M5.G1).

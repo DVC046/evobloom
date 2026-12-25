@@ -59,7 +59,7 @@ saved, the client asks the browser for persistent storage.
 
 `exportProfile` gives the text of a file: `{ kind, check, profile }`. `importProfile` replaces the whole profile, the settings too, and
 sets the old one aside first. The check finds a damaged or hand-edited file; it does not stop a cheat. An older version is
-migrated. The buttons come with the settings screen (M5).
+migrated. The buttons: Settings' Profile group (settings.md).
 
 ## The profile
 

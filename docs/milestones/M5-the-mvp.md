@@ -195,7 +195,7 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the `mvp` debt decided. **The director:** picks the static host and a
   domain; then the deploy, CI on every push (`ci.yml`). On a real Android phone and an iPhone: installed, a run in flight mode, 60 fps
-  and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker (warnings win over music; every
+  and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker, the vibration felt and the fixed stick by thumb (warnings win over music; every
   recipe by ear in `/?gallery`, the six chimes told apart); on the iPhone, sound also after a call and a locked screen. A stranger
   names each danger from a still. The metrics' wording and data reviewed by whoever answers for data protection. Then a closed circle
   of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. Do careful people die now and then? No data
