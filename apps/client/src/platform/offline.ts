@@ -28,7 +28,9 @@ export function keepOffline(url = `${import.meta.env.BASE_URL}sw.js`): void {
     else if (controlled) useUpdate.setState({ stale: true });
   });
   container.register(url).then(
-    (registration) => {
+    (registration?: ServiceWorkerRegistration) => {
+      // A browser that refuses workers may resolve with none (Playwright's `serviceWorkers: 'block'`).
+      if (!registration) return;
       const offer = (worker: ServiceWorker | null) => {
         if (!worker || !container.controller) return;
         waiting = worker;

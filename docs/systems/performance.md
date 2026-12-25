@@ -29,7 +29,20 @@ slow processor's frames are three's: the place to look when a phone misses its 6
 
 ## Opening a run
 
-The build (`vite preview`, seed 7, the phone's screen and the desktop's alike): every file is in 0.8 s after Play; then
-two frames stand 0.8 and 1.7–1.8 s while three prepares its shaders, so the pool moves smoothly 3.1–3.6 s after Play
-(M5.D2: shaders prepared before a run). On the dev server, compiling counted: 3.6–5.0 s from the title to the first frame
-with the creature, 2.4–3.9 s from a link (`perf.spec.ts`).
+Three builds the nodes of each instanced mesh on its own (some 90 in a pool, 30 ms each) and waits for each program in
+turn: drawn at once, a run's first frames stood 1 and 2 s. So the run's scene is prepared before its first frame
+(`rendering/prepare/Prepare.tsx`, mounted last in `RunScene`): the canvas draws nothing and the session takes no step
+while `compileAsync` builds every program, hidden and culled things too, six pieces side by side; then the frames draw.
+
+`e2e/specs/perf.build.spec.ts` (`pnpm e2e perf.build -j 1`, the build under `vite preview`, no service worker, seed 7)
+fails on a frame over 200 ms in the 6 s after Play, and on a first visit over 1.5 MB or a game over 4 MB, gzip. 2026-12-25:
+
+| The build | Before | Prepared |
+| --------- | ------ | -------- |
+| Longest frame after Play, phone and desktop | 2.1–2.3 s | 150–200 ms; about 10 fps while it prepares, the HUD over still water |
+| Smooth after Play | 4.0–4.3 s | 5.0–5.3 s (prepared in 3.5–4.4 s) |
+| First visit, the title drawn | 615 kB in 20 files | |
+| The whole game | 1,667 kB in 124 files; three's chunk 435 kB | |
+
+On the dev server, compiling counted: 3.6–5.0 s from the title to the first frame with the creature, 2.4–3.9 s from a
+link (`perf.spec.ts`).
