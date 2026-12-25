@@ -18,7 +18,11 @@ async function quit(page: Page) {
   await expect(page.getByTestId('result')).toBeVisible();
 }
 
-test('nothing leaves before the switch; with it on, a run goes to the collector', async ({ page, game, shot }) => {
+test('nothing leaves before the switch; with it on, a run goes to the collector', async ({
+  page,
+  game,
+  shot,
+}) => {
   const sent: { install: string; events: { type: string; outcome?: string }[] }[] = [];
   await page.route('http://collector.test/**', async (route) => {
     sent.push(JSON.parse(route.request().postData() ?? '{}'));
