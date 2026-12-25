@@ -1,6 +1,7 @@
 // Opt-in playtest metrics (docs/systems/metrics.md): nothing is kept or sent before the Settings switch; with it on, a
 // run's start and end go to the collector in a batch. `?metrics=<url>` gives the development build its address.
 import type { Page } from '@playwright/test';
+import { accessible } from '../fixtures/a11y';
 import { expect, test } from '../fixtures/test';
 
 const COLLECTOR = 'http://collector.test/m';
@@ -36,6 +37,7 @@ test('nothing leaves before the switch; with it on, a run goes to the collector'
   await expect(page.getByTestId('metrics-list').getByRole('listitem')).toHaveCount(3);
   await toggle.scrollIntoViewIfNeeded();
   await shot('settings-metrics');
+  await accessible(page, 'settings with the playtest group');
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect.poll(() => waiting(page)).toEqual(['opened']);
