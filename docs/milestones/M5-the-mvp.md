@@ -194,7 +194,7 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
 - touches: docs/**, .github/workflows/ci.yml
 - read: docs/game/15-scope.md · docs/roadmap-full.md
 - do: `pnpm check`, `pnpm e2e --all`, the MVP list line by line; the `mvp` debt decided. **The director:** picks the static host and a
-  domain; then the deploy, CI on every push (`ci.yml`). On a real Android phone and an iPhone: installed, a run in flight mode, 60 fps
+  domain; then its adapter (docs/systems/release.md), the deploy, CI on every push (`ci.yml`). On a real Android phone and an iPhone: installed, a run in flight mode, 60 fps
   and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker, the vibration felt and the fixed stick by thumb (warnings win over music; every
   recipe by ear in `/?gallery`, the six chimes told apart); on the iPhone, sound also after a call and a locked screen. The menus once with TalkBack and VoiceOver; whether the page may pinch-zoom (off:
   docs/systems/menus.md#accessibility). A stranger

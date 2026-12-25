@@ -80,6 +80,7 @@ stays open on its gate card and work goes on (collaboration.md#gates). Chained c
 | `pnpm e2e <area>` | Playwright on the upright phone (`--all`: every screen and WebGL 2); `screenshots/` |
 | `pnpm play <file>` | replay a run saved from `/?play&dev`: its summary and hash |
 | `pnpm collector` · `pnpm metrics` | the playtest's collector of opt-in metrics · its table of targets (docs/systems/metrics.md) |
+| `pnpm release` · `release:deploy [id]` · `release:serve` | pack a release · live, or `--previous` · serve it (docs/systems/release.md) |
 | `pnpm assets` · `pnpm asset <id>` | build assets · one review sheet (from M0.B2) |
 
 ## Where things live

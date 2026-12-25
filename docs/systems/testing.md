@@ -117,5 +117,5 @@ whether the hash is the recorded one. A log of other rules is refused.
 
 ## CI
 
-`.github/workflows/ci.yml`: `check:fast` and the smoke on every project, run by hand until the MVP gate turns pushes on
+`.github/workflows/ci.yml`: `check:fast`, the smoke everywhere, a packed release (release.md), by hand until the MVP gate turns pushes on
 (M5.G1). Until then the pre-push hook guards `main`; it runs the same checks for what changed.

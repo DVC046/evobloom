@@ -33,6 +33,7 @@ line in the root `tsconfig.json`; `pnpm install`. Every package and app arrives 
 | `pnpm assets` · `pnpm asset <id>` | Every asset to `.build/assets` and the manifest · one review sheet (docs/systems/assets.md#the-pipeline) |
 | `pnpm balance [--player x] [--seeds n]` | Scripted players in worker threads: bands, pick and win rates, a CSV (docs/systems/balance.md#the-runner) |
 | `pnpm collector` · `pnpm metrics [dir]` | The playtest's collector of opt-in metrics · the table of targets from what it kept (docs/systems/metrics.md) |
+| `pnpm release` · `release:deploy` · `release:serve` | A release packed, put live or rolled back, served locally (release.md) |
 | `pnpm work …` · `pnpm sync` | The board (docs/project/collaboration.md) |
 
 `pnpm e2e` is not part of `check:fast`: it needs a browser and its own dev server.
@@ -64,6 +65,7 @@ In `tools/validation/src/`, run by `pnpm -F @eb/validation test` (never cached):
 | `context-budget.test.ts` | The byte budgets of docs/project/context-budgets.md; `CLAUDE.md` imports exactly the always-loaded docs |
 | `docs.test.ts` | Cards well formed, needs known and acyclic, **read sets exist**, records name known cards, MVP milestones before full ones, ADRs on the template |
 | `dev-phone.test.ts` | The addresses and the firewall advice of `pnpm dev:phone` |
+| `release.test.ts` | Packing, deploying, rolling back and serving a release |
 | `play.test.ts` | `pnpm play` replays a file to its hash, and refuses in one line what it cannot play |
 | `content.test.ts` | Content validates; generated files are current |
 | `compendium.test.ts` | Every body, mutation part, organism and resource has a Compendium entry with its facts, now, redesign, image prompt and 3D prompt (≤ 2,000 characters) |
