@@ -53,7 +53,31 @@ function extentOf(root: THREE.Object3D, right: THREE.Vector3, up: THREE.Vector3)
   return e;
 }
 
-const yieldToPage = () => new Promise<void>((done) => setTimeout(done, 0));
+const waitFor = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const yieldToPage = () => waitFor(0);
+
+/** How often, and how far apart, a picture is drawn again while a shader it shares still compiles. */
+const READY_TRIES = 60;
+const READY_WAIT_MS = 16;
+
+/** A picture's taking: once drawn and copied, the picture comes when its sheet is read. */
+type Take = () => Promise<{ picture: Promise<string> }>;
+
+const frustum = new THREE.Frustum();
+const viewOf = new THREE.Matrix4();
+
+/** The meshes three must draw for `root` to be whole, one draw call each: those the camera sees (a part's close
+ * picture leaves the rest of the creature out of its frame, and three culls it). */
+function meshesOf(root: THREE.Object3D, camera: THREE.Camera): number {
+  frustum.setFromProjectionMatrix(
+    viewOf.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+  );
+  let n = 0;
+  root.traverseVisible((o) => {
+    if (o instanceof THREE.Mesh && (!o.frustumCulled || frustum.intersectsObject(o))) n++;
+  });
+  return n;
+}
 
 /** Up to 16 pictures side by side, read together. */
 function createSheet() {
@@ -127,6 +151,9 @@ export async function openDrawer(): Promise<Drawer> {
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
   const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
   key.position.copy(camera.position).normalize().addScaledVector(up, 1).addScaledVector(right, -0.6);
+  // What a frame draws with nothing in it (the tone mapping's pass): a picture is whole at that and one call a mesh.
+  renderer.render(scene, camera);
+  const overhead = renderer.info.render.drawCalls;
 
   const abort = new AbortController();
   const { signal } = abort;
@@ -205,8 +232,15 @@ export async function openDrawer(): Promise<Drawer> {
     done?.read().catch(done.fail);
   };
 
-  /** Draws `root` alone, and copies the canvas before the page can clear it. */
-  function shoot(root: THREE.Object3D, share: number, close: THREE.Object3D | null): Promise<string> {
+  /** Draws `root` alone, and copies the canvas before the page can clear it. three leaves out of the frame a mesh
+   * whose shader is still compiling for another model (a cached pipeline is shared, and `compileAsync` waits only for
+   * the ones it began): such a picture is drawn again, a frame later, until every mesh is in. The Spore Drifter and
+   * the Basic Predator came out empty in the Archive so (M5.B2). */
+  async function shoot(
+    root: THREE.Object3D,
+    share: number,
+    close: THREE.Object3D | null,
+  ): Promise<{ picture: Promise<string> }> {
     if (lost) throw new Error('the portraits lost their 3D context');
     scene.add(root);
     try {
@@ -221,23 +255,30 @@ export async function openDrawer(): Promise<Drawer> {
       camera.bottom = y - half;
       camera.top = y + half;
       camera.updateProjectionMatrix();
-      renderer.info.reset();
-      renderer.render(scene, camera);
+      const calls = overhead + meshesOf(root, camera);
+      for (let tries = 1; ; tries++) {
+        renderer.info.reset();
+        renderer.render(scene, camera);
+        if (renderer.info.render.drawCalls >= calls || tries >= READY_TRIES) break;
+        await waitFor(READY_WAIT_MS);
+        signal.throwIfAborted();
+        if (lost) throw new Error('the portraits lost their 3D context');
+      }
       sheet ??= createSheet();
       const picture = sheet.add(canvas);
       if (sheet.full()) readSheet();
-      return picture;
+      return { picture };
     } finally {
       scene.remove(root);
     }
   }
 
-  async function creature(spec: CreaturePortrait): Promise<() => Promise<string>> {
+  async function creature(spec: CreaturePortrait): Promise<Take> {
     const [base, ...parts] = await Promise.all([
       body(spec.body),
       ...spec.parts.map((p) => part(spec.body, p.asset, p.socket)),
     ]);
-    return () => {
+    return async () => {
       base.skin.color.setHex(COLOURS[spec.colour ?? FIRST_COLOUR] ?? SCENE.membrane);
       parts.forEach((p, i) => {
         p.rank(spec.parts[i]?.rank ?? 1);
@@ -245,7 +286,7 @@ export async function openDrawer(): Promise<Drawer> {
       });
       try {
         const close = parts.find((p) => p.asset === spec.focus)?.root ?? null;
-        return shoot(base.root, sizeShare(spec.sizeClass), close);
+        return await shoot(base.root, sizeShare(spec.sizeClass), close);
       } finally {
         for (const p of parts) p.root.removeFromParent();
       }
@@ -256,7 +297,7 @@ export async function openDrawer(): Promise<Drawer> {
   let line: Promise<unknown> = Promise.resolve();
   let since = 0;
   let inside = 0;
-  const inLine = (take: () => Promise<string>): Promise<string> => {
+  const inLine = (take: Take): Promise<string> => {
     let picture: Promise<string> | undefined;
     inside++;
     const turn = line.then(async () => {
@@ -265,7 +306,7 @@ export async function openDrawer(): Promise<Drawer> {
         since = performance.now();
       }
       signal.throwIfAborted();
-      picture = take();
+      ({ picture } = await take());
     });
     // The last in line has nobody to wait for: its sheet is read as it is.
     line = turn
