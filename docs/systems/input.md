@@ -29,7 +29,7 @@ step(world, input.takeFrame(aim));               // once a step, never more
 
 - **Touch, the stick** (`touchMode: 'stick'`): it appears where the thumb lands and stays there; strength rises from the dead
   zone to full reach. **Follow** (`touchMode: 'follow'`): the creature swims to where the finger is held, slower when near.
-  The setting that chooses is M5.C2's, with the fixed stick. A pen is a thumb.
+  The setting that chooses is M5.C5's, with the fixed stick. A pen is a thumb.
 - **Mouse:** the left button held steers as follow does. **Keys:** opposite keys cancel; a browser's shortcut
   (Ctrl, Command, Alt) lets all keys go; typing in a field is left alone.
 - **One pointer steers:** a second finger is ignored. With keys and a pointer held, the one used last steers; when the keys come

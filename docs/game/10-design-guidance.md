@@ -11,7 +11,7 @@ How to decide when the chapters do not say. The pillars (00-overview.md) come fi
 - **Feeding is the means, not the game.** If a change makes a run more about vacuuming particles, it is wrong.
 - **Few rules that combine** over many special cases. A new behaviour is a primitive other organisms can use too.
 - **Teach one thing at a time.** The first session teaches movement, feeding, survival and one mutation choice; each
-  later system is introduced in its own run (M5.A1).
+  later system is introduced in its own run (M5.A1, M5.C4).
 - **Read it on a phone** at arm's length, with a thumb over the bottom third.
 
 ## The risks, and what we do about them

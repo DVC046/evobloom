@@ -14,7 +14,8 @@ A card edits this file only when it moves the picture (workflow.md, step 5).
 
 ## Next
 
-M5: the MVP. M5.G0 re-reads its cards first; every other M5 card waits on it.
+M5: the MVP. Its cards were re-read (M5.G0): what the MVP list still lacks is sound, installing and offline play. Longest way: settings (C2),
+effects (B3), speed (D2), and the lessons (A1, C4) before accessibility (C3).
 
 ## Waits on the director
 

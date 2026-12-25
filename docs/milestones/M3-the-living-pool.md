@@ -195,7 +195,7 @@ warnings, maps assembled from modules by a seed, fairness proven over thousands 
 - lane: G · size: S · needs: M3.A5, M3.A6, M3.A7, M3.B1, M3.B3, M3.C2, M3.C3, M3.D1, M3.D2
 - touches: docs/project/**, docs/milestones/**
 - read: docs/game/10-design-guidance.md · docs/project/playtest.md
-- do: Every visit starts on seed 1 (`seedOf`), so its first pool is always the same: draw a visit's first seed before people play. Ten runs each by three people on new seeds: do runs feel different; is danger readable and fair; does the pool feel alive?
+- do: Every visit starts on seed 1 until M5.C6 is built: play after it. Ten runs each by three people on new seeds: do runs feel different; is danger readable and fair; does the pool feel alive?
   On a real phone: 60 fps in a full pool (`&perf`)? **To decide:** how long a run is, by its objective (M3.A7: 100 energy and three
   evolutions by default); whether growth that waits for a way out (M3.A8) is understood. Correct M4's cards.
 - done when: The director agrees; the fairness slow tier is green.

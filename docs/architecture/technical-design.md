@@ -193,8 +193,8 @@ How each is run: docs/systems/testing.md.
 ## Release
 
 A static site: the build of `apps/client` with its assets, served from any static host with HTTPS (the director picks it at
-M5.D4). `pnpm release` builds, checks and packs a folder with a version; CI runs the checks on every push once the MVP gate
-is near. A release never breaks a profile: the host's migrations run first, and a golden run from each previous rules
+M5.G1). `pnpm release` builds, checks and packs a folder with a version; CI runs the checks on every push from the MVP gate
+on. A release never breaks a profile: the host's migrations run first, and a golden run from each previous rules
 version still replays with its own content.
 
 ## Privacy

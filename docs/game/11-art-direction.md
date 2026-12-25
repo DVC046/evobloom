@@ -56,7 +56,7 @@ The same in the world and the interface (`ui/kit/tokens.css`, `rendering/palette
 | Family colours | azure mobility, sage defense, lime absorption, orchid sensory, yellow energy, coral symbiosis |
 
 Meaning is never colour alone: a warning is a shape and a motion first (07-fairness.md), and the colour-blind aid adds a
-pattern (M5.C3).
+pattern (M5.B3).
 
 ## Silhouettes
 
