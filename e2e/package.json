@@ -8,6 +8,7 @@
     "report": "playwright show-report"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eb/client": "workspace:*",
     "@eb/game-core": "workspace:*",
     "@eb/shared": "workspace:*",
