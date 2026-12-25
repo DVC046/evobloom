@@ -152,7 +152,7 @@ export class Session {
     return this.tally.summary(this.world);
   }
 
-  /** `listener` is called when an offer opens or closes and when the run ends; returns how to stop. */
+  /** `listener` is called when an offer opens or closes, at a pause and its end, and when the run ends; returns how to stop. */
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -164,8 +164,10 @@ export class Session {
   }
 
   pause(): void {
+    const was = this.stopped;
     this.stopped = true;
     this.input.release();
+    if (!was) this.call();
   }
 
   resume(): void {
@@ -173,6 +175,7 @@ export class Session {
     this.stopped = false;
     this.resumed = true;
     this.input.release();
+    this.call();
   }
 
   /** One drawn frame of `seconds`: takes the steps it owes, then sets `view`. Returns the steps taken. */
@@ -222,6 +225,10 @@ export class Session {
       if (offer) this.input.release();
     }
     this.toldEnd = ended;
+    this.call();
+  }
+
+  private call(): void {
     for (const listener of this.listeners) listener();
   }
 

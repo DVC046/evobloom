@@ -163,7 +163,7 @@ describe('the session', () => {
     expect(hashWorld(run({ ...quick, log: session.log() }))).toBe(hashWorld(session.world));
   });
 
-  it('quits in one logged frame, also while paused, tells of the end, and tallies the run', () => {
+  it('quits in one logged frame, also while paused, tells of the pause and the end, and tallies the run', () => {
     const session = make();
     let told = 0;
     session.subscribe(() => told++);
@@ -171,8 +171,9 @@ describe('the session', () => {
     for (let i = 0; i < 30; i++) session.advance(STEP_SECONDS, nowhere);
     expect(session.summary()).toMatchObject({ outcome: null, steps: 30 });
     session.pause();
-    expect(session.quit()).toBe(true);
     expect(told).toBe(1);
+    expect(session.quit()).toBe(true);
+    expect(told).toBe(2);
     expect(session.quit()).toBe(false);
     expect(session.world.ended).toBe('quit');
     expect(session.summary()).toMatchObject({ outcome: 'quit', steps: 31, sizeClass: 1, mutations: [] });

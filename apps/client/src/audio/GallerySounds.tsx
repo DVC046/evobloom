@@ -1,6 +1,6 @@
 // The gallery's sounds (development: `/?gallery`): a button for each recipe, and for each way a cue changes (a family,
 // an event's kind, the smallest and the largest creature). A loop plays until its button is pressed again. The game's
-// own audio (buses, volumes, places) is M5.C1's.
+// own audio (buses, volumes, places) is audio.ts's, and silent here.
 import { SOUNDS } from '@eb/game-data';
 import { Rng } from '@eb/shared';
 import type { CueSound, LoopSound } from '@eb/shared/schemas';

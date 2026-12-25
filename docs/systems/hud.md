@@ -22,4 +22,4 @@ The interface over a running pool; the shell and the session it stands on: clien
   every second. A migration also has an arrow (`eventArrowOf`, a hunter's ringed arrow in amber that does not pulse): to where it enters
   while it warns, then to the nearest predator it brought, while none is in view.
 - `sounds.ts`: `EVENT_SOUNDS` names the event's moments for the audio (`sfx_event`, the horn, as it warns, `sfx_event_begin`, `sfx_event_end`);
-  `eventSoundOf(heard, content.events)` gives the sound, the event's kind and its place. Nothing plays them before M5.C1.
+  `eventSoundOf(heard, content.events)` gives the sound, the event's kind and its place. The audio plays them (audio.md).

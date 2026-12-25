@@ -10,6 +10,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { useFlow } from './app/flow';
+import { audioStats, startAudio } from './audio/audio';
 import { keptRuns } from './dev/recorder';
 import { creatureStats } from './game/creature/shown';
 import { currentSession } from './game/current';
@@ -41,6 +42,8 @@ if (import.meta.env.DEV) {
     runs: keptRuns,
     /** Which effects were shown, how many play now and the most at once. */
     effects: effectStats,
+    /** What sounds: the context's state, the loops, how often each moment was heard. */
+    audio: audioStats,
     /** How often React rendered anything of the run's page. */
     renders: renderCount,
     /** The creature on screen: its draw calls, its body's and each grown part's; null without a run. */
@@ -61,6 +64,8 @@ if (!root) throw new Error('#root missing from index.html');
 // The profile first: the first render already speaks the player's language.
 adoptSettings((await openProfile()).settings);
 watchLook();
+// The development sheets stay silent: the gallery has a player of its own.
+if (['title', 'run', 'watch'].includes(useFlow.getState().screen)) startAudio();
 createRoot(root).render(
   <StrictMode>
     <App />

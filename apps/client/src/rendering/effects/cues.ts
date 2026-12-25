@@ -19,7 +19,7 @@ const EVENT_RADIUS = 8;
  * a rare or ancient organism, food that is a discovery, a hidden synergy (at the creature). Everything else the run
  * meets has its own effect already: a meal, a mutation, a synergy, an event.
  */
-function rareFind(kind: DiscoveryKind, id: string, content: World['content']): number | null {
+export function rareFind(kind: DiscoveryKind, id: string, content: World['content']): number | null {
   switch (kind) {
     case 'organism': {
       const o = content.organisms.get(id);

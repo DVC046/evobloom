@@ -1,6 +1,7 @@
 // A run's scene: the session driven by the canvas's frames, the pool, the creature, the camera on it.
 import { useFrame, useThree } from '@react-three/fiber';
 import { type ReactNode, useMemo } from 'react';
+import { RunAudio } from '../audio/RunAudio';
 import { CameraRig } from '../rendering/camera/CameraRig';
 import type { Focus, Followed } from '../rendering/camera/view';
 import { RunEffects } from '../rendering/effects/Effects';
@@ -78,6 +79,7 @@ export function RunScene({ session, layout, hud, children }: Props) {
       {kit && model && life ? (
         <>
           <Drive session={session} followed={followed} focus={focus} />
+          <RunAudio session={session} />
           <Creature session={session} model={model} lamp={lamps[0]} still={still} />
           <RunEffects session={session} vents={layout.vents} still={still} />
           <CameraRig

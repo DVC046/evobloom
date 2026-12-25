@@ -1,5 +1,5 @@
-// The sounds an event's moments ask for (docs/game/compendium/ui-and-audio.md#sounds), named here for the audio of
-// M5.C1, which plays each at the event's place, by its kind. Nothing plays them before it.
+// The sounds an event's moments ask for (docs/game/compendium/ui-and-audio.md#sounds), played by
+// the audio at the event's place, by its kind (audio/moments.ts).
 
 import type { SimEvent } from '@eb/game-core';
 import type { EcoEvent } from '@eb/shared/schemas';

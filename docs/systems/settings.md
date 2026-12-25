@@ -6,7 +6,7 @@ the schema is `Settings` in `packages/shared/src/schemas/profile.ts`, each field
 
 | Setting | What reads it |
 | ------- | ------------- |
-| `music`, `effects` (percent), `muted` | nothing yet: M5.C1 |
+| `music`, `effects` (percent), `muted` | the mix, at once (audio.md#the-mix) |
 | `quality`: `auto`, `high`, `low` | `GameCanvas`: the pixel ratio at once; `low` has no shadows, from the next canvas on |
 | `motion`: `device`, `reduced` | `settings/motion.ts` |
 | `textSize`: `normal`, `large`, `largest` | `data-text` on the root: 100, 115 or 130 % of every `rem` |

@@ -82,6 +82,15 @@ export interface EffectStats {
   most: number;
 }
 
+/** What `window.__game.audio()` tells: the context's state (null before the first touch), the loops, each moment heard. */
+export interface AudioStats {
+  state: 'suspended' | 'running' | 'closed' | 'interrupted' | null;
+  paused: boolean;
+  loops: string[];
+  /** By the moment (`fed`, `ui_tap` …): how often it sounded. */
+  started: Record<string, number>;
+}
+
 /** What `window.__game.creature()` tells: the creature's draw calls, its body's and each grown part's. */
 export interface CreatureStats {
   calls: number;
@@ -105,6 +114,7 @@ const WAIT = { most: 15_000, look: 300 } as const;
 
 interface Handle {
   effects(): EffectStats;
+  audio(): AudioStats;
   creature(): CreatureStats | null;
   world(): RunState | null;
   log(): string | null;
@@ -206,6 +216,11 @@ export class GameDriver {
 
   effects(): Promise<EffectStats> {
     return this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.effects());
+  }
+
+  /** What has sounded since the page opened. */
+  audio(): Promise<AudioStats> {
+    return this.page.evaluate(() => (window as unknown as { __game: Handle }).__game.audio());
   }
 
   /** The input log so far with the step and hash it led to, all of one moment: what `replay` takes. */
