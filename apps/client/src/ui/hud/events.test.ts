@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { sampleContent, sampleMap } from '../../game/samples';
 import { Session } from '../../game/session';
 import { InputState } from '../../input/state';
+import { FIND_SECONDS, Finds } from './find';
 import { hudOf, type Sight } from './projection';
 import { EVENT_SOUNDS, eventSoundOf } from './sounds';
 
@@ -40,7 +41,43 @@ function warn(world: World, kind: string, warn: number, dx = 0) {
   return now;
 }
 
+describe("a rare find's label", () => {
+  const found = (id: string, x: number, y: number, kind = 'organism') =>
+    ({ type: 'discovered', step: 0, kind, id, x, y }) as SimEvent;
+
+  it('names the find over its place, whole in the window, and goes after its time', () => {
+    const { world } = make();
+    const rare = [...world.content.organisms.values()].find((o) => o.rarity === 'rare');
+    const common = [...world.content.organisms.values()].find((o) => o.rarity === 'common');
+    const hidden = world.content.synergies.find((s) => s.hidden);
+    if (!rare || !common || !hidden) throw new Error('the sample has no rare find to test');
+    const { x, y } = world.creature;
+    const finds = new Finds();
+    finds.tick(0.1, [found(common.id, x, y), found(hidden.id, x, y, 'synergy')], world);
+    expect(finds.now).toBeNull();
+    finds.tick(0.1, [found(rare.id, x, y)], world);
+    const label = () => hudOf(world, sightOn(world), finds.now).find;
+    expect(label()).toEqual({ key: `organism:${rare.id}`, name: rare.name, x: 200, y: 300 });
+    // Paused, it stays.
+    finds.tick(0, [], world);
+    expect(label()).not.toBeNull();
+    finds.tick(FIND_SECONDS, [], world);
+    expect(label()).toBeNull();
+    finds.tick(0.1, [found(rare.id, x - 18, y - 30)], world);
+    expect(label()).toMatchObject({ x: 100, y: 64 });
+  });
+});
+
 describe('the event banner', () => {
+  it('waits while an offer is open', () => {
+    const { world } = make();
+    warn(world, 'bloom', 60);
+    world.offer = { cards: [] } as unknown as World['offer'];
+    expect(hudOf(world, null).event).toBeNull();
+    world.offer = null;
+    expect(hudOf(world, null).event).not.toBeNull();
+  });
+
   it('counts whole seconds to its beginning, then to its end, and is gone after', () => {
     const { world } = make();
     expect(hudOf(world, null).event).toBeNull();

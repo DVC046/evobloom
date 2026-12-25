@@ -219,6 +219,45 @@
   }
 }
 
+/* A rare find's name, its foot at the find: a box without a size at its place, the label over it (200 px at most:
+   projection.ts#LABEL). */
+.eb-hud-find {
+  position: fixed;
+  inset-block-start: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  inline-size: 0;
+  block-size: 0;
+  transition: translate var(--eb-follow) linear;
+}
+
+.eb-hud-find > span {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--eb-gap-2);
+  inline-size: max-content;
+  max-inline-size: 200px;
+  padding: var(--eb-gap-1) var(--eb-gap-3);
+  border: 1px solid var(--eb-rare);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-panel-strong);
+  color: var(--eb-rare);
+  font-family: var(--eb-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  animation: eb-hud-find var(--eb-slow) var(--eb-ease) both;
+}
+
+@keyframes eb-hud-find {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 /* Half an arrow is kept free on every side. */
 .eb-hud-edge {
   flex: 1;

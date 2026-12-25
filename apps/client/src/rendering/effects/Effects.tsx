@@ -2,22 +2,24 @@
 // call however many play. Mount it after what moves the creature: frame callbacks run in that order.
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { attribute, length, smoothstep, uv, varying, vec2 } from 'three/tsl';
+import { attribute, color, fract, length, mix, smoothstep, uv, varying, vec2 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Session } from '../../game/session';
+import { useSettings } from '../../settings/settings';
+import { SCENE } from '../palette';
 import type { Placed } from '../pool/layout';
 import { AMBIENT_SPRITES, Ambience } from './ambience';
 import { Caustics } from './caustics';
 import { burstsIn, cueOf, warningIn } from './cues';
 import { EffectShow, MOST_SPRITES, PLACES, type Target, type WarningOf } from './show';
 import { noteEffect, noteLive } from './shown';
-import { SHAPE, Sprites } from './sprites';
+import { PATTERN, SHAPE, Sprites } from './sprites';
 
-/** The quad's shapes from its uv: a soft disc, a ring, a lane with its outline and its fill. */
+/** The quad's shapes from its uv: a soft disc, a ring, a lane with its outline and its fill; and the patterns on them. */
 function material(): THREE.MeshBasicNodeMaterial {
   const look = varying(attribute<'vec4'>('fxColor', 'vec4'));
-  const shape = varying(attribute<'vec3'>('fxShape', 'vec3'));
-  const [kind, number, aspect] = [shape.x, shape.y, shape.z];
+  const shape = varying(attribute<'vec4'>('fxShape', 'vec4'));
+  const [kind, number, aspect, pattern] = [shape.x, shape.y, shape.z, shape.w];
   const p = uv().mul(2).sub(1);
   const r = length(p);
 
@@ -29,18 +31,43 @@ function material(): THREE.MeshBasicNodeMaterial {
   const spine = aspect.sub(1);
   const d = length(vec2(x.sub(x.clamp(spine.negate(), spine)), p.y));
   const inside = smoothstep(0.96, 1, d).oneMinus();
-  const outline = smoothstep(0.86, 0.92, d);
+  const outline = smoothstep(0.82, 0.87, d);
+  // A dark rim outside the bright line: it stands out on pale silt, on another danger and without colour.
+  const rim = smoothstep(0.91, 0.94, d);
   const filled = smoothstep(number, number.add(0.02), p.x.add(1).mul(0.5)).oneMinus();
   const lane = inside.mul(outline.mul(0.65).add(filled.mul(0.4)).add(0.04)).min(1);
 
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
-  m.colorNode = look.xyz;
   // A weighted sum, not `select`: what the branches share would be worked out in one of them only.
-  const is = (n: number) => kind.sub(n).abs().oneMinus().clamp(0, 1);
+  const is = (of: typeof kind, n: number) => of.sub(n).abs().oneMinus().clamp(0, 1);
+
+  // The patterns, in the shape's own radii (an event's disc is some 8 u wide, a lane 1 to 4). 0 to 1 and back, each unit.
+  const wave = (v: typeof d) => fract(v).sub(0.5).abs().mul(2);
+  const line = (v: typeof d, thin: number) => smoothstep(thin, thin + 0.12, wave(v));
+  const marks = line(x.add(p.y.abs()).mul(1.4), 0.6)
+    .mul(is(pattern, PATTERN.chevrons))
+    .add(line(d.mul(3), 0.6).mul(is(pattern, PATTERN.rings)))
+    .add(
+      line(x.add(p.y).mul(2.5), 0.78)
+        .max(line(x.sub(p.y).mul(2.5), 0.78))
+        .mul(is(pattern, PATTERN.net)),
+    )
+    .add(line(x.add(p.y).mul(5), 0.7).mul(is(pattern, PATTERN.stripes)))
+    .add(
+      smoothstep(0.2, 0.28, length(vec2(fract(x.mul(6)).sub(0.5), fract(p.y.mul(6)).sub(0.5))))
+        .oneMinus()
+        .mul(is(pattern, PATTERN.dots)),
+    )
+    .add(line(p.y.mul(5).add(wave(x.mul(5)).mul(0.5)), 0.7).mul(is(pattern, PATTERN.waves)));
+  const isLane = is(kind, SHAPE.lane);
+
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
+  const marked = mix(look.xyz, color(SCENE.surface), marks.mul(0.85));
+  m.colorNode = mix(marked, color(SCENE.deep), rim.mul(isLane));
   const shown = disc
-    .mul(is(SHAPE.disc))
-    .add(ring.mul(is(SHAPE.ring)))
-    .add(lane.mul(is(SHAPE.lane)));
+    .mul(marks.add(1))
+    .mul(is(kind, SHAPE.disc))
+    .add(ring.mul(is(kind, SHAPE.ring)))
+    .add(lane.max(marks.mul(inside).mul(0.75)).mul(isLane));
   m.opacityNode = look.w.mul(shown);
   return m;
 }
@@ -49,7 +76,7 @@ function material(): THREE.MeshBasicNodeMaterial {
 function batch(sprites: Sprites) {
   const geometry = new THREE.PlaneGeometry(1, 1);
   const colors = new THREE.InstancedBufferAttribute(sprites.colors, 4);
-  const shapes = new THREE.InstancedBufferAttribute(sprites.shapes, 3);
+  const shapes = new THREE.InstancedBufferAttribute(sprites.shapes, 4);
   geometry.setAttribute('fxColor', colors);
   geometry.setAttribute('fxShape', shapes);
   const mesh = new THREE.InstancedMesh(geometry, material(), sprites.capacity);
@@ -105,6 +132,7 @@ export function Effects({ show, hear, target, warning, still, ambient }: Props) 
     show.advance(seconds, warning);
     ambient?.advance(seconds);
     noteLive(show.live);
+    sprites.patterns = useSettings.getState().patterns;
     show.draw(sprites, target, still);
     ambient?.write(sprites, target, still);
     drawn.current?.sync();

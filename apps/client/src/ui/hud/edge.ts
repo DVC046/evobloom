@@ -16,7 +16,7 @@ export function isInside(box: Box, p: Point): boolean {
   return p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom;
 }
 
-const within = (value: number, min: number, max: number) =>
+export const within = (value: number, min: number, max: number) =>
   Math.min(Math.max(min, max), Math.max(min, value));
 
 /** How far along `by` it goes from `from` until it meets `min` or `max`, as a share of `by`. */

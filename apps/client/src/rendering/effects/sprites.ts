@@ -6,6 +6,24 @@ import { PITCH_DEG } from '../camera/view';
 /** What the fragment shader draws in a quad; the numbers travel to it (Effects.tsx). */
 export const SHAPE = { disc: 0, ring: 1, lane: 2 } as const;
 
+/**
+ * The marks on a danger or a coming event when the player asks for patterns (docs/systems/settings.md): one each, so
+ * that none is told by its colour alone. The shader draws them (Effects.tsx).
+ */
+export const PATTERN = {
+  none: 0,
+  /** A lunge: arrowheads along its way. */
+  chevrons: 1,
+  /** A swelling that will burst: rings round it. */
+  rings: 2,
+  /** A cloud that hurts: a net. */
+  net: 3,
+  /** The events: a migration, a bloom, a surge. */
+  stripes: 4,
+  dots: 5,
+  waves: 6,
+} as const;
+
 const PITCH = (PITCH_DEG * Math.PI) / 180;
 const SIN = Math.sin(PITCH);
 const COS = Math.cos(PITCH);
@@ -20,15 +38,17 @@ export class Sprites {
   readonly matrices: Float32Array;
   /** Linear red, green, blue, and how much it hides. */
   readonly colors: Float32Array;
-  /** The shape; its number (a ring's thickness as a share, a lane's fill 0 to 1); a lane's length by width. */
+  /** The shape; its number (a ring's thickness as a share, a lane's fill 0 to 1); a lane's length by width; its pattern. */
   readonly shapes: Float32Array;
   count = 0;
+  /** Whether patterns are drawn: the player's setting. */
+  patterns = false;
 
   constructor(capacity: number) {
     this.capacity = capacity;
     this.matrices = new Float32Array(capacity * 16);
     this.colors = new Float32Array(capacity * 4);
-    this.shapes = new Float32Array(capacity * 3);
+    this.shapes = new Float32Array(capacity * 4);
   }
 
   clear(): void {
@@ -53,8 +73,9 @@ export class Sprites {
     width: number,
     color: number,
     alpha: number,
+    pattern: number = PATTERN.none,
   ): void {
-    const i = this.add(color, alpha, SHAPE.disc, 0, 1);
+    const i = this.add(color, alpha, SHAPE.disc, 0, 1, pattern);
     if (i >= 0) this.lay(i, x, y, z, angle, length, width);
   }
 
@@ -74,25 +95,34 @@ export class Sprites {
     fill: number,
     color: number,
     alpha: number,
+    pattern: number = PATTERN.none,
   ): void {
     const length = reach + 2 * r;
-    const i = this.add(color, alpha, SHAPE.lane, fill, length / (2 * r));
+    const i = this.add(color, alpha, SHAPE.lane, fill, length / (2 * r), pattern);
     if (i < 0) return;
     const half = reach / 2;
     this.lay(i, x + Math.cos(angle) * half, FLOOR, z + Math.sin(angle) * half, angle, length, 2 * r);
   }
 
   /** The next free place, or -1 when there is none or nothing would show. */
-  private add(color: number, alpha: number, shape: number, number: number, aspect: number): number {
+  private add(
+    color: number,
+    alpha: number,
+    shape: number,
+    number: number,
+    aspect: number,
+    pattern: number = PATTERN.none,
+  ): number {
     if (alpha <= 0 || this.count >= this.capacity) return -1;
     const i = this.count++;
     this.colors[i * 4] = linear(((color >> 16) & 255) / 255);
     this.colors[i * 4 + 1] = linear(((color >> 8) & 255) / 255);
     this.colors[i * 4 + 2] = linear((color & 255) / 255);
     this.colors[i * 4 + 3] = Math.min(1, alpha);
-    this.shapes[i * 3] = shape;
-    this.shapes[i * 3 + 1] = number;
-    this.shapes[i * 3 + 2] = aspect;
+    this.shapes[i * 4] = shape;
+    this.shapes[i * 4 + 1] = number;
+    this.shapes[i * 4 + 2] = aspect;
+    this.shapes[i * 4 + 3] = this.patterns ? pattern : PATTERN.none;
     return i;
   }
 

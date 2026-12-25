@@ -10,7 +10,8 @@ import {
   type World,
 } from '@eb/game-core';
 import { type EcoEvent, STEPS_PER_SECOND } from '@eb/shared/schemas';
-import { type Box, edgeOf, isInside, type Point } from './edge';
+import { type Box, edgeOf, isInside, type Point, within } from './edge';
+import type { Find } from './find';
 
 /** An arrow at the edge: something out of view hunts the creature, or already warns that it will lunge. */
 export interface Threat {
@@ -51,6 +52,17 @@ export interface EventArrow {
   readonly angle: number;
 }
 
+/** The label of a rare find: over its place (px), and whole in the window. */
+export interface FindLabel {
+  readonly key: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Half the widest label, and its height over its place (hud.css). */
+const LABEL = { half: 100, height: 64 };
+
 export interface HudState {
   readonly health: { readonly now: number; readonly of: number };
   /** Energy since the last threshold toward the next one; `times` thresholds are passed. */
@@ -62,6 +74,7 @@ export interface HudState {
   readonly synergies: readonly string[];
   readonly event: EventBanner | null;
   readonly eventArrow: EventArrow | null;
+  readonly find: FindLabel | null;
 }
 
 /** What the arrows need to know of the window: all of it, the part they keep to, and where a place is drawn. */
@@ -130,8 +143,19 @@ function compassOf(world: World, sight: Sight): Compass | null {
   return food && { to: 'food', key: food.key, ...edgeOf(sight.edge, from, food.at) };
 }
 
-function eventOf({ director: { now }, step, ended }: World): EventBanner | null {
-  if (!now || ended !== null) return null;
+function findOf(find: Find, { window, edge, place }: Sight): FindLabel {
+  const at = place(find.x, find.y, 2 * find.radius);
+  return {
+    key: find.key,
+    name: find.name,
+    x: Math.round(within(at.x, window.left + LABEL.half, window.right - LABEL.half)),
+    y: Math.round(within(at.y, edge.top + LABEL.height, edge.bottom)),
+  };
+}
+
+/** None while an offer is open: the pool stands still, and on a phone on its side it would lie over a card. */
+function eventOf({ director: { now }, step, ended, offer }: World): EventBanner | null {
+  if (!now || ended !== null || offer !== null) return null;
   const { id, name, hint, effect } = now.event;
   const until = now.begun ? now.ends : now.begins;
   const seconds = Math.max(1, Math.ceil((until - step) / STEPS_PER_SECOND));
@@ -171,7 +195,7 @@ function evolutionOf({ body, creature, evolutions, offer }: World): HudState['ev
 }
 
 /** Without a `sight` (nothing is drawn yet) there are no arrows. */
-export function hudOf(world: World, sight: Sight | null): HudState {
+export function hudOf(world: World, sight: Sight | null, find: Find | null = null): HudState {
   const { health, maxHealth } = world.creature;
   const objective = objectiveProgress(world);
   return {
@@ -184,5 +208,6 @@ export function hudOf(world: World, sight: Sight | null): HudState {
     synergies: world.creature.synergies.map((s) => s.name),
     event: eventOf(world),
     eventArrow: sight && eventArrowOf(world, sight),
+    find: sight && find && world.offer === null ? findOf(find, sight) : null,
   };
 }

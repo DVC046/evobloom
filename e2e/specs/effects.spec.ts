@@ -3,7 +3,7 @@
 import type { RunState } from '../fixtures/driver';
 import { filmEffects } from '../fixtures/film';
 import { replay } from '../fixtures/replay';
-import { bringPredator, callEvent, calm, goToEvent } from '../fixtures/stage';
+import { bringPredator, callEvent, calm, goToEvent, setPatterns, threeDangers } from '../fixtures/stage';
 import { expect, test } from '../fixtures/test';
 
 const FEEDBACK = [
@@ -215,3 +215,43 @@ for (const kind of ['bloom', 'surge', 'migration'] as const)
     expect(r.calls).toBeLessThanOrEqual(r.budget);
     test.info().annotations.push({ type: 'frame-ms', description: r.frameMs.toFixed(1) });
   });
+
+test('three dangers at once are told apart, with the patterns and without colour', async ({
+  game,
+  page,
+  shot,
+}) => {
+  await game.play('first_pool');
+  await game.hold();
+  await callEvent(page, 'migration');
+  await game.runOn(110);
+  await threeDangers(page);
+  await game.runOn(24);
+  /** The same moment four ways: as it is and with the patterns, each in colour and in grey. */
+  const fourWays = async (name: string) => {
+    for (const patterns of [false, true]) {
+      await setPatterns(page, patterns);
+      for (const grey of [false, true]) {
+        await page.evaluate((grey) => {
+          document.documentElement.style.filter = grey ? 'grayscale(1)' : '';
+          // The run is held, but it is still drawn: two frames on, the picture is this one.
+          return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        }, grey);
+        await shot(`dangers-${name}${patterns ? '-patterns' : ''}${grey ? '-grey' : ''}`);
+      }
+    }
+    await page.evaluate(() => {
+      document.documentElement.style.filter = '';
+    });
+  };
+  const { shown } = await game.effects();
+  expect(shown.fx_warn).toBeGreaterThanOrEqual(2);
+  expect(shown.fx_event).toBeGreaterThan(0);
+  await fourWays('warned');
+  // The swelling has burst into its cloud.
+  await game.runOn(50);
+  expect((await game.effects()).shown.fx_spore_cloud).toBeGreaterThan(0);
+  await fourWays('cloud');
+  const r = await game.renderer();
+  expect(r.calls).toBeLessThanOrEqual(r.budget);
+});

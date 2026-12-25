@@ -207,6 +207,30 @@ function SynergyLine({ feed }: { feed: HudFeed }) {
   );
 }
 
+/** A rare find's name over its place in the pool, for a moment. Read out once; it moves nothing. */
+function FindLine({ feed }: { feed: HudFeed }) {
+  const t = useT();
+  const find = useStore(feed.store, (s) => s.find);
+  return (
+    <div role="status">
+      {find ? (
+        <span
+          key={find.key}
+          className="eb-hud-find"
+          style={{ translate: `${find.x}px ${find.y}px` }}
+          data-testid="hud-find"
+          data-find={find.key}
+        >
+          <span>
+            <Icon name="discovery" size={18} />
+            {t('ui.hud.find', { name: t(find.name) })}
+          </span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 interface PausedProps {
   onResume(): void;
   onRestart(): void;
@@ -282,6 +306,7 @@ export function Hud({ feed, paused, onPause, onRestart, onLeave }: HudProps) {
           </div>
         </div>
         {/* Under the threats: a hunter's arrow is never covered. */}
+        <FindLine feed={feed} />
         <CompassArrow feed={feed} />
         <EventArrow feed={feed} />
         <Threats feed={feed} />

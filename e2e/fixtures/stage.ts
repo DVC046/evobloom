@@ -82,3 +82,36 @@ export const chaseFromAfar = (page: Page): Promise<void> =>
     };
     hold();
   });
+
+/**
+ * Three dangers round the creature from the next step on: the predator lunges at it from the left, the drifter it
+ * touches on its right swells, and the migration warns there (call `callEvent` first and let it warn). Everything
+ * else that bites leaves it alone.
+ */
+export const threeDangers = async (page: Page): Promise<void> => {
+  await calm(page);
+  await goToEvent(page);
+  await bringPredator(page);
+  await page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    const { creature: c, organisms } = currentSession().world;
+    const named = (id: string) => organisms.find((o: { id: string }) => o.id === id);
+    const predator = named('basic_predator');
+    predator.x = c.x - c.radius - predator.radius - 0.4;
+    const drifter = named('spore_drifter');
+    Object.assign(drifter, {
+      x: c.x + c.radius + drifter.radius - 0.05,
+      y: c.y,
+      health: drifter.kind.health,
+    });
+  });
+};
+
+/** Sets the colour-blind patterns (docs/systems/settings.md), as their switch does. */
+export const setPatterns = (page: Page, patterns: boolean): Promise<void> =>
+  page.evaluate(async (patterns) => {
+    const path = '/src/settings/settings.ts';
+    const { updateSettings } = await import(/* @vite-ignore */ path);
+    updateSettings({ patterns });
+  }, patterns);

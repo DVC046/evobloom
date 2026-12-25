@@ -5,11 +5,13 @@ import { useMemo } from 'react';
 import * as THREE from 'three/webgpu';
 import type { Session } from '../../game/session';
 import type { HudFeed } from './feed';
+import { Finds } from './find';
 import { hudOf, type Sight } from './projection';
 
 export function HudDrive({ session, feed }: { session: Session; feed: HudFeed }) {
   const get = useThree((s) => s.get);
-  const read = useMemo(() => {
+  const { read, finds } = useMemo(() => {
+    const finds = new Finds();
     const at = new THREE.Vector3();
     const sight = (): Sight | null => {
       const { edge } = feed;
@@ -35,8 +37,11 @@ export function HudDrive({ session, feed }: { session: Session; feed: HudFeed })
         },
       };
     };
-    return () => hudOf(session.world, sight());
+    return { read: () => hudOf(session.world, sight(), finds.now), finds };
   }, [get, session, feed]);
-  useFrame((_, dt) => feed.tick(dt, read));
+  useFrame((_, dt) => {
+    finds.tick(dt * session.pace, session.heard, session.world);
+    feed.tick(dt, read);
+  });
   return null;
 }

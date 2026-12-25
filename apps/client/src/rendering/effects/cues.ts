@@ -4,12 +4,13 @@ import { type DiscoveryKind, STEPS_PER_SECOND } from '@eb/shared/schemas';
 import { FAMILY, SCENE } from '../palette';
 import { WAKE_FADE } from './mutations';
 import type { Cue, EffectId, WarningOf } from './show';
+import { PATTERN } from './sprites';
 
-/** An event's tint by its effect kind (docs/game/compendium/effects.md#events): green, cold blue, yellow. */
-const EVENT_COLOR: Record<string, number> = {
-  bloom: SCENE.algae,
-  migration: FAMILY.mobility,
-  surge: SCENE.energy,
+/** An event's tint and its mark by its effect kind (docs/game/compendium/effects.md#events): green, cold blue, yellow. */
+const EVENT_LOOK: Record<string, { color: number; pattern: number }> = {
+  bloom: { color: SCENE.algae, pattern: PATTERN.dots },
+  migration: { color: FAMILY.mobility, pattern: PATTERN.stripes },
+  surge: { color: SCENE.energy, pattern: PATTERN.waves },
 };
 /** The tint covers the water this far round the event's place, in u. */
 const EVENT_RADIUS = 8;
@@ -91,10 +92,13 @@ export function cueOf(e: SimEvent, world: World): [EffectId, Cue] | null {
     case 'event_started': {
       // The tint is the kind's colour, so a new event of a known kind needs no change here.
       const kind = content.events.get(e.id)?.effect.kind;
-      const color = kind === undefined ? undefined : EVENT_COLOR[kind];
-      if (color === undefined) return null;
+      const look = kind === undefined ? undefined : EVENT_LOOK[kind];
+      if (look === undefined) return null;
       const held = e.type === 'event_started';
-      return ['fx_event', { ...at, radius: EVENT_RADIUS, color, seconds: e.steps / STEPS_PER_SECOND, held }];
+      return [
+        'fx_event',
+        { ...at, radius: EVENT_RADIUS, ...look, seconds: e.steps / STEPS_PER_SECOND, held },
+      ];
     }
     default:
       return null;

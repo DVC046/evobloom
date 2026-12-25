@@ -4,7 +4,7 @@ import { clamp, TAU } from '@eb/shared';
 import { SCENE } from '../palette';
 import { MIDDLE, out, smooth, spread } from './ease';
 import { MUTATION_DRAW, MUTATION_EFFECTS, MUTATION_ENDS } from './mutations';
-import type { Sprites } from './sprites';
+import { PATTERN, type Sprites } from './sprites';
 
 /** How long each lasts in seconds, and its priority (1 first): with every place taken, the last gives way. */
 export const EFFECTS = {
@@ -25,6 +25,10 @@ export const EFFECTS = {
 } as const;
 export type EffectId = keyof typeof EFFECTS;
 export const EFFECT_IDS = Object.keys(EFFECTS) as EffectId[];
+
+/** What is drawn over what: an event's tint under all, what hurts over all; the rest between, by default. */
+const LAYERS = 3;
+const LAYER: Partial<Record<EffectId, number>> = { fx_event: 0, fx_spore_cloud: 2, fx_warn: 2 };
 
 /** Effects at once, and the most sprites one of them makes. */
 export const PLACES = 24;
@@ -49,6 +53,8 @@ export interface Cue {
   seconds?: number;
   /** `fx_event`: the event has begun (its warning was shown): it holds at full strength, then fades. */
   held?: boolean;
+  /** `fx_event`: its kind's mark when the player asks for patterns (sprites.ts#PATTERN). */
+  pattern?: number;
 }
 
 /** The creature as it is drawn: what is absorbed flies to it wherever it swims. */
@@ -76,7 +82,19 @@ export interface Playing extends Required<Cue> {
 export class EffectShow {
   private readonly places: Playing[] = Array.from({ length: PLACES }, () => ({
     ...{ id: null, age: 0, fill: 0, over: false },
-    ...{ x: 0, z: 0, radius: 0, angle: 0, reach: 0, who: 0, color: 0, tint: 0, seconds: 1, held: false },
+    ...{
+      x: 0,
+      z: 0,
+      radius: 0,
+      angle: 0,
+      reach: 0,
+      who: 0,
+      color: 0,
+      tint: 0,
+      seconds: 1,
+      held: false,
+      pattern: 0,
+    },
   }));
   /** Effects playing now. */
   live = 0;
@@ -88,7 +106,18 @@ export class EffectShow {
     const place = this.free(EFFECTS[id].priority);
     if (!place) return false;
     if (place.id === null) this.live++;
-    const { x, z, radius = 0, angle = 0, reach = 0, who = 0, color = 0, tint = 0, held = false } = cue;
+    const {
+      x,
+      z,
+      radius = 0,
+      angle = 0,
+      reach = 0,
+      who = 0,
+      color = 0,
+      tint = 0,
+      held = false,
+      pattern = 0,
+    } = cue;
     const seconds = cue.seconds ?? EFFECTS[id].seconds;
     Object.assign(place, {
       id,
@@ -104,6 +133,7 @@ export class EffectShow {
       color,
       tint,
       held,
+      pattern,
     });
     place.seconds = seconds;
     return true;
@@ -154,10 +184,11 @@ export class EffectShow {
   /** Writes what plays now into `to`. `still` is reduced motion: everything fades in its place. */
   draw(to: Sprites, creature: Target, still: boolean): void {
     to.clear();
-    for (const p of this.places) {
-      if (p.id === null) continue;
-      DRAW[p.id](p, clamp(p.age / p.seconds, 0, 1), to, creature, still);
-    }
+    for (let layer = 0; layer < LAYERS; layer++)
+      for (const p of this.places) {
+        if (p.id === null || (LAYER[p.id] ?? 1) !== layer) continue;
+        DRAW[p.id](p, clamp(p.age / p.seconds, 0, 1), to, creature, still);
+      }
   }
 }
 
@@ -241,10 +272,13 @@ const DRAW: Record<EffectId, Draw> = {
     to.disc(c.x, middle, c.z, c.radius * 0.6, SCENE.energy, 0.7 * Math.sin(Math.PI * t));
   },
 
-  /** Spores of a burst: twelve discs swell out to the cloud's radius and hang there as long as it lasts. */
+  /** Spores of a burst: twelve discs swell out to the cloud's radius and hang there as long as it lasts, its edge on the floor. */
   fx_spore_cloud(p, t, to, _c, still) {
     const r = p.radius * (still ? 1 : 0.2 + 0.8 * out(t));
     const fade = 1 - t ** 3;
+    // It hurts to its edge until its end: the edge shows where, and fades only then.
+    const edge = clamp((1 - t) / 0.08, 0, 1);
+    to.lane(p.x, p.z, 0, p.radius, 0, 0, SCENE.danger, 0.8 * edge, PATTERN.net);
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TAU + (still ? 0 : t * 0.4);
       const e = (spread(i * 3 + 1) - 0.5) * Math.PI * 0.8;
@@ -273,7 +307,9 @@ const DRAW: Record<EffectId, Draw> = {
     const on = p.held ? 1 : still ? 0.6 : smooth(t);
     const off = p.held ? 1 - smooth(clamp((t - 0.85) / 0.15, 0, 1)) : 1;
     const r = p.radius || 8;
-    to.streak(p.x, 0.14, p.z, 0, 2 * r, 2 * r, p.color, 0.2 * on * off);
+    // Marked while it warns; begun, only the tint is left, and what it brought shows itself.
+    const pattern = p.held ? PATTERN.none : p.pattern;
+    to.streak(p.x, 0.14, p.z, 0, 2 * r, 2 * r, p.color, 0.2 * on * off, pattern);
   },
 
   /** Four small discs fly off, away from the hit. */
@@ -289,7 +325,9 @@ const DRAW: Record<EffectId, Draw> = {
 
   /** The lane of the lunge on the floor, filling from its back until the jaw comes. */
   fx_warn(p, t, to) {
-    to.lane(p.x, p.z, p.angle, p.radius, p.reach, p.fill, SCENE.danger, 1 - t);
+    // Without a reach it bursts where it is.
+    const pattern = p.reach > 0 ? PATTERN.chevrons : PATTERN.rings;
+    to.lane(p.x, p.z, p.angle, p.radius, p.reach, p.fill, SCENE.danger, 1 - t, pattern);
   },
 
   /** What is left of a body: its motes drift up and fade. */

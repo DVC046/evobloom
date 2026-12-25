@@ -5,7 +5,7 @@ import { SCENE } from '../palette';
 import { BODY, bodyHears, bodyStep, createBody } from './body';
 import { cueOf, warningIn } from './cues';
 import { EFFECT_IDS, EFFECTS, type EffectId, EffectShow, MOST_SPRITES, PLACES } from './show';
-import { SHAPE, Sprites } from './sprites';
+import { PATTERN, SHAPE, Sprites } from './sprites';
 
 const target = { x: 0, z: 0, radius: 0.5 };
 const cue = { x: 2, z: 1, radius: 0.5, angle: 0, reach: 1.2, who: 3, color: SCENE.rare };
@@ -82,6 +82,50 @@ describe('the show', () => {
     const to = sprites();
     show.draw(to, target, false);
     expect(to.count).toBe(PLACES);
+  });
+});
+
+describe('dangers at once', () => {
+  const drawn = (patterns: boolean, ...start: [EffectId, Partial<typeof cue> & { pattern?: number }][]) => {
+    const show = new EffectShow();
+    const to = sprites();
+    to.patterns = patterns;
+    for (const [id, more] of start) show.start(id, { ...cue, ...more });
+    show.draw(to, target, true);
+    return Array.from({ length: to.count }, (_, i) => ({
+      shape: to.shapes[i * 4],
+      pattern: to.shapes[i * 4 + 3],
+      size: to.matrices[i * 16],
+    }));
+  };
+
+  it('marks each with its own pattern, and none unless the player asks', () => {
+    const w = world();
+    const events = [...w.content.events.values()].map((e) => {
+      const found = cueOf({ step: 0, x: 0, y: 0, type: 'event_warned', id: e.id, steps: 180 } as SimEvent, w);
+      return ['fx_event', { pattern: found?.[1].pattern ?? PATTERN.none }] as [EffectId, { pattern: number }];
+    });
+    const dangers: [EffectId, Partial<typeof cue> & { pattern?: number }][] = [
+      ['fx_warn', { reach: 1.2 }],
+      ['fx_warn', { reach: 0 }],
+      ['fx_spore_cloud', {}],
+      ...events,
+    ];
+    // An event's tint begins from nothing: with reduced motion it stands at once.
+    const marks = dangers.map((d) => drawn(true, d)[0]?.pattern);
+    expect(marks).not.toContain(PATTERN.none);
+    expect(new Set(marks).size).toBe(dangers.length);
+    for (const d of dangers) expect(drawn(false, d)[0]?.pattern).toBe(PATTERN.none);
+  });
+
+  it('draws what hurts over everything else and an event under it, whichever began first', () => {
+    const shapes = drawn(true, ['fx_warn', {}], ['fx_grow', {}], ['fx_event', { pattern: PATTERN.dots }]);
+    expect(shapes.map((s) => s.shape)).toEqual([SHAPE.disc, SHAPE.ring, SHAPE.lane]);
+  });
+
+  it("shows a cloud's edge where it hurts", () => {
+    const edge = drawn(false, ['fx_spore_cloud', { radius: 2 }]).find((s) => s.shape === SHAPE.lane);
+    expect(edge?.size).toBeCloseTo(4);
   });
 });
 
