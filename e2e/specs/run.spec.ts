@@ -30,11 +30,13 @@ const started = (page: Page, step = 5) =>
   expect.poll(async () => (await world(page))?.step ?? 0, { timeout: 60_000 }).toBeGreaterThan(step);
 
 /**
- * Waits in the page, frame by frame, until the creature's `axis` has passed `value` (true), or an offer
- * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve. A held
- * `key` is let go in the page in that same frame: under load Playwright's own key-up came late and the
- * creature swam 2 u past the goal. A finger cannot be lifted from the page: where `GameDriver.pace` is
- * on, the run is held in that frame instead, until the finger is up (lifted 3 s late it swam 12 u too far).
+ * Watches in the page, frame by frame, until the creature's `axis` has passed `value` (true), or an offer
+ * opened or the run ended on the way (false): slow under load, it may bite enough food to evolve. Resolves
+ * once the watch runs, with the wait for its end: call it before the key or the finger goes down (sent after
+ * it, the watch came a second late under load and the creature swam 2.8 u past the goal). A held `key` is let
+ * go in the page in the frame that passes: Playwright's own key-up came late too. A finger cannot be lifted
+ * from the page: where `GameDriver.pace` is on, the run is held in that frame instead, until the finger is up
+ * (lifted 3 s late it swam 12 u too far).
  */
 const passes = async (
   page: Page,
@@ -42,27 +44,40 @@ const passes = async (
   sign: 1 | -1,
   value: number,
   { key }: { key?: string } = {},
-) =>
-  (
-    await page.waitForFunction(
-      ({ axis, sign, value, key }) => {
-        const { __game: game, __pace: pace } = window as unknown as {
-          __game: { world(): WorldView | null };
-          __pace?: { limit: number };
-        };
-        const w = game.world();
-        if (w?.offer || w?.ended) return 'stopped';
-        if (w === null || (w.creature[axis] - value) * sign < 0) return null;
-        if (pace) pace.limit = 0;
-        if (key) window.dispatchEvent(new KeyboardEvent('keyup', { code: key }));
-        return 'passed';
-      },
-      { axis, sign, value, key },
+): Promise<() => Promise<boolean>> => {
+  await page.evaluate(
+    ({ axis, sign, value, key }) => {
+      const view = window as unknown as {
+        __game: { world(): WorldView | null };
+        __pace?: { limit: number };
+        __passes?: 'passed' | 'stopped' | null;
+      };
+      view.__passes = null;
+      const look = () => {
+        const w = view.__game.world();
+        if (w?.offer || w?.ended) {
+          view.__passes = 'stopped';
+        } else if (w === null || (w.creature[axis] - value) * sign < 0) {
+          requestAnimationFrame(look);
+        } else {
+          if (view.__pace) view.__pace.limit = 0;
+          if (key) window.dispatchEvent(new KeyboardEvent('keyup', { code: key }));
+          view.__passes = 'passed';
+        }
+      };
+      look();
+    },
+    { axis, sign, value, key },
+  );
+  return async () => {
+    const end = await page.waitForFunction(
+      () => (window as unknown as { __passes?: string | null }).__passes,
+      undefined,
       { timeout: 30_000 },
-    )
-  )
-    .jsonValue()
-    .then((v) => v === 'passed');
+    );
+    return (await end.jsonValue()) === 'passed';
+  };
+};
 
 /** From the start east through the basin, south through its door, back west to the goal. */
 const WAY = [
@@ -93,14 +108,15 @@ test('a thumb swims the pool from end to end', async ({ page, game, shot, hasTou
   const from = { x: Math.round(width / 2), y: Math.round(height * 0.7) };
   for (const leg of WAY) {
     for (let shown = false; ; ) {
+      const passed = await passes(page, leg.axis, leg.sign, leg.value);
       await touch('touchStart', from);
       await touch('touchMove', { ...from, [leg.axis]: from[leg.axis] + 60 * leg.sign });
       if (leg.axis === 'y' && !shown) await shot('run-stick');
       shown = true;
-      const passed = await passes(page, leg.axis, leg.sign, leg.value);
+      const there = await passed();
       await touch('touchEnd');
       await game.unpace();
-      if (passed) break;
+      if (there) break;
       expect((await world(page))?.ended ?? null, 'the run goes on').toBeNull();
       // Not the tail: its burst after the turn would carry the creature past the goal.
       const offer = (await world(page))?.offer ?? [];
@@ -122,8 +138,9 @@ test('the keys swim it from end to end', async ({ page, game, shot, hasTouch }) 
   if (!hasTouch) await shot('run-start');
   for (const leg of WAY) {
     const key = leg.axis === 'y' ? 'KeyS' : leg.sign > 0 ? 'KeyD' : 'ArrowLeft';
+    const passed = await passes(page, leg.axis, leg.sign, leg.value, { key });
     await page.keyboard.down(key);
-    await passes(page, leg.axis, leg.sign, leg.value, { key });
+    await passed();
     await page.keyboard.up(key);
   }
   await atGoal(page);
@@ -150,8 +167,9 @@ test('the held mouse steers to a place in the pool', async ({ page, game }) => {
   const { width, height } = page.viewportSize() as { width: number; height: number };
   const from = await world(page);
   await page.mouse.move(width / 2, height * 0.9);
+  const passed = await passes(page, 'y', 1, (from?.creature.y ?? 0) + 1);
   await page.mouse.down();
-  await passes(page, 'y', 1, (from?.creature.y ?? 0) + 1);
+  await passed();
   await page.mouse.up();
   const to = await world(page);
   expect(Math.abs((to?.creature.x ?? 0) - (from?.creature.x ?? 0))).toBeLessThan(0.1);
