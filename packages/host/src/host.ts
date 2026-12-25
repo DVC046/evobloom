@@ -49,6 +49,8 @@ export interface Host {
   favourite(species: string | null): Promise<Changed>;
   /** The mutation runs start with once the research allows it; null starts bare. */
   chooseAdaptation(mutation: string | null): Promise<Changed>;
+  /** The lessons a run taught or the player skipped: none shows again. */
+  learnLessons(ids: readonly string[]): Promise<Changed>;
   /** The text of a file. */
   exportProfile(): Promise<string>;
   /** Replaces the whole profile, the settings too. */

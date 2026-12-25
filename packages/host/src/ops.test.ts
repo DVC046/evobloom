@@ -101,6 +101,13 @@ describe('research, species and the adaptation', () => {
     const host = new MemoryHost();
     expect((await host.chooseAdaptation('fin')).profile.adaptation).toBe('fin');
   });
+
+  it('keeps the lessons learned, each once, in their order', async () => {
+    const host = new MemoryHost();
+    expect((await host.learnLessons(['swim', 'eat', 'swim'])).profile.lessons).toEqual(['swim', 'eat']);
+    expect((await host.learnLessons(['eat', 'evolve'])).profile.lessons).toEqual(['swim', 'eat', 'evolve']);
+    expect((await host.learnLessons([])).profile.lessons).toEqual(['swim', 'eat', 'evolve']);
+  });
 });
 
 describe('export and import', () => {

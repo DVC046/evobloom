@@ -5,6 +5,7 @@ import {
   Biome,
   Body,
   EcoEvent,
+  Lesson,
   LocaleMeta,
   MapModule,
   Mutation,
@@ -58,6 +59,7 @@ export const KINDS: Kind[] = [
   { ...kind('modules', 'MapModule', MapModule, 'MODULES', 'module'), check: moduleProblems },
   kind('objectives', 'Objective', Objective, 'OBJECTIVES', 'objective'),
   kind('research', 'Research', Research, 'RESEARCH', 'research'),
+  kind('lessons', 'Lesson', Lesson, 'LESSONS', 'lesson'),
 ];
 
 /** Extra JSON Schemas for files that are not content kinds. */

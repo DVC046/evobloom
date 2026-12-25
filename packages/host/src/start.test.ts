@@ -1,6 +1,6 @@
 import { newProfile } from '@eb/shared/schemas';
 import { describe, expect, it } from 'vitest';
-import { adaptationsOf, runStartOf } from './start';
+import { adaptationsOf, isFirstRun, runStartOf } from './start';
 
 const MUTATIONS = [
   { id: 'fin', unlock: 'start', rarity: 'common' },
@@ -20,6 +20,13 @@ const CONTENT = {
 } as const;
 
 const BARE = { unlocked: [], rerolls: 0, deepRanks: false };
+
+describe('isFirstRun', () => {
+  it('a new profile runs its first run gently; one counted run ends it', () => {
+    expect(isFirstRun(newProfile())).toBe(true);
+    expect(isFirstRun({ ...newProfile(), counted: ['7:300:abc'] })).toBe(false);
+  });
+});
 
 describe('runStartOf', () => {
   it('a fresh profile unlocks nothing and starts bare', () => {

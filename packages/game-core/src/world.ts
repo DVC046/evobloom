@@ -96,7 +96,12 @@ export interface RunStart {
   readonly rerolls?: number;
   /** Rank III may be offered (Deep Ranks); else a mutation stops at `SHALLOW_RANKS`. */
   readonly deepRanks?: boolean;
+  /** The first run of a profile: the pool stays calm for `GENTLE_CALM` steps at least (the host says when). */
+  readonly gentle?: boolean;
 }
+
+/** A gentle run's calm before the first event may come (steps): a minute to learn to swim, eat and grow. */
+export const GENTLE_CALM = 3600;
 
 export interface World {
   readonly map: WorldMap;
@@ -117,6 +122,8 @@ export interface World {
   rerolled: number;
   /** Whether the offer goes past `SHALLOW_RANKS` (Deep Ranks). */
   readonly deepRanks: boolean;
+  /** A profile's first run, its calm lengthened (`RunStart.gentle`). */
+  readonly gentle: boolean;
   readonly creature: Creature;
   /** Thresholds of evolution energy passed so far. */
   evolutions: number;
@@ -216,7 +223,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   const pool = content.mutations.filter((m) => m.unlock === 'start' || researched.has(m));
   const adaptation = start.adaptation === undefined ? null : mutation(start.adaptation);
 
-  const { rerolls = 0, deepRanks = false } = start;
+  const { rerolls = 0, deepRanks = false, gentle = false } = start;
   if (!Number.isInteger(rerolls) || rerolls < 0) throw new RangeError(`createWorld: ${rerolls} rerolls`);
 
   const origin = new Hasher()
@@ -236,10 +243,13 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
   for (const s of map.homes) origin.str(s.kind).u32(s.x).u32(s.y);
   origin.str(adaptation?.id ?? '');
   origin.u32(rerolls).u32(deepRanks ? 1 : 0);
+  // Hashed only when on, so that every run before it keeps its origin.
+  if (gentle) origin.str('gentle');
 
   const rng = new Rng(seed);
   const { biome } = content;
-  const first = biome.calm + rng.fork('calm').int(0, FIRST_WITHIN);
+  const calm = gentle ? Math.max(biome.calm, GENTLE_CALM) : biome.calm;
+  const first = calm + rng.fork('calm').int(0, FIRST_WITHIN);
   const director = createDirector(map, biome, index, first);
   return {
     map,
@@ -253,6 +263,7 @@ export function createWorld({ map, content, seed, start = {} }: WorldOptions): W
     rerolls,
     rerolled: 0,
     deepRanks,
+    gentle,
     creature: createCreature(body, map, adaptation),
     evolutions: 0,
     pity: 0,

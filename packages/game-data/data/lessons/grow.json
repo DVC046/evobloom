@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "grow",
+  "order": 3,
+  "text": "lesson.grow.text",
+  "lights": "size",
+  "shows": { "kind": "start" },
+  "done": { "kind": "event", "event": "grew", "count": 1 }
+}

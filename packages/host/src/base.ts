@@ -69,6 +69,10 @@ export abstract class BaseHost implements Host {
     return this.change(ops.chooseAdaptation(mutation));
   }
 
+  learnLessons(ids: readonly string[]): Promise<Changed> {
+    return this.change(ops.learnLessons(ids));
+  }
+
   exportProfile(): Promise<string> {
     return this.inTurn(async () => {
       await this.catchUp();

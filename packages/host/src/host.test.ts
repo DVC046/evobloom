@@ -92,8 +92,15 @@ describe('an old profile', () => {
     expect(profileIn(idb)).toEqual(profile);
   });
 
+  it('version 2 keeps everything and has learned no lesson', () => {
+    const two = { ...newProfile(), version: 2, insight: 9, counted: ['1:2:3'] } as Record<string, unknown>;
+    delete two.lessons;
+    expect(migrate(two)).toEqual({ ok: true, from: 2, profile: { ...two, version: 3, lessons: [] } });
+  });
+
   it('has a migration from every version', () => {
-    const oldest = { settings: {}, archive: { discovered: [] }, insight: 0 };
+    // What every version had, and more: a migration keeps what it does not change.
+    const oldest = { ...newProfile(), lessons: undefined };
     for (let version = 0; version < PROFILE_VERSION; version++) {
       expect(migrate({ ...oldest, version })).toMatchObject({ ok: true, from: version });
     }

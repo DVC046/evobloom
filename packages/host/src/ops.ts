@@ -106,3 +106,11 @@ export function favourite(id: string | null): Op {
 export function chooseAdaptation(mutation: string | null): Op {
   return (profile) => ({ ...profile, adaptation: mutation });
 }
+
+/** The lessons a run taught or the player skipped (game-core's `Teaching.learned`): kept, so none comes back. */
+export function learnLessons(ids: readonly string[]): Op {
+  return (profile) => {
+    const fresh = ids.filter((id, i) => !profile.lessons.includes(id) && ids.indexOf(id) === i);
+    return fresh.length === 0 ? profile : { ...profile, lessons: [...profile.lessons, ...fresh] };
+  };
+}

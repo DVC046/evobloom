@@ -22,7 +22,7 @@ const content = sampleContent();
 const map = sampleMap('first_pool', 1);
 const unlocked = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 const body = content.bodies[0]?.id as string;
-const start = { body, unlocked, rerolls: 1, deepRanks: true };
+const start = { body, unlocked, rerolls: 1, deepRanks: true, gentle: false };
 
 /** A scripted player's run with every mutation unlocked, as the recorder would write it. */
 function recorded(most = 60 * 60): RunFile & { offers: number } {
@@ -35,7 +35,7 @@ function recorded(most = 60 * 60): RunFile & { offers: number } {
   };
   const { taken } = playRun(world, { player, most, onStep: (_, frame) => frames.push(frame) });
   return {
-    ...{ version: 3, sample: 'first_pool', seed: 7, start, log: encodeLog(frames) },
+    ...{ version: 4, sample: 'first_pool', seed: 7, start, log: encodeLog(frames) },
     ...{ step: world.step, hash: hashWorld(world), offers: taken.length },
   };
 }

@@ -19,6 +19,7 @@ export * from './food/food';
 export * from './food/grid';
 export * from './hash';
 export * from './input';
+export * from './lessons';
 export * from './log';
 export * from './move/circle';
 export * from './objective';

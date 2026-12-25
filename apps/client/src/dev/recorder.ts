@@ -1,6 +1,6 @@
 // The run recorder (docs/systems/testing.md#a-recorded-run), development only: the run on screen as a file, and the
 // last runs that were left. Types only from the game: the title must not load the simulation.
-import type { RunFile } from '@eb/shared/schemas';
+import { RUN_FILE_VERSION, type RunFile } from '@eb/shared/schemas';
 import type { Session } from '../game/session';
 
 /** So many left runs are kept, until the page is closed. */
@@ -13,15 +13,23 @@ export function wantsDev(search: string): boolean {
 }
 
 /** What the run started from, read off its world. */
-function startOf({ body, pool, adaptation, rerolls, deepRanks }: Session['world']): RunFile['start'] {
+function startOf({ body, pool, adaptation, rerolls, deepRanks, gentle }: Session['world']): RunFile['start'] {
   const unlocked = pool.filter((m) => m.unlock === 'research').map((m) => m.id);
   const adapted = adaptation ? { adaptation: adaptation.id } : {};
-  return { body: body.id, unlocked, ...adapted, rerolls, deepRanks };
+  return { body: body.id, unlocked, ...adapted, rerolls, deepRanks, gentle };
 }
 
 export function runFileOf(session: Session, sample: string): RunFile {
   const { seed, step, hash } = session.projection();
-  return { version: 3, sample, seed, start: startOf(session.world), step, hash, log: session.log() };
+  return {
+    version: RUN_FILE_VERSION,
+    sample,
+    seed,
+    start: startOf(session.world),
+    step,
+    hash,
+    log: session.log(),
+  };
 }
 
 /** Keeps a run that is left; one that never stepped is none (strict mode mounts twice). */

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "eat",
+  "order": 2,
+  "text": "lesson.eat.text",
+  "lights": "food",
+  "shows": { "kind": "start" },
+  "done": { "kind": "event", "event": "fed", "count": 3 }
+}

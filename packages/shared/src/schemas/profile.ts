@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { ContentId } from './common';
 import { Species } from './species';
 
-export const PROFILE_VERSION = 2;
+export const PROFILE_VERSION = 3;
 
 /** The player's settings. A field that cannot be read falls back alone: it never condemns the archive. */
 export const Settings = z.object({
@@ -42,6 +42,8 @@ export const Profile = z.object({
   favourite: ContentId.nullable(),
   /** The marks of the last runs counted, the latest last: a run is counted once (packages/host/src/ops.ts). */
   counted: z.array(z.string()),
+  /** The ids of the lessons done (or skipped), in that order: none comes back (packages/game-core/src/lessons.ts). */
+  lessons: z.array(ContentId),
 });
 export type Profile = z.infer<typeof Profile>;
 
@@ -56,5 +58,6 @@ export function newProfile(): Profile {
     species: [],
     favourite: null,
     counted: [],
+    lessons: [],
   };
 }

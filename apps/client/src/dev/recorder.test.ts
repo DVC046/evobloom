@@ -10,9 +10,9 @@ const map = sampleMap('first_pool', 1);
 const content = sampleContent();
 const research = content.mutations.filter((m) => m.unlock === 'research').map((m) => m.id);
 
-function played(seed: number, steps: number, unlocked: string[] = []): Session {
+function played(seed: number, steps: number, unlocked: string[] = [], gentle = false): Session {
   const session = new Session(
-    { map, content, seed, start: { unlocked, rerolls: 1, deepRanks: true } },
+    { map, content, seed, start: { unlocked, rerolls: 1, deepRanks: true, gentle } },
     new InputState('keys'),
   );
   session.input.press('KeyD');
@@ -28,11 +28,22 @@ describe('the run recorder', () => {
       unlocked: research,
       rerolls: 1,
       deepRanks: true,
+      gentle: false,
     });
     const { adaptation: _, ...start } = file.start;
     const world = run({ map, content, seed: file.seed, start, log: file.log });
     expect([world.step, hashWorld(world)]).toEqual([200, file.hash]);
     expect(fileName(file)).toBe('evobloom-first_pool-7-200.json');
+  });
+
+  it('saves a gentle first run, which replays to its hash and not as a plain one', () => {
+    const file = RunFile.parse(JSON.parse(JSON.stringify(runFileOf(played(7, 300, [], true), 'first_pool'))));
+    expect(file.start.gentle).toBe(true);
+    const { adaptation: _, ...start } = file.start;
+    const world = run({ map, content, seed: file.seed, start, log: file.log });
+    expect([world.step, hashWorld(world)]).toEqual([300, file.hash]);
+    const plain = run({ map, content, seed: file.seed, start: { ...start, gentle: false }, log: file.log });
+    expect(hashWorld(plain)).not.toBe(file.hash);
   });
 
   it('keeps the last runs, the newest first, and none that never stepped', () => {

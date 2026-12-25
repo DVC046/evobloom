@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "beware",
+  "order": 5,
+  "text": "lesson.beware.text",
+  "lights": "warning",
+  "shows": { "kind": "event", "event": "warning_started", "count": 1, "within": 8 },
+  "done": { "kind": "shown", "steps": 240 }
+}

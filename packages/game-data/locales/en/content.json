@@ -100,5 +100,17 @@
   "biome.primordial_pools.challenge": "Predators and too little food.",
 
   "objective.bloom_the_node.name": "Wake the Genesis Node",
-  "objective.bloom_the_node.hint": "Gather energy, evolve three times, then reach the dormant node and stay in its light."
+  "objective.bloom_the_node.hint": "Gather energy, evolve three times, then reach the dormant node and stay in its light.",
+
+  "lesson.swim.text": "Swim around the pool.",
+  "lesson.swim.touch": "Drag anywhere to swim.",
+  "lesson.swim.keys": "Swim with WASD or the arrow keys.",
+  "lesson.swim.mouse": "Hold the left button to swim towards the cursor.",
+  "lesson.eat.text": "Swim into glowing food to absorb it.",
+  "lesson.grow.text": "Keep eating to grow: the bigger you are, the fewer things can hunt you.",
+  "lesson.evolve.text": "Choose a mutation: it changes how you play.",
+  "lesson.evolve.touch": "Tap a card, then tap it again to grow it.",
+  "lesson.evolve.keys": "Press 1, 2 or 3 to pick a card, then Enter to grow it.",
+  "lesson.evolve.mouse": "Click a card, then click it again to grow it.",
+  "lesson.beware.text": "A circle warns before an attack: swim out of it!"
 }

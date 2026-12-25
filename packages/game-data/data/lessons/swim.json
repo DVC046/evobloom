@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "swim",
+  "order": 1,
+  "text": "lesson.swim.text",
+  "devices": {
+    "touch": "lesson.swim.touch",
+    "keys": "lesson.swim.keys",
+    "mouse": "lesson.swim.mouse"
+  },
+  "lights": "move",
+  "shows": { "kind": "start" },
+  "done": { "kind": "swum", "distance": 4 }
+}

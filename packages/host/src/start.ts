@@ -73,3 +73,11 @@ export function runStartOf(
     deepRanks: all || open.some((u) => u.kind === 'deep_ranks'),
   };
 }
+
+/**
+ * A profile's first run is gentle (game-core's `RunStart.gentle`, on the chosen `GENTLE_SEED`): no run counted yet.
+ * The client asks it apart from `runStartOf`, since a page that names its own seed plays as it says.
+ */
+export function isFirstRun(profile: Pick<Profile, 'counted'>): boolean {
+  return profile.counted.length === 0;
+}

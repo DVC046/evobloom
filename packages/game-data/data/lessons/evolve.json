@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/lesson.json",
+  "id": "evolve",
+  "order": 4,
+  "text": "lesson.evolve.text",
+  "devices": {
+    "touch": "lesson.evolve.touch",
+    "keys": "lesson.evolve.keys",
+    "mouse": "lesson.evolve.mouse"
+  },
+  "lights": "offer",
+  "shows": { "kind": "event", "event": "evolution_ready", "count": 1 },
+  "done": { "kind": "event", "event": "mutated", "count": 1 }
+}

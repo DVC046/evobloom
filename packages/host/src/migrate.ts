@@ -18,6 +18,8 @@ const MIGRATIONS: Record<number, (old: Doc) => Doc> = {
     favourite: null,
     counted: [],
   }),
+  // Version 2 kept no lessons: a player who has run before learns them again, as they come.
+  2: (old) => ({ ...old, version: 3, lessons: [] }),
 };
 
 export type Migrated = { ok: true; profile: Profile; from: number } | { ok: false; why: 'corrupt' | 'newer' };
