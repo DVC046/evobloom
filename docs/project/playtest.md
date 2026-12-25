@@ -235,3 +235,5 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.A2: `pnpm balance` ~20 times on trial data, 200 seeds; the final data: 597 of 600 won, 3 died (random, all by a Basic
   Predator), medians 87, 73 and 109 s, every band held; random's picks 11–23 % per mutation. Slow `balance` and `players` green (355 s). The
   cautious player died in none of the trials (balance.md#the-balance-pass-m5a2). Arc Wake at 1.2 u: hunted bites −10 % (−6 % before).
+- 2026-12-25 M5.C1: `pnpm e2e` `audio` (three times), `run`, `hud`, `smoke`, `settings` and `flow` (upright phone): all pass. The mix at the first settings:
+  a warning 4 times as loud as the loops, 3.3 times from the edge of the view; the music at a third under the chime. Measured, not listened to (M5.G1).
