@@ -198,5 +198,7 @@ events, objective and systems are built. Left of the list: sound (B1, C1), insta
   and the heat after ten minutes on the reference phone, ten minutes of sound on its speaker (warnings win over music; every
   recipe by ear in `/?gallery`, the six chimes told apart). A stranger
   names each danger from a still. The metrics' wording and data reviewed by whoever answers for data protection. Then a closed circle
-  of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. What follows: docs/roadmap-full.md.
+  of 20 to 50 people for two weeks; the metrics against their aims, a first win within three runs. Do careful people die now and then? No data
+  tried killed the cautious scripted player (M5.A2, docs/systems/balance.md#the-balance-pass-m5a2): a size-4 creature is hunted by
+  nothing; if they should, the measured lever is the Basic Predator's size class 5. What follows: docs/roadmap-full.md.
 - done when: The director says it ships. **Chained work stops here.**
