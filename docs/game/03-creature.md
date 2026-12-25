@@ -83,5 +83,5 @@ Cumulative energy crosses thresholds; each one offers a mutation (04-mutations.m
 | --------- | - | - | - | - | - | - |
 | At energy | 8 | 22 | 42 | 68 | 100 | 140 |
 
-So the first choice comes within the first 20–30 seconds, the objective's 100 energy with the fifth, and a
+So the first choice comes within the first 20–30 seconds, the objective's fifth evolution at 100 energy, and a
 greedy run reaches six.

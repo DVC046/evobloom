@@ -51,10 +51,10 @@
   },
   "events": ["nutrient_bloom", "predator_migration", "energy_surge"],
   "familyWeights": {
-    "mobility": 1.2,
+    "mobility": 1,
     "defense": 1,
     "absorption": 1,
-    "energy": 0.8
+    "energy": 1.6
   },
   "calm": 1200,
   "pressure": { "from": 600, "full": 5400, "cooldown": 0.4 },

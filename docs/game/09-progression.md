@@ -22,7 +22,7 @@ One currency, **Insight**, buys research. A research node unlocks a choice, neve
 | Each new Archive entry | 2 |
 | A failed run | half of the above, rounded up; new entries in full |
 
-A run gathers 100 energy to win (M3.A7), so a won run pays 12–18 without new entries, a first win about 25–40 with them;
+A run gathers 100 energy to win (M3.A7; its fifth evolution, M5.A2), so a won run pays 12–18 without new entries, a first win about 25–40 with them;
 a node costs 15 to 60. The costs are data (`research/*.json`), the table is `packages/shared/src/rules/insight.ts`; the scripted
 players tune both (docs/systems/balance.md#insight). The starting adaptation is not a mutation chosen in the run.
 

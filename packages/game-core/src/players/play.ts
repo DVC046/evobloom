@@ -1,6 +1,7 @@
 // A whole run by a scripted player, and what is counted of it (docs/systems/balance.md).
 import { PLAYER } from '../damage';
 import type { InputFrame } from '../input';
+import { objectiveProgress } from '../objective';
 import { step } from '../step';
 import { type RunSummary, RunTally } from '../summary';
 import type { World } from '../world';
@@ -23,6 +24,8 @@ export interface Played {
   readonly taken: readonly string[];
   /** The synergies that turned on, in order. */
   readonly synergies: readonly string[];
+  /** The objective's steps, by index, that were the current one after a step: one that passes at once is not. */
+  readonly stepsShown: readonly number[];
 }
 
 /** Plays a world to its end, or for `most` steps. */
@@ -32,6 +35,7 @@ export function playRun(world: World, { player, most, onStep }: PlayOptions): Pl
   const offered: string[] = [];
   const taken: string[] = [];
   const synergies: string[] = [];
+  const stepsShown = new Set<number>();
   while (world.ended === null && world.step < most) {
     const frame = player.frame(world);
     step(world, frame);
@@ -42,7 +46,9 @@ export function playRun(world: World, { player, most, onStep }: PlayOptions): Pl
       else if (e.type === 'mutated') taken.push(e.id);
       else if (e.type === 'synergy_on') synergies.push(e.id);
     }
+    const now = objectiveProgress(world);
+    if (now) stepsShown.add(now.index);
     onStep?.(world, frame);
   }
-  return { summary: tally.summary(world), firstHurt, offered, taken, synergies };
+  return { summary: tally.summary(world), firstHurt, offered, taken, synergies, stepsShown: [...stepsShown] };
 }

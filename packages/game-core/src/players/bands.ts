@@ -83,6 +83,11 @@ export interface Measured {
   readonly taken: Counts;
   readonly had: Counts;
   readonly wonWith: Counts;
+  /** By synergy: how many runs turned it on and how many of those won. */
+  readonly hadSynergy: Counts;
+  readonly wonWithSynergy: Counts;
+  /** Runs in which the objective's step of this index was the current one for a step or more. */
+  readonly stepShown: Counts;
 }
 
 /** The value under which this share of them lies. */
@@ -136,6 +141,9 @@ export function measure(runs: readonly Played[]): Measured {
     taken: count(runs.flatMap((r) => r.taken)),
     had: had(runs),
     wonWith: had(runs.filter(won)),
+    hadSynergy: count(runs.flatMap((r) => [...new Set(r.synergies)])),
+    wonWithSynergy: count(runs.filter(won).flatMap((r) => [...new Set(r.synergies)])),
+    stepShown: count(runs.flatMap((r) => r.stepsShown.map(String))),
   };
 }
 
@@ -154,4 +162,23 @@ export function outside(m: Measured, bands: Bands): (keyof Bands)[] {
     firstInsight: m.won === 0 || within(m.firstInsight[1], bands.firstInsight),
   };
   return (Object.keys(holds) as (keyof Bands)[]).filter((band) => !holds[band]);
+}
+
+/** The targets of the balance pass (M5.A2): a synergy wins at most so many times the player's average. */
+export const SYNERGY_EDGE = 1.5;
+/** Each mutation's share of the cards a player that takes any card took. */
+export const CHOICE_SHARE: readonly [number, number] = [0.1, 0.3];
+
+/** By synergy, its runs' win rate over the player's: 1 wins as often as the rest. */
+export function synergyEdges(m: Measured): Record<string, number> {
+  const edges: Record<string, number> = {};
+  for (const [id, had] of Object.entries(m.hadSynergy))
+    edges[id] = m.won > 0 ? (m.wonWithSynergy[id] ?? 0) / had / m.won : 0;
+  return edges;
+}
+
+/** By mutation, its share of every card taken. */
+export function choiceShares(m: Measured, mutations: readonly string[]): Record<string, number> {
+  const all = Object.values(m.taken).reduce((sum, n) => sum + n, 0);
+  return Object.fromEntries(mutations.map((id) => [id, all > 0 ? (m.taken[id] ?? 0) / all : 0]));
 }

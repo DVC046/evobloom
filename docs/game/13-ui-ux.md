@@ -27,7 +27,7 @@ Minimal: the pool is the game.
 
 - **Health:** a meter at the top start corner (and the creature's own look).
 - **Evolution energy:** a ring that fills towards the next mutation, beside health; it flashes when full.
-- **The objective:** one line at the top with the current step and its progress (`23 / 100 energy`, `Evolve 1 / 3`,
+- **The objective:** one line at the top with the current step and its progress (`23 / 60 energy`, `Evolve 3 / 5`,
   `Reach the Genesis Node`); an arrow at the screen's edge points to the node in the last step,
   and before it to the nearest food when none is in view.
 - **Warnings:** an edge arrow for an off-screen threat, from the moment it hunts the creature; an event banner with its icon, its countdown and, while it warns, its
