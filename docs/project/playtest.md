@@ -271,3 +271,6 @@ For people to check: marked `CHECK`.
 - 2026-12-25 M5.D4: two real releases (0.1.0-2acdf8c, 0.1.0-ad915ea; 3.9 MB, 73 s with `check:fast`) packed, put live in `releases/live` and rolled
   back: the live folder was the first one's, file for file. `pnpm e2e release`: a player whose profile version 2 wrote goes to a second release and back,
   the profile migrated and kept (one build under two names). `pnpm e2e offline` passes beside it. Not tried: a real host, CI's new job.
+- 2026-12-25 M5.D5: `pnpm e2e run` and `smoke` on Playwright's Firefox (a desk) and WebKit (an upright phone): a run won and a run lost on each
+  replay in Node to the same hash; both on WebGL 2; three of their pictures looked at. The Firefox smoke ten times over: green. Skipped there: the dragged thumb (WebKit swims by keys)
+  and the leak count (Chrome's debugger). No real Safari was tried. The game itself needed no change.
