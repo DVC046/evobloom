@@ -134,3 +134,32 @@ export const keepBeside = (page: Page, id: string, steps: number): Promise<void>
     },
     { id, steps },
   );
+
+/** The creature has the energy for its next evolution: an offer opens with the next steps. */
+export const openOffer = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/game/current.ts';
+    const { currentSession } = await import(/* @vite-ignore */ path);
+    currentSession().world.creature.energy += 40;
+  });
+
+/** The result of a won run with something in each of its parts, over the result on screen; its species is the profile's first. */
+export const showResult = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const path = '/src/app/flow.ts';
+    const { useFlow } = await import(/* @vite-ignore */ path);
+    useFlow.getState().finish({
+      outcome: 'goal',
+      steps: 5400,
+      sizeClass: 4,
+      mutations: [
+        { id: 'propulsion_tail', family: 'mobility', name: 'mutation.propulsion_tail.name', rank: 2 },
+      ],
+      killedBy: null,
+      energy: 104,
+      objective: { done: 3, of: 3 },
+      discoveries: [{ id: 'spore_drifter', kind: 'organism', name: 'organism.spore_drifter.name' }],
+      insight: { gained: 12, total: 40, next: { name: 'research.second_look.name', cost: 30 } },
+      species: { id: 'species_1', name: 'Velo-testa media' },
+    });
+  });

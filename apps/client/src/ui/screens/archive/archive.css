@@ -1,9 +1,5 @@
 /* The Archive (Archive.tsx): four tabs over a grid of entries in as many columns as fit; one entry in a column upright,
    in two beside each other where it is wide. */
-.eb-archive .eb-scroll:focus {
-  outline: none;
-}
-
 :is([data-layout="sideways"], [data-layout="docked"])[data-screen="archive"]
   :is(.eb-scroll > *, .eb-archive-tabs) {
   inline-size: min(100%, 1120px);
@@ -18,6 +14,7 @@
 }
 
 .eb-archive-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,6 +30,15 @@
   font: inherit;
   font-size: var(--eb-text-sm);
   cursor: pointer;
+}
+
+/* The largest text upright: two rows of two, or their words would break. */
+:root[data-text="largest"] [data-layout="column"] .eb-archive-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-text="largest"] [data-layout="column"] .eb-archive-tab {
+  flex-direction: row;
 }
 
 .eb-archive-tab[aria-selected="true"] {
@@ -133,9 +139,11 @@
 
 /* A clue is long: three lines on its card, all of it when the entry opens. */
 .eb-archive-card-clue {
-  display: block;
+  /* Three lines and a mark that there is more: whole in the entry. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   inline-size: 100%;
-  max-block-size: calc(3 * 1.3em);
   overflow: hidden;
   overflow-wrap: anywhere;
   color: var(--eb-text-dim);

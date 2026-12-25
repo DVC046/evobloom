@@ -74,18 +74,25 @@ export function MutationChoice({ offer, world, device, lesson = null, onChoose, 
     dialog.current?.focus();
     // Cards drawn again are not the one that was selected.
     setSelected(null);
+    const cardAt = (card: number) => dialog.current?.querySelectorAll<HTMLElement>('.eb-card')[card];
+    const onOther = (at: EventTarget | null, selected: number) =>
+      at instanceof Element && at.matches('.eb-card') && at !== cardAt(selected);
     const keydown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const { pick, choose, reroll, selected } = latest.current;
       const card = cardOfKey(e.code);
       if (card >= 0 && card < offer.length) {
         e.preventDefault();
+        // Tab and Enter go on from the card the number took.
+        cardAt(card)?.focus();
         pick(card);
       } else if (e.code === REROLL_KEY) {
         e.preventDefault();
         reroll();
       } else if (e.target instanceof Element && e.target.id === REROLL_ID) {
         // Its own Enter presses it, also with a card selected.
+      } else if (selected !== null && onOther(e.target, selected)) {
+        // Tab came to another card: its own Enter selects it, never evolves the one selected before.
       } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && selected !== null) {
         // Before a focused card's own Enter: that would select it again instead.
         e.preventDefault();

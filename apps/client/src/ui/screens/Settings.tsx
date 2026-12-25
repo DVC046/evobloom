@@ -2,7 +2,7 @@
 // and, from the title only, the profile's file. Every change applies at once and is kept at once. The pause menu
 // opens it over a paused run (`inRun`), which goes on when it closes.
 import type { Refusal } from '@eb/host';
-import { type ChangeEvent, useRef, useState } from 'react';
+import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useFlow } from '../../app/flow';
 import { languageOptions, useI18n, useT } from '../../i18n/i18n';
 import { profileFileName, saveFile } from '../../platform/files';
@@ -28,6 +28,15 @@ export function Settings({ inRun = false, onBack }: SettingsProps) {
   const go = useFlow((s) => s.go);
   const { setLocale } = useI18n();
   const settings = useSettings();
+  // Over a run the HUD has Escape.
+  useEffect(() => {
+    if (inRun) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.code === 'Escape' && !e.repeat) go('title');
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [inRun, go]);
 
   return (
     <section className="eb-screen" data-testid="settings">
@@ -155,6 +164,7 @@ function ProfileFile() {
   const t = useT();
   const { setLocale } = useI18n();
   const picker = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -176,9 +186,15 @@ function ProfileFile() {
     }
   };
 
+  /** The question goes away: the keys go on from the button that asked it. */
+  const close = () => {
+    setPending(null);
+    opener.current?.querySelector('button')?.focus();
+  };
+
   const replace = async () => {
     if (pending === null) return;
-    setPending(null);
+    close();
     const answer = await changeProfile((h) => h.importProfile(pending));
     if (!answer.ok) {
       const reason = REFUSED.includes(answer.reason) ? answer.reason : 'other';
@@ -197,9 +213,11 @@ function ProfileFile() {
       <Button wide data-testid="export" onClick={() => void save()}>
         {t('ui.settings.export')}
       </Button>
-      <Button wide data-testid="import" onClick={() => picker.current?.click()}>
-        {t('ui.settings.import')}
-      </Button>
+      <div ref={opener}>
+        <Button wide data-testid="import" onClick={() => picker.current?.click()}>
+          {t('ui.settings.import')}
+        </Button>
+      </div>
       <input
         ref={picker}
         type="file"
@@ -209,12 +227,23 @@ function ProfileFile() {
         onChange={(e) => void pick(e)}
       />
       {pending !== null ? (
-        <div className="eb-stack" role="alertdialog" aria-label={t('ui.settings.import')}>
-          <p>{t('ui.settings.import_confirm')}</p>
+        <div
+          className="eb-stack"
+          role="alertdialog"
+          aria-label={t('ui.settings.import')}
+          aria-describedby="import-question"
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            // Not the screen's Escape, which leaves it.
+            e.stopPropagation();
+            close();
+          }}
+        >
+          <p id="import-question">{t('ui.settings.import_confirm')}</p>
           <Button variant="primary" wide data-testid="import-confirm" onClick={() => void replace()}>
             {t('ui.settings.import_replace')}
           </Button>
-          <Button wide data-testid="import-cancel" onClick={() => setPending(null)}>
+          <Button wide data-testid="import-cancel" autoFocus onClick={close}>
             {t('ui.settings.import_cancel')}
           </Button>
         </div>

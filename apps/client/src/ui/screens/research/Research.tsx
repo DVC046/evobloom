@@ -9,7 +9,7 @@ import { useT } from '../../../i18n/i18n';
 import { changeProfile, currentProfile } from '../../../platform/host';
 import { cx } from '../../kit/format';
 import { Icon } from '../../kit/icons';
-import { Button, Chip, IconButton, Option } from '../../kit/kit';
+import { Button, Chip, IconButton, Option, OptionGroup } from '../../kit/kit';
 import { iconOf, orderOf } from './parts';
 import './research.css';
 
@@ -74,12 +74,12 @@ function Adaptation({ open, chosen, onChoose }: AdaptationProps) {
       <p className="eb-label" id="research-adaptation">
         {t('ui.research.adaptation')}
       </p>
-      <div className="eb-options" role="radiogroup" aria-labelledby="research-adaptation">
+      <OptionGroup labelledBy="research-adaptation">
         <Option label={t('ui.research.bare')} checked={!now} onSelect={() => onChoose(null)} />
         {mutations.map((m) => (
           <Option key={m.id} label={t(m.name)} checked={m === now} onSelect={() => onChoose(m.id)} />
         ))}
-      </div>
+      </OptionGroup>
       {now ? <p className="eb-note">{t(now.blurb)}</p> : null}
     </div>
   );

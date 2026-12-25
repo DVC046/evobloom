@@ -1,9 +1,5 @@
 /* The collection (Collection.tsx): portraits in as many columns as fit; one species in a column upright, in two
    beside each other where it is wide; two species as a table. */
-.eb-collection .eb-scroll:focus {
-  outline: none;
-}
-
 :is([data-layout="sideways"], [data-layout="docked"])[data-screen="collection"] .eb-scroll > * {
   inline-size: min(100%, 1120px);
   margin-inline: auto;
@@ -176,6 +172,10 @@
   overflow-wrap: anywhere;
   text-align: center;
   vertical-align: middle;
+}
+
+.eb-species-two thead td {
+  inline-size: 40%;
 }
 
 .eb-species-two thead th {

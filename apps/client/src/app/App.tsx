@@ -1,11 +1,12 @@
 // The shell: one window, laid out by its screen class (docs/adr/0008-layouts-by-screen-class.md).
 // Screens are presentational; which one shows is the flow store's.
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { I18nProvider } from '../i18n/i18n';
 import { Settings } from '../ui/screens/Settings';
 import { Title } from '../ui/screens/Title';
 import { UpdateNotice } from '../ui/UpdateNotice';
 import { useFlow } from './flow';
+import { useShellFocus } from './focus';
 import { useScreen, watchScreen } from './screen-class';
 
 // The game: three.js, the simulation and the content, loaded with the first run.
@@ -31,10 +32,19 @@ export function App() {
   const screen = useFlow((s) => s.screen);
   const runs = useFlow((s) => s.runs);
   const { cls, layout } = useScreen();
+  const shell = useRef<HTMLElement>(null);
   useEffect(watchScreen, []);
+  useShellFocus(shell, screen);
   return (
     <I18nProvider>
-      <main className="eb-app" data-screen={screen} data-class={cls} data-layout={layout}>
+      <main
+        ref={shell}
+        className="eb-app"
+        tabIndex={-1}
+        data-screen={screen}
+        data-class={cls}
+        data-layout={layout}
+      >
         {screen === 'title' ? <Title /> : null}
         {screen === 'settings' ? <Settings /> : null}
         {screen === 'run' ? (

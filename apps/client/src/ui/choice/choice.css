@@ -5,7 +5,6 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   align-items: center;
   padding: calc(env(safe-area-inset-top) + var(--eb-gap-4)) calc(env(safe-area-inset-right) + var(--eb-gap-4))
     calc(env(safe-area-inset-bottom) + var(--eb-gap-4)) calc(env(safe-area-inset-left) + var(--eb-gap-4));
@@ -20,6 +19,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--eb-gap-3);
+  /* At the bottom; taller than the window, it scrolls from its top (`flex-end` would cut that off). */
+  margin-block-start: auto;
   inline-size: 100%;
   max-inline-size: var(--eb-measure);
 }
@@ -50,6 +51,8 @@
 
 /* Evolve, and beside it the reroll while the run has one. */
 .eb-choice-actions {
+  position: sticky;
+  inset-block-end: 0;
   display: flex;
   gap: var(--eb-gap-3);
 }
@@ -112,9 +115,7 @@
   order: 0;
   flex: 1 1 0;
   min-inline-size: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* A short window (the small phone, any phone on its side): the title would sit under the HUD's objective, and the cards need the room.
@@ -139,6 +140,23 @@
 [data-layout="sideways"] .eb-choice {
   padding-block: calc(env(safe-area-inset-top) + var(--eb-gap-2))
     calc(env(safe-area-inset-bottom) + var(--eb-gap-2));
+}
+
+/* The largest text: the words take the picture's place, and cards that still do not fit scroll from under the HUD. */
+:root[data-text="largest"] [data-layout="column"] .eb-choice {
+  padding-block-start: calc(env(safe-area-inset-top) + 116px);
+}
+
+:root[data-text="largest"] [data-layout="column"] .eb-choice-card .eb-card--pictured {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-text="largest"] [data-layout="column"] .eb-choice-card .eb-card--pictured > :not(.eb-card-slide) {
+  grid-column: 1;
+}
+
+:root[data-text="largest"] [data-layout="column"] .eb-choice-card .eb-card-slide {
+  display: none;
 }
 
 /* The first offer's lesson: its line in the hint's place, on a phone on its side too, and the cards lit. */

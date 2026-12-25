@@ -4,6 +4,7 @@
 import { BODIES } from '@eb/game-data';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { type Screen, useFlow } from '../../../app/flow';
+import { doorTo, useDoorBack } from '../../../app/focus';
 import { useT } from '../../../i18n/i18n';
 import { currentProfile } from '../../../platform/host';
 import type { IconName } from '../../kit/icons';
@@ -29,6 +30,7 @@ export default function Main() {
   const shown = shownOf(profile);
   const kind = !shown ? 'first' : shown.id === profile.favourite ? 'favourite' : 'newest';
 
+  useDoorBack();
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       if (e.code === 'Escape' && !e.repeat) go('title');
@@ -68,11 +70,12 @@ export default function Main() {
         <Button variant="primary" wide icon="play" data-testid="play" onClick={play}>
           {t('ui.title.play')}
         </Button>
-        <nav className="eb-main-doors">
+        <nav className="eb-main-doors" aria-label={t('ui.title.menu')}>
           {DOORS.map(({ name, icon, to }) => (
             <Button
               key={name}
               icon={icon}
+              {...(to ? doorTo(to) : {})}
               data-testid={`open-${name}`}
               disabled={to === null}
               onClick={() => to && go(to)}

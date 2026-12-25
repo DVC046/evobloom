@@ -181,7 +181,7 @@
   "ui.research.insight": "{total} Insight to spend",
   "ui.research.about": "Runs pay Insight. Spend it here on new choices for the runs to come.",
   "ui.research.unlock": "Unlock for {cost}",
-  "ui.research.unlock_label": "Unlock {name} for {cost} Insight",
+  "ui.research.unlock_label": "Unlock for {cost} Insight: {name}",
   "ui.research.missing": "Costs {cost} Insight: {missing} more to gather.",
   "ui.research.ask": "Spend {cost} Insight? {left} will be left.",
   "ui.research.confirm": "Unlock",

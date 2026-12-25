@@ -43,6 +43,8 @@ export interface RunResult {
 
 interface FlowState {
   screen: Screen;
+  /** The screen before this one: the keys go on from the door that led there (app/focus.ts). */
+  from: Screen | null;
   /** Runs opened this visit: each a new session (the run screen is keyed by it) on the next seed. */
   runs: number;
   /** The last run's end, for the result screen. */
@@ -75,9 +77,10 @@ const first = initialScreen(globalThis.location?.search ?? '', import.meta.env.D
 
 export const useFlow = create<FlowState>((set) => ({
   screen: first,
+  from: null,
   runs: first === 'run' ? 1 : 0,
   result: null,
-  go: (screen) => set({ screen }),
-  play: () => set((s) => ({ screen: 'run', runs: s.runs + 1 })),
-  finish: (result) => set({ screen: 'result', result }),
+  go: (screen) => set((s) => ({ screen, from: s.screen })),
+  play: () => set((s) => ({ screen: 'run', from: s.screen, runs: s.runs + 1 })),
+  finish: (result) => set({ screen: 'result', from: 'run', result }),
 }));

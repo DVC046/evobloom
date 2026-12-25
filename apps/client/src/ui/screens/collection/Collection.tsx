@@ -254,7 +254,8 @@ export default function Collection() {
         <IconButton icon="back" label={t('ui.common.back')} data-testid="back" onClick={back} />
         <h2>{t(`ui.collection.${title}`)}</h2>
       </header>
-      <div className="eb-scroll" ref={body} tabIndex={-1}>
+      {/* The comparison has nothing to press: it takes the focus itself, so that the arrows scroll it. */}
+      <div className="eb-scroll" ref={body} tabIndex={other ? 0 : -1}>
         {species.length === 0 ? (
           <div className="eb-species-none" data-testid="no-species">
             <Icon name="collection" size={56} />

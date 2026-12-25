@@ -279,16 +279,22 @@ function LessonMark({ feed }: { feed: HudFeed }) {
 }
 
 interface PausedProps {
+  /** Back from the settings: the keys go on from their button. */
+  fromSettings: boolean;
   onResume(): void;
   onSettings(): void;
   onRestart(): void;
   onLeave(): void;
 }
 
-function Paused({ onResume, onSettings, onRestart, onLeave }: PausedProps) {
+function Paused({ fromSettings, onResume, onSettings, onRestart, onLeave }: PausedProps) {
   const t = useT();
   const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => panel.current?.querySelector('button')?.focus({ preventScroll: true }), []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: where it begins, as it opens
+  useEffect(() => {
+    const first = fromSettings ? '[data-testid="pause-settings"]' : 'button';
+    panel.current?.querySelector<HTMLElement>(first)?.focus({ preventScroll: true });
+  }, []);
   return (
     <div
       className="eb-hud-paused"
@@ -342,17 +348,30 @@ export function Hud({
 }: HudProps) {
   const t = useT();
   const [settings, setSettings] = useState(false);
+  const [wasInSettings, setWasInSettings] = useState(false);
+  const settingsBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (settings) settingsBox.current?.focus({ preventScroll: true });
+  }, [settings]);
+  const openSettings = () => {
+    setSettings(true);
+    setWasInSettings(true);
+  };
   useEffect(() => {
     const toggle = (e: KeyboardEvent) => {
       if (e.code !== PAUSE_KEY || e.repeat) return;
       if (paused && settings) setSettings(false);
-      else onPause(!paused);
+      else {
+        setWasInSettings(false);
+        onPause(!paused);
+      }
     };
     window.addEventListener('keydown', toggle);
     return () => window.removeEventListener('keydown', toggle);
   }, [paused, settings, onPause]);
   const resume = () => {
     setSettings(false);
+    setWasInSettings(false);
     onPause(false);
   };
   return (
@@ -387,6 +406,8 @@ export function Hud({
       </div>
       {paused && settings ? (
         <div
+          ref={settingsBox}
+          tabIndex={-1}
           className="eb-hud-paused eb-hud-settings"
           role="dialog"
           aria-modal="true"
@@ -396,8 +417,9 @@ export function Hud({
         </div>
       ) : paused ? (
         <Paused
+          fromSettings={wasInSettings}
           onResume={resume}
-          onSettings={() => setSettings(true)}
+          onSettings={openSettings}
           onRestart={onRestart}
           onLeave={onLeave}
         />

@@ -3,6 +3,7 @@
 // main screen, with everything that lasts between runs.
 import { lazy, Suspense } from 'react';
 import { useFlow } from '../../app/flow';
+import { doorTo, useDoorBack } from '../../app/focus';
 import { useT } from '../../i18n/i18n';
 import { useSaves } from '../../platform/host';
 import { useProbe } from '../../rendering/probe/probe-store';
@@ -15,6 +16,7 @@ export function Title() {
   const { go, play } = useFlow.getState();
   const backend = useProbe((s) => s.backend);
   const { saved, problem } = useSaves();
+  useDoorBack();
 
   return (
     <section className="eb-title">
@@ -35,7 +37,7 @@ export function Title() {
           <Button variant="primary" icon="play" data-testid="play" onClick={play}>
             {t('ui.title.play')}
           </Button>
-          <Button icon="collection" data-testid="open-main" onClick={() => go('main')}>
+          <Button icon="collection" {...doorTo('main')} data-testid="open-main" onClick={() => go('main')}>
             {t('ui.title.menu')}
           </Button>
         </div>
@@ -43,7 +45,13 @@ export function Title() {
           {problem ? t(`ui.saves.${problem}`) : null}
         </p>
         <div className="eb-row">
-          <Button variant="quiet" icon="settings" data-testid="open-settings" onClick={() => go('settings')}>
+          <Button
+            variant="quiet"
+            icon="settings"
+            {...doorTo('settings')}
+            data-testid="open-settings"
+            onClick={() => go('settings')}
+          >
             {t('ui.title.settings')}
           </Button>
           {import.meta.env.DEV ? (

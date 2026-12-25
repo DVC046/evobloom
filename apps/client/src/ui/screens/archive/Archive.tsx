@@ -62,13 +62,15 @@ function Tabs({ tab, found, onTab }: TabsProps) {
             aria-selected={name === tab}
             aria-controls="archive-panel"
             tabIndex={name === tab ? 0 : -1}
-            aria-label={`${t(`ui.archive.tabs.${name}`)}, ${t('ui.archive.count_label', { found: has, total: all.length })}`}
             onClick={() => onTab(name)}
           >
             <Icon name={TAB_ICONS[name]} size={20} />
             <span className="eb-archive-tab-name">{t(`ui.archive.tabs.${name}`)}</span>
-            <span className="eb-archive-tab-count">
+            <span className="eb-archive-tab-count" aria-hidden="true">
               {t('ui.archive.count', { found: has, total: all.length })}
+            </span>
+            <span className="eb-spoken">
+              {t('ui.archive.count_label', { found: has, total: all.length })}
             </span>
           </button>
         );
@@ -178,7 +180,8 @@ export default function Archive() {
         <h2>{t('ui.archive.title')}</h2>
       </header>
       {entry ? null : <Tabs tab={tab} found={found} onTab={setTab} />}
-      <div className="eb-scroll" ref={body} tabIndex={-1}>
+      {/* An open entry has nothing to press: it takes the focus itself, so that the arrows scroll it. */}
+      <div className="eb-scroll" ref={body} tabIndex={entry ? 0 : -1}>
         {entry ? (
           <Details key={entry.of.id} entry={entry} found={found} precise={precise} portrait={portrait} />
         ) : (

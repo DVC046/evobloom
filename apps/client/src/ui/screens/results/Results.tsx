@@ -3,6 +3,7 @@
 // one, the Insight counted up. Play again is the one bright action.
 import { type CSSProperties, lazy, type RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import { type RunResult, useFlow } from '../../../app/flow';
+import { useScreen } from '../../../app/screen-class';
 import { useT } from '../../../i18n/i18n';
 import { reducedMotion } from '../../../settings/motion';
 import { signed } from '../../kit/format';
@@ -128,6 +129,9 @@ export default function Results() {
   const body = useRef<HTMLDivElement>(null);
   const details = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLElement>(null);
+  const { layout } = useScreen();
+  // Beside the stage the details scroll, else the whole; the one that does is a stop of Tab.
+  const beside = layout === 'sideways' || layout === 'docked';
 
   // Play again takes Enter at once.
   useEffect(() => actions.current?.querySelector('button')?.focus({ preventScroll: true }), []);
@@ -156,13 +160,13 @@ export default function Results() {
 
   return (
     <section className="eb-screen eb-result" data-outcome={outcome} data-testid="result">
-      <div className="eb-result-body" ref={body}>
+      <div className="eb-result-body" ref={body} tabIndex={beside ? undefined : 0}>
         <div className="eb-result-stage">
           <Suspense fallback={null}>
             <StageCanvas outcome={outcome} sizeClass={sizeClass} mutations={mutations} />
           </Suspense>
         </div>
-        <div className="eb-result-details" ref={details}>
+        <div className="eb-result-details" ref={details} tabIndex={beside ? 0 : undefined}>
           <header className="eb-result-head">
             <h2>{t(`ui.result.outcome.${outcome}`)}</h2>
             <p className="eb-note">{t(`ui.result.line.${line}`, killedBy ? { who: t(killedBy) } : {})}</p>

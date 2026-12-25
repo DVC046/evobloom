@@ -33,6 +33,8 @@ h2,
 h3,
 p {
   margin: 0;
+  /* A word longer than its line goes on in the next: large text on a small phone. */
+  overflow-wrap: break-word;
 }
 
 /* ── The shell: the whole window ──────────────────────────────────────────────────────────── */
@@ -43,6 +45,8 @@ p {
   flex-direction: column;
   overflow: hidden;
   background: var(--eb-backdrop);
+  /* It takes the focus only for the keys to go on from there (app/focus.ts). */
+  outline: none;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
@@ -62,6 +66,16 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--eb-gap-5);
+}
+
+/* It takes the focus when its view changes; one with nothing to press is a stop of its own, and shows it. */
+.eb-scroll:focus {
+  outline: none;
+}
+
+:is(.eb-scroll, .eb-result-body, .eb-result-details)[tabindex="0"]:focus-visible {
+  outline: 3px solid var(--eb-bio-300);
+  outline-offset: -3px;
 }
 
 /* Text screens beyond the phone keep a reading width. */
@@ -119,6 +133,16 @@ p {
   display: block;
 }
 
+/* Words for a screen reader alone. */
+.eb-spoken {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ── Button ───────────────────────────────────────────────────────────────────────────────── */
 
 .eb-button {
@@ -136,6 +160,7 @@ p {
   font-weight: 700;
   color: var(--eb-text);
   background: none;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     transform var(--eb-fast) var(--eb-ease),
@@ -589,6 +614,7 @@ p {
   font-size: var(--eb-text-lg);
   font-weight: 700;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .eb-card-hint {
@@ -643,7 +669,8 @@ p {
 .eb-title-brand h1 {
   margin-block: var(--eb-gap-1) var(--eb-gap-2);
   font-family: var(--eb-font-display);
-  font-size: var(--eb-text-2xl);
+  /* Never wider than an upright phone, also with the largest text. */
+  font-size: min(var(--eb-text-2xl), 11vw);
   font-weight: 700;
   line-height: 1;
 }

@@ -1,7 +1,13 @@
 // The kit's pieces (docs/adr/0011-ui-membrane-and-abyss.md). Presentational only: no text
 // of their own (callers pass translated strings), no state beyond what a control needs. Every piece
 // is shown in the gallery (`/?gallery`).
-import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, useId } from 'react';
+import {
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+} from 'react';
 import { amount, cx, percent } from './format';
 import { Icon, type IconName } from './icons';
 
@@ -164,11 +170,53 @@ interface OptionProps {
   onSelect(): void;
 }
 
-/** One choice of a single-choice list (wrap them in `role="radiogroup"`). */
+/** Which way an arrow goes in a single choice: right and down to the next one. */
+const ARROWS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+interface OptionGroupProps {
+  /** The id of its label. */
+  labelledBy: string;
+  /** Side by side where they fit. */
+  row?: boolean;
+  children: ReactNode;
+}
+
+/** The options of a single choice: Tab comes to the chosen one, the arrows choose the next, round the ends. */
+export function OptionGroup({ labelledBy, row, children }: OptionGroupProps) {
+  const move = (e: KeyboardEvent<HTMLElement>) => {
+    const by = ARROWS[e.key];
+    if (by === undefined) return;
+    e.preventDefault();
+    const options = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const at = options.findIndex((o) => o === document.activeElement);
+    const next = options[(at + by + options.length) % options.length];
+    next?.focus();
+    next?.click();
+  };
+  return (
+    <div
+      className={cx('eb-options', row && 'eb-options--row')}
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      onKeyDown={move}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** One choice of a single-choice list (wrap them in an `OptionGroup`). */
 export function Option({ label, checked, onSelect }: OptionProps) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a 48 px row with its own mark; a native radio cannot be styled into one
-    <button type="button" role="radio" aria-checked={checked} className="eb-option" onClick={onSelect}>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      tabIndex={checked ? 0 : -1}
+      className="eb-option"
+      onClick={onSelect}
+    >
       <span>{label}</span>
       <span className="eb-option-mark" />
     </button>
@@ -188,7 +236,7 @@ export function Choices<T extends string | null>({ label, options, value, onChan
   return (
     <div className="eb-field">
       <p id={id}>{label}</p>
-      <div className="eb-options eb-options--row" role="radiogroup" aria-labelledby={id}>
+      <OptionGroup row labelledBy={id}>
         {options.map((o) => (
           <Option
             key={String(o.value)}
@@ -197,7 +245,7 @@ export function Choices<T extends string | null>({ label, options, value, onChan
             onSelect={() => onChange(o.value)}
           />
         ))}
-      </div>
+      </OptionGroup>
     </div>
   );
 }
