@@ -262,3 +262,6 @@ For people to check: marked `CHECK`.
   (median 40 ms), 32–39 fps once the automatic quality takes them (26.7 ms). Found and fixed: Prepare's slow frames had taken the
   pixel ratio to 1 before a run was drawn. The opening's longest frame passed 200 ms twice in five runs (213, 520 ms) with the
   machine 80 % busy, 120–190 ms otherwise. `run` passes on the phone; `cost.slow.test.ts` passes beside other work.
+- 2026-12-25 M5.C3: `pnpm e2e a11y --all` passes on the six projects: every menu, a run, its choice, pause and result by the keyboard alone, and with the
+  largest text. Found and fixed: Enter on a second card evolved the first one selected; Escape did nothing in Settings from the title; the largest
+  text put the cards under the HUD and cut the title's name; a warning event covered the danger on a phone on its side. No screen reader was tried.

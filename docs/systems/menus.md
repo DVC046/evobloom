@@ -6,6 +6,10 @@ flow store and the results are client.md. All but the title and Settings are laz
 **The way.** The title plays at once or opens `main`; the main screen opens the Archive, Research, Collection and Biomes, which go back to it, as do
 the results. Escape is the back button. Each screen reads `currentProfile()` as it opens and shows the profile that `changeProfile` answers with.
 
+**The keys.** `app/focus.ts`: a screen come back to gives the focus to the door it was left by (`doorTo`, `useDoorBack`), else the shell takes it, so Tab
+begins at the top. A single choice (`OptionGroup`) is one stop of Tab, the arrows choose. A question takes the focus and Escape takes it back first.
+A view with nothing to press is itself a stop, so that the arrows scroll it. Words for a screen reader alone: `.eb-spoken`.
+
 **Main**, `main/`: the result's stage (pool-scene.md#the-result-stage, outcome `quit`: the creature alone) with `shownOf(profile)`: the
 favourite, else the newest species, else the bare body.
 
