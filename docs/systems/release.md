@@ -17,8 +17,8 @@ own. `site/` is what the host serves; `site/release.json` says what is live (id,
 maps, never served: keep them to read a player's stack trace. Packing fails when the service worker's list is not exactly the
 files of the site: a missing one would stop every install.
 
-The build takes `VITE_…` settings from the shell, then from this clone's `.env`: look at `VITE_METRICS_URL` before a
-release for strangers.
+The build takes `VITE_…` settings from the shell, then from this clone's `.env`. `pnpm release` says where
+opted-in metrics go (`VITE_METRICS_URL`, metrics.md), or that there are none: read that line before a release for strangers.
 
 ## What the host must do
 

@@ -192,6 +192,7 @@ export function serve(site, port) {
 
 // ── The commands ────────────────────────────────────────────────────────────────────────────────
 
+const loadEnv = () => existsSync(join(root, '.env')) && process.loadEnvFile(join(root, '.env'));
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const run = (command) => execSync(command, { cwd: root, stdio: 'inherit' });
 
@@ -220,6 +221,14 @@ function release({ dirty, 'skip-checks': skipChecks }) {
   });
   rmSync(build, { recursive: true, force: true });
   const bytes = filesOf(join(dir, 'site')).reduce((sum, f) => sum + statSync(join(dir, 'site', f)).size, 0);
+  // Read as the build did, but only now: the rest of .env is for development.
+  loadEnv();
+  const { VITE_METRICS_URL: metrics } = process.env;
+  console.log(
+    metrics
+      ? `· a player who opts in sends metrics to ${metrics}`
+      : '· no metrics: VITE_METRICS_URL is empty',
+  );
   console.log(`✔ releases/${id} · ${(bytes / 1e6).toFixed(1)} MB · put it live: pnpm release:deploy ${id}`);
 }
 
@@ -249,7 +258,7 @@ async function main() {
     const site = id ? join(RELEASES, id, 'site') : join(RELEASES, LIVE);
     const info = releaseIn(site);
     if (!info) throw new Error(id ? `no release ${id}` : 'nothing is live: run `pnpm release:deploy`');
-    if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'));
+    loadEnv();
     const { DEV_SLOT } = process.env;
     const port = Number(values.port) || 5493 + 10 * (Number(DEV_SLOT) || 0);
     await serve(site, port);
