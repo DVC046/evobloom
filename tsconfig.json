@@ -23,6 +23,9 @@
       "path": "apps/client"
     },
     {
+      "path": "apps/collector"
+    },
+    {
       "path": "e2e"
     },
     {

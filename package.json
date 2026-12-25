@@ -20,6 +20,8 @@
     "assets": "pnpm -s -F @eb/pipeline assets",
     "play": "node tools/scripts/play.mjs",
     "balance": "node tools/scripts/balance.mjs",
+    "metrics": "pnpm -s -F @eb/collector report",
+    "collector": "pnpm -s -F @eb/collector start",
     "asset": "pnpm -s -F @eb/pipeline asset",
     "typecheck": "tsc -b",
     "lint": "biome check .",
